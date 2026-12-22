@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Folklash</title>
+<link rel="artifact-thumbnail" href="thumb.png">
+<meta name="claude:search" content="Folklash (formerly Tứ Xứ) is an arena roguelike in the style of Brotato. The player picks one of twelve folk heroes, such as Sprout the bamboo giant, Stillblade the samurai or Mobkey the monkey king, survives eight short waves with auto-attacking weapons, learns passive skills, shops and merges gear, and fights a boss on one of four maps: bronze drum, frozen fjord, cursed sands or dragon crater. Coins from runs and achievements unlock heroes and maps. Pixel art, with a start menu on a lantern-lit bay and hero select in each hero's homeland. Keyboard or touch.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Handjet:wght@500..900&display=swap">
+<!-- chỉ lấy chữ số: số 0 của Handjet có gạch chéo, dễ nhìn lộn thành số 8 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+20&text=0123456789&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="cv" aria-label="Arena"></canvas>
+<canvas id="sc" aria-hidden="true"></canvas>
+<div id="hud" hidden>
+  <div class="hl"><div class="hpbar"><i id="hpFill"></i><b id="hpTxt"></b></div><div class="cash"><img id="cashIc" alt="Gems"><span id="cashTxt"></span></div></div>
+  <div class="hc"><div id="pips"></div><div id="timeTxt"></div></div>
+  <div class="hr"><div id="perk"><img id="perkIc" alt=""><b id="perkTxt"></b></div>
+  <button id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/></svg></button></div>
+  <div id="bossBar" hidden><i id="bossFill"></i><img id="bossIc" alt="Nine-Tailed Fox"></div>
+  <div id="hint"><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><svg viewBox="0 0 100 100" width="92" height="92" aria-label="Drag to move"><circle cx="50" cy="50" r="42" fill="#fff3" stroke="#fff" stroke-width="4"/><circle cx="66" cy="38" r="17" fill="#fff"/></svg></div>
+</div>
+<div id="toast" role="status"></div>
+<div id="news" role="status"></div>
+<main id="start" class="scr"></main>
+<main id="menu" class="scr" hidden></main>
+<main id="maps" class="scr" hidden></main>
+<main id="ach" class="scr" hidden></main>
+<main id="shop" class="scr" hidden></main>
+<main id="talent" class="scr" hidden></main>
+<div id="pause" class="veil" hidden></div>
+<div id="info" class="veil" hidden></div>
+<div id="end" class="veil" hidden></div>
+<script src="pix.js"></script>
+<script src="beasts.js"></script>
+<script src="art.js"></script>
+<script src="data.js"></script>
+<script src="game.js"></script>
+<script src="scenes.js"></script>
+<script src="maps.js"></script>
+<script src="meta.js"></script>
+<script src="ui.js"></script>
+<script type="module" src="fx.js"></script>
+</body>
+</html>
