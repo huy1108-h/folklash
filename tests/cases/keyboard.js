@@ -1,7 +1,7 @@
 // keyboard
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const errs=[];const ok=(n,c,x='')=>console.log(c?'ok  ':'SAI ',n,c?'':JSON.stringify(x));
 const p=await b.newPage({viewport:{width:1280,height:720}});p.setDefaultTimeout(6000);p.on('pageerror',e=>errs.push(e.stack.slice(0,300)));await p.goto(process.env.GAME_URL);await p.waitForTimeout(400);
-await p.evaluate(()=>{newRun('giong','drum');G.run.wave=1;G.run.cash=500;rollOffers(G.run);G.run.pick='skill';rollSkills(G.run);openTalent()});await p.keyboard.press('2');ok('chon skill bang phim',await p.evaluate(()=>G.phase==='shop'&&Object.keys(G.run.skills).length===1));
+await p.evaluate(()=>{newRun('giong','drum');G.run.wave=1;G.run.cash=500;G.run.hired=1;rollOffers(G.run);G.run.pick='skill';rollSkills(G.run);openTalent()});await p.keyboard.press('2');ok('chon skill bang phim',await p.evaluate(()=>G.phase==='shop'&&Object.keys(G.run.skills).length===1));
 await p.keyboard.press('1');ok('mua bang phim',await p.evaluate(()=>G.run.offers[0].sold));await p.keyboard.press('r');ok('doi hang',await p.evaluate(()=>G.run.rerolls===1&&!G.run.offers[0].sold));
 await p.click('#shop [data-info="g:0"]');await p.keyboard.press('1');ok('dang mo bang thi khong mua',await p.evaluate(()=>!G.run.offers[0].sold));await p.click('#info .x');ok('nut X dong',await p.evaluate(()=>$('info').hidden));
 await p.keyboard.press('Escape');await p.waitForTimeout(100);await p.keyboard.press('1');ok('dang mo menu thi khong mua',await p.evaluate(()=>!G.run.offers[0].sold));await p.keyboard.press('Escape');await p.evaluate(()=>document.activeElement.blur());await p.keyboard.press('Enter');ok('Enter vao tran',await p.evaluate(()=>G.phase==='fight'));

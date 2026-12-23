@@ -34,7 +34,7 @@ ART.icwing = [['#fff4dc', 'M-40 24Q-30 -14 40 -40Q44 -16 30 0Q34 4 22 14Q18 26 -
 /* ---------- thú cưng: Drama Llama ---------- */
 PETS.llama = { name: 'Drama Llama', s: 'Throws a fit, and monsters chase it instead of you', from: 'Peru', price: 500 }; PETSIZE.llama = 52;
 // Quái thường đang bị con llama chọc tức thì đuổi nó thay vì đuổi mình
-const prey = e => e.gull > W.time && W.pet && !e.f.elite && !e.f.boss && !e.f.prize ? W.pet : fooled(e) || W.p;
+const prey = e => e.gull > W.time && W.pet && !e.f.elite && !e.f.boss && !e.f.prize ? W.pet : fooled(e) || tailed(e) || W.p;
 PETDO.llama = (q, p) => {
   if (q.fit > W.time) { q.act = .1; const a = q.turnA + (W.time - q.fit0) * 1.5; return { x: p.x + Math.cos(a) * 190, y: p.y + Math.sin(a) * 190, v: 250 }; }
   if (q.cd > 0 || W.over) return null; const L = foesIn(330, p.x, p.y).filter(e => !e.f.elite && !e.f.boss && !e.f.prize); if (L.length < 3) { q.cd = .4; return null; }

@@ -332,3 +332,13 @@ Commit `31fd036`: đã push.
 - Thẻ map có hình món ở góc, chưa hạ trùm thì chỉ thấy bóng. Passport có thêm kệ Trophies. Màn cuối ván báo món mới mở.
 - Vừa hạ trùm rồi đi tiếp Endless thì shop kế chắc chắn có món của trùm đó. Daily Tale không có món nào, để mọi người chơi giống nhau.
 - Thành tựu mới Trophy Life. Đo bằng bot: mở đủ 12 món mà tỉ lệ thắng ở Danger 2 không đổi đáng kể, vì món hiếm và giá cao hơn đồ thường. Bài test `trophies`.
+
+## Đợt 103: Bạn đồng hành
+
+- **Sir Plus** (hiệp sĩ phát tướng thừa) ghé trước wave 2 và wave 5, mời một trong ba tướng đi cùng bằng ngọc, kể cả tướng chưa mở khoá. Endless thì cứ 5 wave ghé một lần. Daily Tale, Boss Rush và Tall Tales không có.
+- Bạn đồng hành tự đi, tự né vùng nổ, tự đánh bằng vũ khí khởi đầu của mình (lên cấp mỗi 3 wave). Bốn vai: Bodyguard (dụ quái), Medic (hồi máu cho mình), Gofer (nhặt ngọc), Ace (đánh đau).
+- Gục thì đứng cạnh 1,5 giây để đỡ dậy. Hết wave mà vẫn nằm đó thì về nhà.
+- **13 cặp bạn thân**, mỗi tướng đúng một người, đi chung có chiêu riêng: Immortal Support, Family Tree, Axes to Grind, Crit Happens, Undead Heat, Tag Team, Gold Diggers, Rock Stars, Band Together, Spelling Bee, Web of Lies, Time Share, Signs of Trouble. Bảng chi tiết của tướng có ghi bạn thân là ai.
+- Ô nhỏ của bạn đồng hành nằm đầu hàng đồ trong shop và lúc tạm dừng, bấm vào để xem. 3 thành tựu: Plus One, Not on My Watch, Better Together.
+- Màn Awards và sổ: đầu trang đứng yên khi cuộn, nút quay lại luôn trong tầm tay. Màn thắng không còn dài quá khung khi giành nhiều chiến lợi phẩm.
+- Đo bằng bot (Danger 3, 12 cặp, mỗi bên 20 ván): không thuê ai 53%, có bạn thân 62%.

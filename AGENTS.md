@@ -124,6 +124,7 @@ Mỗi khung hình: `frame()` gọi `turn()` (trong đó có `step(dt)`, mô ph�
 ## 8. Thêm nội dung
 
 **Tướng mới.** Lấy `boulder.js` hoặc `peak.js` làm mẫu, vì gần như mọi thứ của hai tướng nằm trong đó:
+- `buddy.js`: xếp tướng vào một vai trong `ROLES` và cho ít nhất một bạn thân trong `DUOS`. Bài `buddy` sẽ báo nếu thiếu.
 - Trong file của tướng: `CHARS` (thêm **cuối cùng** để giữ thứ tự), `HERO`, `LANDS`, `SKIN`, `STARTERS` (3 vũ khí), `ULTS`, hình mới trong `ART`.
 - `panels.js`: 2 câu trong `QUIPS`. `meta.js`: `HERO_PRICE` và nên có một thành tựu trong `ACH`.
 - `game.js`: gọi hàm `step…` cạnh `if (k.rock) stepRock(dt)`, gọi hàm vẽ trong `draw()`, thêm khoá vào `FROZEN`.

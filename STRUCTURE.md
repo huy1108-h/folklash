@@ -40,7 +40,8 @@ folklash/
 │   │   ├── roads.js        Ngã ba và bốn việc trên đường
 │   │   ├── gear.js         Bộ giáp
 │   │   ├── stickers.js     Sticker dán vũ khí
-│   │   └── trophy.js       Chiến lợi phẩm của trùm
+│   │   ├── trophy.js       Chiến lợi phẩm của trùm
+│   │   └── buddy.js        Bạn đồng hành, Sir Plus, cặp bạn thân
 │   │
 │   ├── heroes/         TƯỚNG CÓ LỐI CHƠI RIÊNG
 │   │   ├── spider.js       Spin Doctor
@@ -139,6 +140,7 @@ Cột "Tìm chữ" là chữ để tìm (Ctrl+F) trong file đó.
 | Tall Tales, luật lạ | `js/play/modes.js` | `TALL`, `TWISTS` |
 | Đồ nguyền rủa | `js/play/past.js` | `CURSED` |
 | Chiến lợi phẩm trùm | `js/play/trophy.js` | `TROPHY` |
+| Bạn đồng hành: vai, cặp bạn thân, giá thuê | `js/play/buddy.js` | `ROLES`, `DUOS`, `hirePrice` |
 | Thú cưng, trang phục, Campfire | `js/play/pets.js` | `PETS`, `SKINS`, `CAMP` |
 
 ### Giao diện
