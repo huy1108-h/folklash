@@ -63,7 +63,7 @@ function goodGear(g) { const o = {}; for (const k of GEAR_SLOTS) if (Object.hasO
 // Khoá hình của tướng đang mặc đồ, ví dụ '@0@metal,,bear'. Không mặc gì thì trống.
 const wearKey = (char, gear, fit = skinNow(char), hat = '') => { const L = GEAR_SLOTS.map((k, i) => gear?.[k] || (i ? '' : hat)); return L.some(Boolean) ? `@${fit}@${L}` : ''; }; // hat: mũ ngày lễ, chỉ đội khi chưa có mũ giáp
 const dress = (key, wear = W.wear) => wear ? key + (key.includes('@') ? '' : '@') + wear : key;
-const meKey = (r, gear = r.gear) => dress(lookOf(r), wearKey(r.char, gear, skinNow(r.char), hatNow()));
+const meKey = (r, gear = r.gear) => r.vil || dress(lookOf(r), wearKey(r.char, gear, skinNow(r.char), hatNow()));
 const CLAY = c => { const [, s, l] = toHsl(h2r(c)); return fromHsl(15 + l * 10, .34 + s * .12, .1 + l * .62); }; // người đất: mọi màu thành đất nung
 function gearIcon(id) { // cắt sát hình rồi đặt giữa ô vuông
   const { suit, slot } = GEARS[id], p = new Pix(HW, HH), d = SUIT_ART[suit][slot]; p.dx = 3; p.dy = slot === 'hat' ? 1 : 0; if (slot === 'boot') feet({}, (x, j) => d(p, x, j)); else d(p); p.dx = p.dy = 0;
@@ -105,7 +105,7 @@ function drawWardrobe() { // trang Armor trong Book: món nào từng mặc thì
 /* ---------- chiêu của bộ, trong trận ---------- */
 // Chỉ một bộ đủ ba món được một lúc, nên ba biến đếm dùng chung: gearT (giây), gearN (đếm), gearOn (đang bật).
 const BREATH = 235, SHELL_CD = 12, RUN_CD = 1.3, BEAR_N = 15, GEMS_N = 20;
-function suitUp(run) { W.wear = wearKey(run.char, run.gear, skinNow(run.char), hatNow()); W.suit = fullSuit(run.gear); const h = run.haunt; W.hauntWear = h ? wearKey(h.char, goodGear(h.gear), h.fit || 0) : ''; } // bóng ma cũng mặc đồ của ván trước
+function suitUp(run) { if (run.vil) { W.wear = W.suit = W.hauntWear = ''; return; } W.wear = wearKey(run.char, run.gear, skinNow(run.char), hatNow()); W.suit = fullSuit(run.gear); const h = run.haunt; W.hauntWear = h ? wearKey(h.char, goodGear(h.gear), h.fit || 0) : ''; } // bóng ma cũng mặc đồ của ván trước
 function stepGear(dt) {
   const s = W.suit, p = W.p; if (!s || W.over) return;
   if (s === 'metal') {

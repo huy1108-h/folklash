@@ -108,7 +108,7 @@ const JARS = {
 };
 const JAR_LIFE = 11, STREAK_T = 1.7;
 function dropJar() {
-  const p = W.p, bag = Object.keys(JARS).flatMap(k => Array(k === 'heart' ? p.hp < W.s.hp * .55 ? 4 : 0 : k === 'mag' && W.boss ? 0 : JARS[k].w).fill(k)); let q;
+  const p = W.p, bag = Object.keys(JARS).flatMap(k => Array(k === 'heart' ? p.hp < W.s.hp * .55 ? 4 : 0 : k === 'mag' && W.boss || (k === 'gem' || k === 'mag') && G.run.vil ? 0 : JARS[k].w).fill(k)); let q;
   for (let i = 0; i < 12; i++) { const a = rnd(TAU), l = rnd(130, 230); q = { x: p.x + Math.cos(a) * l, y: p.y + Math.sin(a) * l }; if (hyp(q.x, q.y) < R - 60 && !W.foes.some(e => hyp(e.x - q.x, e.y - q.y) < e.r + 30)) break; q = null; }
   if (!q) return false; W.jars.push({ ...q, id: pick(bag), t: JAR_LIFE, in: .35 }); return true;
 }

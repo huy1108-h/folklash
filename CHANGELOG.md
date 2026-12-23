@@ -603,3 +603,34 @@ Mỗi map giấu một cánh cửa. Làm đúng một việc nhỏ trên sân th
 - Mỗi ván gặp nhiều nhất một cửa, chỉ ở ván thường và Endless, không ở wave trùm hay wave có việc.
 - Thoát game giữa phòng rồi vào lại thì vẫn ở đúng chỗ đang chơi.
 - Thành tựu thứ 105: *Open Door Policy*, thắng 6 trò.
+
+## Đợt 125: The Other Side
+
+Truyện The Missing Pages kể lại từ phía trùm. Người chơi **điều khiển chính con trùm**, đuổi dân làng vác chĩa rồi đánh nhau với tướng của trang đó.
+
+- Mười hai trang và một trang cuối. Thắng một trang bằng tướng, rồi trả 1 Hush Money là được nghe trùm kể lại. Xong cả mười hai trang và The End thì mở *The Editor's Cut*.
+- Mười ba lối đánh, không ai cầm vũ khí, không ai giống ai:
+
+| Trùm | Lối đánh | Tuyệt chiêu |
+|---|---|---|
+| Nine-Tailed Fox | chín đuôi là chín đốm lửa, chạy thì mau cháy lại | Nine Tales |
+| Frost Giant | cứ vài bước là giậm một cái, cú thứ tư đóng băng cả đám | Ice Age |
+| Anubis | quơ gậy, ai ngã thì dậy làm xác ướp cho ông | Judgment Day |
+| Lava Dragon | phun lửa phía trước, đầy bụng thì ợ ra bốn phía | Hot Flash |
+| Water King | đẩy sóng, đập vào mép sân đau gấp đôi | High Tide |
+| Kosch the Deathless | rất dễ chết, nhưng có ba mạng và mạng nào cũng nổ | Bone Appetit |
+| Blue Ifrit | ba điều ước luân phiên: nắm đấm, giông, vàng rơi | All of the Above |
+| Feathered Serpent | đuôi dài theo sau, khoanh thành vòng là dính cả đám | Full Circle |
+| Old Fiveoars | ngoạm một người, quay làm chuỳ rồi ném đi | Snap Judgment |
+| Big Boned | hai bàn tay vỗ vào chỗ đông nhất | Slow Clap |
+| Drama Queen | bốn lính bài đỡ đòn thay, lâu lâu xử một cái đầu | House of Cards |
+| Teu Much | cột hai người lại rồi giật cho đụng đầu | Pull Yourselves Together |
+| The Editor | bút đỏ khoanh ai gạch người đó, cục tẩy quét ngang sân | Final Cut |
+
+- Mỗi trùm có ba tài năng, chọn một giữa hai cảnh (có Skip). Không shop, không ngọc.
+- Ba loại cảnh: *Pitchforks* (đuổi dân làng), *Five-Finger Discount* (các tướng khác vào trộm đồ, bắt lại trước khi họ ra tới mép sân, mất món nào đau lòng món đó), *Bust-Up* (đập tượng của tướng, tượng còn thì dân làng còn gan). Cảnh sau luôn là *Hero Complex*: tay đôi với tướng của trang, mỗi tướng một chiêu báo trước, còn nửa máu thì ra chiêu dày hơn.
+- Trang cuối có hai cảnh riêng: *Take It Back* (tự xoá các dấu gạch đỏ) và *Author's Note* (cả mười hai tướng tới nói chuyện, ba người một lượt).
+- Dân làng có bốn kiểu: người cầm chĩa, người ném cà chua, hiệp sĩ bìa cứng, người rao gọi thêm bạn. Không ai chết, họ bỏ chạy và la.
+- Hai thành tựu mới: *Both Sides Now* (6 trang) và *Sympathy for the Devil* (The Editor's Cut).
+- Bot thắng 55–100% mỗi trang.
+- `fuzz` và `monkey` giờ chơi thử cả phe trùm. Bài mới: `flipside`.

@@ -25,7 +25,7 @@ const SECRETS = {
 };
 const TIP_COST = 40, foundSecret = id => !!META.st.secret?.[id], tipBill = () => cnt(META.st.tip) * TIP_COST;
 const secretCount = () => Object.keys(SECRETS).filter(foundSecret).length, hushGot = () => Object.keys(SECRETS).reduce((n, k) => n + (foundSecret(k) ? SECRETS[k].pay : 0), 0);
-const hush$ = () => Math.max(0, hushGot() + doorPay() - nightBill()), inOnIt = () => secretCount() + cnt(META.st.door) > 0; // đã biết là game có giấu đồ chưa
+const hush$ = () => Math.max(0, hushGot() + doorPay() - nightBill() - flipBill()), inOnIt = () => secretCount() + cnt(META.st.door) > 0; // đã biết là game có giấu đồ chưa
 function secret(id) { // vừa tìm ra: ghi lại, báo một lần
   if (gymHeld || G.run?.gym || foundSecret(id)) return false; const q = SECRETS[id]; flag('secret', id); news.unshift({ ic: q.ic, name: q.name, s: 'Secret found', hush: q.pay }); if (!G.manual) saveMeta(); checkAch(); return true;
 }
@@ -44,7 +44,7 @@ function stepSecrets(dt) {
 const BAGEL = { burn: 1, poison: 2, bleed: 4, shock: 8, slow: 16 };
 function bagelBite(e, q) { const b = BAGEL[q]; if (b && !(e.had & b)) { e.had = (e.had || 0) | b; if (e.had === 31 && secret('bagel')) say(e.x, e.y - e.r - 26, 'Everything!', '#c79bff', 1); } }
 function secretWave() { // vừa hết wave
-  const r = G.run, w = r.wave, q = W.sec, h = new Date().getHours(), g = GEAR_SLOTS.map(k => r.gear?.[k]).filter(Boolean); if (h >= 1 && h < 4) secret('night');
+  if (G.run.vil) return; const r = G.run, w = r.wave, q = W.sec, h = new Date().getHours(), g = GEAR_SLOTS.map(k => r.gear?.[k]).filter(Boolean); if (h >= 1 && h < 4) secret('night');
   if (w >= 2 && q && !q.mv) secret('still'); if (w >= 1 && !r.weapons.length) secret('bare'); if (g.length === 3 && new Set(g).size === 3) secret('clash');
 }
 function secretBoss() { // vừa hạ trùm

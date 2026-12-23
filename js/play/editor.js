@@ -50,7 +50,7 @@ function stepEd(dt) {
 const goodEd = q => !q || typeof q === 'object' && ['S', 'old'].every(k => Array.isArray(q[k]) && q[k].every(s => Number.isFinite(s.x + s.y + s.a + s.t))) && Number.isFinite(q.white + q.ci + q.st) && (!q.who || !!CHARS[q.who.id]) && (!q.cut || !!WEAPONS[q.cut.id]);
 
 /* ---------- vẽ ---------- */
-const paleOf = () => isEnd(G.run) ? W.ed ? W.ed.white : .5 : 0;
+const paleOf = () => G.run.vil === 'editor' ? .85 : isEnd(G.run) ? W.ed ? W.ed.white : .5 : 0;
 function drawPale() { const a = paleOf(); if (a < .01) return; cx.globalAlpha = a; cx.fillStyle = '#fffaf0'; cx.fillRect(-3 * R, -3 * R, 6 * R, 6 * R); cx.globalAlpha = Math.min(.5, a); cx.strokeStyle = '#c8b8a0'; cx.lineWidth = 5; cx.beginPath(); cx.arc(0, 0, R + 4, 0, TAU); cx.stroke(); cx.globalAlpha = 1; } // sân bị tẩy trắng
 function drawEdLow() {
   const q = W.ed; for (const h of W.haz) if (h.loop !== undefined) { // vòng khoanh bút đỏ, bút chạy tới đâu vòng hiện tới đó

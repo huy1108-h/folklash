@@ -88,7 +88,7 @@ function drawFits() {
   $('pets').innerHTML = `<div class="card fits"><button class="x" data-act="unpets" aria-label="Close">${XX}</button><h2>Outfits</h2><p>${nightOn(id) ? NIGHTS[id].title : CHARS[id].name}</p><div class="fitl">${SKINS.map((q, i) => { const on = ownsHero(id) && skinOpen(id, i); return `<button data-fit="${i}" aria-pressed="${i === now}" class="${on ? '' : 'shut'}" ${on ? '' : 'aria-disabled="true"'}><img src="${skinURL(nightKey(id), i)}" alt=""><b>${q.name}</b>${on ? i === now ? ic('i_check', 'Wearing') : '' : `<span>${ic('i_lock')}${q.gold ? `Win Danger ${q.gold}` : `${Math.min(n, q.at)}/${q.at} waves`}</span>`}</button>`; }).join('')}</div></div>`;
 }
 function takeFit(i) { const id = chosen; if (!ownsHero(id) || !skinOpen(id, i) || i === skinNow(id)) return; store.set({ skin: { ...store.get().skin, [id]: i } }); skinChanged(id); S.buy(); setStage('pick', id); drawFits(); $('pets').querySelector(`[data-fit="${i}"]`).focus({ preventScroll: true }); }
-function stepSkin(dt) { const p = W.p; if (calm || G.manual || (W.glint = (W.glint || 0) - dt) > 0) return; W.glint = .16; if (skinNow(G.run.char) === 3) W.fx.push({ k: 'dot', x: p.x + rnd(-20, 20), y: p.y + rnd(-26, 26), vx: 0, vy: -24, r: rnd(1.5, 3.4), t: .5, c: '#fff2a8' }); }
+function stepSkin(dt) { const p = W.p; if (calm || G.run.vil || G.manual || (W.glint = (W.glint || 0) - dt) > 0) return; W.glint = .16; if (skinNow(G.run.char) === 3) W.fx.push({ k: 'dot', x: p.x + rnd(-20, 20), y: p.y + rnd(-26, 26), vx: 0, vy: -24, r: rnd(1.5, 3.4), t: .5, c: '#fff2a8' }); }
 
 // Lửa trại: tiêu xu để nâng cấp nhỏ, giữ mãi qua mọi ván. Daily Tale không tính, để ai cũng như ai.
 const CAMP = {

@@ -39,6 +39,8 @@ folklash/
 │   │   ├── gangs.js        Quái đi theo đội (Bad Company)
 │   │   ├── story.js        The Missing Pages: chế độ truyện, các loại cảnh, quái của truyện, màn hình truyện
 │   │   ├── editor.js       The Editor: chương cuối của truyện, trùm cuối, màn chào kết, Rub It In
+│   │   ├── villains.js     The Other Side: lối đánh, tài năng, tuyệt chiêu của 13 con trùm khi người chơi điều khiển
+│   │   ├── flipside.js     The Other Side: 13 trang phe trùm, dân làng, tướng đối đầu, các cảnh, màn hình chọn trang
 │   │   ├── holiday.js      Holiday Spirits: lịch tám dịp lễ, trò giữa wave, mũ lễ, bảng Holidays
 │   │   ├── tour.js         Home and Away: map hợp và kỵ của từng tướng, năm chặng, khán giả
 │   │   ├── secrets.js      Open Secrets: 20 thành tựu bí mật, câu đồn, Hush Money
@@ -156,6 +158,9 @@ Cột "Tìm chữ" là chữ để tìm (Ctrl+F) trong file đó.
 | Tall Tales, luật lạ | `js/play/modes.js` | `TALL`, `TWISTS` |
 | Truyện: chữ, tướng khách, độ khó, đồ phát sẵn từng chương | `js/play/story.js` | `STORY` |
 | Truyện: cách chơi của từng loại cảnh | `js/play/story.js` | `SCENES` |
+| Phe trùm: máu, tốc độ, lối đánh, tài năng, tuyệt chiêu | `js/play/villains.js` | `const VILS`, `ULTS['<trùm>$']` |
+| Phe trùm: chữ từng trang, độ khó (`k` máu, `d` sát thương, `h` máu tướng đối đầu), số việc phải làm | `js/play/flipside.js` | `flipPages` |
+| Dân làng, chiêu của tướng đối đầu | `js/play/flipside.js` | `mob0`, `RIVAL` |
 | The Editor: chiêu, lúc xoá trắng sân, câu nói của các tướng | `js/play/editor.js` | `EDITS`, `EDIT_AT`, `CHEERS` |
 | Dịp lễ: ngày nào, trò gì, thưởng gì | `js/play/holiday.js` | `HOLS`, `TET`, `RAM`, `HAT_NEED`, `PARTY_COST` |
 | Tướng nào hợp, kỵ map nào, cộng trừ bao nhiêu | `js/play/tour.js` | `FEEL`, `UPS`, `DOWNS` |

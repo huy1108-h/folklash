@@ -71,8 +71,8 @@ const NIGHTS = {
 };
 for (const id in NIGHTS) { NIGHTS[id] = { ...CHARS[id], ...NIGHTS[id] }; NIGHTS[id].k.moon = 1; }
 const nightOwn = id => !!META.own['moon_' + id], nightOn = id => !!NIGHTS[id] && nightOwn(id) && !!store.get().moon?.[id], nightKey = id => id + (nightOn(id) ? '~' : '');
-const nightOf = r => r?.moon && NIGHTS[r.char] || null, who = r => nightOf(r) || CHARS[r.char], titleOf = r => nightOf(r)?.title || CHARS[r.char].name;
-const ultKey = r => nightOf(r) && ULTS[r.char + '~'] ? r.char + '~' : r.char, ultOf = r => ULTS[ultKey(r)];
+const nightOf = r => r?.moon && NIGHTS[r.char] || null, who = r => vilOf(r) || nightOf(r) || CHARS[r.char], titleOf = r => vilOf(r)?.name || nightOf(r)?.title || CHARS[r.char].name;
+const ultKey = r => r.vil ? r.vil + '$' : nightOf(r) && ULTS[r.char + '~'] ? r.char + '~' : r.char, ultOf = r => ULTS[ultKey(r)];
 const nightBill = () => Object.keys(NIGHTS).reduce((n, id) => n + (nightOwn(id) ? NIGHTS[id].price : 0), 0);
 
 /* ---------- trong trận: tất cả nằm trong W.moon, dữ liệu thuần nên lưu giữa trận được ---------- */
