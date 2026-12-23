@@ -463,3 +463,9 @@ Không thêm tính năng.
 - Không phải bạn thân thì diễn theo vai: Body Double, Second Opinion, Finders Keepers, Show-Off.
 - Thành tựu Take This và Dynamic Duo. Bảng nút của vũ khí khi có bốn nút thì xếp hai hàng cho khỏi tràn chữ.
 
+
+**Đợt 115. Soát lỗi và cân bằng đợt 111–114.** Không thêm gì mới.
+- Lấy 94 ván đang dở (có cả giữa trận) từ bản đợt 110 mở bằng bản mới: ván nào cũng chơi tiếp được.
+- 48 trận trùm Danger 4–5 có đủ thứ cùng lúc (đội quái, bạn đồng hành cầm đồ cấp 4, tuyệt chiêu đôi, Encore), cứ vài giây lưu rồi dựng lại: không lỗi. Bài `mixed-fights` giữ lại việc này.
+- Đo 12 cặp tướng và map, bản cũ so với bản mới: Danger 0 85% → 79%, Danger 1 74% → 81%, Danger 3 60% → 72%, Danger 5 71% → 54%. Danger 5 khó hơn là đúng ý, vì từ Danger 4 trùm có màn Encore.
+- Thời gian vẽ một khung hình lúc đông nhất vẫn như bản cũ (khoảng 9 ms).
