@@ -247,18 +247,44 @@ function perkState() { // [chữ, phần đầy 0..1]
   if (k.gaze) return cd(k.gaze); if (k.brew) return cd(k.brew); if (k.rats) return ['×' + k.rats, 1]; if (k.gold) return [String(Math.ceil(k.gold - W.gold)), W.gold / k.gold]; if (k.ram) { const q = clamp((p.ramT || 0) / k.ram, 0, 1); return [q >= 1 ? '!' : '', q]; } if (k.full) return p.hp >= W.s.hp * .8 ? ['+' + Math.round(k.full * 100) + '%', 1] : ['', clamp(p.hp / W.s.hp / .8, 0, 1)];
   const n = W.shots.filter(s => s.home).length; return ['×' + n, Math.min(1, n / 12)];
 }
+// Hiệu ứng xấu đang dính: icon nhỏ dưới thanh máu, trỏ chuột hoặc chạm vào mới hiện chữ. Chỉ đọc trận đấu, không giữ trạng thái riêng; hết dính thì nán lại .7 giây cho kịp nhìn.
+const ILLS = {
+  grab: { name: 'Grabbed', s: 'Wet hair reels you in. Kill it or run', ic: 'x_grab', on: () => W.foes.some(e => e.pull > 0 && !e.dead) },
+  gale: { name: 'Pulled in', s: 'A whirlwind is dragging you', ic: 'x_gale', on: p => (W.winds || []).some(w => !(w.w > 0) && w.t > 0 && hyp(w.x - p.x, w.y - p.y) < WINDR) },
+  wave: { name: 'Swept', s: 'The wave pushes you along', ic: 'p_drop', on: p => !!W.surf && !(W.surf.t > 0) && surfIn(p, W.surf) },
+  rob: { name: 'Robbed', s: 'A magpie has your gems. Catch it', ic: 'magpie', on: () => W.foes.some(e => e.sack > 0 && !e.dead) },
+  toss: { name: 'Knocked', s: 'You were thrown off your feet', ic: 'e_stun', on: () => !!W.toss && !(W.hop > 0) },
+  mud: { name: 'Slowed', s: 'Quicksand: −45% move speed', ic: 'e_slow', on: p => MAPS[G.run.map].terra === 'mud' && W.terra.length > 0 && !!inTerra(p) },
+  ice: { name: 'Slippery', s: 'Ice: hard to stop or turn', ic: 'j_ice', on: p => MAPS[G.run.map].terra === 'ice' && W.terra.length > 0 && !!inTerra(p) },
+  out: { name: 'Get inside', s: 'It hurts outside the ring', ic: 'tw_ring', on: p => hasTwist('ring') && hyp(p.x, p.y) > ringR() },
+  itch: { name: 'Keep moving', s: 'The Red Shoes hurt you when you stand still', ic: 'c_shoes', on: p => !!W.s.itch && p.still >= .35 && !(W.nap > 0) },
+  hungry: { name: 'Starving', s: 'You lose 1 HP every 2 seconds', ic: 'tw_bowl', on: () => hasTwist('hungry') },
+  mirror: { name: 'Reversed', s: 'Your controls are flipped', ic: 'tw_mirror', on: () => hasTwist('mirror') }
+}, illTip = { k: '', end: 0 }; // ô đang được trỏ (chuột: tới khi rời ra) hoặc vừa chạm (điện thoại: 2,5 giây)
+function hudIlls() {
+  const T = W.ills ||= {}, box = $('ills'); if (W.over || illTip.end && performance.now() > illTip.end) { illTip.k = ''; illTip.end = 0; }
+  const L = Object.keys(ILLS).map(k => { if (!W.over && ILLS[k].on(W.p)) T[k] = W.time + .7; const live = !W.over && T[k] > W.time; return [k, live, illTip.k === k]; }), s = L.map(q => +q[1] + 2 * q[2]).join(''); if (seen.ills === s) return;
+  seen.ills = s; if (!box.firstChild) box.innerHTML = L.map(([k]) => `<span data-ill="${k}" role="img" aria-label="${ILLS[k].name}" hidden>${ic(ILLS[k].ic)}<em><b>${ILLS[k].name}</b>${ILLS[k].s}</em></span>`).join('');
+  L.forEach(([, live, tip], i) => { const q = box.children[i]; q.hidden = !live && !tip; q.className = (tip ? 'tip ' : '') + (live ? '' : 'gone'); }); // đang trỏ mà hết dính thì giữ lại, mờ đi
+}
+// Thanh máu trên đầu màn hình: trùm, tinh anh, bóng ma ván trước. Nhiều con thì mỗi con một thanh, tối đa ba.
+function hudBoss() {
+  const L = W.foes.filter(e => !e.dead && !e.pal && (e.f.boss || e.f.champ)).sort((a, b) => (b.f.boss || 0) - (a.f.boss || 0)).slice(0, 3), s = L.length ? (W.boss ? 'boss:' : 'champ:') + L.map(e => e.id + (e.mad ? '!' : '')) : '', B = $('bossBar');
+  if (seen.big !== s) { seen.big = s; $('hud').dataset.bar = s.split(':')[0]; B.className = 'n' + L.length; B.innerHTML = L.map(e => `<div class="bb${e.f.boss ? ' big' : ''}${e.mad ? ' mad' : ''}"><s></s><i></i><img src="${iconURL(e.id, 100)}" alt=""><b>${e.f.name}</b><u></u></div>`).join(''); }
+  L.forEach((e, i) => { const q = B.children[i], n = Math.max(0, Math.ceil(e.hp)).toLocaleString('en-US'), k = `scaleX(${Math.round(clamp(e.hp / e.hp0, 0, 1) * 500) / 500})`; if (q.lastChild.textContent !== n) q.lastChild.textContent = n; if (q.k !== k) { q.k = k; q.children[0].style.transform = q.children[1].style.transform = k; } });
+}
 function hud() {
   const p = W.p, r = G.run, hp = Math.max(0, Math.ceil(p.hp)); put1('hpTxt', `${hp}/${W.s.hp}`); $('hpFill').style.transform = `scaleX(${clamp(hp / W.s.hp, 0, 1)})`; put1('cashTxt', String(Math.floor(r.cash)));
   put1('rowTxt', W.streak >= 5 ? '×' + W.streak : '');
   hudDare(); put1('timeTxt', W.boss || W.gym ? '' : String(Math.max(0, Math.ceil(W.t))));
   const [t, f] = perkState(), q = Math.round(f * 40) / 40; put1('perkTxt', t); if (seen.f !== q) { seen.f = q; $('perk').style.background = `conic-gradient(var(--gold) ${q * 360}deg,var(--ink) 0)`; $('perk').classList.toggle('full', q >= 1); }
   const u = Math.floor(W.ult ? 40 * W.ult.t / ULTS[r.char].T : W.juice / ULT_NEED * 40) / 40; if (seen.u !== u) { seen.u = u; $('ultBtn').style.setProperty('--q', u * 360 + 'deg'); $('ultBtn').classList.toggle('full', ultHas()); }
-  if (W.boss) $('bossFill').style.transform = `scaleX(${clamp(W.foes.reduce((n, e) => n + (e.f.boss && !e.dead ? e.hp : 0), 0) / W.bossHp, 0, 1)})`;
+  hudBoss(); hudIlls();
   if (!$('hint').hidden && (W.moved = (W.moved || 0) + (p.moving ? 1 : 0)) > 25) $('hint').hidden = true;
 }
 function go(fight) {
-  const r = G.run; document.activeElement?.blur(); startFight(); if (fight) thawFight(fight); keepFight(); $('pips').innerHTML = pipsHTML(r.wave); $('cashIc').src = iconURL('ngoc', 44); $('perkIc').src = iconURL(CHARS[r.char].ic, 44); $('perkIc').alt = CHARS[r.char].perk; $('ultIc').src = iconURL(ULTS[r.char].ic, 100); $('ultBtn').setAttribute('aria-label', 'Ultimate: ' + ULTS[r.char].name); seen.u = -1; $('bossIc').src = iconURL(bossOf(r), 100); $('bossIc').alt = FOES[bossOf(r)].name;
-  $('bossBar').hidden = !W.boss; $('hint').hidden = r.wave > 0; show('hud'); toast(isTall(r) && r.wave === TALL[r.tall].from ? TWISTS[r.tw[0]].name + '!' : W.boss ? bossMaps(r).map(m => FOES[MAPS[m].boss].name).join(' & ') : W.omen ? W.omen.name : `Wave ${r.wave + 1}`);
+  const r = G.run; document.activeElement?.blur(); startFight(); if (fight) thawFight(fight); keepFight(); $('pips').innerHTML = pipsHTML(r.wave); $('cashIc').src = iconURL('ngoc', 44); $('perkIc').src = iconURL(CHARS[r.char].ic, 44); $('perkIc').alt = CHARS[r.char].perk; $('ultIc').src = iconURL(ULTS[r.char].ic, 100); $('ultBtn').setAttribute('aria-label', 'Ultimate: ' + ULTS[r.char].name); seen.u = -1;
+  $('hint').hidden = r.wave > 0; show('hud'); toast(isTall(r) && r.wave === TALL[r.tall].from ? TWISTS[r.tw[0]].name + '!' : W.boss ? bossMaps(r).map(m => FOES[MAPS[m].boss].name).join(' & ') : W.omen ? W.omen.name : `Wave ${r.wave + 1}`);
 }
 
 /* ---------- tạm dừng, kết thúc ---------- */
@@ -320,6 +346,7 @@ addEventListener('storage', e => { if (e.key !== 'tuxu') return; const s = store
 // Rời trang thì ghi lên kho ngay, đừng đợi nhịp: máy khác mở ra là thấy đúng chỗ đang chơi.
 const leaving = () => { runCell.push(); metaCell.push(); }; addEventListener('pagehide', () => { keepFight(); leaving(); }); document.addEventListener('visibilitychange', () => { if (document.hidden) { pauseGame(true); leaving(); } });
 $('ultBtn').addEventListener('pointerdown', e => { e.preventDefault(); castUlt(); }); $('ultBtn').addEventListener('click', e => { if (!e.detail) castUlt(); });
+for (const t of ['pointerover', 'pointerout', 'pointerdown']) $('ills').addEventListener(t, e => { const k = e.target.closest('[data-ill]')?.dataset.ill || '', mouse = e.pointerType === 'mouse'; if (t === 'pointerdown' ? !mouse : mouse) { illTip.k = t === 'pointerout' ? '' : k; illTip.end = mouse ? 0 : performance.now() + 2500; } });
 cv.addEventListener('pointerdown', e => { if (G.phase !== 'fight' || G.paused) return; try { cv.setPointerCapture(e.pointerId); } catch { } input.stick = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0 }; });
 cv.addEventListener('pointermove', e => { const s = input.stick; if (!s || s.id !== e.pointerId) return; const dx = (e.clientX - s.x) / 45, dy = (e.clientY - s.y) / 45, m = Math.max(1, Math.hypot(dx, dy)); s.dx = dx / m; s.dy = dy / m; });
 for (const t of ['pointerup', 'pointercancel']) cv.addEventListener(t, e => { if (input.stick?.id === e.pointerId) input.stick = null; });

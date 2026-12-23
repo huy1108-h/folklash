@@ -149,6 +149,8 @@ Cột "Tìm chữ" là chữ để tìm (Ctrl+F) trong file đó.
 | Shop | `js/ui/ui.js` | `drawShop` |
 | Bảng chi tiết khi bấm vào một món | `js/ui/ui.js` | `openInfo` |
 | Thanh máu, đồng hồ lúc đang đánh | `js/ui/ui.js` | `function hud` |
+| Thanh máu trùm, tinh anh | `js/ui/ui.js` | `hudBoss` |
+| Icon hiệu ứng xấu đang dính | `js/ui/ui.js` | `ILLS` |
 | Bảng tạm dừng, màn cuối ván | `js/ui/ui.js` | `drawPause`, `showEnd` |
 | Bảng Settings | `js/ui/panels.js` | `drawSets` |
 

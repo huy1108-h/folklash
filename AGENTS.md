@@ -120,6 +120,7 @@ Mỗi khung hình: `frame()` gọi `turn()` (trong đó có `step(dt)`, mô ph�
 18. **Trùng tên hiện trong game** (hai món khác loại cùng tên) làm người chơi rối. Bài `round-100` kiểm tự động.
 19. Thông báo thành tựu (`#news`) phải tránh thanh máu lúc đang đánh và tự ẩn khi có bảng (`.veil`) mở. Bảng mới nhớ dùng lớp `.veil`.
 20. Số viết trong mô tả phải khớp số trong code. Sửa số liệu thì đọc lại câu mô tả.
+21. **Cái gì mới mà kéo, đẩy, làm chậm hay đổi cách điều khiển người chơi thì thêm một dòng vào `ILLS`** trong `ui.js` (tên, một câu giải thích, hình, hàm `on` cho biết đang dính). Trên màn hình chỉ có icon nhỏ, chữ hiện khi trỏ chuột hoặc chạm vào: chủ dự án không muốn chữ chiếm chỗ. `hudIlls()` chỉ đọc trận đấu, không cần lưu gì thêm. Thanh máu trên đầu màn hình (`hudBoss()`) tự nhận mọi quái có `boss` hoặc `champ`.
 
 ## 8. Thêm nội dung
 

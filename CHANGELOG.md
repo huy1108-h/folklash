@@ -312,3 +312,9 @@ Commit `31fd036`: đã push.
 - Điện thoại xoay ngang, cao dưới 380px: hàng giáp và đồ không còn đè lên nút mua gói sticker (có từ đợt 98).
 - Máy hẹp dưới 375px: nút nhà trong shop không rớt xuống hàng.
 - Bài test `widths` mở các màn hình ở 21 cỡ khung, bắt chữ tràn khỏi nút và nút bị nút khác che.
+
+**Vá sau đợt 100. Thanh máu trùm và ô hiệu ứng xấu.** Chủ dự án báo không biết trùm còn bao nhiêu máu, và không biết mình đang dính gì.
+- Thanh máu trùm dời từ mép dưới (bị ngón cái che) lên đầu màn hình, có hình, tên và số máu. Vạch giữa thanh là mốc trùm nổi giận, qua mốc thì thanh đổi sang cam. Vệt nhạt phía sau cho thấy vừa mất bao nhiêu.
+- Tinh anh và bóng ma ván trước cũng có thanh. Nhiều con cùng lúc thì mỗi con một thanh, tối đa ba.
+- Icon nhỏ ở góc trái, dưới máu của mình, hiện khi đang dính hiệu ứng xấu và tắt sau khi hết dính 0,7 giây. Trỏ chuột (điện thoại thì chạm) vào icon mới hiện chữ giải thích. Có 11 loại: Grabbed, Pulled in, Swept, Robbed, Knocked, Slowed, Slippery, Get inside, Keep moving, Starving, Reversed.
+- Bài test `boss-bar`: 12 trùm, mọi tinh anh, từng hiệu ứng, và 10 cỡ màn hình không đè lên nhau.
