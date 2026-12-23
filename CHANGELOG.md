@@ -536,3 +536,14 @@ Không thêm tính năng. Đi lại 21 màn hình ở 5 cỡ máy, mở ván lư
 - Hai bài kiểm tra có lúc báo sai: Encore tính nhầm đòn của quái thường, kho hình thì xoá nhầm hình đang cất dở. Đã thử riêng từng cảnh, game không có lỗi ở hai chỗ này, nên chỉ sửa bài kiểm tra.
 - Đo cả 27 tướng: bot thắng trung bình 84% ở mức thường, 66% ở Danger 3, 54% ở Danger 5. Khó nhất là Splash Hit và Toadstool Woods, dễ nhất là Bronze Drum.
 - Tốc độ vẽ ngang bản đợt 110, chế độ Tour có khán giả cũng không nặng hơn.
+
+## Đợt 121: Ra chiêu mượt hơn
+
+Không thêm tính năng. Đo từng tuyệt chiêu của 27 tướng trên máy yếu (giả lập CPU chậm ba lần), tìm chỗ khựng rồi sửa từng chỗ.
+
+- **Hình to của tuyệt chiêu được nặn sẵn** trong shop và đầu wave, mỗi khung một hình. Trước đây bấm chiêu mới bắt đầu nặn, có tướng phải nặn 30–70 hình giữa lúc đang đánh.
+- **Hình nhuộm màu** (quái chớp trắng, dính băng, dính độc) mỗi khung chỉ làm thêm hai cái, còn lại khung sau làm tiếp.
+- **Số sát thương** ghép từ dải chữ số vẽ sẵn thay vì viền từng con số mỗi khung. Đánh trúng một con liên tục thì cộng dồn vào một con số, đỡ rối mắt.
+- **Hạt bụi, tia lửa** nhẹ hơn. Máy đang chậm thì game tự bớt hạt và bớt số, hết chậm thì trả lại.
+- **Không còn khung hình đứng im.** Lúc ra chiêu và lúc chí mạng, sân chạy rất chậm rồi nhanh dần lên thay vì dừng hẳn. Dải tên chiêu dựng sẵn nên hiện ra không giật.
+- Thời gian một khung hình lúc ra chiêu (mức xấu nhất trong 20 khung), trước và sau: Rule of Thumb 116 còn 72 ms, Rip Van Wrinkle 133 còn 62, Seoul Survivor 84 còn 51, Fan Favorite 107 còn 78, Mount Goodwill 93 còn 78. Đây là trình duyệt giả lập không có card hình, máy thật nhanh hơn nhiều.

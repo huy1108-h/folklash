@@ -121,7 +121,7 @@ function stepJars(dt) {
 }
 function streak(e) { // mỗi 10 con liền nhau thì rơi thêm ngọc
   W.streak = (W.streak || 0) + 1; W.streakT = STREAK_T; peak('streak', W.streak); if (W.streak % 10) return;
-  say(W.p.x, W.p.y - 66, `${W.streak} in a row!`, '#ffd23f', 1); if (!quiet('streak', .1)) tone(440 + Math.min(12, W.streak / 10) * 60, 880, .12, 'square', .03); if (!W.boss) for (let i = 0; i < Math.min(3, W.streak / 10); i++) W.drops.push({ id: 'ngoc', x: e.x, y: e.y, v: 1, vx: rnd(-120, 120), vy: rnd(-120, 120), t: 0 });
+  W.txt = W.txt.filter(t => !t.row); const q = say(W.p.x, W.p.y - 66, `${W.streak} in a row!`, '#ffd23f', 1); if (q) q.row = 1; if (!quiet('streak', .1)) tone(440 + Math.min(12, W.streak / 10) * 60, 880, .12, 'square', .03); if (!W.boss) for (let i = 0; i < Math.min(3, W.streak / 10); i++) W.drops.push({ id: 'ngoc', x: e.x, y: e.y, v: 1, vx: rnd(-120, 120), vy: rnd(-120, 120), t: 0 });
 }
 // Bánh quy may mắn: hết wave được một món quà nhỏ
 const COOKIES = [{ hp: 4 }, { dmg: .04 }, { as: .04 }, { crit: .03 }, { armor: 1 }, { spd: .02 }, { cash: .05 }];

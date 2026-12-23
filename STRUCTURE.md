@@ -16,7 +16,7 @@ folklash/
 │   ├── engine/         MÁY CHẠY GAME
 │   │   ├── game.js         Trận đấu: đi lại, bắn, quái, trúng đòn, vẽ sân, vòng lặp
 │   │   ├── pix.js          Bộ vẽ pixel và hình các tướng đầu tiên
-│   │   ├── shelf.js        Kho hình trong trận, tự vẽ lại khi hình bị mất
+│   │   ├── shelf.js        Kho hình trong trận: nặn sẵn, nhuộm màu, số và chữ vẽ sẵn, tự vẽ lại khi hình bị mất
 │   │   ├── music.js        Nhạc nền từng map
 │   │   └── fx.js           Nối với pixelfx (lửa trại, tuyết, hoa rơi ở menu)
 │   │

@@ -124,6 +124,8 @@ Mỗi khung hình: `frame()` gọi `turn()` (trong đó có `step(dt)`, mô ph�
 21. **Cái gì mới mà kéo, đẩy, làm chậm hay đổi cách điều khiển người chơi thì thêm một dòng vào `ILLS`** trong `ui.js` (tên, một câu giải thích, hình, hàm `on` cho biết đang dính). Trên màn hình chỉ có icon nhỏ, chữ hiện khi trỏ chuột hoặc chạm vào: chủ dự án không muốn chữ chiếm chỗ. `hudIlls()` chỉ đọc trận đấu, không cần lưu gì thêm. Thanh máu trên đầu màn hình (`hudBoss()`) tự nhận mọi quái có `boss` hoặc `champ`.
 22. **Hình của tướng lấy qua `lookOf(run)`, đừng dùng thẳng `run.char`**, không thì tướng đã tiến hoá hiện lại hình cũ. Ngược lại, cần id gốc từ tên hình (`giong+`) thì dùng `baseId()`.
 23. Đòn quét theo đường thẳng tính từ chân tướng, còn vũ khí lơ lửng cách đó 46 điểm. Góc `a` trong `stepGun` tính từ vũ khí, nên đòn dài phải tự tính góc lại (xem `lane()` trong `split.js`).
+24. **Đừng làm việc nặng giữa trận.** Hình từ 58px trở lên mà chỉ tuyệt chiêu mới dùng thì ghi vào `pre: [[id, cỡ], …]` của mục đó trong `ULTS` hoặc `DUETS`, kho hình sẽ nặn sẵn. Số sát thương đi qua `sayHit()` (tự cộng dồn), chữ nổi qua `say()`, chữ vẽ trên canvas qua `word()`, bóng và bàn tay qua `stamp()`; đừng gọi `strokeText` mỗi khung. Bật nhiều hạt thì nhân số lượng với `LITE.k`, số này tự giảm khi máy chậm.
+25. **Đừng cho sân đứng im.** Cần nhấn mạnh một đòn thì đặt `W.stop`/`W.slowT` hoặc gọi `freeze()`; `tempo()` biến nó thành chạy rất chậm rồi nhanh dần. Khung hình đứng im nhìn y như bị giật.
 
 ## 8. Thêm nội dung
 
