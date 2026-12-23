@@ -44,7 +44,7 @@ folklash/
 │   │   ├── stickers.js     Sticker dán vũ khí
 │   │   ├── trophy.js       Chiến lợi phẩm của trùm
 │   │   ├── evolve.js       Plot Twist: 8 tướng đầu tiến hoá giữa ván, kèm hình 8 dạng mới
-│   │   ├── split.js        Split Decision: 12 vũ khí cấp 4 chọn 1 trong 2 kiểu đánh, kèm cảnh diễn trên thẻ
+│   │   ├── split.js        Split Decision: 24 vũ khí cấp 4 chọn 1 trong 2 kiểu đánh, kèm cảnh diễn trên thẻ
 │   │   └── buddy.js        Bạn đồng hành, Sir Plus, cặp bạn thân
 │   │
 │   ├── heroes/         TƯỚNG CÓ LỐI CHƠI RIÊNG

@@ -437,3 +437,20 @@ Không thêm tính năng.
 - Thanh máu trùm có ngôi sao ở mốc 25%, vào màn cuối thì đổi sang vàng. Sổ quái ghi tên màn cuối của trùm nào đã hạ. Hạ xong được mưa hoa hồng và thêm 15 xu. Thành tựu Curtain Call và Tough Critic.
 - Cho 95 đội hình đã tới trùm đánh lại đúng trận đó trên cả 12 map: Danger 4 thắng 94% không có Encore, 86% có Encore. Trận trùm dài từ khoảng 6 giây lên khoảng 18 giây.
 - Bài test `encore`.
+
+## Đợt 113: Split Decision cho 12 vũ khí nữa
+
+- Thunder Hammer, Paper Lantern, Chakram, Rolling Durian, Mom's Flip-Flop, Sun Mirror, Boomerang, Harpoon, Bolas, Thunder Kite, Pizza Disc và Snow Globe lên cấp 4 cũng chọn một trong hai kiểu đánh. Vậy là 24 vũ khí, 48 kiểu.
+- Vài kiểu đáng thử:
+  - **Current Affairs** (búa): giăng dây điện nối các con quái, con nào chạm dây cũng giật.
+  - **Firewall** (đèn lồng): bức tường lửa đi ngang sân.
+  - **Durian Durian** (sầu riêng): trúng là tách đôi, rồi tách đôi lần nữa.
+  - **Grounded** (dép): chiếc dép khổng lồ rơi từ trời xuống.
+  - **Lighthouse Party** (gương): một tia nắng quét trọn vòng quanh người như hải đăng.
+  - **Fit to Be Tied** (bolas): trói mấy con vào nhau, đánh một con thì mấy con kia cũng đau.
+  - **Leftovers** (pizza): miếng bánh nằm lại trên sân, con nào giẫm vào thì bị cắn.
+  - **Cold Shoulder** (quả cầu tuyết): vòng sương quanh người, lại gần lâu thì đóng băng.
+- Cảnh diễn trên thẻ vẽ được thêm tia sáng, dây điện, dây thừng và sét.
+- Các đòn ném vòng của đợt này tự ném đón đầu quái đang đi tới.
+- Bot cầm sẵn một trong 12 món này ở Torii Story, Danger 3 (48 ván mỗi bên): không chọn kiểu 77%, kiểu thứ nhất 81%, kiểu thứ hai 86%.
+
