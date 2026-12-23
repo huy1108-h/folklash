@@ -24,7 +24,7 @@ Giữa các ván, xu dùng để mở tướng, map, thú cưng, Campfire. Trong
 
 ### Đang có
 
-26 tướng, 12 map, 36 vũ khí gốc và 18 món hợp thể, 42 món đồ (4 món nguyền rủa), 12 kỹ năng, 7 bộ giáp, 12 sticker, 20 bảo vật, 19 người lạ, 8 thú cưng, 79 thành tựu. Chế độ: Danger 1–5, Endless, Daily Tale, Boss Rush, 18 Tall Tales, Practice.
+26 tướng, 12 map, 36 vũ khí gốc và 18 món hợp thể, 54 món đồ (4 món nguyền rủa, 12 chiến lợi phẩm trùm), 12 kỹ năng, 7 bộ giáp, 12 sticker, 20 bảo vật, 19 người lạ, 8 thú cưng, 80 thành tựu. Chế độ: Danger 1–5, Endless, Daily Tale, Boss Rush, 18 Tall Tales, Practice.
 
 ## 2. Đang ở đâu, làm gì tiếp
 
@@ -139,6 +139,8 @@ Mỗi khung hình: `frame()` gọi `turn()` (trong đó có `step(dt)`, mô ph�
 **Bảo vật, thú cưng, người lạ.** Lấy `troupe.js` làm mẫu, đủ cả ba. Hình người lạ (`m_…`) nằm trong `HERO`, hình thú cưng (`pet_…`) nằm trong `BEAST`. Biến đếm trong trận của bảo vật thì thêm khoá vào `FROZEN`.
 
 **Đồ, kỹ năng.** Thường chỉ cần thêm một dòng trong `data.js` và hình trong `icons.js`. Đồ có `curse: 1` là đồ nguyền rủa: chỉ vào shop qua `dealCurse()`, không bao giờ được tặng (`freeItem`).
+
+**Chiến lợi phẩm trùm.** Map mới có trùm mới thì phải có một món: thêm id trùm vào `TROPHY` và món vào `ITEMS` trong `trophy.js` (tên chơi chữ, sức mạnh khác 12 món kia), hình `t_…` trong `ART`. Món tự hiện ở góc thẻ map, Passport và shop. Trạng thái giữa trận để trong `W.tro`, viết sức mạnh trong `stepLoot` hoặc móc vào `hurtFoe`, `killFoe`, `hurtMe`, `heal`.
 
 **Bộ giáp.** Thêm một mục cùng tên vào `SUIT_ART` (ba hàm vẽ `hat`, `top`, `boot`, theo khung của tướng trong `pix.js`, đừng che mắt) và `ARMOR` (tên, chỉ số ba món, `two` cho hai món, `s`/`pow` cho ba món), rồi viết chiêu trong `stepGear`/`gearKill`. `run.gear` chỉ ghi tên bộ cho từng ô. Món bày trong shop có `gear: 1`; tra món bất kỳ trên kệ bằng `goods(o)`. Hình tướng đang mặc đồ: `dress(gait(...))` trong trận, `meKey(run)` ngoài giao diện.
 

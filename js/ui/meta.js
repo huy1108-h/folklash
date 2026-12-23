@@ -137,7 +137,7 @@ function goodRun(r) { // ván lưu phải khớp với luật hiện tại, thi�
     if (r.fight && !(r.fight.p?.hp > 0 && r.fight.foes.every(e => FOES[e.id] && isFinite(e.x + e.y + e.hp)) && FROZEN_LISTS.every(k => Array.isArray(r.fight[k])))) delete r.fight;
     for (const e of r.fight?.foes || []) { if (e.mut && !MUTS[e.mut]) delete e.mut; if (e.guns && !(goodGuns(e.guns) && (!e.hero || CHARS[e.hero]))) { delete e.guns; delete e.hero; } }
     if (r.haunt && !goodPast(r.haunt)) delete r.haunt; if (r.sold && !goodGuns(r.sold)) delete r.sold; if (r.heir && !goodGuns([r.heir])) delete r.heir; if (!r.haunt) for (const w in r.omens) if (r.omens[w] === 'past') delete r.omens[w];
-    const num = [r.wave, r.cash, r.kills, r.deaths, r.coins].every(n => typeof n === 'number' && isFinite(n) && n >= 0), gun = w => WEAPONS[w.id] && [1, 2, 3, 4].includes(w.lv); goodSticks(r);
+    const num = [r.wave, r.cash, r.kills, r.deaths, r.coins].every(n => typeof n === 'number' && isFinite(n) && n >= 0), gun = w => WEAPONS[w.id] && [1, 2, 3, 4].includes(w.lv); goodSticks(r); goodLoot(r);
     return num && (r.endless || r.wave <= LAST) && CHARS[r.char] && r.weapons.every(gun) && Object.keys(r.items).every(i => ITEMS[i]) && Object.entries(r.skills).every(([i, n]) => SKILLS[i] && [1, 2, 3].includes(n)) && r.talents.every(t => CHARS[r.char].tal[t])
       && r.offers.every(o => goods(o) && isFinite(o.price)) && (!r.wave || r.offers.length) && goodRelics(r) && (r.pick !== 'skill' || r.choices?.length && r.choices.every(k => SKILLS[k])) ? r : null;
   } catch { return null; }
@@ -183,7 +183,7 @@ function stampWin(r) { // gọi khi thắng một ván thường: trả về s�
 const stampMark = n => `<span class="ink">${n > 1 ? ic('i_skull') + (n - 1) : ic('i_check')}</span>`;
 function passHTML() {
   const won = META.st.hero || {}, gold = META.st.gold || {}, H = Object.keys(CHARS);
-  return `<h2 class="bh">Stamps <small>${stampCount()}/${Object.keys(MAPS).length}</small></h2><section class="stamps">${Object.entries(MAPS).map(([id, m]) => { const n = stampOf(id); return `<div class="stamp ${n ? 'on' : ''}" role="img" aria-label="${m.name}: ${n > 1 ? `won at Danger ${n - 1}` : n ? 'won' : 'not won yet'}"><img src="${mapThumb(id)}" alt="">${n ? stampMark(n) : ''}<b>${m.name}</b></div>`; }).join('')}</section>
+  return `<h2 class="bh">Stamps <small>${stampCount()}/${Object.keys(MAPS).length}</small></h2><section class="stamps">${Object.entries(MAPS).map(([id, m]) => { const n = stampOf(id); return `<div class="stamp ${n ? 'on' : ''}" role="img" aria-label="${m.name}: ${n > 1 ? `won at Danger ${n - 1}` : n ? 'won' : 'not won yet'}"><img src="${mapThumb(id)}" alt="">${n ? stampMark(n) : ''}<b>${m.name}</b></div>`; }).join('')}</section>${lootShelf()}
   <h2 class="bh">Winners <small>${H.filter(h => won[h]).length}/${H.length}</small></h2><section class="faces">${H.map(h => `<span class="${gold[h] ? 'gold' : won[h] ? 'on' : ''}" role="img" title="${CHARS[h].name}" aria-label="${CHARS[h].name}: ${gold[h] ? 'won at Danger 3 or more' : won[h] ? 'won' : 'no win yet'}">${img(h, 100)}</span>`).join('')}</section><h2 class="bh">Stats</h2>`;
 }
 ART.stamp = [['#8a5a34', 'M-12 -40Q-14 -52 0 -52Q14 -52 12 -40Q8 -24 14 -12H-14Q-8 -24 -12 -40Z', 6], ['#c88a4a', 'M-6 -44Q-6 -48 0 -48V-16H-8Q-3 -26 -6 -44Z', 0], ['#5a3a28', 'M-34 -12H34V10H-34Z', 6], ['#c8432e', 'M-34 10H34V22H-34Z', 5], ['#c8432e', 'M-40 36H40V44H-40Z', 0]];

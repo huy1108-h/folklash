@@ -39,7 +39,8 @@ folklash/
 │   │   ├── past.js         Bóng ma ván trước, vũ khí đã bán, đồ nguyền rủa
 │   │   ├── roads.js        Ngã ba và bốn việc trên đường
 │   │   ├── gear.js         Bộ giáp
-│   │   └── stickers.js     Sticker dán vũ khí
+│   │   ├── stickers.js     Sticker dán vũ khí
+│   │   └── trophy.js       Chiến lợi phẩm của trùm
 │   │
 │   ├── heroes/         TƯỚNG CÓ LỐI CHƠI RIÊNG
 │   │   ├── spider.js       Spin Doctor
@@ -137,6 +138,7 @@ Cột "Tìm chữ" là chữ để tìm (Ctrl+F) trong file đó.
 | Nhiệm vụ nhỏ, lời thách | `js/play/events.js` | `QUESTS`, `DARES` |
 | Tall Tales, luật lạ | `js/play/modes.js` | `TALL`, `TWISTS` |
 | Đồ nguyền rủa | `js/play/past.js` | `CURSED` |
+| Chiến lợi phẩm trùm | `js/play/trophy.js` | `TROPHY` |
 | Thú cưng, trang phục, Campfire | `js/play/pets.js` | `PETS`, `SKINS`, `CAMP` |
 
 ### Giao diện

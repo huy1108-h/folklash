@@ -56,7 +56,7 @@ const BOONS = new Set(['hp', 'dmg', 'as', 'armor', 'spd', 'crit', 'cash', 'range
 const boon = (r, o) => { r.boon ||= {}; for (const k in o) r.boon[k] = Math.round(((r.boon[k] || 0) + o[k]) * 1000) / 1000; syncHp(r); };
 const loot = r => Math.round((12 + 6 * r.wave) * 1.1 ** deep(r.wave)), hurtRun = (r, q) => { const a = r.hp; r.hp = Math.max(1, r.hp - Math.round(r.max * q)); return a - r.hp; };
 const lowGun = r => [...r.weapons].filter(w => w.lv < 4).sort((a, b) => a.lv - b.lv)[0];
-const freeItem = r => { const id = pick(Object.keys(ITEMS).filter(k => !ITEMS[k].curse && (r.items[k] || 0) < (ITEMS[k].max || 99))); r.items[id] = (r.items[id] || 0) + 1; syncHp(r); return id; };
+const freeItem = r => { const id = pick(Object.keys(ITEMS).filter(k => common(k) && (r.items[k] || 0) < (ITEMS[k].max || 99))); r.items[id] = (r.items[id] || 0) + 1; syncHp(r); return id; };
 // ic: hình, b: tên, s: được gì mất gì, ok: chọn được không, go: làm và trả về câu kết quả
 const MEETS = {
   genie: { name: 'Overtime Genie', say: 'One wish. Read the fine print.', o: r => { const g = Math.round(loot(r) * 1.6); return [

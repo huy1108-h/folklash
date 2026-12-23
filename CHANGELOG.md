@@ -326,3 +326,9 @@ Commit `31fd036`: đã push.
 - Máy đang có ván riêng thì ván trong mã không tự đè lên, phải tự bật.
 - Chép thiếu hay mã bị sửa thì báo hỏng. Mã của người lạ chỉ được mang số và chữ thường, không chèn được gì vào trang.
 - Mã đầy đủ kèm một ván giữa trận dài khoảng 3.800 ký tự. Bài test `save-code`.
+
+**Đợt 102. Chiến lợi phẩm trùm (Trophies).** Mỗi trùm giữ một món. Hạ trùm đó một lần thì món của nó bán trong shop mãi mãi, thẻ viền vàng.
+- 12 món, mỗi món một lối chơi: Cloud Nine (9 mạng thả 9 lửa cáo), Cold Shoulder (bị đánh thì cả đám đóng băng), Dead Weight (quái dưới 18% máu gục luôn), Lava Lamp (nhả vũng dung nham), Making Waves (sóng đẩy quái, xoá đạn), Birds of a Feather (đạn sượt qua người bay ngược lại), Genie-us Idea (tuyệt chiêu kèm một điều ước), Yolk's on You (quả trứng đỡ nửa đòn), Snap Decision (hàm cá sấu cắn con trâu nhất), Bone to Pick (đòn đầu luôn chí mạng), Heart Attack (hồi máu thì nổ), Puppet Regime (con rối dụ quái).
+- Thẻ map có hình món ở góc, chưa hạ trùm thì chỉ thấy bóng. Passport có thêm kệ Trophies. Màn cuối ván báo món mới mở.
+- Vừa hạ trùm rồi đi tiếp Endless thì shop kế chắc chắn có món của trùm đó. Daily Tale không có món nào, để mọi người chơi giống nhau.
+- Thành tựu mới Trophy Life. Đo bằng bot: mở đủ 12 món mà tỉ lệ thắng ở Danger 2 không đổi đáng kể, vì món hiếm và giá cao hơn đồ thường. Bài test `trophies`.

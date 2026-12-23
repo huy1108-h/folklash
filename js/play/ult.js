@@ -31,7 +31,7 @@ function charge(n) { if (W.ult || W.over) return; if (hasRelic('r_drum')) n *= 1
 const COARSE = () => matchMedia('(pointer:coarse)').matches;
 function castUlt() {
   if (G.phase !== 'fight' || G.paused || W.over || !ultHas()) return false; const u = ULTS[G.run.char], q = W.ult = { t: u.T, tick: 0, n: 0, spd: u.spd || 1, as: u.as || 0, arm: u.arm || 1 };
-  W.juice = 0; W.dareBad = 1; if (W.s.dream) heal(Math.max(1, Math.round(W.s.hp * W.s.dream))); W.cut = .6; tally('ults'); W.punch = 1; jolt(6); ring(W.p.x, W.p.y, 160, '#fff', .35); if (!G.manual) { sfx(180, 900, .28, 'sawtooth', .05); S.crit(); cutIn(u.name); } if (lively()) { W.stop = .22; W.slowT = .25; } u.on?.(q); return true;
+  W.juice = 0; W.dareBad = 1; if (W.s.dream) heal(Math.max(1, Math.round(W.s.hp * W.s.dream))); W.cut = .6; tally('ults'); W.punch = 1; jolt(6); ring(W.p.x, W.p.y, 160, '#fff', .35); if (!G.manual) { sfx(180, 900, .28, 'sawtooth', .05); S.crit(); cutIn(u.name); } makeWish(); if (lively()) { W.stop = .22; W.slowT = .25; } u.on?.(q); return true;
 }
 function stepUlt(dt) {
   W.cut = Math.max(0, (W.cut || 0) - dt); const q = W.ult; if (!q) { charge(dt * .35); return autoUlt(); } const u = ULTS[G.run.char]; q.t -= dt; u.step?.(q, dt); if (q.t <= 0) { u.off?.(q); W.ult = null; }
