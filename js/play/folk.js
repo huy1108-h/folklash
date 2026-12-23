@@ -127,7 +127,7 @@ const RELICS = {
   r_wool: { name: 'Golden Fleece', s: 'All healing in a fight is doubled' },
   r_hoard: { name: 'Dragon’s Hoard', s: 'Every gem you pick up zaps an enemy' },
   r_glass: { name: 'Broken Hourglass', s: 'Enemy shots fly 45% slower' },
-  r_thorn: { name: 'Heavy Crown', s: '+50% damage, but −30% max HP', st: { dmg: .5 } },
+  r_thorn: { name: 'Uneasy Crown', s: '+50% damage, but −30% max HP', st: { dmg: .5 } },
   r_goose: { name: 'Golden Goose', s: '+45 gems after every wave' },
   r_dice: { name: 'Loki’s Dice', s: '+12% crit chance, crits hit much harder', st: { crit: .12, critD: .8 } },
   r_clock: { name: 'Cuckoo Clock', s: 'Every 11 seconds, all enemies freeze for 1.6 seconds' },

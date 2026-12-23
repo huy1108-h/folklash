@@ -2,7 +2,7 @@
 // Mỗi shop bán một gói, xé ra 3 miếng chọn 1; gói ở wave 2, 5, 8 miễn phí, hai gói sau (sau tinh anh) chắc chắn có miếng lấp lánh (Shiny, chỉ số gấp đôi).
 // Vũ khí ghi miếng đang dán ở w.st. Lột ra, bán, ghép hay hợp thể thì miếng dán về tay (run.stk), không bao giờ mất.
 const STICKS = {
-  hot: { name: 'Hot Stuff', s: 'Its kills blow up in flames', st: { dmg: .12 }, pow: 'Whoever this weapon defeats blows up and sets the neighbours on fire.' },
+  hot: { name: 'Hot Stuff', s: 'Its kills blow up in flames', st: { dmg: .12 }, pow: 'Whoever this weapon defeats blows up and sets the neighbors on fire.' },
   sniff: { name: 'Scratch & Sniff', s: 'Crits leave a stink cloud', st: { crit: .1 }, pow: 'Critical hits leave a cloud that poisons and slows everyone inside.' },
   zap: { name: 'High Voltage', s: 'Every 6th hit zaps 3 more', st: { as: .12 }, pow: 'Every sixth hit jumps to three more enemies nearby and shocks them.' },
   paint: { name: 'Wet Paint', s: 'Painted foes take +12% damage', st: { range: .15 }, pow: 'Hits cover enemies in paint. For 3 seconds, everything hurts them 12% more.' },

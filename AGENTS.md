@@ -1,26 +1,73 @@
-# Folklash: hướng dẫn cho AI (hoặc người) tiếp nhận dự án
+# Folklash: bàn giao cho AI (hoặc người) tiếp nhận
 
-Đọc hết file này trước khi sửa code. Mọi thứ dưới đây mô tả code ở nhánh `main` lúc viết; nếu code nói khác thì tin code, rồi sửa lại file này.
+Đọc hết file này trước khi sửa code. Nếu code nói khác file này thì tin code, rồi sửa lại file này.
+
+Ba file tài liệu, mỗi file một việc:
+- **AGENTS.md** (file này): hiểu game, hiểu ý chủ dự án, cách làm việc, chỗ dễ hỏng, cách thêm nội dung.
+- **[STRUCTURE.md](STRUCTURE.md)**: cây thư mục, muốn sửa gì thì mở file nào.
+- **[CHANGELOG.md](CHANGELOG.md)**: nhật ký cập nhật từ đầu.
 
 ## 1. Game là gì
 
-Roguelike trên trình duyệt kiểu Brotato: nhân vật đi lại, vũ khí tự đánh, hết wave thì chọn kỹ năng và vào shop. Nhân vật, vũ khí và quái trộn văn hoá Việt Nam với thế giới. Làm chơi cho vui, không bán.
+Roguelike trên trình duyệt kiểu Brotato: nhân vật đi lại, vũ khí tự đánh, hết wave thì chọn kỹ năng và vào shop. Nhân vật, vũ khí và quái trộn văn hoá Việt Nam với thế giới, tên thích chơi chữ. Làm chơi cho vui, không bán.
 
-Một ván thường có 8 wave (`CFG.waves`) rồi tới trùm: ngã ba trước wave 3, 6, 8, tinh anh ở wave 4 và 7. Trong code, `run.wave` đếm từ 0, nên trùm thường là `run.wave === 8`, còn `LAST === 8` là số wave trước trùm.
+### Một ván diễn ra thế nào
 
-Đang có: 26 tướng, 12 map, 36 vũ khí gốc và 18 món hợp thể, 42 món đồ (4 món nguyền rủa), 7 bộ giáp (mỗi bộ mũ, áo, giày), 12 sticker dán vũ khí, 20 bảo vật, 8 thú cưng. Chế độ: Danger 1–5, Endless, Daily Tale, Boss Rush, 18 Tall Tales, Practice.
+1. Chọn tướng, vũ khí khởi đầu, map, độ khó.
+2. Đánh wave 25–40 giây. Quái rơi ngọc (tiền trong ván) và tim (hồi máu). Hạ quái làm đầy thanh tuyệt chiêu.
+3. Hết wave: chọn kỹ năng (wave 2 và 5 là tài năng riêng của tướng), đôi khi gặp người lạ. Sau tinh anh thì chọn bảo vật.
+4. Trước wave 3, 6, 8 có ngã ba: một đường có điềm lạ, một đường có việc phải làm, một đường yên ổn.
+5. Vào shop: vũ khí, đồ, giáp, gói sticker. Hai món cùng loại cùng cấp thì ghép lên cấp, hai món đúng công thức thì hợp thể.
+6. Tinh anh ở wave 4 và 7. Sau 8 wave là trùm của map, còn nửa máu thì trùm nổi giận. Thắng rồi có thể đánh tiếp Endless.
 
-## 2. Ý muốn của chủ dự án
+Giữa các ván, xu dùng để mở tướng, map, thú cưng, Campfire. Trong code, `run.wave` đếm từ 0, nên trùm thường là `run.wave === 8`, còn `LAST === 8` là số wave trước trùm.
 
-- Trả lời chủ dự án bằng tiếng Việt, ngắn, thân mật (xưng "tui", gọi "bạn").
+### Đang có
+
+26 tướng, 12 map, 36 vũ khí gốc và 18 món hợp thể, 42 món đồ (4 món nguyền rủa), 12 kỹ năng, 7 bộ giáp, 12 sticker, 20 bảo vật, 19 người lạ, 8 thú cưng, 79 thành tựu. Chế độ: Danger 1–5, Endless, Daily Tale, Boss Rush, 18 Tall Tales, Practice.
+
+## 2. Đang ở đâu, làm gì tiếp
+
+Xong đợt 100 (23/12/2026). Đợt 100 chỉ sửa lỗi, nên game đang ở trạng thái sạch để làm tiếp. Muốn biết phần nào đã lên GitHub thì so `git log origin/main..main`.
+
+Việc nên làm trước, theo thứ tự:
+1. **Hỏi chủ dự án chơi thử trên điện thoại thấy sao**, nhất là lỗi tướng và quái biến mất từ khoảng wave 6 (sửa ở đợt 93, chưa có ai xác nhận trên máy thật).
+2. **Mã lưu**: chép tiến trình thành một đoạn mã để dán qua máy khác. Đây là ý đã nói với chủ dự án, chưa được chốt.
+3. Ý tưởng để dành: tướng, trang phục, vũ khí, luật Tall Tales mới; một mạch truyện nối các Tall Tales. Đừng tự thêm map hay chế độ mới khi các map hiện có chưa được người thật chơi thử.
+
+Chủ dự án từng hỏi về database. Câu trả lời lúc đó: chưa cần. Trang claude.ai đã có kho nhỏ cho từng tài khoản; chỉ cần database riêng khi đưa game lên mạng cho nhiều người chơi.
+
+## 3. Ý muốn của chủ dự án
+
+- Trả lời chủ dự án bằng tiếng Việt, ngắn, thân mật (xưng "tui", gọi "bạn"). Nói kết quả, đừng kể chi tiết code trừ khi được hỏi.
+- **Không push lên GitHub khi chưa được duyệt.** Commit trong máy thì được. Làm trên `main`, không cần pull request.
+- **Ý tưởng phải chỉnh chu mới đưa vào game.** Không làm sơ sài rồi cập nhật đại. Mỗi thứ mới phải có hình riêng, lối chơi khác những thứ đang có, lưu được giữa trận, đã đo bằng bot, và có bài kiểm tra.
 - **Mọi chữ trong game là tiếng Anh**: tên game, tướng, vũ khí, mô tả. Tên thích chơi chữ (Pinocchi-Oh-No, Reel Deal). Chú thích trong code là tiếng Việt.
 - **Ít chữ trên màn hình.** Hình và con số trước, một câu thật ngắn, bấm vào mới hiện mô tả đầy đủ.
+- **Thư mục gọn.** Không thêm thư mục, không tạo file lẻ cho từng món nhỏ.
 - Giữ bản web. Đừng đổi sang engine, framework hay công cụ build nếu chủ dự án không yêu cầu.
 - Máu giữ nguyên từ wave này sang wave sau. Đây là chủ ý, không phải lỗi.
 - Thoát giữa trận rồi Continue thì vào lại đúng chỗ đang đánh, không được đánh lại wave từ đầu.
-- Làm trên `main`, không cần pull request. Hỏi trước khi push nếu chủ dự án chưa bảo push.
+- Màn chọn nào cũng phải có cách bỏ qua để đi tiếp.
+- Khi có lỗi khó, đưa giải pháp cho chủ dự án duyệt trước rồi mới làm.
 
-## 3. Chạy game
+Đã thử và bỏ: "Con Nợ" (mua chịu trong shop, máu trùm bằng số nợ), vì chủ đề chán. Chủ dự án thích phần nhân vật và vũ khí hơn là một cơ chế lạ trong shop.
+
+## 4. Cách làm một đợt
+
+"Đợt" là một lần làm xong trọn một việc. Thường theo thứ tự này:
+
+1. Chọn một việc, viết ra nó khác gì những thứ đang có.
+2. Code, tìm file cùng loại mà viết tiếp ([STRUCTURE.md](STRUCTURE.md)).
+3. Chụp màn hình ở bốn cỡ máy và nhìn tận mắt. Nhiều lỗi giao diện chỉ thấy bằng mắt.
+4. Đo bằng bot, so trước với sau. Viết một bài trong `tests/cases/`.
+5. Chạy hết bộ kiểm tra, thêm `fuzz` và `monkey`.
+6. Viết thêm vào cuối `CHANGELOG.md`; đổi file hay hệ thống thì sửa `STRUCTURE.md` và file này.
+7. Commit. Cập nhật trang chơi của chủ dự án nếu bạn có quyền. Đợi duyệt rồi mới push.
+
+Cứ khoảng năm đợt thêm nội dung thì nên có một đợt chỉ đọc lại code và sửa lỗi. Phần lớn lỗi nằm ở chỗ hai hệ thống gặp nhau: vừa cưỡi quái vừa chui cổng dịch chuyển, vừa tung tuyệt chiêu vừa hết wave.
+
+## 5. Chạy game
 
 JavaScript, HTML, CSS thuần; Canvas 2D và WebAudio. Game không cần npm, không có bước build.
 
@@ -33,44 +80,11 @@ Nên chạy qua server, vì `fx.js` là module và trình duyệt thường ch�
 
 Game cũng được đặt trên một trang riêng tư ở claude.ai của chủ dự án. Push GitHub **không** tự cập nhật trang đó, và ngược lại. `window.claude` chỉ có ở đó, dùng để lưu tiến trình lên kho của người chơi; ở nơi khác game tự lưu bằng `localStorage`.
 
-## 4. Cấu trúc
+## 6. Code chạy ra sao
 
-Các file trong `js/` là `<script>` thường (trừ `fx.js`), dùng chung một không gian tên toàn cục. **Thứ tự trong `index.html` có ý nghĩa.**
+Các file trong `js/` là `<script>` thường (trừ `fx.js`), dùng chung một không gian tên toàn cục. **Thứ tự trong `index.html` có ý nghĩa.** File nào làm gì thì xem [STRUCTURE.md](STRUCTURE.md); nhớ nhất là `js/play/data.js` (số liệu), `js/engine/game.js` (trận đấu), `js/ui/ui.js` (giao diện), `js/ui/meta.js` (lưu tiến trình).
 
-Mọi thứ của game nằm trong `js/`, đúng sáu thư mục con. **Đừng thêm thư mục, và đừng tạo file mới cho từng món nhỏ**: tìm file cùng loại mà viết tiếp. Chỉ map mới và tướng có lối chơi riêng mới đáng một file.
-
-| Thư mục, file | Trong đó có |
-|---|---|
-| `js/engine/` | Máy chạy game |
-| `pix.js` | Bộ vẽ pixel, hình tướng (`HERO`) |
-| `shelf.js` | **Kho hình trong trận** (`sprite`, `cache`): cất, giới hạn dung lượng, tự vẽ lại khi hình bị trống |
-| `game.js` | Mô phỏng, đánh nhau, âm thanh, vẽ trận, vòng lặp |
-| `music.js`, `fx.js` | Nhạc nền; hiệu ứng nền menu (module duy nhất) |
-| `js/art/` | Hình vẽ |
-| `beasts.js`, `icons.js`, `scenes.js` | Quái và trùm (`BEAST`); vũ khí, đồ, biểu tượng (`ART`); cảnh nền từng tướng (`LANDS`) |
-| `js/play/` | Luật chơi và nội dung |
-| `data.js` | **Số liệu**: `CFG`, `CHARS`, `WEAPONS`, `ITEMS`, `SKILLS`, `FOES`, `OMENS`, `DANGER` |
-| `weapons.js` | Vũ khí thêm (`MORE`, `CRAFT`, `W.toys`) |
-| `foes.js` | Quái thêm, cách nghĩ của chúng (`PACK`), biến dị (`MUTS`) |
-| `ult.js` | Tuyệt chiêu (`ULTS`), chiêu trùm lúc nổi giận (`WRATH`), phản ứng (`REACT`) |
-| `folk.js`, `troupe.js` | Người lạ (`MEETS`), bảo vật (`RELICS`) |
-| `pets.js` | Thú cưng, trang phục, Campfire |
-| `events.js` | Quests, Wanted, miếu, bình gốm, Dares |
-| `past.js` | Bóng ma ván trước, quái cầm vũ khí đã bán, đồ nguyền rủa |
-| `roads.js` | Ngã ba trước wave 3, 6, 8 (Crossroads) và bốn việc trên đường (`JOBS`, `W.job`) |
-| `gear.js` | Giáp: hình (`SUIT_ART`), số liệu và tên (`ARMOR`), mua, mặc, chiêu của bộ |
-| `stickers.js` | Sticker: hình (`STICK_ART`), chỉ số và chữ (`STICKS`), gói trong shop, dán và lột, sức mạnh |
-| `modes.js`, `gym.js` | Daily Tale, Boss Rush, Tall Tales, luật lạ (`TWISTS`); Practice |
-| `js/heroes/` | Tướng có lối chơi riêng, mỗi tướng (hoặc cặp) một file |
-| `js/maps/` | `maps.js` (4 map đầu, luật vẽ sân), mỗi map sau một file; `locals.js`: quái địa phương thứ hai |
-| `js/ui/` | Giao diện |
-| `meta.js` | Xu, giá tướng, thành tựu, lưu tiến trình, kiểm tra ván lưu, Passport |
-| `panels.js` | Lửa trại và câu nói, Settings, tay cầm |
-| `ui.js` | Menu, shop, HUD, điều khiển, `localStorage`, khởi động. Nạp cuối cùng |
-| `style.css` | Toàn bộ kiểu dáng |
-| `pixelfx/` | Thư viện hiệu ứng ngoài, giấy phép MIT, đừng sửa và giữ `LICENSE.txt` |
-
-### Trạng thái chính
+Mọi thứ nằm trong đúng sáu thư mục con của `js/`. **Đừng thêm thư mục, và đừng tạo file mới cho từng món nhỏ.** Chỉ map mới và tướng có lối chơi riêng mới đáng một file.
 
 - `G`: trạng thái chung (`phase`, `paused`, `run`, `manual`, `mute`).
 - `G.run`: ván đang chơi, chỉ chứa dữ liệu thuần nên lưu được bằng JSON.
@@ -79,7 +93,9 @@ Mọi thứ của game nằm trong `js/`, đúng sáu thư mục con. **Đừng 
 
 Mỗi khung hình: `frame()` gọi `turn()` (trong đó có `step(dt)`, mô phỏng), `tendShelf()` (chăm kho hình), `draw()`, rồi `hud()`. Tâm sân là `(0,0)`, bán kính sân `R = CFG.R`.
 
-## 5. Chỗ dễ sai
+**Lưu tiến trình.** `localStorage.tuxu` giữ `meta` (tiến trình) và `run` (ván đang dở). Trên claude.ai còn có kho của từng người chơi, ghi qua `metaCell` và `runCell` trong `meta.js`: đổi gì thì khoảng một giây sau mới ghi, riêng lúc rời trang thì ghi ngay (`leaving()` trong `ui.js`). Hai máy gặp nhau thì `META` lấy số lớn hơn, ván đang dở lấy bản mới hơn. Hai tab cùng máy thì gộp qua sự kiện `storage`.
+
+## 7. Chỗ dễ sai
 
 1. **Trùng tên toàn cục là hỏng cả file.** Lệnh này phải không in ra gì:
    ```sh
@@ -100,8 +116,12 @@ Mỗi khung hình: `frame()` gọi `turn()` (trong đó có `step(dt)`, mô ph�
 14. Màn chọn giữa wave (tài năng, kỹ năng, bảo vật, người lạ) luôn phải có nút Skip: chèn `SKIP` vào trong `.passes`, `skipPick()` lo phần còn lại. Riêng ngã ba thì Quiet Road chính là "không chọn".
 15. `modes.js` lấy danh sách map ngay lúc nạp, nên map nạp sau nó phải tự nối thêm vào `RUSH`, `RUSH_HP` và `RUSH_DMG`; xem `market.js`, `torii.js`, `court.js`, `splash.js`. Ba mảng phải dài bằng nhau.
 16. Sổ quái (`PAGES`) được lập ở đầu `ui.js`, lúc mọi map đã nạp. Đừng lập sớm hơn, quái của map nạp sau sẽ bị sót.
+17. **Trùng tên lớp CSS.** `style.css` cũng dùng chung một không gian tên. Đợt 100 bắt được `.lv` vừa là vạch âm lượng vừa là vạch cấp Campfire. Trước khi đặt tên ngắn thì tìm thử trong `style.css`.
+18. **Trùng tên hiện trong game** (hai món khác loại cùng tên) làm người chơi rối. Bài `round-100` kiểm tự động.
+19. Thông báo thành tựu (`#news`) phải tránh thanh máu lúc đang đánh và tự ẩn khi có bảng (`.veil`) mở. Bảng mới nhớ dùng lớp `.veil`.
+20. Số viết trong mô tả phải khớp số trong code. Sửa số liệu thì đọc lại câu mô tả.
 
-## 6. Thêm nội dung
+## 8. Thêm nội dung
 
 **Tướng mới.** Lấy `boulder.js` hoặc `peak.js` làm mẫu, vì gần như mọi thứ của hai tướng nằm trong đó:
 - Trong file của tướng: `CHARS` (thêm **cuối cùng** để giữ thứ tự), `HERO`, `LANDS`, `SKIN`, `STARTERS` (3 vũ khí), `ULTS`, hình mới trong `ART`.
@@ -132,7 +152,7 @@ Mỗi khung hình: `frame()` gọi `turn()` (trong đó có `step(dt)`, mô ph�
 
 Hình tướng, quái quay mặt sang phải; vũ khí chĩa sang phải. Hình `ART` nằm trong khung −50..50.
 
-## 7. Kiểm tra trước khi push
+## 9. Kiểm tra trước khi push
 
 Bộ test nằm trong `tests/`, chạy game thật trong Chromium, tự mở server riêng. Chỉ `tests/` mới cần cài thêm, game thì không:
 
@@ -154,9 +174,8 @@ MODE=rush node tests/run.js bot giong 10       # bot chạy Boss Rush; MODE=endl
 
 Sửa giao diện thì xem lại ở 1280×720, 390×844, 360×640 và 844×390. Nút trên điện thoại nên rộng từ 44px. Sửa số liệu thì nhớ là đổi một vũ khí ảnh hưởng tới mọi tướng.
 
-## 8. Chưa làm, chưa kiểm
+## 10. Chưa kiểm được
 
 - Chủ dự án chơi thử trên điện thoại thật. Lỗi mất hình ở đợt 93 chỉ tái hiện được bằng cách xoá kho hình, chưa thấy tận mắt trên máy thật. Tay cầm thật thì chưa thử.
 - Nhạc và tiếng chưa được chỉnh theo tai người nghe.
 - Độ khó được đo bằng bot, chưa phải bằng người chơi. Khó nhất là Storm Lagoon, Torii Story, Checkmate Court và Splash Hit.
-- Ý tưởng còn để dành: mã lưu (chép tiến trình qua máy khác bằng một đoạn mã); tướng, trang phục, vũ khí và luật Tall Tales mới.

@@ -27,13 +27,13 @@ const OMENS = {
 const CHARS = {
   giong: { name: 'Sprout', s: 'Grows stronger every wave', ic: 'i_up', from: 'Vietnam', gun: 'tre', perk: 'Giant in the Making', desc: 'After every wave: +4% damage, +3 max HP and a bigger body.', bad: 'Starts with −16% damage.',
     st: { dmg: -.16, hp: 4 }, k: { grow: .04, growHp: 3, trail: 0 }, tal: [
-      ['Seven Pots of Rice', 'Grow twice as fast', { k: { grow: .04, growHp: 3 } }, 'i_up'], ['Iron Horse', 'Leave a trail of fire', { k: { trail: 1 } }, 'hoama'], ['Uprooted Bamboo', '+25% range, +10% damage', { st: { range: .25, dmg: .1 } }, 'tre']] },
+      ['Seven Pots of Rice', 'Grow twice as fast', { k: { grow: .04, growHp: 3 } }, 'i_up'], ['Horse Power', 'Leave a trail of fire', { k: { trail: 1 } }, 'hoama'], ['Uprooted Bamboo', '+25% range, +10% damage', { st: { range: .25, dmg: .1 } }, 'tre']] },
   tam: { name: 'Rebloom', s: 'Comes back to life twice', ic: 'timmau', from: 'Vietnam', gun: 'nonla', perk: 'Reborn', desc: 'Revives twice per run with 40% HP. Each revival gives +10% damage.', bad: '−20 max HP.',
     st: { hp: -20, as: .15 }, k: { back: .4, lives: 2, revenge: .1, blast: 0 }, tal: [
       ['Another Life', '2 more revivals', { k: { lives: 2 } }, 'timmau'], ['Golden Apple', 'Regain 0.5 HP per second', { st: { regen: .5 } }, 'i_regen'], ['Vengeance', 'Explode on revival, hit harder', { k: { revenge: .25, blast: 1 } }, 'i_dmg']] },
-  thachsanh: { name: 'Strumjack', s: 'His lute freezes enemies', ic: 'dan', from: 'Vietnam', gun: 'riu', perk: 'Magic Lute', desc: 'Every 5 seconds he plays the lute and freezes nearby enemies. Frozen enemies take 50% more damage. Bosses cannot freeze, but take 25% more for 3 seconds.', bad: '−5% move speed.',
+  thachsanh: { name: 'Strumjack', s: 'His lute freezes enemies', ic: 'dan', from: 'Vietnam', gun: 'riu', perk: 'Chill Music', desc: 'Every 5 seconds he plays the lute and freezes nearby enemies. Frozen enemies take 50% more damage. Bosses cannot freeze, but take 25% more for 3 seconds.', bad: '−5% move speed.',
     st: { spd: -.05, hp: 20, dmg: .16 }, k: { song: 5, songR: 215, songT: 1.7, songHeal: 0 }, tal: [
-      ['Restless Strings', 'Play much more often', { k: { song: -1.7 } }, 'dan'], ['Heard at the Palace', '60% wider song', { k: { songR: 115 } }, 'i_range'], ['Bottomless Rice Pot', 'Each song heals 2 HP', { k: { songHeal: 2 } }, 'pho']] },
+      ['Restless Strings', 'Play much more often', { k: { song: -1.7 } }, 'dan'], ['Heard at the Palace', '50% wider song', { k: { songR: 115 } }, 'i_range'], ['Bottomless Rice Pot', 'Each song heals 2 HP', { k: { songHeal: 2 } }, 'pho']] },
   samurai: { name: 'Stillblade', s: 'Stand still, then strike ×3', ic: 'katana', from: 'Japan', gun: 'katana', perk: 'Quick Draw', desc: 'Stand still for 0.7 seconds, then attack: every hit in the next half second is a sure ×3 crit.', bad: '−5% move speed.',
     st: { spd: -.05, hp: 20 }, k: { still: .7, iai: 3, calm: 0 }, tal: [
       ['Meditation', 'Charge twice as fast', { k: { still: -.35 } }, 'i_as'], ['One Cut', 'Charged hits deal ×5', { k: { iai: 2 } }, 'katana'], ['Still as a Mountain', 'Half damage while standing still', { k: { calm: 1 } }, 'i_armor']] },
@@ -52,7 +52,7 @@ const CHARS = {
   // ----- mua bằng xu, giá nằm trong meta.js -----
   lucha: { name: 'Luchadoom', s: 'Runs people over', ic: 'gang', from: 'Mexico', gun: 'banhmi', perk: 'Bulldozer', desc: 'Keep moving for 1 second to build momentum. Then he rams anyone in his way and small enemies cannot hurt him by touch.', bad: '−10% range.',
     st: { range: -.1, hp: 18 }, k: { ram: 1, ramDmg: 30, ramArm: 0 }, tal: [
-      ['Warm-Up', 'Build momentum twice as fast', { k: { ram: -.5 } }, 'hia'], ['Flying Elbow', 'Ram twice as hard', { k: { ramDmg: 24 } }, 'gang'], ['Iron Mask', '+6 armor while charging', { k: { ramArm: 6 } }, 'i_armor']] },
+      ['Warm-Up', 'Build momentum twice as fast', { k: { ram: -.5 } }, 'hia'], ['Flying Elbow', 'Ram 80% harder', { k: { ramDmg: 24 } }, 'gang'], ['Iron Mask', '+6 armor while charging', { k: { ramArm: 6 } }, 'i_armor']] },
   robin: { name: 'Robbin\' Hood', s: 'Gems become golden arrows', ic: 'ten', from: 'England', gun: 'no', perk: 'Finders Keepers', desc: 'Every 6 gems he picks up fire a golden arrow that pierces everything. He also picks the pockets of bosses.', bad: '−6 max HP.',
     st: { hp: -6, pick: .2 }, k: { gold: 6, goldDmg: 34 }, tal: [
       ['Tax the Rich', 'An arrow every 4 gems', { k: { gold: -2 } }, 'ngoc'], ['Bullseye Champion', 'Golden arrows hit 80% harder', { k: { goldDmg: 27 } }, 'i_crit'], ['Merry Men', '+30% gems, +10% move speed', { st: { cash: .3, spd: .1 } }, 'hia']] },

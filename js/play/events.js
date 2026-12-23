@@ -132,13 +132,13 @@ function drawJars() {
 // Dares: lời thách tự chọn trong shop cho wave tới. Nhận thì wave đó khó hơn một chút, làm được thì có thêm ngọc, hỏng thì không mất gì.
 const DARES = {
   hits: { name: 'Hands Off', s: 'Get hit 2 times at most', ic: 'timmau', pay: 1.1, bad: () => W.hits > 2, show: () => `${Math.min(3, W.hits)}/2` },
-  kills: { name: 'Rush Hour', s: r => `Beat ${dareKills(r)} enemies before time runs out`, ic: 'i_dmg', pay: 1, done: () => dareKilled() >= dareKills(G.run), show: () => `${Math.min(dareKilled(), dareKills(G.run))}/${dareKills(G.run)}` },
+  kills: { name: 'Speed Dating', s: r => `Beat ${dareKills(r)} enemies before time runs out`, ic: 'i_dmg', pay: 1, done: () => dareKilled() >= dareKills(G.run), show: () => `${Math.min(dareKilled(), dareKills(G.run))}/${dareKills(G.run)}` },
   crowd: { name: 'Open House', s: '50% more enemies show up', ic: 'm_twin', pay: 1 },
   fast: { name: 'Espresso Shot', s: 'Enemies move 30% faster', ic: 'hia', pay: 1.1 },
   noult: { name: 'Low Battery', s: 'Do not use your ultimate', ic: 'e_shock', pay: .8, bad: () => !!W.dareBad },
   late: { name: 'Slow Morning', s: 'Your weapons wake up after 8 seconds', ic: 'pillow', pay: 1.1, show: () => W.time < DARE_LATE ? Math.ceil(DARE_LATE - W.time) + 's' : '' },
   bare: { name: 'No Pants', s: 'Hits hurt 60% more', ic: 'i_skull', pay: 1.2 },
-  row: { name: 'On a Roll', s: r => `Beat ${dareRow(r)} enemies in a row, no long breaks`, ic: 'i_fuse', pay: 1, done: () => W.dareTop >= dareRow(G.run), show: () => `${Math.min(W.dareTop || 0, dareRow(G.run))}/${dareRow(G.run)}` },
+  row: { name: 'Hot Streak', s: r => `Beat ${dareRow(r)} enemies in a row, no long breaks`, ic: 'i_fuse', pay: 1, done: () => W.dareTop >= dareRow(G.run), show: () => `${Math.min(W.dareTop || 0, dareRow(G.run))}/${dareRow(G.run)}` },
 };
 const DARE_LATE = 8, waveSecs = r => CFG.waves[Math.min(r.wave, CFG.waves.length - 1)];
 const dareKills = r => Math.max(15, Math.round(.72 * waveSecs(r) * CFG.spawn(Math.min(r.wave, 7)) * tough(r).crowd / 5) * 5), dareRow = r => 15 + 5 * Math.min(5, Math.ceil(r.wave / 1.6)), dareKilled = () => G.run.kills - (W.kill0 ?? G.run.kills);

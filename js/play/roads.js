@@ -30,7 +30,7 @@ const JOBS = {
     },
     fall(q, e) { if (hyp(e.x - q.x, e.y - q.y) < FIRE_R + 40) { q.f = Math.min(100, q.f + (e.f.elite ? 14 : 4)); puff(q.x, q.y - 24, '#ffb01e', 3); } },
     show: q => Math.ceil(q.f) + '%', pay(r) { r.boon ||= {}; r.boon.hp = (r.boon.hp || 0) + 10; return ['timmau', '+10 max HP']; } },
-  duel: { name: 'High Noon', s: 'You, one champion, nobody else', ic: 'duel', get prize() { return ['i_up', 'Weapon', 'ngoc', '+' + duelPay(G.run)]; },
+  duel: { name: 'Grudge Match', s: 'You, one champion, nobody else', ic: 'duel', get prize() { return ['i_up', 'Weapon', 'ngoc', '+' + duelPay(G.run)]; },
     start() { W.marks.push({ id: champOf(G.run, 2), x: W.p.x, y: -230, t: 1.6 }); return { up: 0 }; },
     step(q, dt) {
       const e = W.foes.find(e => e.f.champ && !e.dead); if (e && !q.up) { q.up = 1; e.hp = e.hp0 *= 1.2 + .8 * Math.max(0, Math.min(G.run.wave, 14) - 2); } if (e) q.h = Math.max(0, e.hp / e.hp0);

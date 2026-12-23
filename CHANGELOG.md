@@ -1,0 +1,308 @@
+# Nhật ký cập nhật Folklash
+
+Ghi từ ngày đầu tới hiện tại, cũ ở trên, mới ở dưới. Có bản mới thì viết tiếp xuống **cuối file**.
+
+- "Đợt" là một lần làm xong trọn một việc: nghĩ, code, kiểm tra, cập nhật trang chơi.
+- Tên trong game để nguyên tiếng Anh cho dễ tìm trong code.
+- Giờ ghi theo UTC (cộng 7 là giờ Việt Nam). Mã 7 ký tự như `f4d5d3b` là commit trên git.
+- Muốn biết từng thứ nằm ở file nào thì xem [STRUCTURE.md](STRUCTURE.md).
+
+## Tóm tắt các mốc
+
+| Mốc | Có gì |
+|---|---|
+| 22/12, 02:12 | Bản chơi được đầu tiên, tên tạm là Tứ Xứ: 8 tướng, 14 vũ khí, 1 map |
+| 22/12, 12:45 | Đổi tên thành **Folklash**, toàn bộ chữ trong game thành tiếng Anh |
+| 22/12, 13:27 | 4 map, xu, thành tựu, 12 tướng |
+| Đợt 1–87 | 24 tướng, 10 map, 54 vũ khí, đủ các chế độ chơi |
+| Đợt 88–93 | Map 11, bóng ma ván trước, đồ nguyền rủa, sửa lỗi mất hình trên điện thoại |
+| Đợt 94–99 | Dọn thư mục, ngã ba, bộ giáp, map 12, sticker, 26 tướng |
+| Đợt 100 | Chỉ sửa lỗi, không thêm gì mới |
+
+---
+
+## Trước khi có số đợt (22/12)
+
+**00:55. Con Nợ (đã bỏ).** Bản thử một game khác: mua chịu trong shop, máu trùm bằng số nợ. Chơi thử thấy chủ đề chán nên bỏ, không có trong repo này.
+
+**02:12. Tứ Xứ, bản chơi được đầu tiên.** Chốt hướng: nhân vật cầm vũ khí tự đánh kiểu Brotato, trộn văn hoá Việt với thế giới.
+- 8 tướng: Thánh Gióng, Cô Tấm, Thạch Sanh, Samurai, Viking, Cao bồi, Pharaoh, Tôn Ngộ Không. Mỗi người một nội tại và 3 tài năng.
+- 14 vũ khí, 4 hệ (Bén, Nặng, Bắn, Phép), lên cấp 3 thì có tuyệt kỹ. 12 món đồ, 8 wave, trùm cuối là cáo chín đuôi.
+
+**02:24. Giao diện gọn.** Hình và con số trước, chữ giấu đi, bấm vào món nào mới hiện chi tiết món đó.
+
+**02:30. Đánh đã tay hơn.** Khựng hình khi chí mạng, quái bẹp xuống và văng đi, 14 tiếng ra đòn riêng, quay chậm khi hạ trùm.
+
+**06:03. Cân bằng, tư thế ra đòn, hiệu ứng xấu.**
+- Tỉ lệ thắng của bot từ 29–100% thu lại còn 48–78%.
+- Chí mạng khác nhau theo hệ. Có cháy, độc, chảy máu, choáng, tê điện, chậm. Độc gặp cháy thì nổ.
+- Thêm Snake Venom, Boxing Glove, Tiger Claw.
+
+**12:17. Start menu và pixel art.** Cả game chuyển sang pixel. Màn hình chính có lửa trại, mỗi tướng đứng ở quê mình khi chọn. Hiệu ứng nền lấy từ thư viện pixelfx (giấy phép MIT).
+
+**12:41. Máu mang theo, kỹ năng, tiếng Anh.** Máu giữ nguyên từ wave này sang wave sau. 12 kỹ năng bị động, mỗi cái 3 cấp. Chữ trong game đổi sang tiếng Anh.
+
+**12:45. Đổi tên thành Folklash.** Tướng cũng có tên mới: Sprout, Rebloom, Strumjack, Stillblade, Grudgebeard, Sixshot, Swarmhotep, Mobkey.
+
+**13:27. Quái mới, xu, 4 map.**
+- Vẽ lại hết quái và trùm. Map: Bronze Drum, Frozen Fjord, Cursed Sands, Dragon Crater, mỗi map một trùm và một quái riêng.
+- Xu để mua tướng, thành tựu có quà. 4 tướng mới: Luchadoom, Robbin' Hood, Gorgonna, Count Snackula.
+
+**13:33–14:33. Bốn lần sửa theo góp ý.**
+- 13:33: tăng sức cho Rebloom.
+- 13:54: nút Main menu trong lúc đánh, trong shop và ở màn cuối ván.
+- 14:00: nút Continue, thoát ra vẫn chơi tiếp được.
+- 14:08: khoá mẹo thoát ra đánh lại wave. Vào lại là đúng chỗ đang đánh, đúng máu, đúng quái.
+- 14:33: bảng tạm dừng hiện vũ khí và kỹ năng đang có.
+
+Commit `fb43875`: lần đầu đưa game lên GitHub.
+
+---
+
+## Đợt 1–5: thêm bề dày (22/12, 16:00–16:24)
+
+**Đợt 1. Vũ khí hợp thể (Fusion).** Hai vũ khí khác văn hoá đủ cấp thì ghép thành món mới: Slashlight, Hatnarok, Scaraken, Bamboom, Monkey Business, Bread Zeppelin, New Year Revolver.
+
+**Đợt 2. Danger và Endless.** Thắng thì mở độ khó cao hơn, nhiều xu hơn. Hạ trùm xong được chọn đánh tiếp không giới hạn.
+
+**Đợt 3. Điềm lạ (Omens).** 7 loại wave có biến cố: Blood Moon, Golden Toads, Wisp Night, Ogre Party, Falling Stars, Thick Fog, Lantern Festival.
+
+**Đợt 4. Vũ khí và đồ mới.** Chakram, Rolling Durian, Mom's Flip-Flop, Sun Mirror; hợp thể Durian Gray, Sole Flare; 8 món đồ (Glass Slipper, Sticky Rice Cake, Pufferfish, Piggy Bank, Evil Eye, Lucky Cat, Lone Wolf Mask, Shrimp Paste).
+
+**Đợt 5. Cân bằng và giao diện.** Đo lại mọi tướng, chỉnh shop và bảng chi tiết trên ba cỡ máy.
+
+## Đợt 6–15: map, tướng, người lạ (22/12, 16:27–17:11)
+
+**Đợt 6. Map 5 Storm Lagoon.** Sóng đẩy, quái Kappa, trùm Water King. Thêm sổ công thức (Recipes).
+
+**Đợt 7. Paid Piper và Baba Yoga.** Đàn chuột đi cắn quái; vạc thuốc ném vào đám đông.
+
+**Đợt 8. Người lạ giữa các wave.** 8 nhân vật dân gian mời một lựa chọn được mất: Overtime Genie, Riddle Sphinx, Wishful Carp, Hammer Time, Lepre-Con, Norn of Your Business, Turtle Lender, Crossroads Dealer.
+
+**Đợt 9. Nhạc nền.** Nhạc chiptune tự sinh cho menu, từng map và trùm.
+
+**Đợt 10. Tinh anh luân phiên.** Headless Horseman, Jade Golem. Quái thường: Moon Rabbit (hồi máu cho bạn nó), Clay Soldier (có khiên).
+
+**Đợt 11. Daily Tale.** Mỗi ngày một ván giống nhau cho mọi người, có luật lạ và thưởng xu.
+
+**Đợt 12. Sổ quái (Monsters).** Quái đã gặp, số đã hạ, mẹo né. Bảng tạm dừng có chỉ số hiện tại.
+
+**Đợt 13. Đo lại độ khó** Danger 1–5 và Endless.
+
+**Đợt 14. Vũ khí khởi đầu.** Mỗi tướng có 3 món để chọn, mở dần theo số wave đã vượt.
+
+**Đợt 15. Map 6 Sky Temple.** Gió đẩy, quái Alebrije, trùm Feathered Serpent.
+
+## Đợt 16–25: chế độ và chiều sâu (22/12, 17:11–17:52)
+
+**Đợt 16.** Chơi trọn một ván như người thật để soát giao diện.
+
+**Đợt 17. Thú cưng.** Lucky Cat (đợt 100 đổi tên thành Fat Cat), Buffalo Calf, Odd Raven, Phoenix Chick, Baby Dragon.
+
+**Đợt 18.** Soát lỗi code, tốc độ và lưu ván với nội dung mới.
+
+**Đợt 19. Boss Rush.** Đánh các trùm liên tiếp, có kỷ lục thời gian.
+
+**Đợt 20. Tuyệt chiêu riêng.** Hạ quái thì đầy thanh, bấm một nút để tung.
+
+**Đợt 21.** Xem lại mọi màn hình, thêm gợi ý cho lần đầu chơi.
+
+**Đợt 22. Trang phục (Outfits).** Classic, Remix, Midnight, Golden.
+
+**Đợt 23. Bảo vật (Relics).** Hạ tinh anh thì chọn 1 trong 3. 12 món đầu tiên.
+
+**Đợt 24.** Đo lại độ khó, thêm trang Relics vào Book.
+
+**Đợt 25.** Đọc lại code đợt 16–24 tìm lỗi ẩn.
+
+## Đợt 26–40 (22/12, 17:47–18:56)
+
+**Đợt 26. Vũ khí.** Boomerang, Harpoon, Bolas, Thunder Kite; hợp thể Thunder Down Under, Harpoonado.
+
+**Đợt 27. Tướng 15 Spin Doctor** (Anansi, Ghana). Đi khoanh vòng tơ để trói quái.
+
+**Đợt 28.** Xem lại mọi màn hình, đo thắng thua cả 6 map.
+
+**Đợt 29. Bình gốm và chuỗi hạ gục.** Đập bình ra bom, nam châm, băng, cuồng nộ.
+
+**Đợt 30. Trùm giai đoạn 2.** Còn nửa máu thì nổi giận và có chiêu mới.
+
+**Đợt 31. Dễ vào hơn cho người mới.** Ván đầu chỉ dẫn bằng hình, gợi ý trong shop.
+
+**Đợt 32.** 3 người lạ (Kitchen Auditor, Tooth Fairy LLC, Abominable Barista) và 5 món đồ (Pottery Wheel, Prayer Beads, Spotlight, Fortune Cookie, Marshmallow).
+
+**Đợt 33.** Chơi thật có tiếng, lưu, thoát, vào lại; soát tốc độ trên máy yếu.
+
+**Đợt 34. Quái.** Mochi, Magpie, Dokkaebi, tinh anh Cerberus.
+
+**Đợt 35.** Đo lại Danger 1/3/5, Boss Rush, Endless.
+
+**Đợt 36. Map 7 Sesame Vault.** Hang tối có đèn, quái Jar Thief, trùm Blue Ifrit.
+
+**Đợt 37.** Giao diện trên 4 cỡ máy, nhất là điện thoại xoay ngang.
+
+**Đợt 38.** Cân bằng 15 tướng trên ba map khó hơn.
+
+**Đợt 39. Tướng 16 Branch Manager** (chú Cuội). Trồng cây đa đánh giúp.
+
+**Đợt 40.** Đọc lại code đợt 32–39. Hình nét hơn trên điện thoại.
+
+## Đợt 41–60 (22/12, 18:56–20:52)
+
+**Đợt 41. Quests.** Ba nhiệm vụ nhỏ luôn thay mới, thưởng xu.
+
+**Đợt 42.** Pizza Disc, Snow Globe, hợp thể Frozen Pizza; bảo vật Cuckoo Clock, Golden Banana.
+
+**Đợt 43.** Chỉnh giao diện chọn map và shop trên điện thoại.
+
+**Đợt 44.** Đo lại độ khó cao, Boss Rush, Endless.
+
+**Đợt 45. Wanted.** Quái truy nã chạy qua giữa wave. Thêm trang thống kê trong Book.
+
+**Đợt 46. Tướng 17 Rewilder** (Curupira, Brazil). Trúng đòn thì tua ngược 2,5 giây.
+
+**Đợt 47.** Đọc lại code đợt 40–46.
+
+**Đợt 48. Tay cầm và phím mũi tên** trong mọi màn hình.
+
+**Đợt 49.** Quái Wanyudo, Banshee; tinh anh Rocking Moai; người lạ Sandman, Interrupted.
+
+**Đợt 50. Map 8 Toadstool Woods.** Nấm bật, quái Grumpshroom, trùm Koschei, Deathless-ish (phải đập trứng).
+
+**Đợt 51.** Giao diện shop và màn hình chính.
+
+**Đợt 52. Campfire.** 6 nâng cấp nhỏ giữ mãi, mua bằng xu.
+
+**Đợt 53. Tướng 18 Hiss Majesty** (Ấn Độ). Thổi kèn cho quái đổi phe.
+
+**Đợt 54.** Đọc lại code đợt 48–53.
+
+**Đợt 55. Phản ứng giữa hiệu ứng.** Toxic Boom, Live Wire, Hot Tar, Bitter Tea, Static Cling, Hot Crack.
+
+**Đợt 56.** Shop báo món nào tạo được phản ứng hay hợp thể với đồ đang cầm.
+
+**Đợt 57. Quái biến dị.** Overgrown, Overcaffeinated, Bubble-Wrapped, Copycat, Team Medic, Sore Loser. Endless có mốc thưởng.
+
+**Đợt 58.** Vũ khí Hot Sauce, Big Brolly, Lucky Cards, Voodoo Doll; hợp thể Mary Poppers, Dead Man's Hand; đồ Bubbling Beaker, Happy Hour, Movie Popcorn, Lunchbox.
+
+**Đợt 59.** Đo cân bằng lớn: 18 tướng, 8 map, độ khó cao, Boss Rush.
+
+**Đợt 60.** Âm lượng 3 mức, tắt số sát thương, toàn màn hình. Chạm vào tướng quanh lửa trại thì họ nói một câu.
+
+## Đợt 61–80 (22/12, 20:52–23:08)
+
+**Đợt 61. Tướng 19 Seoul Survivor.** Bước lên trống đúng nhịp để dồn combo.
+
+**Đợt 62.** Đọc lại code đợt 55–61, kiểm tra lưu ván với quái biến dị và quái bị mê hoặc.
+
+**Đợt 63.** Cảnh đánh đông dễ nhìn hơn.
+
+**Đợt 64.** Cân bằng Cursed Sands, Sky Temple, Storm Lagoon.
+
+**Đợt 65. Tall Tales.** 10 màn thử thách ngắn, tướng và vũ khí cho sẵn, có luật lạ.
+
+**Đợt 66. Map 9 Floating Market.** Chợ nổi miền Tây, ghe trôi, quái Bad Hair Day (ma da), trùm Old Fiveoars.
+
+**Đợt 67.** Đọc lại code Tall Tales, chợ nổi, Seoul Survivor; dọn màn cuối ván.
+
+**Đợt 68. Bảng Settings.** Auto ultimate, Left-handed, Flashes.
+
+**Đợt 69.** Bảo vật Gorgon's Mirror, Seven-League Socks, Ghost Lantern; thú cưng Lake Turtle, Alarm Rooster; người lạ Landlord of the Land, Lottery Auntie, Off-Duty Reaper.
+
+**Đợt 70. Tướng 20 Cliffhanger** (Scheherazade). Kể chuyện, không trúng đòn thì chương sau mạnh hơn.
+
+**Đợt 71. Quái cho 3 map đầu.** Part-Time Lion, Snow Problem, Schrodinger's Cat.
+
+**Đợt 72.** Đọc lại code đợt 68–71, cân bằng Boss Rush và Storm Lagoon.
+
+**Đợt 73. Miếu (Shrines).** Đứng trong vòng để đổi lấy một điều ước.
+
+**Đợt 74.** Vũ khí Rice to Meet You, Tiki Turret, Cartoon Anvil, Yo-Yo; hợp thể Acme Delivery, Tiki-Taka.
+
+**Đợt 75.** Màn Awards xếp việc gần xong lên trước; dọn màn cuối ván.
+
+**Đợt 76. Map 10 Torii Story.** Cổng dịch chuyển, quái Tea-nuki, trùm Big Boned.
+
+**Đợt 77. Quái địa phương thứ hai cho 7 map.** Slow Burn, Crab Rave, Rug Pull, Stump Speech, Catfishing, Neck and Neck, Passive-Aggressive Piñata.
+
+**Đợt 78.** Đọc lại code đợt 73–77, xem lại mọi màn hình trên 4 cỡ máy.
+
+**Đợt 79. Tướng 21 Rip Van Wrinkle, tướng 22 Midas Well.** Ngủ để làm chậm quái; chạm vào thì quái hoá vàng.
+
+**Đợt 80. Tốc độ vẽ.** Toadstool Woods và các map nặng nhẹ hơn trên máy yếu.
+
+## Đợt 81–87 (22/12, 23:08 – 23/12, 00:21)
+
+**Đợt 81. Lời thách (Dares).** Tự chọn trong shop cho wave tới, thắng có thưởng. Sửa hai màn Tall Tales không mở được.
+
+**Đợt 82.** Đo lại độ khó cao, Boss Rush, Endless.
+
+**Đợt 83. Passport.** Mỗi map và mỗi tướng thắng được thì đóng dấu, có thưởng xu.
+
+**Đợt 84.** Vũ khí Reel Deal, Stack Overflow, Ink Big, Snip Happens; hợp thể Squid Pro Quo, Paper Jam.
+
+**Đợt 85. Phòng tập (Practice)** và 6 món đồ: Domino Set, Red Envelope, Dreamcatcher, Marathon Medal, Sourdough Starter, Sumo Belt.
+
+**Đợt 86.** Đọc lại code đợt 79–85, đo lại cả 22 tướng.
+
+**Đợt 87. Tướng 23 Sisyphew, tướng 24 Pinocchi-Oh-No.** Đá tảng đá vào quái; mũi dài ra làm giáo. Dải chọn tướng trên điện thoại vuốt ngang được, ô bấm to hơn.
+
+Lỗi đáng nhớ đã sửa trong chặng này: game hỏng khi trình duyệt không mở được âm thanh; Katana và Battle Baguette đánh hụt quái đứng sát người.
+
+Commit `f4d5d3b` (game), `0446682` (AGENTS.md), `9a6a8cf` (bộ test): đã push.
+
+---
+
+## Đợt 88–91 (23/12, 01:13–02:19)
+
+**Đợt 88. Săn lỗi bằng bot bấm loạn** (`tests/monkey.js`). Sửa thẻ Boss Rush, nút Danger, bảng thú cưng và danh sách Tall Tales bị tràn chữ trên máy nhỏ.
+
+**Đợt 89. Map 11 Checkmate Court.** Sân bàn cờ, quân xe quét cả hàng, đứng ô vàng thì được phong hậu. Quái Pawn Star, Knight Shift, trùm Drama Queen.
+
+**Đợt 90.** Bảo vật Icarus Wings, Trojan Horse, Midnight Slipper; thú cưng Drama Llama; người lạ Hare Still in Denial, Pandora Unboxed, Cthulhu Middle Manager.
+
+**Đợt 91. 5 Tall Tales và 5 luật lạ.** Center Stage, Gem Shower, Hungry Ghosts, Shrinking Stage, Mirror World. Bạn và trùm chết cùng lúc thì tính là thắng ("Photo finish!").
+
+Commit `31fd036`: đã push.
+
+## Đợt 92–93 (23/12, 03:22–04:39)
+
+**Đợt 92. Ba cơ chế từ ý tưởng của chủ dự án.** Commit `feae3d3`.
+- Ghost of Runs Past: thua một ván thì tướng đó thành bóng ma, ván sau quay lại với đúng vũ khí cũ.
+- Secondhand: vũ khí đã bán bị một con quái nhặt lên đánh lại.
+- 4 món nguyền rủa: Heavy Crown, The Red Shoes, Monkey's Paw, Devil's Loyalty Card.
+- Sửa lỗi một cú hạ bị đếm hai lần khi quái chết vì chảy máu do chí mạng.
+
+**Đợt 93. Sửa lỗi mất hình trên điện thoại.** Commit `0ca7fd0`.
+- Từ khoảng wave 6, tướng và quái biến mất trong khi sân vẫn còn. Nguyên nhân có khả năng nhất: điện thoại thiếu bộ nhớ nên xoá trắng hình đã vẽ sẵn. Giờ hình nằm trong một kho chung có giới hạn, bị trống thì tự vẽ lại (`js/engine/shelf.js`).
+- Một khung hình bị lỗi thì game vẫn chạy tiếp.
+- Nút Skip ở các màn chọn tài năng, kỹ năng, bảo vật, người lạ.
+- Thick Fog mỏng bớt trên điện thoại.
+
+## Đợt 94–100 (23/12, từ 04:43)
+
+**Đợt 94. Dọn thư mục.** 57 file vụn gộp còn 37, chia vào 6 thư mục trong `js/`. Sửa sổ quái thiếu quái của Checkmate Court. Commit `73ce572`.
+
+**Đợt 95. Ngã ba (Crossroads).** Trước wave 3, 6, 8 được chọn một trong ba đường. Bốn việc mới có thưởng: Precious Cargo, Nest Egg, Keep It Lit, High Noon (đợt 100 đổi tên thành Grudge Match). Commit `ff30030`.
+
+**Đợt 96. Bộ giáp.** 7 bộ, mỗi bộ mũ, áo, giày, mặc lên người thấy được, đủ bộ có chiêu riêng: Heavy Metal, Shell Shock, Air Hermes, Paper Tiger, Bear With Me, Pharaoh Enough, Feat of Clay. Người lạ The Emperor's Tailor. Commit `602f122`.
+
+**Đợt 97. Map 12 Splash Hit.** Sân khấu múa rối nước, ba tiết mục xoay vòng. Quái Stick Figure, Croak Monsieur, trùm Teu Much. Commit `b954c2e`.
+
+**Đợt 98. Sticker.** 12 miếng dán lên vũ khí, mỗi miếng tăng một chỉ số và có sức mạnh riêng, bản lấp lánh gấp đôi chỉ số. Commit `4cb4c74`.
+
+**Đợt 99. Tướng 25 Son of a Peak** (Sơn Tinh) **và tướng 26 Rule of Thumb** (chú bé tí hon). Đồi mọc dưới chân rồi đổ sập; nhảy lên lưng quái mà cưỡi. 3 Tall Tales, 2 quest, 2 thành tựu, luật lạ Label Maker. Commit `954a145`.
+
+**Đợt 100. Chỉ sửa lỗi.**
+- *Lưu game:* rời trang là đẩy lên kho ngay, không đợi, nên đổi máy liền tay không mất đoạn cuối. Mở game ở hai tab thì tab này không xoá mất tiến trình của tab kia.
+- *Bảng Campfire:* vạch cho biết đã nâng mấy cấp hiện lại đúng chỗ (trước đó dùng chung tên kiểu với nút âm lượng nên bị rơi xuống đáy bảng).
+- *Thông báo thành tựu:* không còn che thanh máu lúc đang đánh, không đè lên bảng tạm dừng.
+- *Shop trên máy nhỏ:* hình tinh anh ở nút Wave không bị ép còn một chấm.
+- *Passport khi xoay ngang:* tên map hiện đủ chữ.
+- *Tên trùng:* đổi 7 tên bị dùng hai lần. Fat Cat (thú cưng), Uneasy Crown (bảo vật), Grudge Match (việc ngã ba), Speed Dating và Hot Streak (lời thách), Horse Power (tài năng của Sprout), Chill Music (nội tại của Strumjack).
+- *Mô tả sai số:* bốn chỗ ghi khác con số thật ở Rule of Thumb, Luchadoom, Strumjack.
+- *Cân bằng:* Rule of Thumb thêm 6 máu.
+- Đo lại 26 tướng ở Dragon Crater: đa số 57–100%, Rule of Thumb khoảng 50%.
+- Ván lưu của 4 bản cũ mở được bằng bản mới, 240/240 lần không lỗi.
+- Thêm bài test `round-100` giữ các lỗi trên khỏi quay lại; bot chơi ngẫu nhiên giờ thử cả sticker, luật lạ, thú cưng, Boss Rush và Endless.
+- Viết ba file tài liệu: `AGENTS.md` (viết lại), `CHANGELOG.md`, `STRUCTURE.md`.

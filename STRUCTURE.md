@@ -1,0 +1,171 @@
+# Cây thư mục Folklash
+
+File này để bạn tìm nhanh: cái gì nằm ở đâu, muốn sửa thứ gì thì mở file nào. Cách làm việc và các chỗ dễ hỏng nằm ở [AGENTS.md](AGENTS.md), lịch sử nằm ở [CHANGELOG.md](CHANGELOG.md).
+
+Game viết bằng JavaScript, HTML, CSS thuần. Không cần cài gì, không có bước build: sửa file, lưu, tải lại trang là thấy.
+
+## 1. Cây thư mục
+
+```
+folklash/
+├── index.html          Khung trang. Danh sách file js được nạp, theo đúng thứ tự
+├── style.css           Toàn bộ kiểu dáng: màu, cỡ chữ, bố cục từng cỡ máy
+├── thumb.png           Ảnh đại diện của game
+│
+├── js/
+│   ├── engine/         MÁY CHẠY GAME
+│   │   ├── game.js         Trận đấu: đi lại, bắn, quái, trúng đòn, vẽ sân, vòng lặp
+│   │   ├── pix.js          Bộ vẽ pixel và hình các tướng đầu tiên
+│   │   ├── shelf.js        Kho hình trong trận, tự vẽ lại khi hình bị mất
+│   │   ├── music.js        Nhạc nền từng map
+│   │   └── fx.js           Nối với pixelfx (lửa trại, tuyết, hoa rơi ở menu)
+│   │
+│   ├── art/            HÌNH VẼ
+│   │   ├── icons.js        Vũ khí, đồ, biểu tượng
+│   │   ├── beasts.js       Quái và trùm
+│   │   └── scenes.js       Cảnh nền: màn hình chính, quê của từng tướng
+│   │
+│   ├── play/           LUẬT CHƠI VÀ NỘI DUNG
+│   │   ├── data.js         ★ Số liệu: máu, sát thương, giá, độ dài wave, quái
+│   │   ├── weapons.js      Vũ khí thêm về sau và cách đánh của chúng
+│   │   ├── foes.js         Quái thêm, tinh anh, quái biến dị
+│   │   ├── ult.js          Tuyệt chiêu, trùm nổi giận, phản ứng giữa hiệu ứng
+│   │   ├── folk.js         Người lạ giữa wave, bảo vật
+│   │   ├── troupe.js       Thêm 3 bảo vật, 3 người lạ, thú cưng Drama Llama
+│   │   ├── pets.js         Thú cưng, trang phục, Campfire
+│   │   ├── events.js       Quests, quái truy nã, miếu, bình gốm, lời thách
+│   │   ├── modes.js        Daily Tale, Boss Rush, Tall Tales, luật lạ
+│   │   ├── gym.js          Practice (sân tập)
+│   │   ├── past.js         Bóng ma ván trước, vũ khí đã bán, đồ nguyền rủa
+│   │   ├── roads.js        Ngã ba và bốn việc trên đường
+│   │   ├── gear.js         Bộ giáp
+│   │   └── stickers.js     Sticker dán vũ khí
+│   │
+│   ├── heroes/         TƯỚNG CÓ LỐI CHƠI RIÊNG
+│   │   ├── spider.js       Spin Doctor
+│   │   ├── banyan.js       Branch Manager
+│   │   ├── rewilder.js     Rewilder
+│   │   ├── charmer.js      Hiss Majesty
+│   │   ├── seoul.js        Seoul Survivor
+│   │   ├── zade.js         Cliffhanger
+│   │   ├── dozer.js        Rip Van Wrinkle, Midas Well
+│   │   ├── boulder.js      Sisyphew, Pinocchi-Oh-No
+│   │   └── peak.js         Son of a Peak, Rule of Thumb
+│   │
+│   ├── maps/           MAP, TRÙM VÀ QUÁI RIÊNG CỦA MAP
+│   │   ├── maps.js         Bronze Drum, Frozen Fjord, Cursed Sands, Dragon Crater, Storm Lagoon
+│   │   ├── sky.js          Sky Temple
+│   │   ├── vault.js        Sesame Vault
+│   │   ├── woods.js        Toadstool Woods
+│   │   ├── market.js       Floating Market
+│   │   ├── torii.js        Torii Story
+│   │   ├── court.js        Checkmate Court
+│   │   ├── splash.js       Splash Hit
+│   │   └── locals.js       Quái địa phương thứ hai của 7 map
+│   │
+│   └── ui/             GIAO DIỆN
+│       ├── ui.js           Menu, shop, bảng chi tiết, tạm dừng, cuối ván, phím bấm
+│       ├── meta.js         Xu, giá tướng, thành tựu, Passport, lưu tiến trình
+│       └── panels.js       Settings, câu nói của tướng, tay cầm
+│
+├── pixelfx/            Thư viện hiệu ứng của người khác (giấy phép MIT). Đừng sửa
+│
+├── tests/              KIỂM TRA (game không cần thư mục này để chạy)
+│   ├── run.js              Chạy các bài kiểm tra
+│   ├── cases/              Mỗi file một bài
+│   ├── bot.js              Máy tự chơi, in tỉ lệ thắng
+│   ├── fuzz.js             Chơi ngẫu nhiên để bắt lỗi
+│   ├── monkey.js           Bấm loạn mọi nút để bắt lỗi
+│   └── out/                Ảnh chụp khi kiểm tra (không đưa lên git)
+│
+├── README.md           Giới thiệu ngắn và cách mở game
+├── AGENTS.md           Bàn giao cho AI khác
+├── CLAUDE.md           Bảo Claude đọc AGENTS.md trước
+├── CHANGELOG.md        Nhật ký cập nhật từ đầu
+└── STRUCTURE.md        File này
+```
+
+## 2. Muốn sửa gì thì mở file nào
+
+Cột "Tìm chữ" là chữ để tìm (Ctrl+F) trong file đó.
+
+### Số liệu, cân bằng
+
+| Muốn sửa | File | Tìm chữ |
+|---|---|---|
+| Độ dài từng wave, số quái, máu trùm, máu gốc của tướng | `js/play/data.js` | `const CFG` |
+| Độ khó Danger 1–5 | `js/play/data.js` | `const DANGER` |
+| Sát thương, tốc độ, giá một vũ khí | `js/play/data.js`, món về sau ở `js/play/weapons.js` | tên vũ khí |
+| Vũ khí khởi đầu của tướng | `js/play/data.js` | `STARTERS` |
+| Món đồ: tác dụng, giá, mô tả | `js/play/data.js` | `const ITEMS` |
+| Kỹ năng bị động | `js/play/data.js` | `const SKILLS` |
+| Máu, tốc độ quái thường | `js/play/data.js` | `const FOES` |
+| Giá mua tướng bằng xu | `js/ui/meta.js` | `HERO_PRICE` |
+| Thành tựu và phần thưởng | `js/ui/meta.js` | `const ACH` |
+
+### Tướng
+
+| Muốn sửa | File | Tìm chữ |
+|---|---|---|
+| Chỉ số, mô tả, tài năng của 15 tướng đầu | `js/play/data.js` | tên tướng |
+| Chỉ số, mô tả, tài năng của 11 tướng sau | file của tướng đó trong `js/heroes/` | `CHARS` |
+| Tuyệt chiêu | `js/play/ult.js`; bốn tướng cuối ở `boulder.js`, `peak.js` | `ULTS` |
+| Hình tướng | `js/engine/pix.js`, tướng sau ở file riêng | `HERO` |
+| Cảnh quê nhà phía sau | `js/art/scenes.js`, tướng sau ở file riêng | `LANDS` |
+| Câu nói quanh lửa trại | `js/ui/panels.js` | `QUIPS` |
+
+### Map, quái, trùm
+
+| Muốn sửa | File | Tìm chữ |
+|---|---|---|
+| Tên map, giá mở, hệ số xu | file map trong `js/maps/` | `MAPS` |
+| Máu, chiêu của trùm | file map trong `js/maps/` | `BOSS` |
+| Chiêu trùm khi còn nửa máu | `js/play/ult.js`, hoặc file map | `WRATH` |
+| Hình quái, trùm | `js/art/beasts.js`, hoặc file map | `BEAST` |
+| Nhạc | `js/engine/music.js` | `SONGS` |
+
+### Hệ thống trong ván
+
+| Muốn sửa | File | Tìm chữ |
+|---|---|---|
+| Bảo vật | `js/play/folk.js`, `js/play/troupe.js` | `RELICS` |
+| Người lạ giữa wave | `js/play/folk.js`, `js/play/troupe.js` | `MEETS` |
+| Bộ giáp | `js/play/gear.js` | `ARMOR` |
+| Sticker | `js/play/stickers.js` | `STICKS` |
+| Ngã ba và phần thưởng | `js/play/roads.js` | `JOBS` |
+| Điềm lạ của wave | `js/play/data.js` | `const OMENS` |
+| Nhiệm vụ nhỏ, lời thách | `js/play/events.js` | `QUESTS`, `DARES` |
+| Tall Tales, luật lạ | `js/play/modes.js` | `TALL`, `TWISTS` |
+| Đồ nguyền rủa | `js/play/past.js` | `CURSED` |
+| Thú cưng, trang phục, Campfire | `js/play/pets.js` | `PETS`, `SKINS`, `CAMP` |
+
+### Giao diện
+
+| Muốn sửa | File | Tìm chữ |
+|---|---|---|
+| Màu chính của game | `style.css`, mấy dòng đầu | `:root` |
+| Màn hình chính | `js/ui/ui.js` | `drawStart` |
+| Chọn tướng, chọn map | `js/ui/ui.js` | `drawMenu`, `drawMaps` |
+| Shop | `js/ui/ui.js` | `drawShop` |
+| Bảng chi tiết khi bấm vào một món | `js/ui/ui.js` | `openInfo` |
+| Thanh máu, đồng hồ lúc đang đánh | `js/ui/ui.js` | `function hud` |
+| Bảng tạm dừng, màn cuối ván | `js/ui/ui.js` | `drawPause`, `showEnd` |
+| Bảng Settings | `js/ui/panels.js` | `drawSets` |
+
+## 3. Tiến trình chơi được lưu ở đâu
+
+- **Trong trình duyệt** của máy đang chơi, dưới tên `tuxu` (tên cũ của game). Đổi tên này là mất tiến trình.
+- **Trên trang claude.ai** thì có thêm một bản trong kho riêng của người chơi, nên mở ở máy khác vẫn còn.
+- Chạy ở chỗ khác (máy của bạn, GitHub Pages…) thì chỉ có bản trong trình duyệt, không tự sang máy khác.
+- Code phần này: `js/ui/meta.js`, tìm chữ `vault`.
+
+## 4. Sửa xong thì thử thế nào
+
+1. Mở terminal trong thư mục game, chạy `python3 -m http.server 8000`, rồi vào `http://localhost:8000`.
+2. Nếu màn hình trắng hoặc đứng, bấm F12 xem tab Console, dòng đỏ sẽ chỉ đúng file và số dòng.
+3. Hay gặp nhất: thiếu dấu phẩy, dấu ngoặc, hoặc đặt hai thứ trùng tên. Các file dùng chung một không gian tên nên trùng tên là hỏng cả file.
+4. Muốn chắc hơn thì chạy bộ kiểm tra, xem mục 9 của [AGENTS.md](AGENTS.md).
+
+## 5. Thêm file mới
+
+Chỉ map mới và tướng có lối chơi riêng mới cần file mới. Tạo xong phải thêm một dòng `<script>` vào `index.html`, đặt **trước** `js/ui/ui.js`. Mọi thứ khác thì viết tiếp vào file cùng loại, đừng tạo thêm thư mục.

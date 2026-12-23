@@ -1,6 +1,6 @@
 // Thú cưng: đi theo giúp một việc nhỏ. Mở bằng xu, chọn ở màn chọn tướng. Daily Tale thì không mang theo.
 const PETS = {
-  cat: { name: 'Lucky Cat', s: 'Fetches gems for you', from: 'Japan', price: 100 },
+  cat: { name: 'Fat Cat', s: 'Fetches gems for you', from: 'Japan', price: 100 },
   calf: { name: 'Buffalo Calf', s: 'Charges and knocks monsters away', from: 'Vietnam', price: 180 },
   raven: { name: 'Odd Raven', s: 'Marks a big monster: it takes 25% more', from: 'Norway', price: 220 },
   chick: { name: 'Phoenix Chick', s: 'Heals 1 HP every 7 seconds', from: 'China', price: 260 },
@@ -105,6 +105,6 @@ const campOn = run => !run.daily && !run.tw, campAdd = (run, add) => { if (campO
 function buyCamp(id) { const n = campLv(id); if (n >= CAMP_COST.length || coins() < CAMP_COST[n]) return false; META.own['camp_' + id] = n + 1; saveMeta(); return true; }
 function openCamp() { openPets(drawCamp); }
 function drawCamp() {
-  $('pets').innerHTML = `<div class="card camp"><button class="x" data-act="unpets" aria-label="Close">${XX}</button><h2>Campfire</h2>${purse()}<p>Small boosts for every run</p><div class="petl">${Object.entries(CAMP).map(([id, q]) => { const n = campLv(id), c = CAMP_COST[n], max = c === undefined; return `<button data-camp="${id}" class="${max ? 'full' : coins() < c ? 'poor' : ''}" aria-label="${q.name}, level ${n} of ${CAMP_COST.length}, ${q.v} per level${max ? '' : `, ${c} coins`}">${img(q.ic, 100)}<span><b>${q.name}</b>${q.v}<i class="lv">${CAMP_COST.map((_, i) => `<u class="${i < n ? 'on' : ''}"></u>`).join('')}</i></span>${max ? ic('i_check', 'Done') : `<em>${ic('coin', 'Coins')}${c}</em>`}</button>`; }).join('')}</div></div>`;
+  $('pets').innerHTML = `<div class="card camp"><button class="x" data-act="unpets" aria-label="Close">${XX}</button><h2>Campfire</h2>${purse()}<p>Small boosts for every run</p><div class="petl">${Object.entries(CAMP).map(([id, q]) => { const n = campLv(id), c = CAMP_COST[n], max = c === undefined; return `<button data-camp="${id}" class="${max ? 'full' : coins() < c ? 'poor' : ''}" aria-label="${q.name}, level ${n} of ${CAMP_COST.length}, ${q.v} per level${max ? '' : `, ${c} coins`}">${img(q.ic, 100)}<span><b>${q.name}</b>${q.v}<i class="clv">${CAMP_COST.map((_, i) => `<u class="${i < n ? 'on' : ''}"></u>`).join('')}</i></span>${max ? ic('i_check', 'Done') : `<em>${ic('coin', 'Coins')}${c}</em>`}</button>`; }).join('')}</div></div>`;
 }
 function takeCamp(id) { if (!buyCamp(id)) return; S.up(); checkAch(); drawCamp(); $('pets').querySelector(`[data-camp=${id}]`).focus({ preventScroll: true }); }

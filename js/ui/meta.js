@@ -106,7 +106,7 @@ function checkAch() { // báo thành tựu mới đạt, mỗi cái đúng một
   for (const a of ACH) if (!META.seen[a.id] && achDone(a)) { META.seen[a.id] = 1; news.push(a); } if (!G.manual && news.length && !newsT) tellNews();
 }
 function tellNews() {
-  if (info || !$('pause').hidden) { newsT = setTimeout(tellNews, 500); return; } // đang mở bảng thì đợi, khỏi che nút
+  if (document.querySelector('.veil:not([hidden]):not(#end)')) { newsT = setTimeout(tellNews, 500); return; } // đang mở bảng thì đợi, khỏi che nút
   news = news.filter(a => !META.got[a.id]); if (!$('ach').hidden) news = []; const a = news.shift(), n = $('news'); if (!a) { newsT = 0; n.classList.remove('on'); return; }
   n.innerHTML = `${ic(a.need ? 'cup' : a.ic)}<span><b>${a.name}</b>${a.s}</span>`; n.classList.add('on'); S.up(); newsT = setTimeout(() => { n.classList.remove('on'); newsT = setTimeout(tellNews, 300); }, 2600);
 }
