@@ -43,7 +43,7 @@ const CHARS = {
   caoboi: { name: 'Sixshot', s: 'Every 6th shot deals ×2.5', ic: 'sung', ex: [['katana', '−30%']], from: 'Wild West', gun: 'sung', perk: 'Sixth Shot', desc: 'Every sixth shot deals ×2.5 damage.', bad: 'Melee weapons deal 30% less.',
     st: { hp: -6 }, k: { six: 6, sixMul: 2.5, pierce: 0, melee: -.3 }, tal: [
       ['Custom Cylinder', 'Every 4th shot instead', { k: { six: -2 } }, 'sung'], ['Through the Apple', 'Shots pierce 1 more enemy', { k: { pierce: 1 } }, 'ten'], ['Bounty', '+35% gems', { st: { cash: .35 } }, 'ngoc']] },
-  xacuop: { name: 'Swarmhotep', s: 'The dead become scarabs', ic: 'bohung', from: 'Egypt', gun: 'bohung', perk: 'Scarab Army', desc: 'Every kill has a 30% chance to become a scarab that hunts other enemies.', bad: '−8% move speed.',
+  xacuop: { name: 'Swarmhotep', s: 'The dead become scarabs', ic: 'bohung', from: 'Egypt', gun: 'bohung', perk: 'Scarab Army', desc: 'Every kill has a 30% chance to become a scarab that hunts other enemies. Hitting a boss raises them too.', bad: '−8% move speed.',
     st: { spd: -.08, hp: 6 }, k: { swarm: .3, swarmDmg: 18, curse: 0 }, tal: [
       ['Swarm', 'Twice as many scarabs', { k: { swarm: .3 } }, 'bohung'], ['Solid Gold Scarabs', 'Scarabs bite ×2.5 harder', { k: { swarmDmg: 27 } }, 'i_dmg'], ['Curse', 'Your hits slow enemies', { k: { curse: 1 } }, 'xacuop']] },
   ngokhong: { name: 'Mobkey', s: 'Summons clones to fight', ic: 'ngokhong', from: 'China', gun: 'gay', perk: 'Clones', desc: 'Every 9 seconds he summons a clone with all your weapons for 4 seconds. Clones deal half damage.', bad: '−1 armor.',

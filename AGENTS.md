@@ -28,11 +28,14 @@ Giữa các ván, xu dùng để mở tướng, map, thú cưng, Campfire. Trong
 
 ## 2. Đang ở đâu, làm gì tiếp
 
-Xong đợt 105 (23/12/2026). Đợt 101–104 thêm mã lưu, chiến lợi phẩm trùm, bạn đồng hành và tướng 27; đợt 105 chỉ soát lỗi và cân bằng, nên game đang ở trạng thái sạch để làm tiếp. Đợt 106–120 chờ chủ dự án gọi mới làm. Muốn biết phần nào đã lên GitHub thì so `git log origin/main..main`.
+Xong đợt 110 (23/12/2026). Đợt 106–109 thêm tiến hoá (Plot Twist) và hai kiểu đánh cho vũ khí cấp 4 (Split Decision); đợt 110 chỉ soát lỗi và cân bằng. Đợt 111–120 đã chốt danh sách nhưng **chờ chủ dự án gọi mới làm**, và trong các đợt này không thêm tướng hay map mới:
+111 Bad Company (quái đi theo đội), 112 Encore (trùm có giai đoạn 3 từ Danger 4), 113 thêm 12 vũ khí vào Split Decision, 114 Hand-Me-Downs (đưa vũ khí cho bạn đồng hành, tuyệt chiêu đôi), 115 soát lỗi, 116 The Missing Pages (truyện 12 chương trên 12 map cũ), 117 The Editor (trùm cuối của truyện), 118 Holiday Spirits (sự kiện theo ngày thật), 119 Home and Away (chế độ riêng: mỗi tướng có map hợp và map kỵ; chế độ chính không đổi), 120 soát tổng.
+
+Muốn biết phần nào đã lên GitHub thì so `git log origin/main..main`.
 
 Việc nên làm trước, theo thứ tự:
 1. **Hỏi chủ dự án chơi thử trên điện thoại thấy sao**, nhất là lỗi tướng và quái biến mất từ khoảng wave 6 (sửa ở đợt 93, chưa có ai xác nhận trên máy thật).
-2. Ý tưởng để dành: tướng, trang phục, vũ khí, luật Tall Tales mới; một mạch truyện nối các Tall Tales. Đừng tự thêm map hay chế độ mới khi các map hiện có chưa được người thật chơi thử.
+2. Ý tưởng để dành: tướng, trang phục, vũ khí, luật Tall Tales mới; luật mới cho Daily Tale. Đừng tự thêm map hay chế độ mới khi các map hiện có chưa được người thật chơi thử.
 
 Chủ dự án từng hỏi về database. Câu trả lời lúc đó: chưa cần. Trang claude.ai đã có kho nhỏ cho từng tài khoản; chỉ cần database riêng khi đưa game lên mạng cho nhiều người chơi.
 

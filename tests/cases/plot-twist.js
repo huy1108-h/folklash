@@ -30,7 +30,7 @@ const L=await p.evaluate(()=>{G.manual=true;G.mute=true;META.st.waves=99;const b
  st('ngokhong',1);{const e=foe(200,1e6);e.ice=1e9;evoStaff({x:100,y:0});ok(W.staffs.length===1,'gay khong roi');run(40);ok(e.hp<1e6,'gay khong dap');run(60);ok(!W.staffs.length,'gay nam lai')}
  // hết wave, Tall Tales, Boss Rush, phòng tập
  newRun('tam','drum');G.run.tall=Object.keys(typeof TALL==='object'?TALL:{a:1})[0];ok(!isTall(G.run)||!evoOf(G.run),'Tall Tales van co');
- newRush('viking');{ok(evoTask(G.run)===EVO_RUSH,'viec trong Boss Rush');rollOffers(G.run);startFight();W.p.hp=1;evoTick('viking');ok(!G.run.evo?.n,'Boss Rush dem viec thuong');evoBoss();evoBoss();ok(evoOn(G.run)&&evoTask(G.run).n===2,'ha 2 trum')}
+ newRush('viking');{ok(evoTask(G.run)===EVO_RUSH,'viec trong Boss Rush');rollOffers(G.run);startFight();W.p.hp=1;evoTick('viking');ok(!G.run.evo?.n,'Boss Rush dem viec thuong');for(let i=0;i<4;i++){ok(!evoOn(G.run),'Boss Rush doi dang som');evoBoss()}ok(evoOn(G.run)&&evoTask(G.run).n===4,'ha 4 trum');st('xacuop',0);W.k.swarm=.3;{const e=foe(90,1e6,0,MAPS.drum.boss);W.shots=[];hurtFoe(e,5);ok(W.shots.some(s=>s.id==='bohung'),'danh trum khong no bo hung')}newRush('viking');rollOffers(G.run);startFight();}
  // lưu: giữa trận, ván hỏng, ván cũ
  st('viking',1);{W.p.inv=0;W.p.hp=9;hurtMe(999,'cuongthi');run(30);const f=JSON.parse(JSON.stringify(freezeFight())),q=goodRun({...JSON.parse(JSON.stringify(G.run)),fight:f});ok(q?.evo?.on===1&&q.fight,'luu');G.run=q;startFight();thawFight(f);ok(W.odin>3&&W.odinN===1&&W.k.valhalla,'dung lai '+W.odin);run(5);draw()}
  st('giong',{n:1});{W.time=3.9;run(10);const f=JSON.parse(JSON.stringify(freezeFight()));startFight();thawFight(f);ok(W.iron?.i===1&&W.ironN,'mon do sat')}

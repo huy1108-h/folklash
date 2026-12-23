@@ -18,7 +18,7 @@ const L=await p.evaluate(()=>{G.manual=true;G.mute=true;META.st.waves=99;const b
  {st('bohung',1);const e=foe(120);run(20);const s=W.shots.find(s=>s.id==='dungball'),z=42;run(80);ok(s&&s.size>z,'phan khong to '+[z,s?.size]);run(300);ok(W.shots.filter(s=>s.id==='dungball').length<=2,'nhieu phan')}
  {st('phitieu',2);const e=foe(120);let m=0,h=0;run(400,()=>{m=Math.max(m,e.pins||0);if(m===3&&!e.pins)h=1});ok(m===3&&h,'Stick Around '+m)}
  {st('sung',2);const e=foe(120);run(1);W.guns[0].t=9;run(40);const d1=lost(e);st('sung',2);const f=foe(330);run(1);W.guns[0].t=9;run(40);ok(lost(f)>d1*1.12,'Far-Fetched '+[d1,lost(f)])}
- {st('katana',2,'samurai');W.p.hp=20;const h0=W.p.hp;for(let i=0;i<40;i++)foe(Math.cos(i)*80,Math.sin(i)*80,1);run(30);ok(W.p.hp>h0,'Slice of Life khong hoi mau')}
+ {st('katana',2,'samurai');W.p.hp=20;const h0=W.p.hp;for(let i=0;i<120;i++)foe(Math.cos(i)*80,Math.sin(i)*80,1);run(30);ok(W.p.hp>h0,'Slice of Life khong hoi mau')}
  // cấp thấp hoặc chưa chọn thì đánh như cũ
  st('nonla',0);foe(150);run(5);ok(W.shots.length===2,'chua chon phai nhu cu');ok(!splitOf({id:'nonla',lv:3,sp:1})&&!splitOf({id:'kiem',lv:4,sp:1})&&reachOf({id:'gay',lv:4,sp:1})===2.5,'splitOf');
  // chọn, đổi trong cùng shop, khoá khi sang wave

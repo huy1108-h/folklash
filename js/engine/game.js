@@ -170,6 +170,7 @@ function hurtFoe(e, d, kx = 0, ky = 0, o = {}) {
   if (W.sk.vamp && !o.dot && W.time - (W.vampT || -1) > .35 && Math.random() < W.sk.vamp) { W.vampT = W.time; heal(1); }
   if (o.st && (!o.dot || o.zone)) { stickHit(e, o, crit || o.zone && Math.random() < W.s.crit + .1); if (e.dead) return; }
   if (k.chord && !o.dot && (e.ice > 0 || e.sung > W.time)) { pluck(e); if (e.dead) return; }
+  if (boss && k.swarm && !o.dot && !(W.time < W.bugT)) { W.bugT = W.time + .21 / k.swarm; hatch(e); }
   if (e.hp <= 0) { const rest = -e.hp; killFoe(e, o); if (W.s.domino && rest >= 3 && !W.over && (!o.dot || o.dom)) topple(e, rest); return; } if (o.dot) return;
   if (w?.fx && Math.random() < w.fx[1]) afflict(e, w.fx[0], d); if (o.burn) afflict(e, 'burn', d); for (const q of ['burn', 'poison', 'stun']) if (W.s[q] && Math.random() < W.s[q]) afflict(e, q, d);
   if (o.daze) afflict(e, 'stun', d); if (o.ice && !boss) { e.ice = Math.max(e.ice, o.ice * (e.f.champ ? .4 : 1)); e.star = 0; } if (k.curse) afflict(e, 'slow');
@@ -208,7 +209,7 @@ function killFoe(e, o = {}) {
   if (Math.random() < CFG.heart + W.s.lunch + (W.sk.feast || 0) + (omenIs('feast') ? .06 : 0) || e.f.champ) W.drops.push({ id: 'timmau', x: e.x + 10, y: e.y, v: CFG.heartHp, vx: 0, vy: 0, t: 0 });
   jobFall(e); packFall(e); wantFall(e); mutFall(e); legacyFall(e); if (e.id === 'bingo' && !e.pal) for (let i = 0; i < 6; i++) shoot(e, i / 6 * TAU, 130, 'luama', e.dmg * .7);
   if (W.s.leech && Math.random() < W.s.leech) heal(2); if (o.feed && Math.random() < o.feed) heal(2);
-  if (W.k.swarm && Math.random() < W.k.swarm && W.shots.length < 120) { bug(e.x, e.y, W.k.swarmDmg * W.s.dmg * (1 + .16 * run.wave), 0); evoSwarm(); }
+  if (W.k.swarm && Math.random() < W.k.swarm) hatch(e);
 }
 // Mình và trùm gục cùng lúc: tính thắng, còn 1 máu
 function photo() { W.p.hp = 1; G.run.by = 0; toast('Photo finish!'); ring(W.p.x, W.p.y, 200, '#ffd23f', .6); act(W.p, 'rise', .8); }
@@ -289,6 +290,7 @@ const SKIN = { giong: '#f2b98a', tam: '#f7cba4', thachsanh: '#d99260', samurai: 
 const gunPos = (g, o) => { const n = o.guns ? o.guns.length : W.guns.length, a = g.i / Math.max(1, n) * TAU - (n > 2 ? Math.PI / 2 : 0); return [o.x + Math.cos(a) * 46, o.y - 4 + Math.sin(a) * 38]; };
 function nearest(x, y, r, skip) { let b = null, bd = r; for (const e of W.foes) { if (e.dead || skip?.has(e)) continue; if (e.down > 0) continue; const d = hyp(e.x - x, e.y - y) - e.r; if (d < bd) { bd = d; b = e; } } return b; }
 const shot = o => { const s = { r: 14, pierce: 0, hit: new Set(), kb: .15, o: {}, size: 30, ...o }; if (!s.lob && !s.home) s.pierce += W.k.pierce || 0; W.shots.push(s); return s; };
+const hatch = e => { if (W.shots.length < 120) { bug(e.x, e.y, W.k.swarmDmg * W.s.dmg * (1 + .16 * G.run.wave), 0); evoSwarm(); } }; // Swarmhotep: hạ quái hoặc đánh trúng trùm thì nở ra bọ hung
 const bug = (x, y, dmg, bang) => shot({ id: 'bohung', x, y, vx: rnd(-90, 90), vy: rnd(-90, 90), v: 330, home: 1, t: 3.2, dmg, size: 28, r: 13, bang });
 const area = () => Math.min(1.8, W.s.range);
 

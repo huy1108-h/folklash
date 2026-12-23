@@ -379,7 +379,7 @@ Không thêm tính năng.
 ## Đợt 108: thành tựu, Practice và cân bằng cho Plot Twist
 
 - Bảng chi tiết của tướng ghi rõ việc phải làm. Practice có nút bật thử dạng mới, không tính vào thành tựu. Nút Continue, Ghost of Runs Past và con rối của Puppet Regime đều mặc đúng hình mới.
-- Boss Rush không có quái nhỏ nên mọi tướng chung một việc: hạ hai trùm. Tall Tales thì tắt.
+- Boss Rush không có quái nhỏ nên mọi tướng chung một việc: hạ vài trùm. Tall Tales thì tắt.
 - Thành tựu Character Development (tiến hoá lần đầu) và Plot Armor (đủ tám tướng).
 - Đo bằng bot ở Danger 3 (14–24 ván mỗi tướng): thường tiến hoá ở wave 4–6. Tướng mạnh lên khoảng 10–20 điểm phần trăm. Strumjack ban đầu tiến hoá từ wave 3 và thắng 86%, nên việc phải làm tăng gấp đôi và dây đàn nhẹ tay hơn.
 - Bài test `plot-twist`.
@@ -391,5 +391,14 @@ Không thêm tính năng.
 - Thẻ chọn hiện ngay khi vừa ghép lên cấp 4. Mỗi thẻ có một cảnh diễn nhỏ đang chạy nên nhìn là hiểu, chữ chỉ một câu. Đổi lại được tới khi vào wave kế. Chưa chọn thì đánh như cũ và ô vũ khí có dấu nhắc.
 - Vũ khí cấp thấp hơn ghi trước hai kiểu sẽ có. Practice có nút thử cả hai kiểu.
 - Thành tựu Decision Maker và Both Sides of the Story.
-- Đo riêng từng kiểu với đám đông và với một con đứng yên: kiểu nào cũng hơn vũ khí thường ở ít nhất một mặt, trừ Hard Hat vì nó đổi sát thương lấy việc chặn đạn. Bot ở Danger 3 (56 ván mỗi bên): không chọn 57%, kiểu thứ nhất 68%, kiểu thứ hai 70%.
+- Đo riêng từng kiểu với đám đông và với một con đứng yên: kiểu nào cũng hơn vũ khí thường ở ít nhất một mặt, trừ Hard Hat vì nó đổi sát thương lấy việc chặn đạn. Bot cầm sẵn một vũ khí cấp 4 bất kỳ ở Torii Story, Danger 3 (32 ván mỗi bên): không chọn kiểu 81%, kiểu thứ nhất 84%, kiểu thứ hai 75%, tức là ngang nhau.
+- Lên được cấp 4 thường là ở wave 7–9 (bot không hợp thể thì khoảng hai phần ba số ván có), nên trong một ván thường lựa chọn này tới khá muộn. Muốn gặp sớm hơn thì hạ `SP_LV` trong `split.js`.
 - Bài test `split-decision`.
+
+## Đợt 110: soát lỗi và cân bằng, không thêm tính năng
+
+- Đòn dài của gậy, nỏ và súng tính góc từ vũ khí nhưng quét từ chân tướng, nên đánh xa bị lệch. Giờ các kiểu đánh theo đường thẳng tự tìm hướng trúng nhiều quái nhất.
+- Boss Rush: Plot Twist cần hạ bốn trùm thay vì hai, vì có sớm quá thì gần như tướng nào cũng thắng.
+- Swarmhotep: đánh trúng trùm cũng nở ra bọ hung. Trước đó Boss Rush không có quái nhỏ để hạ nên nội tại gần như vô dụng, bot chỉ thắng 13–25%, giờ khoảng 60%.
+- Thẻ chọn kiểu nằm ngay dưới tên vũ khí, máy 360×640 không phải cuộn mới thấy.
+- Xem lại các màn hình trên 5 cỡ máy, chơi loạn 45 giây và bấm loạn 45 giây: không có lỗi. Tốc độ khung hình không đổi.

@@ -12,7 +12,7 @@ const EVO = {
   xacuop: { name: 'Beetlemania', ic: 'ev_scarab', s: 'Raise 120 scarabs', n: 120, w: 'Every 16 scarabs, a giant golden one tramples across the arena.', k: { khepri: 16 }, st: {} },
   ngokhong: { name: 'Staff Meeting', ic: 'ev_staff', s: 'Let your clones beat 81 monsters', n: 81, w: 'When a clone leaves, a giant staff drops on the crowd.', k: { drop: 34 }, st: {} },
 };
-const EVO_RUSH = { s: 'Beat 2 bosses', n: 2 }; // Boss Rush không có quái nhỏ, nên mọi tướng chung một việc
+const EVO_RUSH = { s: 'Beat 4 bosses', n: 4 }; // Boss Rush không có quái nhỏ, nên mọi tướng chung một việc
 const evoOf = r => r && !isTall(r) && EVO[r.char] || null, evoOn = r => !!r?.evo?.on && !!EVO[r.char];
 const evoTask = r => r.rush ? EVO_RUSH : EVO[r.char], evoN = r => Math.min(evoTask(r).n, r.evo?.n || 0);
 const lookOf = r => r.char + (evoOn(r) ? '+' : ''), baseId = id => id.replace('+', '');
