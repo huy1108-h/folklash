@@ -15,10 +15,10 @@ function gather() { // giữ tám chỗ: các tướng mở bằng xu được �
 let hushT = 0; const hush = () => { clearTimeout(hushT); document.getElementById('quip').hidden = true; };
 function poke(ev) { // chạm trúng tướng nào ở màn hình chính
   if (stage.mode !== 'start' || !stage.spots) return; const S = innerWidth / sc.width, x = ev.clientX / S, y = ev.clientY / S; let b = -1, bl = 20; stage.spots.forEach(([u, v], i) => { const l = Math.abs(u - x); if (l < bl && y > v - 58 && y < v + 4) { bl = l; b = i; } }); if (b < 0) return hush();
-  const id = crewNow[b], L = QUIPS[id] || ['Hello!'], n = stage.quip = (stage.quip || 0) + 1, q = $('quip'); stage.hop = { i: b, t: stage.t }; wakeAudio(); if (!quiet('poke', .05)) { tone(420 + b * 45, 760 + b * 45, .1, 'square', .04); } q.innerHTML = `<b>${CHARS[id].name}</b>${L[n % L.length]}`; q.hidden = false;
+  const id = crewNow[b], L = QUIPS[id] || ['Hello!'], n = stage.quip = (stage.quip || 0) + 1, q = $('quip'); mad = pokeSay(id, tapRun('p' + id, 2600)); stage.hop = { i: b, t: stage.t }; wakeAudio(); if (!quiet('poke', .05)) { tone(420 + b * 45, 760 + b * 45, .1, 'square', .04); } q.innerHTML = `<b>${CHARS[id].name}</b>${mad || L[n % L.length]}`; q.hidden = false; if (mad && taps.n >= 10) { taps.n = 0; secret('poke'); }
   const w = q.offsetWidth, cx0 = stage.spots[b][0] * S; q.style.left = clamp(cx0 - w / 2, 8, innerWidth - w - 8) + 'px'; q.style.top = Math.max(8, (stage.spots[b][1] - 66) * S - q.offsetHeight) + 'px'; q.style.setProperty('--at', clamp(cx0 - parseFloat(q.style.left), 16, w - 16) + 'px'); clearTimeout(hushT); hushT = setTimeout(hush, 2600);
 }
-document.getElementById('start').addEventListener('click', e => { if (e.target === e.currentTarget || e.target.tagName === 'NAV' || e.target.tagName === 'H1') poke(e); }); addEventListener('resize', hush);
+document.getElementById('start').addEventListener('click', e => { if (e.target.classList.contains('logo')) return knockLogo(e.target); if (e.target === e.currentTarget || e.target.tagName === 'NAV' || e.target.tagName === 'H1') poke(e); }); addEventListener('resize', hush);
 const hopOf = i => { const h = stage.hop; if (!h || h.i !== i || calm) return 0; const q = (stage.t - h.t) / .42; return q < 1 ? Math.sin(q * Math.PI) * 13 : 0; };
 // Âm lượng ba nấc: to, nhỏ, tắt
 const setVol = () => { if (out) out.gain.value = G.soft ? .34 : .8; };

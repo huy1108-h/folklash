@@ -117,7 +117,7 @@ function startFight() {
 }
 // Đóng băng trận đang đánh để lưu lại, và dựng lại y như cũ: máu, giờ, quái, đạn địch, đồ rơi, thời gian hồi chiêu.
 // Vũ khí đang bay của mình thì bỏ, nên thoát ra vào lại không bao giờ có lợi.
-const FROZEN = ['t', 'time', 'hits', 'gold', 'thirstT', 'spawnT', 'got', 'shotN', 'perkT', 'trailT', 'guardT', 'boltT', 'fren', 'frenT', 'lavaT', 'bossHp', 'rage', 'juice', 'winded', 'starT', 'eye', 'surfT', 'surf', 'wantN', 'wantAt', 'combo', 'boatGot', 'gateCd', 'lanes', 'laneT', 'gold1', 'goldT', 'promo', 'wax', 'late', 'troy', 'troyed', 'pastN', 'soldN', 'itchT', 'hungT', 'rainT', 'chap', 'chapN', 'nap', 'napCd', 'gilt', 'rock', 'nose', 'noseA', 'noseFull', 'kill0', 'dareTop', 'dareBad', 'dareEnd', 'shrine', 'shrineN', 'shrineAt', 'job', 'gearT', 'gearN', 'gearOn', 'show', 'showT', 'showN', 'wyrm', 'drape', 'crack', 'stinky', 'zaps', 'wells', 'hill', 'hillT', 'rideCd', 'tro', 'buddy', 'iron', 'ironN', 'odin', 'odinN', 'bugN', 'gangs', 'gangAt', 'gangN', 'fin', 'ed', 'hol', 'crowd'], FROZEN_LISTS = ['marks', 'bad', 'drops', 'zones', 'haz', 'terra'];
+const FROZEN = ['t', 'time', 'hits', 'gold', 'thirstT', 'spawnT', 'got', 'shotN', 'perkT', 'trailT', 'guardT', 'boltT', 'fren', 'frenT', 'lavaT', 'bossHp', 'rage', 'juice', 'winded', 'starT', 'eye', 'surfT', 'surf', 'wantN', 'wantAt', 'combo', 'boatGot', 'gateCd', 'lanes', 'laneT', 'gold1', 'goldT', 'promo', 'wax', 'late', 'troy', 'troyed', 'pastN', 'soldN', 'itchT', 'hungT', 'rainT', 'chap', 'chapN', 'nap', 'napCd', 'gilt', 'rock', 'nose', 'noseA', 'noseFull', 'kill0', 'dareTop', 'dareBad', 'dareEnd', 'shrine', 'shrineN', 'shrineAt', 'job', 'gearT', 'gearN', 'gearOn', 'show', 'showT', 'showN', 'wyrm', 'drape', 'crack', 'stinky', 'zaps', 'wells', 'hill', 'hillT', 'rideCd', 'tro', 'buddy', 'iron', 'ironN', 'odin', 'odinN', 'bugN', 'gangs', 'gangAt', 'gangN', 'fin', 'ed', 'hol', 'crowd', 'sec'], FROZEN_LISTS = ['marks', 'bad', 'drops', 'zones', 'haz', 'terra'];
 function freezeFight() {
   const o = { p: W.p, foes: [...W.foes.filter(e => !e.dead), ...(W.ride ? [{ ...W.ride.e, x: W.p.x + 90, y: W.p.y }] : [])].map(({ f, ...e }) => e) }; for (const k of [...FROZEN, ...FROZEN_LISTS]) if (W[k] !== undefined) o[k] = W[k]; if (o.buddy) o.buddy = { ...o.buddy, guns: undefined };
   return JSON.parse(JSON.stringify(o, (k, v) => typeof v === 'number' ? Math.round(v * 1000) / 1000 : v));
@@ -198,7 +198,7 @@ function afflict(e, q, d = 0) {
   else if (q === 'shock') e.shk = 3; else if (q === 'slow') e.slow = 1.2;
   else if (q === 'stun') { if (boss) e.slow = 1.2; else if (!(e.stunCd > 0)) { e.ice = Math.max(e.ice, e.f.champ ? .35 : .8); e.star = 1; e.stunCd = 2; } }
   else if (q === 'bleed') { e.bld = (e.bld || 0) + 1; e.bldT = 4; if (e.bld >= 4) { e.bld = 0; puff(e.x, e.y, '#d8221c', 12); W.fx.push({ k: 'slit', x: e.x, y: e.y, a: rnd(TAU), r: e.r * 2, c: '#d8221c', t: .25, T: .25 }); hurtFoe(e, (boss ? 0 : e.hp0 * .1) + 8 + d * 1.2, 0, 0, { dot: 1, c: '#ff5a4d', big: 1 }); } }
-  react(e, q);
+  react(e, q); bagelBite(e, q);
 }
 function killFoe(e, o = {}) {
   const run = G.run; if (e.dead || inkIn(e)) return;
@@ -209,7 +209,7 @@ function killFoe(e, o = {}) {
   goldFall(e); ghostUp(e); gearKill(e); lootKill(e); if (o.st) stickKill(e, o); if (hasRelic('r_pop') && !W.over && Math.random() < .22) boom(e.x, e.y, 84, 26 * ultD(), { dot: 1, c: '#ffd0a0' });
   if (W.k.bite && Math.random() < W.k.bite) heal(1);
   if (W.fx.length < 260) W.fx.push({ k: 'corpse', id: e.hero || e.id, size: e.f.size, x: e.x, y: e.y, vx: (e.hx || 0) * (e.f.boss ? 60 : 330), vy: (e.hy || 0) * (e.f.boss ? 60 : 330), flip: e.face, vr: (e.hx < 0 ? -1 : 1) * (e.f.boss ? 1 : 7), t: e.f.boss ? 1.5 : .34, T: e.f.boss ? 1.5 : .34 });
-  if (e.f.boss) { finBow(e); lootWon(e); evoBoss(); flag('boss', e.id); if (W.foes.some(q => q !== e && q.f.boss && !q.dead)) { puff(e.x, e.y, BOSS[e.id].c, 60); jolt(14); S.big(); toast('One down!'); return; } if (W.lost) { W.lost = false; photo(); } W.over = 1.9; W.won = true; buddyWin(); W.bad = []; puff(e.x, e.y, BOSS[e.id].c, 60); puff(e.x, e.y, '#fff8ea', 40); W.shake = 14; W.punch = 1; if (lively()) { W.stop = .16; W.slowT = 1.1; } S.big(); S.win(); for (const q of W.foes) if (q !== e && !q.dead) { q.dead = true; puff(q.x, q.y, '#fff3da', 5); } return; }
+  if (e.f.boss) { finBow(e); lootWon(e); evoBoss(); flag('boss', e.id); if (W.foes.some(q => q !== e && q.f.boss && !q.dead)) { puff(e.x, e.y, BOSS[e.id].c, 60); jolt(14); S.big(); toast('One down!'); return; } if (W.lost) { W.lost = false; photo(); } W.over = 1.9; W.won = true; secretBoss(); buddyWin(); W.bad = []; puff(e.x, e.y, BOSS[e.id].c, 60); puff(e.x, e.y, '#fff8ea', 40); W.shake = 14; W.punch = 1; if (lively()) { W.stop = .16; W.slowT = 1.1; } S.big(); S.win(); for (const q of W.foes) if (q !== e && !q.dead) { q.dead = true; puff(q.x, q.y, '#fff3da', 5); } return; }
   puff(e.x, e.y, FOECOL[e.id], e.f.elite ? 18 : 6); if (e.f.elite) { ring(e.x, e.y, 110, '#ffd23f', .35); jolt(9); S.big(); W.punch = .7; freeze(.09, 0); }
   if (!W.boss && !sceneLate() && !(hasTwist('rush') && !e.f.elite && Math.random() < .5)) for (let v = e.f.cash; v > 0; v -= 5) W.drops.push({ id: 'ngoc', x: e.x, y: e.y, v: Math.min(5, v), vx: rnd(-160, 160) * (e.f.elite ? 1 : .4), vy: rnd(-160, 160) * (e.f.elite ? 1 : .4), t: 0 });
   if (W.sk.frenzy) { W.fren = Math.min(10, W.fren + 1); W.frenT = 4; }
@@ -478,7 +478,7 @@ function step(dt) {
     const a = W.foes[i], b = W.foes[j], dx = b.x - a.x, dy = b.y - a.y, Q = (a.r + b.r) * .85; if (Math.abs(dx) > Q || Math.abs(dy) > Q) continue; const d = hyp(dx, dy) || .1; if (d >= Q) continue;
     const q = (Q - d) / d * .4, wa = b.r / (a.r + b.r), wb = 1 - wa; a.x -= dx * q * wa; a.y -= dy * q * wa; b.x += dx * q * wb; b.y += dy * q * wb;
   }
-  stepBuddy(dt); stepHaz(dt * napSlow()); stepWind(dt); stepShroom(dt); stepBoats(dt); stepGates(dt); stepBoard(dt); stepShow(dt); stepTales(dt); stepLegacy(); stepCurse(dt); stepJob(dt); stepEd(dt); stepHol(dt); stepCrowd(dt); stepGear(dt); stepLoot(dt); stepStick(); if (W.over) return; stepPerk(dt); for (const g of W.guns) if (!struck(g)) stepGun(g, dt, p);
+  stepBuddy(dt); stepHaz(dt * napSlow()); stepWind(dt); stepShroom(dt); stepBoats(dt); stepGates(dt); stepBoard(dt); stepShow(dt); stepTales(dt); stepLegacy(); stepCurse(dt); stepJob(dt); stepEd(dt); stepHol(dt); stepCrowd(dt); stepGear(dt); stepLoot(dt); stepStick(); if (W.over) return; stepSecrets(dt); stepPerk(dt); for (const g of W.guns) if (!struck(g)) stepGun(g, dt, p);
 
   for (const s of W.shots) {
     s.t -= dt;
@@ -529,7 +529,7 @@ function step(dt) {
 function collect(q, k = 1) { if (q.id === 'timmau') { if (k === 1 && !(W.k.noHeart === 1)) heal(q.v); if (!W.k.noHeart) return; q = { id: 'ngoc', v: 4 + G.run.wave * .5 }; } if (k === 1) gearGem(q.v); const v = q.v * W.s.cash * k * (W.omen?.gem || 1); S.coin(); G.run.cash += v; W.got += v; if (k === 1 && hasRelic('r_hoard')) { const p = W.p, e = nearest(p.x, p.y, 420); if (e) { W.fx.push({ k: 'zap', pts: [[p.x, p.y - 20], [e.x, e.y]], x: p.x, y: p.y, t: .16, T: .16 }); hurtFoe(e, 15 * ultD(), 0, 0, { dot: 1, c: '#8ff0d0' }); } }
   if (W.k.gold && k === 1) { W.gold += q.v; while (W.gold >= W.k.gold) { W.gold -= W.k.gold; const p = W.p, e = nearest(p.x, p.y, 700); if (!e) break; const a = Math.atan2(e.y - p.y, e.x - p.x); shot({ id: 'ten', x: p.x, y: p.y, vx: Math.cos(a) * 760, vy: Math.sin(a) * 760, rot: a, t: 1, dmg: W.k.goldDmg * W.s.dmg * (1 + .3 * G.run.wave), size: 50, r: 16, pierce: 99, hi: 1 }); act(p, 'iai', .2); } } }
 function endWave() {
-  for (const q of W.drops) collect(q, .5); W.drops = []; W.bad = []; W.shots = []; W.toys = []; W.marks = []; W.zones = []; W.haz = []; for (const e of W.foes) { e.dead = true; puff(e.x, e.y, '#fff3da', 3); } W.over = 1.1; const won = settleDare(), job = settleJob(); toast(job ? job[1] + '!' : won ? `Dare won! +${won} gems` : 'Wave clear!'); S.win();
+  for (const q of W.drops) collect(q, .5); W.drops = []; W.bad = []; W.shots = []; W.toys = []; W.marks = []; W.zones = []; W.haz = []; for (const e of W.foes) { e.dead = true; puff(e.x, e.y, '#fff3da', 3); } W.over = 1.1; secretWave(); const won = settleDare(), job = settleJob(); toast(job ? job[1] + '!' : won ? `Dare won! +${won} gems` : 'Wave clear!'); S.win();
 }
 function finishFight() {
   if (W.gym) return gymGo();
@@ -539,7 +539,7 @@ function finishFight() {
 function goEndless() { G.run.endless = true; G.run.cash += 60; nextWave(); }
 function nextWave() {
   tally('waves'); countWave(G.run.char); if (!isTale(G.run) && !isTour(G.run)) peak('best', G.run.wave + 1); if (!W.hits && G.run.wave >= 2) peak('clean', 1); if (W.p.hp <= 5 && !hasTwist('paper')) peak('thread', 1); if (G.run.wave >= LAST) peak('deep', G.run.wave + 1); saveMeta(); checkAch();
-  const run = G.run; if (W.s.pig) { const n = Math.min(20 * run.items.heo, Math.floor(run.cash * W.s.pig)); run.cash += n; run.pig = n; } if (hasRelic('r_goose')) run.cash += 45; for (let i = 0; i < W.s.cookie; i++) openCookie(run); if (W.s.dough) { run.boon ||= {}; run.boon.hp = (run.boon.hp || 0) + W.s.dough; } buddyHome(run); run.hp = Math.max(1, Math.ceil(W.p.hp)); run.max = W.s.hp; run.wave++; if (run.wave > LAST && !isBoss(run.wave) && !isElite(run.wave) && !forkAt(run.wave) && Math.random() < .6) (run.omens ||= {})[run.wave] = pick(Object.keys(OMENS)); if (run.wave > LAST && !isBoss(run.wave) && Math.random() < .3) (run.meets ||= {})[run.wave] = pick(Object.keys(MEETS)); run.cash = Math.floor(run.cash); run.rerolls = 0; run.patches = 0; potLuck(run); syncHp(run); if (W.sk.medic) mend(run, W.sk.medic); rollOffers(run); dealHeir(run);
+  const run = G.run; if (W.s.pig) { const n = Math.min(20 * run.items.heo, Math.floor(run.cash * W.s.pig)); run.cash += n; run.pig = n; } if (hasRelic('r_goose')) run.cash += 45; for (let i = 0; i < W.s.cookie; i++) openCookie(run); if (W.s.dough) { run.boon ||= {}; run.boon.hp = (run.boon.hp || 0) + W.s.dough; } buddyHome(run); run.hp = Math.max(1, Math.ceil(W.p.hp)); run.max = W.s.hp; run.wave++; if (run.wave > LAST && !isBoss(run.wave) && !isElite(run.wave) && !forkAt(run.wave) && Math.random() < .6) (run.omens ||= {})[run.wave] = pick(Object.keys(OMENS)); if (run.wave > LAST && !isBoss(run.wave) && Math.random() < .3) (run.meets ||= {})[run.wave] = pick(Object.keys(MEETS)); run.cash = Math.floor(run.cash); run.rerolls = 0; run.bought = 0; run.patches = 0; potLuck(run); syncHp(run); if (W.sk.medic) mend(run, W.sk.medic); rollOffers(run); dealHeir(run);
   run.pick = CFG.talentAt.includes(run.wave) || run.wave > LAST && run.talents.length < 3 ? 'talent' : 'skill'; if (run.pick === 'skill') { rollSkills(run); if (!run.choices.length) run.pick = 0; } if (run.pick) openTalent(); else moveOn();
 }
 

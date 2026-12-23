@@ -76,11 +76,12 @@ const ACH = [
   { id: 'shrines', name: 'Pray Tell', s: 'Get 25 blessings from shrines', ic: 'shrine', need: 25, val: s => s.shrines || 0, coin: 60 },
   { id: 'jars', name: 'Pottery Class', s: 'Break 60 jars', ic: 'jar', need: 60, val: s => s.jars || 0, coin: 60 },
   { id: 'streak', name: 'On a Roll', s: 'Defeat 100 monsters in a row', ic: 'j_rage', need: 100, val: s => s.streak || 0, coin: 80 },
+  { id: 'lips', name: 'Loose Lips', s: 'Find 8 secrets', ic: 'hush', need: 8, val: () => secretCount(), coin: 100, gem: 5 },
   { id: 'pet', name: 'Good Boy', s: 'Adopt a pet', ic: 'pet_cat', need: 1, val: () => Object.keys(META.own).filter(k => PETS[k.slice(4)]).length, coin: 30 },
 ];
 const achVal = a => Math.min(a.need, Math.floor(a.val(META.st) || 0)), achDone = a => achVal(a) >= a.need;
 const startGems = () => ACH.reduce((n, a) => n + (META.got[a.id] ? a.gem || 0 : 0), 0);
-const coins = () => Math.max(0, (META.st.earned || 0) + ACH.reduce((n, a) => n + (META.got[a.id] ? a.coin : 0), 0) - Object.keys(META.own).reduce((n, k) => n + (HERO_PRICE[k] || PETS[k.slice(4)]?.price || 0), 0) - Object.keys(META.maps).reduce((n, k) => n + (MAPS[k]?.price || 0), 0) - campSpent() - partyBill());
+const coins = () => Math.max(0, (META.st.earned || 0) + ACH.reduce((n, a) => n + (META.got[a.id] ? a.coin : 0), 0) - Object.keys(META.own).reduce((n, k) => n + (HERO_PRICE[k] || PETS[k.slice(4)]?.price || 0), 0) - Object.keys(META.maps).reduce((n, k) => n + (MAPS[k]?.price || 0), 0) - campSpent() - partyBill() - tipBill());
 const ownsHero = id => !HERO_PRICE[id] || !!META.own[id];
 const mapOpen = id => { const m = MAPS[id]; return !m.price || !!META.maps[id] || !!META.st.boss?.[MAPS[m.after].boss]; };
 const claimable = () => ACH.filter(a => achDone(a) && !META.got[a.id]).length;
@@ -112,7 +113,7 @@ function checkAch() { // báo thành tựu mới đạt, mỗi cái đúng một
 function tellNews() {
   if (document.querySelector('.veil:not([hidden]):not(#end)')) { newsT = setTimeout(tellNews, 500); return; } // đang mở bảng thì đợi, khỏi che nút
   news = news.filter(a => !META.got[a.id]); if (!$('ach').hidden) news = []; const a = news.shift(), n = $('news'); if (!a) { newsT = 0; n.classList.remove('on'); return; }
-  n.innerHTML = `${ic(a.need ? 'cup' : a.ic)}<span><b>${a.name}</b>${a.s}</span>`; n.classList.add('on'); S.up(); newsT = setTimeout(() => { n.classList.remove('on'); newsT = setTimeout(tellNews, 300); }, 2600);
+  n.innerHTML = `${ic(a.need ? 'cup' : a.ic)}<span><b>${a.name}</b>${a.s}</span>${a.hush ? `<em>${ic('hush', 'Hush Money')}+${a.hush}</em>` : ''}`; n.classList.toggle('hushy', !!a.hush); n.classList.add('on'); S.up(); newsT = setTimeout(() => { n.classList.remove('on'); newsT = setTimeout(tellNews, 300); }, 2600);
 }
 
 /* ---------- lưu ---------- */
@@ -139,7 +140,7 @@ function goodRun(r) { // ván lưu phải khớp với luật hiện tại, thi�
   try {
     if (!r) return null; r = JSON.parse(JSON.stringify(r)); r.skills ||= {}; r.coins ||= 0; r.offers ||= []; r.talents ||= []; r.items ||= {}; r.gear = goodGear(r.gear); r.dealt = Object.fromEntries(Object.entries(r.dealt || {}).filter(([k, n]) => WEAPONS[k] && n >= 0 && isFinite(n))); r.omens = Object.fromEntries(Object.entries(r.omens || {}).filter(([, k]) => OMENS[k])); r.seed = Math.abs(Math.floor(r.seed)) || 0; r.relics = Array.isArray(r.relics) ? r.relics.filter(k => RELICS[k]) : undefined; if (!r.relics) delete r.relics; r.juice = clamp(+r.juice || 0, 0, ULT_NEED); if (!PETS[r.pet]) delete r.pet; if (r.dare && !(DARES[r.dare.id] && r.dare.w >= 0)) delete r.dare; if (r.rush && !(r.rush.n >= 0 && r.rush.n < RUSH.length && r.rush.t >= 0)) return null; r.danger = clamp(Math.floor(r.danger) || 0, 0, DANGER.length - 1); if (!MAPS[r.map]) r.map = 'drum'; if (r.pick === true) r.pick = 'talent'; r.meets = Object.fromEntries(Object.entries(r.meets || {}).filter(([, k]) => MEETS[k])); r.boon = Object.fromEntries(Object.entries(r.boon || {}).filter(([k, n]) => BOONS.has(k) && isFinite(n))); if (r.tall !== undefined && !(isTall(r) && r.wave >= TALL[r.tall].from && r.wave <= tallEnd(r))) return null; if (r.story !== undefined) { if (!sceneNow(r)) return null; if (r.fight && !goodScene(r, r.fight)) delete r.fight; } if (r.tw || r.daily) { r.tw = (r.tw || []).filter(k => TWISTS[k]); if (!/^\d{4}-\d\d-\d\d$/.test(r.daily)) delete r.daily; } if (r.pick === 'meet' && !goodMeet(r.meet) || r.pick === 'road' && !goodRoad(r)) r.pick = 0;
     if (r.fight && !(r.fight.p?.hp > 0 && r.fight.foes.every(e => FOES[e.id] && isFinite(e.x + e.y + e.hp)) && FROZEN_LISTS.every(k => Array.isArray(r.fight[k])))) delete r.fight;
-    goodGangs(r.fight); goodFin(r.fight); goodHol(r.fight); goodCrowd(r.fight); if (r.tour !== undefined && !goodTour(r)) return null; if (!HOLS[r.hol]) delete r.hol; if (r.gk) r.gk = Array.isArray(r.gk) ? r.gk.filter(k => GANGS[k]) : []; for (const e of r.fight?.foes || []) { if (e.mut && !MUTS[e.mut]) delete e.mut; if (e.guns && !(goodGuns(e.guns) && (!e.hero || CHARS[e.hero]))) { delete e.guns; delete e.hero; } }
+    goodGangs(r.fight); goodFin(r.fight); goodHol(r.fight); goodCrowd(r.fight); goodSec(r.fight); if (r.tour !== undefined && !goodTour(r)) return null; if (!HOLS[r.hol]) delete r.hol; if (r.gk) r.gk = Array.isArray(r.gk) ? r.gk.filter(k => GANGS[k]) : []; for (const e of r.fight?.foes || []) { if (e.mut && !MUTS[e.mut]) delete e.mut; if (e.guns && !(goodGuns(e.guns) && (!e.hero || CHARS[e.hero]))) { delete e.guns; delete e.hero; } }
     if (r.haunt && !goodPast(r.haunt)) delete r.haunt; if (r.sold && !goodGuns(r.sold)) delete r.sold; if (r.heir && !goodGuns([r.heir])) delete r.heir; if (!r.haunt) for (const w in r.omens) if (r.omens[w] === 'past') delete r.omens[w];
     const num = [r.wave, r.cash, r.kills, r.deaths, r.coins].every(n => typeof n === 'number' && isFinite(n) && n >= 0), gun = w => WEAPONS[w.id] && [1, 2, 3, 4].includes(w.lv); goodSticks(r); goodLoot(r); goodBuddy(r); goodFan(r); goodEvo(r); goodSplits(r);
     return num && (r.endless || r.wave <= LAST) && CHARS[r.char] && r.weapons.every(gun) && Object.keys(r.items).every(i => ITEMS[i]) && Object.entries(r.skills).every(([i, n]) => SKILLS[i] && [1, 2, 3].includes(n)) && r.talents.every(t => CHARS[r.char].tal[t])

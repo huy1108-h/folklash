@@ -24,7 +24,7 @@ Giữa các ván, xu dùng để mở tướng, map, thú cưng, Campfire. Trong
 
 ### Đang có
 
-27 tướng, 12 map, 36 vũ khí gốc và 18 món hợp thể, 55 món đồ (4 món nguyền rủa, 13 chiến lợi phẩm trùm), 12 kỹ năng, 7 bộ giáp, 12 sticker, 20 bảo vật, 19 người lạ, 8 thú cưng, 8 dạng tiến hoá, 24 vũ khí có hai kiểu đánh ở cấp 4, 5 đội quái, 12 màn Encore, 18 tuyệt chiêu đôi, 8 dịp lễ (mỗi dịp một trò và một cái mũ), 102 thành tựu. Chế độ: Danger 1–5, Endless, Daily Tale, Boss Rush, 18 Tall Tales, truyện 12 chương và chương kết (The Missing Pages), Home and Away (lưu diễn năm chặng, mỗi tướng có 4 map hợp và 4 map kỵ), Practice.
+27 tướng, 12 map, 36 vũ khí gốc và 18 món hợp thể, 55 món đồ (4 món nguyền rủa, 13 chiến lợi phẩm trùm), 12 kỹ năng, 7 bộ giáp, 12 sticker, 20 bảo vật, 19 người lạ, 8 thú cưng, 8 dạng tiến hoá, 24 vũ khí có hai kiểu đánh ở cấp 4, 5 đội quái, 12 màn Encore, 18 tuyệt chiêu đôi, 8 dịp lễ (mỗi dịp một trò và một cái mũ), 103 thành tựu, 20 thành tựu bí mật (trả bằng Hush Money). Chế độ: Danger 1–5, Endless, Daily Tale, Boss Rush, 18 Tall Tales, truyện 12 chương và chương kết (The Missing Pages), Home and Away (lưu diễn năm chặng, mỗi tướng có 4 map hợp và 4 map kỵ), Practice.
 
 ## 2. Đang ở đâu, làm gì tiếp
 
@@ -156,6 +156,8 @@ Mỗi khung hình: `frame()` gọi `turn()` (trong đó có `step(dt)`, mô ph�
 **Bộ giáp.** Thêm một mục cùng tên vào `SUIT_ART` (ba hàm vẽ `hat`, `top`, `boot`, theo khung của tướng trong `pix.js`, đừng che mắt) và `ARMOR` (tên, chỉ số ba món, `two` cho hai món, `s`/`pow` cho ba món), rồi viết chiêu trong `stepGear`/`gearKill`. `run.gear` chỉ ghi tên bộ cho từng ô. Món bày trong shop có `gear: 1`; tra món bất kỳ trên kệ bằng `goods(o)`. Hình tướng đang mặc đồ: `dress(gait(...))` trong trận, `meKey(run)` ngoài giao diện.
 
 **Sticker.** Mỗi miếng có một chỉ số cho riêng vũ khí mang nó và một sức mạnh. Thêm một mục cùng tên vào `STICKS` và `STICK_ART`; bản lấp lánh (id thêm `2`, gấp đôi chỉ số) tự sinh ra. Sức mạnh viết trong `stickFire` (lúc ra đòn), `stickHit` (trúng), `stickKill` (hạ gục) hoặc `stickMul` (nhân sát thương). Vũ khí mang sticker ở `w.st`, miếng chưa dán ở `run.stk`, gói đang mở ở `run.pack`. Đòn mang dấu sticker nhờ `op.st`/`op.sd`: vũ khí mới phải truyền `op` (hoặc `{ ...op }`) vào mọi viên đạn, vũng lửa và lần gọi `hurtFoe`, nếu không sticker trên nó sẽ chết; bài `stickers` kiểm cả 54 vũ khí. Sát thương phụ do sticker gây ra luôn là `dot: 1` để không tự gọi lại mình.
+
+**Bí mật (Open Secrets).** Thêm một mục vào `SECRETS` (`secrets.js`): `h` là câu đồn (gợi ý mà không nói thẳng), `s` là câu trả lời, `pay` 1–3 Hush Money. Rồi gọi `secret(id)` đúng lúc người chơi làm được; hàm này tự bỏ qua Practice và những cái đã tìm ra. Chỗ móc có sẵn: `secretWave` (hết wave), `secretBoss` (hạ trùm), `secretGo` (rời shop), `stepSecrets` (mỗi bước, dữ liệu trong `W.sec`). `r.bought` đếm số lần mua trong lần ghé shop này. Số Hush Money còn lại tính ở `hush$()`, không lưu thẳng. Đừng viết câu trả lời của bí mật ra chỗ nào khác trong game.
 
 **Quest, Tall Tale, luật lạ.** Quest nằm trong `QUESTS` (`events.js`), thêm **cuối hàng**. Tall Tale thêm vào cuối `TALL` (`modes.js`), nhớ sửa số trong thành tựu `tall2`; vũ khí có sticker viết dạng `'katana3+hot2'`. Luật lạ nằm trong `TWISTS`; có `tall: 1` thì không ra trong Daily Tale.
 

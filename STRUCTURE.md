@@ -41,6 +41,7 @@ folklash/
 │   │   ├── editor.js       The Editor: chương cuối của truyện, trùm cuối, màn chào kết, Rub It In
 │   │   ├── holiday.js      Holiday Spirits: lịch tám dịp lễ, trò giữa wave, mũ lễ, bảng Holidays
 │   │   ├── tour.js         Home and Away: map hợp và kỵ của từng tướng, năm chặng, khán giả
+│   │   ├── secrets.js      Open Secrets: 20 thành tựu bí mật, câu đồn, Hush Money
 │   │   ├── gym.js          Practice (sân tập)
 │   │   ├── past.js         Bóng ma ván trước, vũ khí đã bán, đồ nguyền rủa
 │   │   ├── roads.js        Ngã ba và bốn việc trên đường
@@ -156,6 +157,7 @@ Cột "Tìm chữ" là chữ để tìm (Ctrl+F) trong file đó.
 | The Editor: chiêu, lúc xoá trắng sân, câu nói của các tướng | `js/play/editor.js` | `EDITS`, `EDIT_AT`, `CHEERS` |
 | Dịp lễ: ngày nào, trò gì, thưởng gì | `js/play/holiday.js` | `HOLS`, `TET`, `RAM`, `HAT_NEED`, `PARTY_COST` |
 | Tướng nào hợp, kỵ map nào, cộng trừ bao nhiêu | `js/play/tour.js` | `FEEL`, `UPS`, `DOWNS` |
+| Thành tựu bí mật: câu đồn, cách mở, số Hush Money | `js/play/secrets.js` | `const SECRETS`, `TIP_COST` |
 | Lưu diễn: độ khó từng chặng, sao, xu, đổi phe khán giả | `js/play/tour.js` | `STOPS`, `GRADE`, `FAN_NEED` |
 | Mũ lễ: tên và hình | `js/play/holiday.js` | `HATS`, `SUIT_ART.h_…`, `ART.h_…` |
 | Đồ nguyền rủa | `js/play/past.js` | `CURSED` |

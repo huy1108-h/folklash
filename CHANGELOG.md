@@ -547,3 +547,14 @@ Không thêm tính năng. Đo từng tuyệt chiêu của 27 tướng trên máy
 - **Hạt bụi, tia lửa** nhẹ hơn. Máy đang chậm thì game tự bớt hạt và bớt số, hết chậm thì trả lại.
 - **Không còn khung hình đứng im.** Lúc ra chiêu và lúc chí mạng, sân chạy rất chậm rồi nhanh dần lên thay vì dừng hẳn. Dải tên chiêu dựng sẵn nên hiện ra không giật.
 - Thời gian một khung hình lúc ra chiêu (mức xấu nhất trong 20 khung), trước và sau: Rule of Thumb 116 còn 72 ms, Rip Van Wrinkle 133 còn 62, Seoul Survivor 84 còn 51, Fan Favorite 107 còn 78, Mount Goodwill 93 còn 78. Đây là trình duyệt giả lập không có card hình, máy thật nhanh hơn nhiều.
+
+## Đợt 122: Open Secrets
+
+Ý của chủ dự án: tiến trình ẩn kiểu "secret achievement", mở được thì có một loại tiền mới.
+
+- **20 thành tựu bí mật**, nằm ở tab mới trong Book. Khi chưa tìm ra bí mật nào thì tab chỉ ghi *???*; tìm ra cái đầu tiên mới đổi thành *Secrets*.
+- Bí mật chưa tìm ra chỉ hiện **một câu đồn** (*"It is polite to knock before you come in. Seven times."*). Ai bí quá thì trả 40 xu để biết phải làm gì.
+- Bí mật rải ở khắp nơi: gõ vào tên game, chọc một tướng ở lửa trại tới khi nổi quạu, vuốt ve thú cưng, chơi lúc 1–4 giờ sáng, dừng trận trùm cho đi vệ sinh, tiêu đúng về 0 ngọc, chạy trọn một vòng quanh tường, đánh wave không vũ khí, hạ trùm lúc còn 3 máu...
+- **Hush Money** (đồng xu tím khoá miệng): chỉ kiếm được từ bí mật, dễ 1, vừa 2, khó 3. Dùng cho đợt 123.
+- Bán được vũ khí cuối cùng (phải bấm hai lần) để đi tìm bí mật *Look, No Hands*.
+- Thành tựu thứ 103: *Loose Lips*, tìm ra 8 bí mật.
