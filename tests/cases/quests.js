@@ -1,0 +1,9 @@
+// quests
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const errs=[];const bad=(n,c,x='')=>{if(!c)console.log('SAI',n,JSON.stringify(x))};
+for(const [k,w,h] of [['m',390,844],['l',844,390],['i',667,375],['d',1280,720]]){const p=await b.newPage({viewport:{width:w,height:h}});p.on('pageerror',e=>errs.push(e.stack.slice(0,300)));await p.goto(process.env.GAME_URL);await p.waitForTimeout(400);
+const o=await p.evaluate(()=>{for(const a of ACH)META.seen[a.id]=1;META.st={kills:900,waves:30,earned:100,hw:{giong:20}};META.seen={};openQuests();const o={};const L=[0,1,2].map(questOf);o.start=L.map(q=>q.v+'/'+q.need).join();o.hero=L[2].ic;o.free=ownsHero(L[2].ic);const c=coins();tally('kills',149);checkQuests();o.no=coins()-c;tally('kills',1);checkQuests();o.pay=coins()-c;o.next=questOf(0).s;
+META.st.hw[L[2].ic]=(META.st.hw[L[2].ic]||0)+4;checkQuests();o.h2=questOf(2).ic!==L[2].ic;const a=JSON.stringify(META);mergeMeta(JSON.parse(a));o.same=JSON.stringify(META)===a;const old=JSON.parse(a);old.st.qn={0:0};tally('jars',3);mergeMeta(old);o.keep=questOf(0).v;o.names=[...new Set(QUESTS.flat().map(q=>q[3]))].filter(k=>!ART[k]&&!isBeast(k)&&!isHero(k));return o});
+bad(k,o.start==='0/150,0/3,0/4'&&o.free&&o.no===0&&o.pay===25&&/8 clay/.test(o.next)&&o.h2&&o.same&&o.keep===3&&!o.names.length,o);
+await p.evaluate(()=>openAch());await p.waitForTimeout(200);await p.screenshot({path:`qu_${k}0.png`});bad('tran '+k,await p.evaluate(()=>$('ach').scrollWidth<=$('ach').clientWidth));
+await p.evaluate(()=>{newRun('giong','drum');G.run.weapons=['riu','bua','den','no','chakram','katana'].map((id,i)=>({id,lv:1+i%4}));G.run.wave=4;G.run.by='cerb';G.run.coins=24;G.run.kills=140;showEnd('lost')});await p.waitForTimeout(300);await p.screenshot({path:`qu_${k}1.png`});await p.close()}
+console.log(errs);await b.close()})()

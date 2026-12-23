@@ -22,7 +22,7 @@ Một ván thường có 8 wave (`CFG.waves`): tinh anh ở wave 4 và 7, trùm 
 
 ## 3. Chạy game
 
-JavaScript, HTML, CSS thuần; Canvas 2D và WebAudio. Không có npm, không có bước build.
+JavaScript, HTML, CSS thuần; Canvas 2D và WebAudio. Game không cần npm, không có bước build.
 
 ```sh
 python3 -m http.server 8000
@@ -104,33 +104,20 @@ Hình tướng, quái quay mặt sang phải; vũ khí chĩa sang phải. Hình 
 
 ## 7. Kiểm tra trước khi push
 
-Repo chưa có bộ test tự động. Tối thiểu hãy chạy đoạn dưới (cần Playwright và server ở cổng 8000). Mỗi tướng đánh 2 trận, rải đủ mọi map, có tung tuyệt chiêu và lưu/mở lại giữa trận:
+Bộ test nằm trong `tests/`, chạy game thật trong Chromium, tự mở server riêng. Chỉ `tests/` mới cần cài thêm, game thì không:
 
-```js
-// smoke.js  ->  node smoke.js
-const { chromium } = require('playwright');
-(async () => {
-  const b = await chromium.launch(), p = await b.newPage(), errs = [];
-  p.on('pageerror', e => errs.push(e.message));
-  await p.goto('http://localhost:8000/'); await p.waitForTimeout(500);
-  const n = await p.evaluate(() => {
-    G.manual = true; let n = 0; const maps = Object.keys(MAPS);
-    for (const [i, h] of Object.keys(CHARS).entries()) for (const wave of [2, LAST]) {
-      newRun(h, maps[(i + wave) % maps.length]); G.run.omens = {}; G.run.wave = wave; rollOffers(G.run); startFight();
-      for (let t = 0; t < 400 && G.phase === 'fight'; t++) {
-        W.p.inv = 1; input.x = Math.cos(t / 40); input.y = Math.sin(t / 40);
-        if (t === 100) { W.juice = 99; castUlt(); }
-        if (t === 200) { const z = JSON.parse(JSON.stringify(freezeFight())); startFight(); thawFight(z); }
-        step(1 / 40); if (t % 50 === 0) draw();
-        if (!isFinite(W.p.x + W.p.hp)) throw Error('NaN: ' + h);
-      }
-      n++;
-    }
-    return n;
-  });
-  console.log(n, 'fights', errs.length ? errs : 'OK'); await b.close();
-})();
+```sh
+npm i --no-save playwright && npx playwright install chromium   # lần đầu
+node tests/run.js                    # chạy hết, khoảng 4 phút
+node tests/run.js hero map-torii     # chỉ những bài có tên chứa các chữ này
+node tests/run.js fuzz 60            # chơi ngẫu nhiên 60 giây, bắt lỗi, NaN và ván lưu hỏng
+node tests/run.js bot giong 10 drum 0   # bot đánh 10 ván, in tỉ lệ thắng (tướng, số ván, map, Danger)
 ```
+
+- `HỎNG` là lỗi thật. `chập chờn` là sai lúc chạy chung nhưng chạy riêng thì qua, thường do máy bận.
+- Mỗi bài trong `tests/cases/` là một file độc lập; sai thì in `SAI` kèm dữ liệu. Ảnh chụp màn hình rơi vào `tests/out/` (không commit).
+- Thêm nội dung mới thì thêm một bài. Lấy `heroes-sisy-pino.js` làm mẫu.
+- Bot chơi vụng hơn người, nên chỉ dùng số của nó để so trước với sau, ít nhất 10 ván mỗi lần. Ở Danger 0, mức đang nhắm là khoảng 50–90% tuỳ map.
 
 Sửa giao diện thì xem lại ở 1280×720, 390×844, 360×640 và 844×390. Nút trên điện thoại nên rộng từ 44px. Sửa số liệu thì nhớ là đổi một vũ khí ảnh hưởng tới mọi tướng.
 

@@ -1,0 +1,6 @@
+// baba and piper
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const errs=[];const bad=(n,c,x='')=>{if(!c)console.log('SAI',n,JSON.stringify(x))};
+for(const [k,w,h] of [['m',390,844],['l',844,390]]){const p=await b.newPage({viewport:{width:w,height:h}});p.on('pageerror',e=>errs.push(e.stack.slice(0,300)));await p.goto(process.env.GAME_URL);await p.waitForTimeout(400);
+const r=await p.evaluate(()=>{const o={};G.manual=true;const T={touch:()=>spawnFoe('bingo',W.p.x+5,W.p.y),shot:()=>{const e={id:'duyeu',x:W.p.x,y:W.p.y,dmg:9};shoot(e,0,1,'loi')},lava:()=>danger(W.p.x,W.p.y,60,.05,9,{foe:1,by:['hoama','a lava burst']}),wind:()=>addWind(W.p.x+5,W.p.y,{w:0,v:0})};
+for(const t in T){newRun('samurai','drum');G.run.omens={};G.run.kills=214;startFight();W.guns=[];W.spawnT=99;W.sk={};W.p.hp=1;W.p.inv=0;T[t]();for(let i=0;i<200&&G.phase==='fight';i++)step(1/40);o[t]=[G.phase,document.querySelector('.byw')?.textContent]}return o});console.log(JSON.stringify(r));await p.evaluate(()=>{G.run.weapons=[{id:'den',lv:2}];G.run.by='alebrije';G.run.wave=4;showEnd('lost')});await p.waitForTimeout(200);await p.screenshot({path:`by_${k}.png`});await p.close()}
+console.log(errs);await b.close()})()
