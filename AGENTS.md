@@ -6,7 +6,7 @@
 
 Roguelike trên trình duyệt kiểu Brotato: nhân vật đi lại, vũ khí tự đánh, hết wave thì chọn kỹ năng và vào shop. Nhân vật, vũ khí và quái trộn văn hoá Việt Nam với thế giới. Làm chơi cho vui, không bán.
 
-Một ván thường có 8 wave (`CFG.waves`): tinh anh ở wave 4 và 7, trùm ở wave 8. Trong code, `run.wave` đếm từ 0, nên trùm thường là `run.wave === 8`, còn `LAST === 8` là số wave trước trùm.
+Một ván thường có 8 wave (`CFG.waves`) rồi tới trùm: ngã ba trước wave 3, 6, 8, tinh anh ở wave 4 và 7. Trong code, `run.wave` đếm từ 0, nên trùm thường là `run.wave === 8`, còn `LAST === 8` là số wave trước trùm.
 
 Đang có: 24 tướng, 11 map, 36 vũ khí gốc và 18 món hợp thể, 42 món đồ (4 món nguyền rủa), 20 bảo vật, 8 thú cưng. Chế độ: Danger 1–5, Endless, Daily Tale, Boss Rush, 15 Tall Tales, Practice.
 
@@ -57,6 +57,7 @@ Mọi thứ của game nằm trong `js/`, đúng sáu thư mục con. **Đừng 
 | `pets.js` | Thú cưng, trang phục, Campfire |
 | `events.js` | Quests, Wanted, miếu, bình gốm, Dares |
 | `past.js` | Bóng ma ván trước, quái cầm vũ khí đã bán, đồ nguyền rủa |
+| `roads.js` | Ngã ba trước wave 3, 6, 8 (Crossroads) và bốn việc trên đường (`JOBS`, `W.job`) |
 | `modes.js`, `gym.js` | Daily Tale, Boss Rush, Tall Tales, luật lạ (`TWISTS`); Practice |
 | `js/heroes/` | Tướng có lối chơi riêng, mỗi tướng (hoặc cặp) một file |
 | `js/maps/` | `maps.js` (4 map đầu, luật vẽ sân), mỗi map sau một file; `locals.js`: quái địa phương thứ hai |
@@ -94,15 +95,15 @@ Mỗi khung hình: `frame()` gọi `turn()` (trong đó có `step(dt)`, mô ph�
 11. `META.past` (bóng ma đang đợi) là ngoại lệ của luật gộp hai máy: bản có `t` mới hơn thắng, xem `newerPast()`.
 12. **Đừng tự giữ canvas chứa hình.** Điện thoại thiếu bộ nhớ có thể xoá trắng canvas mà không báo (đợt 93: tướng và quái biến mất, sân vẫn còn). Hình trong trận luôn lấy qua `put()` hoặc `sprite()` mỗi lần vẽ, đừng cất kết quả lại, vì kho có thể vừa vẽ lại.
 13. `frame()` bắt lỗi từng khung hình nên game không đứng, nhưng mỗi lỗi vẫn hiện một lần ở console và vẫn làm hỏng test.
-14. Màn chọn giữa wave (tài năng, kỹ năng, bảo vật, người lạ) luôn phải có nút Skip: chèn `SKIP` vào trong `.passes`, `skipPick()` lo phần còn lại.
-15. `rush.js` lấy danh sách map ngay lúc nạp, nên map nạp sau nó phải tự nối thêm vào `RUSH`, `RUSH_HP` và `RUSH_DMG`; xem `market.js`, `torii.js`, `court.js`. Ba mảng phải dài bằng nhau.
+14. Màn chọn giữa wave (tài năng, kỹ năng, bảo vật, người lạ) luôn phải có nút Skip: chèn `SKIP` vào trong `.passes`, `skipPick()` lo phần còn lại. Riêng ngã ba thì Quiet Road chính là "không chọn".
+15. `modes.js` lấy danh sách map ngay lúc nạp, nên map nạp sau nó phải tự nối thêm vào `RUSH`, `RUSH_HP` và `RUSH_DMG`; xem `market.js`, `torii.js`, `court.js`. Ba mảng phải dài bằng nhau.
 16. Sổ quái (`PAGES`) được lập ở đầu `ui.js`, lúc mọi map đã nạp. Đừng lập sớm hơn, quái của map nạp sau sẽ bị sót.
 
 ## 6. Thêm nội dung
 
 **Tướng mới.** Lấy `boulder.js` làm mẫu, vì gần như mọi thứ của hai tướng nằm trong đó:
 - Trong file của tướng: `CHARS` (thêm **cuối cùng** để giữ thứ tự), `HERO`, `LANDS`, `SKIN`, `STARTERS` (3 vũ khí), `ULTS`, hình mới trong `ART`.
-- `cozy.js`: 2 câu trong `QUIPS`. `meta.js`: `HERO_PRICE` và nên có một thành tựu trong `ACH`.
+- `panels.js`: 2 câu trong `QUIPS`. `meta.js`: `HERO_PRICE` và nên có một thành tựu trong `ACH`.
 - `game.js`: gọi hàm `step…` cạnh `if (k.rock) stepRock(dt)`, gọi hàm vẽ trong `draw()`, thêm khoá vào `FROZEN`.
 - `ui.js`: dòng trạng thái nội tại trong `perkState()`.
 - `style.css`: số cột của `.chars` và `.faces`. Nạp file mới trong `index.html`.
@@ -114,6 +115,8 @@ Mỗi khung hình: `frame()` gọi `turn()` (trong đó có `step(dt)`, mô ph�
 **Bảo vật, thú cưng, người lạ.** Lấy `troupe.js` làm mẫu, đủ cả ba. Hình người lạ (`m_…`) nằm trong `HERO`, hình thú cưng (`pet_…`) nằm trong `BEAST`. Biến đếm trong trận của bảo vật thì thêm khoá vào `FROZEN`.
 
 **Đồ, kỹ năng.** Thường chỉ cần thêm một dòng trong `data.js` và hình trong `icons.js`. Đồ có `curse: 1` là đồ nguyền rủa: chỉ vào shop qua `dealCurse()`, không bao giờ được tặng (`freeItem`).
+
+**Việc ở ngã ba.** Thêm một mục trong `JOBS` (`roads.js`): `start` trả về dữ liệu thuần, `step` gọi `jobDone`/`jobLost`, `pay` trao thưởng. Việc cũng là một điềm (`run.omens[wave]`) nhưng giấu khỏi danh sách, nên lưu ván và shop không cần sửa.
 
 **Quái cầm vũ khí.** Gán `e.guns = armOf([{ id, lv }])` cho một con quái là nó tự đánh bằng món đó (`stepArm` trong `past.js`). Vũ khí mới mặc định thành đạn bắn thẳng; muốn khác thì thêm id vào `FANS`, `LOBS` hoặc `ROUND`.
 

@@ -106,7 +106,7 @@ const drawMeets = () => { const L = shuffled(Object.keys(MEETS)); return { 3: L[
 const goodMeet = m => m && MEETS[m.id] && (m.id !== 'sphinx' || RIDDLES[m.q] && Array.isArray(m.ord) && [...m.ord].sort().join() === '1,2,3');
 // Xong phần chọn kỹ năng thì tới đây: có người đợi thì gặp, không thì vào shop
 function moveOn() {
-  const r = G.run, id = r.meets?.[r.wave]; if (relicDue(r)) { rollRelics(r); return openRelic(); } if (!MEETS[id]) return openShop();
+  const r = G.run, id = r.meets?.[r.wave]; if (relicDue(r)) { rollRelics(r); return openRelic(); } if (!MEETS[id]) return toShop();
   delete r.meets[r.wave]; r.meet = { id, q: Math.floor(Math.random() * RIDDLES.length), ord: shuffled([1, 2, 3]) }; r.pick = 'meet'; openMeet();
 }
 function openMeet(done) {

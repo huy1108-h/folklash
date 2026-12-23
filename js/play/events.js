@@ -155,7 +155,10 @@ function stepDare() {
   if (q.bad?.()) { W.dareEnd = -1; if (!G.manual) { toast('Dare failed'); tone(400, 140, .3, 'square', .04); } }
   else if (q.done?.()) { W.dareEnd = 1; ring(W.p.x, W.p.y, 120, '#ffd23f', .4); if (!G.manual) { toast('Dare won!'); S.up(); } }
 }
-function hudDare() { const q = W && dareLive(), s = q ? `${W.dareEnd > 0 ? 'won' : W.dareEnd < 0 ? 'lost' : ''}|${q.name}|${W.dareEnd ? '' : q.show?.() || ''}` : ''; if (s === dareSeen) return; dareSeen = s; const el = document.getElementById('dareTxt'); el.hidden = !q; if (!q) return; el.className = s.split('|')[0]; el.innerHTML = ic(W.dareEnd > 0 ? 'i_check' : q.ic, q.name) + `<b>${W.dareEnd < 0 ? '✕' : W.dareEnd ? '' : q.show?.() || ''}</b>`; }
+function hudDare() { // ô nhỏ dưới đồng hồ: lời thách hoặc việc ở ngã ba, không bao giờ có cả hai
+  const d = W && dareLive(), [q, end, txt, hot] = d ? [d, W.dareEnd || 0, W.dareEnd ? '' : d.show?.() || ''] : jobHud() || [], s = q ? `${end > 0 ? 'won' : end < 0 ? 'lost' : hot ? 'hot' : ''}|${q.name}|${txt}` : ''; if (s === dareSeen) return; dareSeen = s;
+  const el = document.getElementById('dareTxt'); el.hidden = !q; if (!q) return; el.className = s.split('|')[0]; el.innerHTML = ic(end > 0 ? 'i_check' : q.ic, q.name) + `<b>${end < 0 ? '✕' : txt}</b>`;
+}
 function settleDare() { // hết wave: thắng thì trả ngọc, trả về số ngọc
   const q = dareLive(); if (!q || W.dareEnd < 0 || q.done && !(W.dareEnd > 0)) return 0; const n = darePay(G.run); G.run.cash += n; W.got += n; tally('dares'); return n;
 }

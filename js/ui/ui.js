@@ -37,7 +37,7 @@ function drawStart() {
 const purse = () => `<span class="wallet" role="img" aria-label="${coins()} coins">${ic('coin')}${coins()}</span>`;
 const waveName = r => r.rush ? `Boss ${r.rush.n + 1}/${RUSH.length}` : isBoss(r.wave) ? 'Boss' : 'Wave ' + (r.wave + 1);
 // Vào lại ván đang dở, đúng chỗ đã thoát: giữa trận, lúc chọn kỹ năng, hoặc ở shop
-function enterRun(r) { const { fight, ...run } = JSON.parse(JSON.stringify(r)); G.run = run; if (fight) go(fight); else if (r.pick === 'meet') openMeet(); else if (r.pick === 'relic') openRelic(); else if (r.pick) openTalent(); else if (r.wave) openShop(); else go(); }
+function enterRun(r) { const { fight, ...run } = JSON.parse(JSON.stringify(r)); G.run = run; if (fight) go(fight); else if (r.pick === 'meet') openMeet(); else if (r.pick === 'relic') openRelic(); else if (r.pick === 'road') openRoads(); else if (r.pick) openTalent(); else if (r.wave) toShop(); else go(); }
 function continueRun() { const r = goodRun(RUN.run); if (r) enterRun(r); else { setRun(null); openStart(); } }
 function openStart() { G.phase = 'menu'; save = null; gather(); drawStart(); show('start'); }
 const redraw = act => { if (!$('start').hidden) { drawStart(); $('start').querySelector(`[data-act=${act}]`).focus(); } else drawPause(); };
@@ -225,7 +225,7 @@ function takeTalent(i) { const r = G.run; if (r.pick !== 'talent' || r.talents.i
 function takeSkill(k) { const r = G.run; if (r.pick !== 'skill' || !r.choices.includes(k)) return; r.skills[k] = (r.skills[k] || 0) + 1; r.pick = 0; S.buy(); moveOn(); }
 // Không chọn gì, đi tiếp: dùng chung cho tài năng, kỹ năng, bảo vật và người lạ
 const SKIP = '<button class="rest skip" data-act="skip">Skip</button>';
-function skipPick() { const r = G.run; if (G.phase !== 'talent' || !['talent', 'skill', 'relic', 'meet'].includes(r.pick)) return; const now = performance.now(), meet = r.pick === 'meet'; if (!G.manual && now - (skipPick.t || 0) < 400) return; skipPick.t = now; delete r.relc; r.pick = 0; S.buy(); if (meet) openShop(); else moveOn(); }
+function skipPick() { const r = G.run; if (G.phase !== 'talent' || !['talent', 'skill', 'relic', 'meet'].includes(r.pick)) return; const now = performance.now(), meet = r.pick === 'meet'; if (!G.manual && now - (skipPick.t || 0) < 400) return; skipPick.t = now; delete r.relc; r.pick = 0; S.buy(); if (meet) toShop(); else moveOn(); }
 function takeRest() { const r = G.run; if (r.pick !== 'skill' || !mend(r, CFG.rest)) return; r.healed = 1; r.pick = 0; S.lute(); moveOn(); }
 
 /* ---------- HUD ---------- */
@@ -289,7 +289,7 @@ document.addEventListener('click', e => {
   if (d.map) return pickMap(d.map); if (d.claim) { if (d.claim === '*' ? ACH.filter(a => claim(a.id)).length : claim(d.claim)) { S.coin(); S.buy(); drawAch(); ($('ach').querySelector('[data-claim]') || $('ach').querySelector('.back')).focus({ preventScroll: true }); } return; }
   if (d.page) { page = d.page; S.buy(); drawAch(); $('ach').scrollTop = 0; return $('ach').querySelector(`[data-page=${page}]`).focus({ preventScroll: true }); }
   if (d.danger) { store.set({ danger: +d.danger }); S.buy(); drawMaps(); return $('maps').querySelector(`[data-danger="${d.danger}"]`).focus(); }
-  if (d.tal) return takeTalent(+d.tal); if (d.skill) return takeSkill(d.skill); if (d.act === 'rest') return takeRest(); if (d.act === 'skip') return skipPick(); if (d.meet) return takeMeet(+d.meet); if (d.act === 'on') return openShop();
+  if (d.tal) return takeTalent(+d.tal); if (d.skill) return takeSkill(d.skill); if (d.act === 'rest') return takeRest(); if (d.act === 'skip') return skipPick(); if (d.meet) return takeMeet(+d.meet); if (d.act === 'on') return toShop(); if (d.road) return takeRoad(d.road);
   if (G.phase === 'shop' && d.act !== 'leave' && $('pause').hidden) {
     if (d.merge) { const w = r.weapons[+d.merge]; merge(w); drawShop(); return openInfo('g:' + r.weapons.indexOf(w)); }
     if (d.fuse) { const g = fuse(r.weapons[+d.fuse]); drawShop(); return g && openInfo('g:' + r.weapons.indexOf(g)); }

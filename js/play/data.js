@@ -17,7 +17,7 @@ const OMENS = {
   moon: { name: 'Blood Moon', s: 'Faster monsters, +50% gems', ic: 'o_moon', gem: 1.5 },
   toads: { name: 'Golden Toads', s: 'Catch them before they hop away', ic: 'toad' },
   wisps: { name: 'Wisp Night', s: 'Only wisps, but so many', ic: 'matroi' },
-  ogres: { name: 'Ogre Party', s: 'Few guests, all of them huge', ic: 'chantinh' },
+  ogres: { name: 'Ogre Party', s: 'Few guests, all of them huge', ic: 'chantinh', gem: 1.4 },
   stars: { name: 'Falling Stars', s: 'Stars hurt everyone they hit', ic: 'o_star', gem: 1.2 },
   fog: { name: 'Thick Fog', s: 'You cannot see far, +40% gems', ic: 'o_fog', gem: 1.4 },
   feast: { name: 'Lantern Festival', s: 'Monsters drop a lot of hearts', ic: 'den' },

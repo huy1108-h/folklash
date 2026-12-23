@@ -1,6 +1,6 @@
 // Hiss Majesty (người thổi sáo gọi rắn, Ấn Độ): thổi sáo là một con quái đổi phe, đánh giúp một lúc rồi lăn ra. Không có ai để rủ thì gọi rắn hổ mang trong giỏ.
 const COBRA = { size: 52, r: 17, spd: 215, dmg: 9 };
-const canCharm = e => !e.dead && !(e.down > 0) && !e.f.boss && !e.f.champ && !e.f.prize && !e.f.egg && !e.want && !(e.air > 0) && (!e.f.elite || W.k.fanBig);
+const canCharm = e => !e.dead && !(e.down > 0) && !e.f.boss && !e.f.champ && !e.f.prize && !e.f.egg && !e.f.still && !e.want && !(e.air > 0) && (!e.f.elite || W.k.fanBig);
 function charm(e, t = W.k.charmT) { // rút khỏi hàng quái, cho sang hàng bạn
   W.foes = W.foes.filter(q => q !== e); e.pal = 1; e.t = t; e.T = t; e.cd = .2; e.st = 0; e.cast = 0; e.ice = e.burn = e.psn = e.bld = e.shk = 0; e.kx = e.ky = 0; e.spin = 0; (W.pals ||= []).push(e); tally('charm'); ring(e.x, e.y, 60, '#ff8fd0', .35); say(e.x, e.y - e.f.size * .5, '♥', '#ff6ab8', 1);
 }
