@@ -1,12 +1,26 @@
 // Số liệu cân bằng. Muốn thêm nhân vật, vũ khí, kỹ năng hay đồ thì bắt đầu ở đây. Chữ hiện trong game là tiếng Anh.
 const CFG = {
   waves: [25, 25, 30, 30, 35, 35, 40, 40],
-  spawn: w => 1.5 + .36 * w, hp: w => 1 + .42 * w, dmg: w => 1.1 + .155 * w,
+  spawn: w => 1.5 + .36 * w, hp: w => 1 + .42 * w + .16 * Math.max(0, w - 3), dmg: w => 1.1 + .155 * w + .07 * Math.max(0, w - 3), // từ wave 5 có bảo vật nên quái dày hơn
   baseHp: 60, heart: .009, heartHp: 5,       // máu gốc; tỉ lệ rơi tim và mỗi tim hồi bao nhiêu
   talentAt: [2, 5],                         // hết wave 2 và wave 5 thì chọn tài năng riêng, các wave khác chọn kỹ năng
   rest: .3, patch: .2, patchPrice: (w, n) => Math.round((10 + 4 * w) * (1 + .6 * n)), // nghỉ thay vì học kỹ năng; mua hồi máu trong shop
-  R: 620, maxFoes: 95, bossHp: 18500,
+  R: 620, maxFoes: 95, bossHp: 41000,
   lvDmg: [1, 1.6, 2.5, 4], lvCd: [1, .93, .86, .78], lvPrice: [1, 2.1, 4.2, 8],
+};
+
+// Độ khó: mỗi bậc thêm một thứ và giữ luôn các bậc dưới. Thắng bậc này thì mở bậc sau. Mỗi bậc +25% xu.
+const DANGER = [['Normal', 'i_check'], ['Tougher monsters', 'timmau'], ['Monsters hit harder', 'i_dmg'], ['Bigger crowds', 'cuongthi'], ['Twice the champions', 'nhannguu'], ['Two bosses at once', 'i_skull']];
+
+// Điềm báo: vài wave có luật riêng, báo trước trong shop để còn tính. gem: hệ số ngọc.
+const OMENS = {
+  moon: { name: 'Blood Moon', s: 'Faster monsters, +50% gems', ic: 'o_moon', gem: 1.5 },
+  toads: { name: 'Golden Toads', s: 'Catch them before they hop away', ic: 'toad' },
+  wisps: { name: 'Wisp Night', s: 'Only wisps, but so many', ic: 'matroi' },
+  ogres: { name: 'Ogre Party', s: 'Few guests, all of them huge', ic: 'chantinh' },
+  stars: { name: 'Falling Stars', s: 'Stars hurt everyone they hit', ic: 'o_star', gem: 1.2 },
+  fog: { name: 'Thick Fog', s: 'You cannot see far, +40% gems', ic: 'o_fog', gem: 1.4 },
+  feast: { name: 'Lantern Festival', s: 'Monsters drop a lot of hearts', ic: 'den' },
 };
 
 // st: chỉ số cộng sẵn. k: thông số của nội tại (tài năng sẽ sửa các số này).
@@ -17,7 +31,7 @@ const CHARS = {
   tam: { name: 'Rebloom', s: 'Comes back to life twice', ic: 'timmau', from: 'Vietnam', gun: 'nonla', perk: 'Reborn', desc: 'Revives twice per run with 40% HP. Each revival gives +10% damage.', bad: '−20 max HP.',
     st: { hp: -20, as: .15 }, k: { back: .4, lives: 2, revenge: .1, blast: 0 }, tal: [
       ['Another Life', '2 more revivals', { k: { lives: 2 } }, 'timmau'], ['Golden Apple', 'Regain 0.5 HP per second', { st: { regen: .5 } }, 'i_regen'], ['Vengeance', 'Explode on revival, hit harder', { k: { revenge: .25, blast: 1 } }, 'i_dmg']] },
-  thachsanh: { name: 'Strumjack', s: 'His lute freezes enemies', ic: 'dan', from: 'Vietnam', gun: 'riu', perk: 'Magic Lute', desc: 'Every 5 seconds he plays the lute and freezes nearby enemies. Frozen enemies take 50% more damage.', bad: '−5% move speed.',
+  thachsanh: { name: 'Strumjack', s: 'His lute freezes enemies', ic: 'dan', from: 'Vietnam', gun: 'riu', perk: 'Magic Lute', desc: 'Every 5 seconds he plays the lute and freezes nearby enemies. Frozen enemies take 50% more damage. Bosses cannot freeze, but take 25% more for 3 seconds.', bad: '−5% move speed.',
     st: { spd: -.05, hp: 20, dmg: .16 }, k: { song: 5, songR: 215, songT: 1.7, songHeal: 0 }, tal: [
       ['Restless Strings', 'Play much more often', { k: { song: -1.7 } }, 'dan'], ['Heard at the Palace', '60% wider song', { k: { songR: 115 } }, 'i_range'], ['Bottomless Rice Pot', 'Each song heals 2 HP', { k: { songHeal: 2 } }, 'pho']] },
   samurai: { name: 'Stillblade', s: 'Stand still, then strike ×3', ic: 'katana', from: 'Japan', gun: 'katana', perk: 'Quick Draw', desc: 'Stand still for 0.7 seconds, then attack: every hit in the next half second is a sure ×3 crit.', bad: '−5% move speed.',
@@ -37,17 +51,26 @@ const CHARS = {
       ['Handful of Hair', 'Summon 2 clones', { k: { cloneN: 1 } }, 'ngokhong'], ['72 Transformations', 'Clones stay 3 seconds longer', { k: { cloneT: 3 } }, 'i_as'], ['Fiery Eyes', '+20% crit chance', { st: { crit: .2 } }, 'i_crit']] },
   // ----- mua bằng xu, giá nằm trong meta.js -----
   lucha: { name: 'Luchadoom', s: 'Runs people over', ic: 'gang', from: 'Mexico', gun: 'banhmi', perk: 'Bulldozer', desc: 'Keep moving for 1 second to build momentum. Then he rams anyone in his way and small enemies cannot hurt him by touch.', bad: '−10% range.',
-    st: { range: -.1, hp: 14 }, k: { ram: 1, ramDmg: 24, ramArm: 0 }, tal: [
+    st: { range: -.1, hp: 18 }, k: { ram: 1, ramDmg: 30, ramArm: 0 }, tal: [
       ['Warm-Up', 'Build momentum twice as fast', { k: { ram: -.5 } }, 'hia'], ['Flying Elbow', 'Ram twice as hard', { k: { ramDmg: 24 } }, 'gang'], ['Iron Mask', '+6 armor while charging', { k: { ramArm: 6 } }, 'i_armor']] },
-  robin: { name: 'Robbin\' Hood', s: 'Gems become golden arrows', ic: 'ten', from: 'England', gun: 'no', perk: 'Finders Keepers', desc: 'Every 6 gems he picks up fire a golden arrow that pierces everything.', bad: '−6 max HP.',
+  robin: { name: 'Robbin\' Hood', s: 'Gems become golden arrows', ic: 'ten', from: 'England', gun: 'no', perk: 'Finders Keepers', desc: 'Every 6 gems he picks up fire a golden arrow that pierces everything. He also picks the pockets of bosses.', bad: '−6 max HP.',
     st: { hp: -6, pick: .2 }, k: { gold: 6, goldDmg: 34 }, tal: [
       ['Tax the Rich', 'An arrow every 4 gems', { k: { gold: -2 } }, 'ngoc'], ['Bullseye Champion', 'Golden arrows hit 80% harder', { k: { goldDmg: 27 } }, 'i_crit'], ['Merry Men', '+30% gems, +10% move speed', { st: { cash: .3, spd: .1 } }, 'hia']] },
   gorgon: { name: 'Gorgonna', s: 'Turns enemies to stone', ic: 'gaze', from: 'Greece', gun: 'dan', perk: 'Stone Gaze', desc: 'Every 5 seconds the 3 nearest enemies turn to stone. Break them and the shards hurt everyone nearby. Bosses do not freeze, but they crack.', bad: '−4 max HP.',
-    st: { hp: -4 }, k: { gaze: 5, gazeN: 3, gazeT: 2.5, shard: 26 }, tal: [
-      ['Wide Eyes', 'Petrify 3 more enemies', { k: { gazeN: 3 } }, 'gaze'], ['Shrapnel', 'Shards hit twice as hard', { k: { shard: 26 } }, 'i_dmg'], ['Snake Hair', '20% chance to poison', { st: { poison: .2 } }, 'e_poison']] },
+    st: { hp: -4, dmg: .12 }, k: { gaze: 5, gazeN: 3, gazeT: 2.5, shard: 34 }, tal: [
+      ['Wide Eyes', 'Petrify 3 more enemies', { k: { gazeN: 3 } }, 'gaze'], ['Shrapnel', 'Shards hit twice as hard', { k: { shard: 34 } }, 'i_dmg'], ['Snake Hair', '20% chance to poison', { st: { poison: .2 } }, 'e_poison']] },
   dracula: { name: 'Count Snackula', s: 'Always hungry for blood', ic: 'k_vamp', from: 'Transylvania', gun: 'phitieu', perk: 'Midnight Snack', desc: 'Kills have an 18% chance to heal 1 HP. While above 80% HP he deals 25% more damage.', bad: 'Loses 1 HP every 3 seconds while above 30% HP.',
     st: { hp: 8 }, k: { thirst: 3, bite: .18, full: .25 }, tal: [
       ['Big Appetite', 'Heal twice as often', { k: { bite: .18 } }, 'k_vamp'], ['Well Fed', '+35% more damage above 80% HP', { k: { full: .35 } }, 'i_dmg'], ['Bat Form', '+12% speed, +12% attack speed', { st: { spd: .12, as: .12 } }, 'i_as']] },
+  piper: { name: 'Paid Piper', s: 'His rats bite and fetch gems', ic: 'rat', from: 'Germany', gun: 'phao', perk: 'Rat Race', desc: 'Three loyal rats run around biting enemies. Every third rat would rather fetch gems.', bad: '−12% damage and −6 max HP.',
+    st: { dmg: -.12, hp: -6 }, k: { rats: 3, ratDmg: 7, ratSlow: 0 }, tal: [
+      ['Plus Ones', '3 more rats', { k: { rats: 3 } }, 'rat'], ['Say Cheese', 'Rats bite twice as hard', { k: { ratDmg: 7 } }, 'i_dmg'], ['Earworm', 'Rat bites slow, +12% attack speed', { k: { ratSlow: 1 }, st: { as: .12 } }, 'flute']] },
+  baba: { name: 'Baba Yoga', s: 'Throws bubbling brews', ic: 'brew', from: 'Slavic woods', gun: 'den', perk: 'Bubble Trouble', desc: 'Every 3 seconds she throws a brew at the biggest crowd. The puddle hurts, slows and poisons every enemy in it.', bad: '−6% move speed.',
+    st: { spd: -.06, hp: 22 }, k: { brew: 3, brewN: 1, brewR: 98, brewDmg: 11, tea: 0 }, tal: [
+      ['Double Batch', 'Throw 2 brews at once', { k: { brewN: 1 } }, 'brew'], ['Extra Spicy', 'Brews hurt twice as much', { k: { brewDmg: 11 } }, 'ot'], ['Herbal Tea', 'Stand in a puddle to heal', { k: { tea: 1.2 } }, 'i_regen']] },
+  anansi: { name: 'Spin Doctor', s: 'Circle enemies to tie them up', ic: 'web', from: 'Ghana', gun: 'bola', perk: 'Web Design', desc: 'He leaves a silk thread as he walks. Close a loop and every enemy inside is tied up and hurt. The more enemies, the more it hurts.', bad: '−8% range.',
+    st: { range: -.08, hp: 6, spd: .04 }, k: { silk: 1, silkT: 3.4, silkDmg: 30, silkHold: 1.1, silkHeal: 0 }, tal: [
+      ['Silk Road', 'Thread lasts 2 seconds longer', { k: { silkT: 2 } }, 'web'], ['Tight Knot', 'Loops hurt 80% more', { k: { silkDmg: 24 } }, 'i_dmg'], ['Takeaway Dinner', 'Catch 4 or more to heal 2 HP', { k: { silkHeal: 2 } }, 'i_regen']] },
 };
 
 // Kỹ năng bị động ai cũng học được, tối đa cấp 3. v: số liệu từng cấp. t: câu mô tả theo số đó. st: chỉ số cộng thẳng.
@@ -92,7 +115,53 @@ const WEAPONS = {
   bohung: { name: 'Golden Scarab', s: 'Seeks enemies', set: 'phep', fx: ['poison', 0.45], price: 21, dmg: 19, cd: 1.0, range: 420, desc: 'Releases a scarab that finds its own target.', up: 'Scarabs explode when they bite.' },
   bua: { name: 'Thunder Hammer', s: 'Chains to 3', set: 'phep', fx: ['shock', 0.6], price: 26, dmg: 19, cd: 1.35, range: 300, desc: 'Lightning jumps between 3 enemies.', up: 'Lightning jumps between 7 enemies.' },
   den: { name: 'Paper Lantern', s: 'Pool of fire', set: 'phep', fx: ['burn', 0.3], price: 22, dmg: 6, cd: 2.2, range: 300, desc: 'Leaves a pool of fire for 3 seconds.', up: 'The pool is 50% wider and lasts 5 seconds.' },
+  chakram: { name: 'Chakram', s: 'Hovers and saws', set: 'ben', fx: ['bleed', .18], price: 23, dmg: 8, cd: 1.6, range: 300, desc: 'Flies to an enemy, then saws there for a second.', up: 'Pulls enemies into the blade.' },
+  durian: { name: 'Rolling Durian', s: 'Rolls and bounces', set: 'nang', fx: ['stun', .2], price: 22, dmg: 28, cd: 1.6, range: 320, desc: 'Rolls over everyone and bounces off the edge of the arena.', up: 'Bursts into 8 spikes at the end.' },
+  dep: { name: "Mom's Flip-Flop", s: 'Never misses', set: 'ban', fx: ['stun', .12], price: 21, dmg: 17, cd: 1.05, range: 330, desc: 'Bounces between 4 enemies. You cannot run from Mom.', up: 'Bounces between 7 enemies.' },
+  guong: { name: 'Sun Mirror', s: 'Burning beam', set: 'phep', fx: ['burn', .5], price: 25, dmg: 18, cd: 1.35, range: 400, desc: 'A beam of sunlight that burns a whole line.', up: 'Splits into three beams.' },
+  bumer: { name: 'Boomerang', s: 'Loops around', set: 'ben', fx: ['bleed', .25], price: 21, dmg: 15, cd: 1.1, range: 270, desc: 'Flies a wide loop and hits everyone on it.', up: 'Throws two, one to each side.' },
+  lao: { name: 'Harpoon', s: 'Pulls enemies in', set: 'nang', fx: ['bleed', .35], price: 23, dmg: 31, cd: 1.5, range: 380, desc: 'Pierces 2 enemies and drags them to you.', up: 'Pierces everyone.' },
+  bola: { name: 'Bolas', s: 'Tangles legs', set: 'ban', fx: ['stun', .6], price: 21, dmg: 21, cd: 1.0, range: 330, desc: 'Wraps an enemy, then hurts and slows everyone next to it.', up: 'Throws three at once.' },
+  dieu: { name: 'Thunder Kite', s: 'Hovers and zaps', set: 'phep', fx: ['shock', .35], price: 25, dmg: 16, cd: 2.4, range: 380, desc: 'Flies over the enemies and drops lightning for 2 seconds.', up: 'Every strike hits 2 enemies.' },
+  pizza: { name: 'Pizza Disc', s: 'Breaks into slices', set: 'ben', fx: ['bleed', .2], price: 22, dmg: 22, cd: 1.3, range: 320, desc: 'A whole pizza. The first enemy it hits gets the crust, everyone around gets a slice.', up: '10 slices instead of 6.' },
+  globe: { name: 'Snow Globe', s: 'Blast of snow', set: 'ban', fx: ['slow', 1], price: 23, dmg: 27, cd: 1.6, range: 330, desc: 'Shatters into a small blizzard that hurts and slows everyone in it.', up: 'The blizzard also freezes enemies.' },
+  sauce: { name: 'Hot Sauce', s: 'Breathes fire', set: 'ban', fx: ['burn', .3], price: 23, dmg: 7, cd: .3, range: 170, desc: 'A constant spray of fire that hits everyone in front.', up: 'The flame is twice as wide.' },
+  brolly: { name: 'Big Brolly', s: 'Swats shots away', set: 'nang', fx: ['stun', .25], price: 22, dmg: 27, cd: 1.0, range: 130, melee: 1, desc: 'A heavy swing that also knocks enemy shots out of the air.', up: 'Blocks all around and sends shots back.' },
+  cards: { name: 'Lucky Cards', s: 'Deals 3 random cards', set: 'ben', fx: ['bleed', .15], price: 22, dmg: 8, cd: .95, range: 340, desc: '♠ hits twice as hard. ♥ kills may heal 2 HP. ♣ stuns. ♦ pierces everyone.', up: 'Deals 5 cards.' },
+  voodoo: { name: 'Voodoo Doll', s: 'Pins the strongest', set: 'phep', fx: ['slow', .5], price: 25, dmg: 30, cd: 1.25, range: 400, desc: 'Never misses. Hurts the enemy with the most HP, and 2 of its neighbors for half.', up: 'Hurts 6 neighbors.' },
+  // ----- hợp thể: ghép hai món khác nhau (từ cấp 2), không bán trong shop, tính vào cả hai hệ -----
+  slashlight: { name: 'Slashlight', s: 'Slashes set the ground on fire', fuse: ['katana', 'den'], set: 'ben', set2: 'phep', fx: ['burn', .6], price: 50, dmg: 30, cd: .85, range: 140, crit: .15, melee: 1, desc: 'A burning slash that leaves fire on the ground.', up: 'Also throws a wave of fire.' },
+  hatnarok: { name: 'Hatnarok', s: 'A giant hat orbits you', fuse: ['nonla', 'riu'], set: 'ben', set2: 'nang', fx: ['bleed', .4], price: 48, dmg: 17, cd: 1.6, range: 300, desc: 'A giant bladed hat circles you. Hits big enemies 3 times harder.', up: 'Throws two hats at once.' },
+  scaraken: { name: 'Scaraken', s: 'Homing blades', fuse: ['phitieu', 'bohung'], set: 'ben', set2: 'phep', fx: ['poison', .5], price: 45, dmg: 16, cd: .5, range: 420, desc: 'Golden blades that hunt enemies and bite 3 times.', up: 'Throws two at a time.' },
+  bamboom: { name: 'Bamboom', s: 'Spin and lightning', fuse: ['tre', 'bua'], set: 'nang', set2: 'phep', fx: ['shock', .5], price: 52, dmg: 34, cd: 1.5, range: 155, melee: 1, desc: 'A full spin that calls lightning on 3 enemies far away.', up: 'Lightning strikes 6 enemies.' },
+  monkey: { name: 'Monkey Business', s: 'Bolts across the arena', fuse: ['gay', 'no'], set: 'nang', set2: 'ban', fx: ['stun', .25], price: 52, dmg: 50, cd: 1.1, range: 480, desc: 'Fires a giant staff through everything in its way.', up: 'Fires three staffs.' },
+  zeppelin: { name: 'Bread Zeppelin', s: 'Rock that feeds you', fuse: ['banhmi', 'dan'], set: 'nang', set2: 'phep', fx: ['stun', .15], price: 46, dmg: 29, cd: 1.1, range: 170, desc: 'A loud solo all around you. Kills have an 8% chance to heal 2 HP.', up: 'Every solo hits twice.' },
+  newyear: { name: 'New Year Revolver', s: 'Bullets explode', fuse: ['sung', 'phao'], set: 'ban', set2: 'ban', fx: ['burn', .3], price: 50, dmg: 26, cd: .8, range: 370, desc: 'Every bullet ends in fireworks.', up: 'Fireworks split into three more.' },
+  duriangray: { name: 'Durian Gray', s: 'A saw that never grows old', fuse: ['chakram', 'durian'], set: 'ben', set2: 'nang', fx: ['poison', .4], price: 50, dmg: 24, cd: 2, range: 340, desc: 'A spiked saw that rolls and bounces around the arena for 4 seconds.', up: 'Rolls two at once.' },
+  soleflare: { name: 'Sole Flare', s: 'Every slap shoots a beam', fuse: ['dep', 'guong'], set: 'ban', set2: 'phep', fx: ['burn', .4], price: 52, dmg: 24, cd: 1.05, range: 360, desc: 'Bounces between 4 enemies. Each hit fires a beam of sunlight.', up: 'Bounces between 7 enemies.' },
 };
+Object.assign(WEAPONS, {
+  sticky: { name: 'Rice to Meet You', s: 'Lays traps', set: 'ban', fx: ['slow', .3], price: 21, dmg: 46, cd: 1.1, range: 430, desc: 'Tosses a rice cake in the way of the nearest enemy. It blows up when stepped on and slows everyone near.', up: 'Tosses two, and the blast also stuns.' },
+  tiki: { name: 'Tiki Turret', s: 'Stands and shoots', set: 'phep', fx: ['burn', .35], price: 24, dmg: 15, cd: 3.2, range: 320, desc: 'Plants a grumpy statue that spits fire for 6 seconds.', up: 'The statue spits at 2 enemies.' },
+  anvil: { name: 'Cartoon Anvil', s: 'Falls from the sky', set: 'nang', fx: ['stun', .4], price: 24, dmg: 36, cd: 1.9, range: 380, desc: 'Drops on the biggest crowd nearby.', up: 'Drops three.' },
+  yoyo: { name: 'Yo-Yo', s: 'Swings on a string', set: 'ben', fx: ['bleed', .12], price: 22, dmg: 20, cd: 1.3, range: 260, desc: 'Flies out on a string, sweeps an arc and comes back.', up: 'Sweeps a full circle.' },
+  acme: { name: 'Acme Delivery', s: 'An anvil full of traps', fuse: ['anvil', 'sticky'], set: 'nang', set2: 'ban', fx: ['stun', .4], price: 52, dmg: 52, cd: 2, range: 400, desc: 'A huge anvil lands on the crowd and spills 5 rice cake traps.', up: 'Spills 8 traps.' },
+  tikitaka: { name: 'Tiki-Taka', s: 'A statue with yo-yos', fuse: ['tiki', 'yoyo'], set: 'phep', set2: 'ben', fx: ['burn', .3], price: 52, dmg: 8, cd: 3.2, range: 330, desc: 'Plants a statue that throws 3 yo-yos at a time for 6 seconds.', up: 'Throws 5 yo-yos.' },
+  reel: { name: 'Reel Deal', s: 'Swings an enemy around', set: 'nang', fx: ['stun', .15], price: 23, dmg: 24, cd: 1.9, range: 290, desc: 'Hooks an enemy, whirls it into the others and lets go.', up: 'Hooks two, and swings them longer.' },
+  stack: { name: 'Stack Overflow', s: 'Dolls inside dolls', set: 'ban', fx: ['burn', .15], price: 24, dmg: 18, cd: 1.7, range: 390, desc: 'Lobs a nesting doll. It bursts into 2 smaller ones, and those burst again.', up: 'The first doll holds 3 instead of 2.' },
+  ink: { name: 'Ink Big', s: 'Paints a wall', set: 'phep', fx: ['poison', .2], price: 22, dmg: 10, cd: 1.7, range: 300, desc: 'Paints a stroke of ink on the ground that slows and hurts whoever walks through.', up: 'Paints a big X.' },
+  snip: { name: 'Snip Happens', s: 'Finishes off the weak', set: 'ben', fx: ['bleed', .25], price: 22, dmg: 22, cd: .8, range: 130, melee: 1, desc: 'Cuts right in front of you. Enemies under 20% HP are gone at once.', up: 'Works on enemies under 35% HP.' },
+  squid: { name: 'Squid Pro Quo', s: 'A squid that slaps back', fuse: ['reel', 'ink'], set: 'nang', set2: 'phep', fx: ['slow', .5], price: 52, dmg: 10, cd: 3.2, range: 400, desc: 'A squid pops up in the crowd, pulls everyone in and slaps them for 3 seconds.', up: 'Stays 2 seconds longer, with one more arm.' },
+  paperjam: { name: 'Paper Jam', s: 'Paper dolls on the march', fuse: ['stack', 'snip'], set: 'ban', set2: 'ben', fx: ['bleed', .4], price: 52, dmg: 40, cd: 1.9, range: 380, desc: 'A long chain of paper dolls marches across the arena, pushes everyone and snips the weak.', up: 'A second chain marches the other way.' },
+  poppers: { name: 'Mary Poppers', s: 'Practically fireproof', fuse: ['brolly', 'sauce'], set: 'nang', set2: 'ban', fx: ['burn', .5], price: 52, dmg: 38, cd: 1.15, range: 170, desc: 'Opens with a burst of fire all around you and sends enemy shots back.', up: 'Leaves a ring of fire.' },
+  deadhand: { name: "Dead Man's Hand", s: 'Cards that hunt', fuse: ['cards', 'voodoo'], set: 'ben', set2: 'phep', fx: ['slow', .4], price: 52, dmg: 10, cd: 1.2, range: 420, desc: 'Deals 5 cards that chase enemies and bite twice.', up: 'Deals 8 cards.' },
+  downunder: { name: 'Thunder Down Under', s: 'A loop of lightning', fuse: ['bumer', 'dieu'], set: 'ben', set2: 'phep', fx: ['shock', .45], price: 50, dmg: 21, cd: 1.3, range: 330, desc: 'A boomerang that drops lightning all along its loop.', up: 'Throws two, one to each side.' },
+  harpoonado: { name: 'Harpoonado', s: 'A storm that pulls', fuse: ['lao', 'bola'], set: 'nang', set2: 'ban', fx: ['stun', .15], price: 52, dmg: 17, cd: 2, range: 380, desc: 'A whirl of harpoons sucks enemies in and grinds them.', up: 'The storm is 50% wider.' },
+  frozenpizza: { name: 'Frozen Pizza', s: 'Best served cold', fuse: ['pizza', 'globe'], set: 'ben', set2: 'ban', fx: ['slow', .6], price: 50, dmg: 28, cd: 1.35, range: 360, desc: 'Bursts into a blizzard and 8 frozen slices.', up: 'Every slice ends in a small blizzard of its own.' },
+});
+const BASE_GUNS = Object.keys(WEAPONS).filter(k => !WEAPONS[k].fuse), FUSED = Object.keys(WEAPONS).filter(k => WEAPONS[k].fuse);
+const fusionOf = (a, b) => FUSED.find(k => WEAPONS[k].fuse.includes(a) && WEAPONS[k].fuse.includes(b) && a !== b);
+const fusionWith = a => FUSED.find(k => WEAPONS[k].fuse.includes(a)); // mỗi vũ khí thường có đúng một món hợp thể
 
 const ITEMS = {
   cafe: { name: 'Iced Milk Coffee', price: 17, desc: '+12% attack speed, −3 max HP.', st: { as: .12, hp: -3 } },
@@ -109,23 +178,63 @@ const ITEMS = {
   mong: { name: 'Tiger Claw', s: 'Harder crits', price: 22, desc: '+35% crit damage.', st: { critD: .35 } },
   matkinh: { name: 'Magnifying Glass', price: 16, desc: '+12% range.', st: { range: .12 } },
   daruma: { name: 'Wobbly Doll', s: 'Below half HP', price: 24, desc: '+25% damage while below half HP.', st: { low: .25 } },
+  hai: { name: 'Glass Slipper', price: 21, desc: '+22% damage, −8 max HP.', st: { dmg: .22, hp: -8 } },
+  banhchung: { name: 'Sticky Rice Cake', price: 19, desc: '+12 max HP, +1 armor, −5% attack speed.', st: { hp: 12, armor: 1, as: -.05 } },
+  canoc: { name: 'Pufferfish', s: 'Pops when you get hurt', price: 22, desc: 'Taking a hit hurts every enemy around you.', st: { puff: 1 } },
+  heo: { name: 'Piggy Bank', s: 'Saved gems grow', price: 20, desc: 'After each wave, gain 12% of the gems you kept, up to 20.', st: { pig: .12 }, max: 3 },
+  matxanh: { name: 'Evil Eye', s: 'Blocks 1 hit each wave', price: 26, desc: 'The first hit of every wave does nothing.', st: { eye: 1 }, max: 3 },
+  meo: { name: 'Lucky Cat', s: '1 free reroll per shop', price: 18, desc: 'The first reroll in every shop is free.', st: { free: 1 }, max: 2 },
+  matna: { name: 'Lone Wolf Mask', s: 'Damage for empty slots', price: 24, desc: '+9% damage for every empty weapon slot.', st: { lone: .09 }, max: 3 },
+  mamtom: { name: 'Shrimp Paste', s: 'Poisons anyone close', price: 22, desc: 'The smell poisons enemies near you. More jars reach further.', st: { stink: 1 }, max: 4 },
+  banxoay: { name: 'Pottery Wheel', s: 'More jars to break', price: 20, desc: 'Jars show up 50% more often.', st: { potter: .5 }, max: 3 },
+  chuoihat: { name: 'Prayer Beads', s: 'Stronger on a streak', price: 24, desc: '+2% damage for every 5 monsters in your streak, up to +20%.', st: { bead: .02 }, max: 3 },
+  denroi: { name: 'Spotlight', s: 'Ultimate charges faster', price: 23, desc: 'Your ultimate charges 25% faster.', st: { star: .25 }, max: 4 },
+  banhquy: { name: 'Fortune Cookie', s: 'A small gift every wave', price: 25, desc: 'After each wave, gain a small random bonus for the rest of the run.', st: { cookie: 1 }, max: 3 },
+  keodeo: { name: 'Marshmallow', s: 'Heals while you stand still', price: 19, desc: 'Regain 1.5 HP per second while you stand still.', st: { rest: 1.5 }, max: 3 },
+  beaker: { name: 'Bubbling Beaker', s: 'Stronger reactions', price: 23, desc: 'Reactions hit 60% harder.', st: { rx: .6 }, max: 4 },
+  spritz: { name: 'Happy Hour', s: 'A fast start every wave', price: 20, desc: '+35% attack speed for the first 10 seconds of every wave.', st: { happy: .35 }, max: 3 },
+  popcorn: { name: 'Movie Popcorn', s: 'Enemy shots in slow motion', price: 21, desc: 'Enemy shots fly 20% slower.', st: { slowmo: .2 }, max: 3 },
+  lunch: { name: 'Lunchbox', s: 'More hearts', price: 21, desc: 'Monsters drop hearts more often.', st: { lunch: .012 }, max: 3 },
+  domino: { name: 'Domino Set', s: 'Extra damage jumps on', price: 25, desc: 'When a hit is more than enough to beat an enemy, the rest jumps to the next one.', st: { domino: 1 }, max: 1 },
+  lixi: { name: 'Red Envelope', s: 'Gems for every 30 kills', price: 20, desc: 'Every 30th enemy you beat drops an envelope of 6 gems.', st: { lixi: 6 }, max: 3 },
+  dream: { name: 'Dreamcatcher', s: 'Your ultimate heals you', price: 22, desc: 'Using your ultimate heals 12% of your max HP.', st: { dream: .12 }, max: 3 },
+  medal: { name: 'Marathon Medal', s: 'Stronger while you run', price: 23, desc: '+4% damage for each second you keep moving, up to +20%. Standing still resets it.', st: { trot: .04 }, max: 3 },
+  dough: { name: 'Sourdough Starter', s: 'Grows every wave', price: 21, desc: '+3 max HP after every wave you clear.', st: { dough: 3 }, max: 3 },
+  sumo: { name: 'Sumo Belt', s: 'Pushes harder', price: 18, desc: 'Your hits push enemies 60% further, +1 armor.', st: { shove: .6, armor: 1 }, max: 3 },
   bupbe: { name: 'Nesting Doll', s: 'Cheats death once', price: 38, desc: 'Revives you once with 50% HP, then breaks.', st: {}, max: 1 },
 };
 
 const FOES = {
-  cuongthi: { name: 'Hopping Zombie', hp: 12, spd: 76, dmg: 5, r: 19, size: 58, cash: 1 },
-  matroi: { name: 'Will-o\'-wisp', hp: 7, spd: 132, dmg: 4, r: 15, size: 46, cash: 1 },
-  duyeu: { name: 'Umbrella Ghost', hp: 16, spd: 60, dmg: 5, r: 19, size: 58, cash: 2, shoot: 2.8 },
-  bingo: { name: 'Jack-o\'-lantern', hp: 24, spd: 92, dmg: 7, r: 21, size: 58, cash: 2 },
-  wolf: { name: 'Frost Wolf', hp: 15, spd: 104, dmg: 6, r: 19, size: 58, cash: 2, dash: [210, .5, 430, .42, 1.6], k: 1.1 },
-  mummy: { name: 'Mummy', hp: 15, spd: 62, dmg: 6, r: 19, size: 62, cash: 2, again: 1 },
-  imp: { name: 'Lava Imp', hp: 11, spd: 112, dmg: 5, r: 18, size: 56, cash: 2 },
-  chantinh: { name: 'Ogre', hp: 85, spd: 82, dmg: 10, r: 29, size: 88, cash: 6, elite: 1, k: 1.1 },
-  nhannguu: { name: 'Minotaur', hp: 210, spd: 74, dmg: 13, r: 40, size: 126, cash: 26, elite: 1, dash: [420, .75, 520, .7, 1], k: 1.1 },
-  holy: { name: 'Nine-Tailed Fox', hp: 1, spd: 96, dmg: 13, r: 56, size: 190, cash: 0, boss: true },
-  jotun: { name: 'Frost Giant', hp: 1, spd: 78, dmg: 15, r: 60, size: 190, cash: 0, boss: true },
-  anubis: { name: 'Anubis', hp: 1, spd: 84, dmg: 13, r: 48, size: 190, cash: 0, boss: true },
-  dragon: { name: 'Lava Dragon', hp: 1, spd: 90, dmg: 15, r: 62, size: 190, cash: 0, boss: true },
+  cuongthi: { name: 'Hopping Zombie', s: 'Hops at you, step by step', hp: 12, spd: 76, dmg: 5, r: 19, size: 58, cash: 1 },
+  matroi: { name: 'Will-o\'-wisp', s: 'Weak but very quick', hp: 7, spd: 132, dmg: 4, r: 15, size: 46, cash: 1 },
+  duyeu: { name: 'Umbrella Ghost', s: 'Keeps away and shoots', hp: 16, spd: 60, dmg: 5, r: 19, size: 58, cash: 2, shoot: 2.8 },
+  bingo: { name: 'Jack-o\'-lantern', s: 'Runs straight at you', hp: 24, spd: 92, dmg: 7, r: 21, size: 58, cash: 2 },
+  wolf: { name: 'Frost Wolf', s: 'Stops, then leaps in a line', hp: 15, spd: 104, dmg: 6, r: 19, size: 58, cash: 2, dash: [210, .5, 430, .42, 1.6], k: 1.1 },
+  mummy: { name: 'Mummy', s: 'Gets up once after falling', hp: 15, spd: 62, dmg: 6, r: 19, size: 62, cash: 2, again: 1 },
+  imp: { name: 'Lava Imp', s: 'Blows up when it dies', hp: 11, spd: 112, dmg: 5, r: 18, size: 56, cash: 2 },
+  kappa: { name: 'Kappa', s: 'Spits two water shots', hp: 14, spd: 88, dmg: 6, r: 19, size: 60, cash: 2, spit: 3.4, k: 1.1 },
+  alebrije: { name: 'Alebrije', s: 'Circles around you, then dives', hp: 12, spd: 122, dmg: 5, r: 19, size: 62, cash: 2, orbit: 1, dash: [330, .55, 440, .5, 3.6], k: 1.1 },
+  chantinh: { name: 'Ogre', s: 'Slow to fall, hits hard', hp: 85, spd: 82, dmg: 10, r: 29, size: 88, cash: 6, elite: 1, k: 1.1 },
+  nhannguu: { name: 'Minotaur', s: 'Charges in a long line', hp: 210, spd: 74, dmg: 13, r: 40, size: 126, cash: 26, elite: 1, champ: 1, dash: [420, .75, 520, .7, 1], k: 1.1 },
+  rider: { name: 'Headless Horseman', s: 'Three charges, then a ring of pumpkins', hp: 180, spd: 96, dmg: 11, r: 38, size: 130, cash: 26, elite: 1, champ: 1, dash: [520, .7, 600, .6, 1.9], burst: 9, k: 1.1 },
+  golem: { name: 'Jade Golem', s: 'Punches three cracks into the ground', hp: 290, spd: 50, dmg: 14, r: 42, size: 132, cash: 26, elite: 1, champ: 1, slam: 3.2, k: 1.1 },
+  tho: { name: 'Moon Rabbit', s: 'Heals other monsters', hp: 20, spd: 84, dmg: 4, r: 18, size: 58, cash: 3, heals: 3, k: 1.1 },
+  terra: { name: 'Clay Soldier', s: 'His shield blocks 3 hits', hp: 24, spd: 72, dmg: 8, r: 20, size: 66, cash: 3, guard: 3, k: 1.1 },
+  terra0: { name: 'Clay Soldier', hp: 24, spd: 96, dmg: 8, r: 20, size: 66, cash: 3, k: 1.1 },
+  toad: { name: 'Golden Toad', s: 'Runs from you. Full of gems', hp: 34, spd: 185, dmg: 1, r: 20, size: 54, cash: 15, prize: 1 },
+  holy: { name: 'Nine-Tailed Fox', s: 'Fans of fox fire and little helpers', hp: 1, spd: 96, dmg: 13, r: 56, size: 190, cash: 0, boss: true },
+  jotun: { name: 'Frost Giant', s: 'Ice spikes and rolling snow', hp: 1, spd: 78, dmg: 15, r: 60, size: 190, cash: 0, boss: true },
+  anubis: { name: 'Anubis', s: 'Rays of light and rising mummies', hp: 1, spd: 84, dmg: 13, r: 48, size: 190, cash: 0, boss: true },
+  dragon: { name: 'Lava Dragon', s: 'Breathes fire and calls down meteors', hp: 1, spd: 90, dmg: 15, r: 62, size: 190, cash: 0, boss: true },
+  quetz: { name: 'Feathered Serpent', s: 'Sends whirlwinds after you', hp: 1, spd: 94, dmg: 15, r: 58, size: 196, cash: 0, boss: true },
+  tide: { name: 'Water King', s: 'Sends waves that push you around', hp: 1, spd: 86, dmg: 15, r: 56, size: 190, cash: 0, boss: true },
+};
+
+// Vũ khí khởi đầu: món đầu có sẵn, hai món sau mở khi đã vượt đủ số wave bằng chính tướng đó
+const START_AT = [0, 8, 24];
+const STARTERS = {
+  giong: ['tre', 'katana', 'bua'], tam: ['nonla', 'dep', 'den'], thachsanh: ['riu', 'no', 'dan'], samurai: ['katana', 'phitieu', 'tre'], viking: ['riu', 'bua', 'banhmi'], caoboi: ['sung', 'chakram', 'phao'], xacuop: ['bohung', 'guong', 'chakram'],
+  ngokhong: ['gay', 'den', 'durian'], lucha: ['banhmi', 'durian', 'bua'], robin: ['no', 'phitieu', 'nonla'], gorgon: ['dan', 'guong', 'chakram'], dracula: ['phitieu', 'katana', 'guong'], piper: ['phao', 'dan', 'no'], baba: ['den', 'durian', 'riu'], anansi: ['bola', 'chakram', 'dieu'],
 };
 
 // Chỉ số hiện bằng hình: [biểu tượng, tên, kiểu số]

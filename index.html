@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Folklash</title>
 <link rel="artifact-thumbnail" href="thumb.png">
-<meta name="claude:search" content="Folklash (formerly Tứ Xứ) is an arena roguelike in the style of Brotato. The player picks one of twelve folk heroes, such as Sprout the bamboo giant, Stillblade the samurai or Mobkey the monkey king, survives eight short waves with auto-attacking weapons, learns passive skills, shops and merges gear, and fights a boss on one of four maps: bronze drum, frozen fjord, cursed sands or dragon crater. Coins from runs and achievements unlock heroes and maps. Pixel art, with a start menu on a lantern-lit bay and hero select in each hero's homeland. Keyboard or touch.">
+<meta name="claude:search" content="Folklash (formerly Tứ Xứ) is an arena roguelike in the style of Brotato. Pick one of twenty folk heroes, such as Sprout the bamboo giant or Baba Yoga the witch, survive eight short waves with auto-attacking weapons and elemental reactions, learn passive skills, shop, merge and fuse gear, and fight a boss on one of nine maps, from the bronze drum to a toadstool forest. A Daily Tale with two odd rules, danger levels, random wave omens, an endless mode after the boss, and a boss rush. Coins and awards unlock heroes, maps and pets. Pixel art, keyboard or touch.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Handjet:wght@500..900&display=swap">
 <!-- chỉ lấy chữ số: số 0 của Handjet có gạch chéo, dễ nhìn lộn thành số 8 -->
@@ -16,20 +16,26 @@
 <canvas id="sc" aria-hidden="true"></canvas>
 <div id="hud" hidden>
   <div class="hl"><div class="hpbar"><i id="hpFill"></i><b id="hpTxt"></b></div><div class="cash"><img id="cashIc" alt="Gems"><span id="cashTxt"></span></div></div>
-  <div class="hc"><div id="pips"></div><div id="timeTxt"></div></div>
+  <div class="hc"><div id="pips"></div><div id="timeTxt"></div><div id="dareTxt" hidden></div><div id="rowTxt"></div></div>
   <div class="hr"><div id="perk"><img id="perkIc" alt=""><b id="perkTxt"></b></div>
   <button id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/></svg></button></div>
+  <button id="ultBtn" aria-label="Ultimate"><img id="ultIc" alt=""><kbd>Space</kbd><kbd class="pk">A</kbd></button>
   <div id="bossBar" hidden><i id="bossFill"></i><img id="bossIc" alt="Nine-Tailed Fox"></div>
   <div id="hint"><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><svg viewBox="0 0 100 100" width="92" height="92" aria-label="Drag to move"><circle cx="50" cy="50" r="42" fill="#fff3" stroke="#fff" stroke-width="4"/><circle cx="66" cy="38" r="17" fill="#fff"/></svg></div>
 </div>
+<div id="cut" aria-hidden="true"></div>
 <div id="toast" role="status"></div>
 <div id="news" role="status"></div>
 <main id="start" class="scr"></main>
+<div id="quip" class="quip" role="status" hidden></div>
 <main id="menu" class="scr" hidden></main>
 <main id="maps" class="scr" hidden></main>
 <main id="ach" class="scr" hidden></main>
 <main id="shop" class="scr" hidden></main>
 <main id="talent" class="scr" hidden></main>
+<div id="daily" class="veil" role="dialog" aria-label="Daily Tale" hidden></div>
+<div id="sets" class="veil" role="dialog" aria-label="Settings" hidden></div>
+<div id="pets" class="veil" role="dialog" aria-label="Pets" hidden></div>
 <div id="pause" class="veil" hidden></div>
 <div id="info" class="veil" hidden></div>
 <div id="end" class="veil" hidden></div>
@@ -37,10 +43,54 @@
 <script src="beasts.js"></script>
 <script src="art.js"></script>
 <script src="data.js"></script>
+<script src="arms.js"></script>
+<script src="toys.js"></script>
+<script src="pack.js"></script>
+<script src="crew.js"></script>
 <script src="game.js"></script>
 <script src="scenes.js"></script>
 <script src="maps.js"></script>
+<script src="sky.js"></script>
+<script src="vault.js"></script>
+<script src="woods.js"></script>
+<script src="banyan.js"></script>
+<script src="rewilder.js"></script>
+<script src="charmer.js"></script>
+<script src="seoul.js"></script>
+<script src="zade.js"></script>
+<script src="dozer.js"></script>
+<script src="local.js"></script>
 <script src="meta.js"></script>
+<script src="pets.js"></script>
+<script src="skins.js"></script>
+<script src="camp.js"></script>
+<script src="folk.js"></script>
+<script src="daily.js"></script>
+<script src="rush.js"></script>
+<script src="quests.js"></script>
+<script src="wanted.js"></script>
+<script src="shrine.js"></script>
+<script src="relics.js"></script>
+<script src="guests.js"></script>
+<script src="wrath.js"></script>
+<script src="jars.js"></script>
+<script src="spider.js"></script>
+<script src="ult.js"></script>
+<script src="react.js"></script>
+<script src="mutant.js"></script>
+<script src="tall.js"></script>
+<script src="market.js"></script>
+<script src="torii.js"></script>
+<script src="wild.js"></script>
+<script src="dares.js"></script>
+<script src="craft.js"></script>
+<script src="boulder.js"></script>
+<script src="passport.js"></script>
+<script src="gym.js"></script>
+<script src="music.js"></script>
+<script src="pad.js"></script>
+<script src="cozy.js"></script>
+<script src="sets.js"></script>
 <script src="ui.js"></script>
 <script type="module" src="fx.js"></script>
 </body>

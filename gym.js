@@ -1,0 +1,51 @@
+// Practice: sân tập, thử tướng và vũ khí nào cũng được, kể cả tướng chưa mở. Không tốn gì, không ghi gì:
+// mọi con số vui chơi rơi vào một bản sao của META, rời sân tập là vứt.
+BEAST.dummy = { w: 52, h: 64, foot: 61, draw(p, o) { // bù nhìn rơm trên cọc
+  const s = SW[o.f]; p.fill('#7a4a2a', P(24, 44, 29, 44, 29, 62, 24, 62)); p.fill('#5a3420', P(15, 58, 38, 58, 38, 62, 15, 62)); p.fill('#7a4a2a', P(4, 28 + s, 48, 28 - s, 48, 32 - s, 4, 32 + s));
+  for (const [x, y] of [[4, 30 + s], [48, 30 - s]]) p.fill('#ffd75e', E(x, y, 3.8, 4.6)); p.fill('#e0b050', C(15, 28, 37, 28, 39, 38, 36, 48, 26, 51, 16, 48, 13, 38), { soft: 1 }); p.fill('#fff3da', E(26, 38, 8)); p.fill('#e8413a', E(26, 38, 5.4), { line: 0 }); p.fill('#fff3da', E(26, 38, 2.4), { line: 0 });
+  p.fill('#f0cc78', E(26, 17, 12, 11), { soft: 1 }); p.row('#c8303a', 16, 27, 20, 3); p.dot('#5a3420', 19, 14, 20, 15, 21, 16, 21, 14, 20, 16, 19, 16, 31, 14, 32, 15, 33, 16, 33, 14, 31, 16).dot('#5a3420', 21, 22, 22, 21, 23, 22, 24, 21, 25, 22, 26, 21, 27, 22, 28, 21, 29, 22, 30, 21, 31, 22);
+  p.fill('#c89040', C(12, 11, 18, 3, 26, 1, 34, 3, 40, 11, 26, 9)); p.dot('#fff3da', 22, 5, 26, 4, 30, 6);
+} };
+FOES.dummy = { name: 'Straw Dummy', s: 'Takes it like a champ', hp: 22, spd: 0, dmg: 0, r: 22, size: 62, cash: 0 };
+const GYM_FOES = { dummy: ['Dummies', 'dummy', 4], horde: ['Monsters', 'cuongthi', 5], boss: ['Boss', '', LAST] };
+let gymHeld = null, gymSet = null; // META thật được cất trong lúc tập; gymSet nhớ đồ đang thử
+const gymOn = () => !!gymHeld;
+function openGym(gun) { // vào sân từ màn chọn tướng, hoặc từ bảng chi tiết của một vũ khí
+  closeInfo(); if (!gymHeld) { gymHeld = { meta: META, run: G.run }; META = JSON.parse(JSON.stringify(META)); }
+  if (gymSet?.char !== chosen) gymSet = { char: chosen, foe: gymSet?.foe || 'dummy', lv: gymSet?.lv || 1, guns: [startGun(chosen)], tal: [] }; if (gun) gymSet.guns = [gun]; gymGo();
+}
+function gymGo() {
+  const q = gymSet, lv = q.lv; G.run = { gym: 1, char: q.char, map: gymMap(), danger: 0, seed: 0, omens: {}, meets: {}, coins: 0, healed: 0, wave: GYM_FOES[q.foe][2], cash: 0, relics: [], weapons: q.guns.map(id => ({ id, lv })), items: {}, talents: q.tal.slice(), deaths: 0, kills: 0, rerolls: 0, offers: [], skills: {}, patches: 0, pet: '', hp: 1, max: 1 };
+  G.run.max = G.run.hp = stats(G.run).hp; go(); W.jarT = 1e9; W.wantN = W.shrineN = 9; W.gym = { sum: 0, L: [], t: 0 }; if (!W.boss) W.t = 1e9; $('hint').hidden = true; $('pips').innerHTML = '<div class="dps"><b id="dps">0</b> damage/s</div>';
+  if (q.foe === 'dummy') { W.spawnT = 1e9; W.gym.spots = [[130, -20], [165, 60], [200, -80], [-190, 10], [250, 10], [-50, -150]]; W.gym.spots.forEach(gymDummy); }
+  toast(q.foe === 'boss' ? FOES[bossOf(G.run)].name : 'Practice');
+}
+const gymMap = () => { const m = store.get().map; return MAPS[m] && gymSet.foe === 'boss' ? m : 'drum'; };
+const gymDummy = ([x, y], i) => { spawnFoe('dummy', x, y); const e = W.foes[W.foes.length - 1]; e.spot = i; e.hp = e.hp0 *= 6; };
+function stepGym(dt) { // chạy đầu mỗi bước
+  const g = W.gym, p = W.p; if (!g) return; if (p.hp <= 1.01 && !W.over) { p.hp = W.s.hp; p.inv = 1.5; W.foes.length && say(p.x, p.y - 60, 'KO! Back up', '#ffd23f', 1); ring(p.x, p.y, 110, '#ffd23f', .4); }
+  charge(dt * 5); if (g.spots) {
+    for (const e of W.foes) if (e.spot !== undefined) { const [x, y] = g.spots[e.spot], k = Math.min(1, dt * 2.2); e.x += (x - e.x) * k; e.y += (y - e.y) * k; }
+    g.wait ||= {}; g.spots.forEach((s, i) => { if (W.foes.some(e => e.spot === i && !e.dead)) return; if ((g.wait[i] = (g.wait[i] ?? 1.1) - dt) <= 0) { delete g.wait[i]; gymDummy(s, i); puff(s[0], s[1], '#ffe9b0', 6); } });
+  }
+  if ((g.t -= dt) <= 0) { g.t = .25; g.L.push(g.sum); if (g.L.length > 21) g.L.shift(); if (!G.manual) $('dps').textContent = Math.round(gymDps()); }
+}
+const gymDps = () => { const L = W.gym.L, n = L.length - 1; return n > 0 ? (L[n] - L[0]) / (n * .25) : 0; };
+function leaveGym() { if (!gymHeld) return; META = gymHeld.meta; G.run = gymHeld.run; gymHeld = null; news = []; G.phase = 'menu'; G.paused = false; store.set({ meta: META }); }
+const gymPanel = (msg = '') => {
+  const q = gymSet, c = CHARS[q.char], L = [...BASE_GUNS, ...FUSED.filter(k => META.st.fuse?.[k])];
+  return `<div class="card gym"><section><h2>${img(q.char, 100)}Practice</h2><div class="slots">${[0, 1, 2, 3, 4, 5].map(i => q.guns[i] ? `<button class="slot lv${q.lv}" data-gdrop="${i}" aria-label="Remove ${WEAPONS[q.guns[i]].name}">${img(q.guns[i], 100)}${stars(q.lv)}</button>` : '<div class="slot empty"></div>').join('')}</div>
+    <div class="seg" role="group" aria-label="Weapon level">${[1, 2, 3, 4].map(n => `<button data-glv="${n}" aria-pressed="${q.lv === n}" aria-label="Level ${n}">${stars(n)}</button>`).join('')}</div><div class="seg" role="group" aria-label="Opponents">${Object.entries(GYM_FOES).map(([k, f]) => `<button data-gfoe="${k}" aria-pressed="${q.foe === k}">${ic(f[1] || MAPS[MAPS[store.get().map] ? store.get().map : 'drum'].boss)}${f[0]}</button>`).join('')}</div>
+    <div class="seg gtal" role="group" aria-label="Talents">${c.tal.map((t, i) => `<button data-gtal="${i}" aria-pressed="${q.tal.includes(i)}" aria-label="${t[0]}: ${t[1]}" title="${t[0]}">${img(t[3], 60)}</button>`).join('')}</div><p class="gmsg">${msg || `<b>${c.name}</b> ${c.s}`}</p></section>
+    <div class="ggrid">${L.map(k => `<button class="slot ${q.guns.includes(k) ? 'on' : ''}" data-gadd="${k}" aria-label="${WEAPONS[k].name}: ${WEAPONS[k].s}">${img(k, 100)}</button>`).join('')}</div><div class="row"><button class="gold" data-act="resume">${PLAY}Go</button><button data-act="menu">Heroes</button></div></div>`;
+};
+let gymDirty = 0;
+function gymTap(d) { // bấm trong bảng: đổi đồ rồi vẽ lại, giữ chỗ cuộn và nút đang đứng
+  const q = gymSet, say2 = k => `<b>${WEAPONS[k].name}</b> ${WEAPONS[k].desc}`; let m = '', key = '';
+  if (d.gadd) { const k = d.gadd; if (q.guns.length < 6) q.guns.push(k); else q.guns[5] = k; m = say2(k); key = `[data-gadd=${k}]`; }
+  else if (d.gdrop) { const [k] = q.guns.length > 1 ? q.guns.splice(+d.gdrop, 1) : [0]; if (!k) m = 'Keep at least one weapon'; key = `[data-gdrop="${Math.max(0, Math.min(+d.gdrop, q.guns.length - 1))}"]`; }
+  else if (d.glv) { q.lv = +d.glv; key = `[data-glv="${d.glv}"]`; } else if (d.gfoe) { q.foe = d.gfoe; key = `[data-gfoe=${d.gfoe}]`; }
+  else if (d.gtal) { const i = +d.gtal, t = CHARS[q.char].tal[i]; q.tal = q.tal.includes(i) ? q.tal.filter(x => x !== i) : [...q.tal, i]; m = `<b>${t[0]}</b> ${t[1]}`; key = `[data-gtal="${i}"]`; } else return false;
+  gymDirty = 1; S.buy(); const a = $('pause').querySelector('.ggrid'), top = a.scrollTop, all = $('pause').querySelector('.card').scrollTop; $('pause').innerHTML = gymPanel(m); $('pause').querySelector('.ggrid').scrollTop = top; $('pause').querySelector('.card').scrollTop = all; $('pause').querySelector(key)?.focus({ preventScroll: true }); return true;
+}
+function gymResume() { if (!gymDirty) return false; gymDirty = 0; gymGo(); return true; }

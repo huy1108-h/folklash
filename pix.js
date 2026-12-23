@@ -29,13 +29,14 @@ function mask(s, x0, y0, w, h) {
   return { m, w };
 }
 
+let TINT = null; const repaint = c => TINT ? TINT(c) : c; // trang phục: đổi màu ngay lúc vẽ, xem skins.js
 class Pix {
   constructor(w, h) { this.w = w; this.h = h; this.c = new Uint32Array(w * h); this.dx = this.dy = 0; }
   get(x, y) { return x < 0 || y < 0 || x >= this.w || y >= this.h ? 0 : this.c[y * this.w + x]; }
   set(x, y, v) { x += this.dx; y += this.dy; if (x >= 0 && y >= 0 && x < this.w && y < this.h) this.c[y * this.w + x] = v; }
   // Tô một khối: bầu dục thì bóng tròn, còn lại thì sáng mép trên trái, tối mép dưới phải
   fill(col, s, { line = 1, soft = 0, flat = 0 } = {}) {
-    const R = ramp(col), [a, b, c, d] = s.bb.map(Math.round), M = mask(s, a - 2, b - 2, c - a + 5, d - b + 5), W = M.w, m = M.m, px = [];
+    const R = ramp(repaint(col)), [a, b, c, d] = s.bb.map(Math.round), M = mask(s, a - 2, b - 2, c - a + 5, d - b + 5), W = M.w, m = M.m, px = [];
     for (let y = b; y <= d; y++) for (let x = a; x <= c; x++) {
       const i = (y - b + 2) * W + x - a + 2; if (!m[i]) continue; let t = 2;
       if (!flat && s.n) { const [u, v] = s.n(x + .5, y + .5), l = -u * .55 - v * .8; t = l > .72 ? 3 : l < -.42 ? 1 : 2; if (soft && t === 1) t = u > .62 && v > .1 || v > .86 ? 1 : 2; }
@@ -46,10 +47,10 @@ class Pix {
     for (let i = 0; i < px.length; i += 3) this.set(px[i], px[i + 1], px[i + 2]); return this;
   }
   // Chấm từng điểm: màu, rồi các cặp x, y
-  dot(col, ...q) { const v = pack(h2r(col)); for (let i = 0; i < q.length; i += 2) this.set(q[i], q[i + 1], v); return this; }
-  row(col, x, y, n, m = 1) { const v = pack(h2r(col)); for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) this.set(x + i, y + j, v); return this; }
+  dot(col, ...q) { const v = pack(h2r(repaint(col))); for (let i = 0; i < q.length; i += 2) this.set(q[i], q[i + 1], v); return this; }
+  row(col, x, y, n, m = 1) { const v = pack(h2r(repaint(col))); for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) this.set(x + i, y + j, v); return this; }
   // Vẽ theo khuôn chữ: mỗi ký tự là một màu, dấu chấm là trống
-  map(x, y, pal, rows) { rows.forEach((r, j) => [...r].forEach((k, i) => pal[k] && this.set(x + i, y + j, pack(h2r(pal[k]))))); return this; }
+  map(x, y, pal, rows) { rows.forEach((r, j) => [...r].forEach((k, i) => pal[k] && this.set(x + i, y + j, pack(h2r(repaint(pal[k])))))); return this; }
   rim() { const s = this.c.slice(), g = (x, y) => x < 0 || y < 0 || x >= this.w || y >= this.h ? 0 : s[y * this.w + x], k = pack(LINE); for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) if (!g(x, y) && (g(x + 1, y) || g(x - 1, y) || g(x, y + 1) || g(x, y - 1))) this.c[y * this.w + x] = k; return this; }
   canvas() { const c = document.createElement('canvas'); c.width = this.w; c.height = this.h; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(this.c.buffer), this.w, this.h), 0, 0); return c; }
 }
@@ -57,7 +58,8 @@ class Pix {
 /* ---------- anh hùng: khung 66×64 (chừa lề 3), quay mặt sang phải, chân ở y = 61 ---------- */
 const HW = 66, HH = 64;
 const HAIR = '#33243a';
-function face(p, o, { eye = '#5a2d1c', brow = HAIR, skin, white = '#fffaf0', brows = 0, lips = '#a03a34', blush = '#f08a72' }) {
+function face(p, o, q) { const T = TINT; TINT = null; face0(p, o, q); TINT = T; }
+function face0(p, o, { eye = '#5a2d1c', brow = HAIR, skin, white = '#fffaf0', brows = 0, lips = '#a03a34', blush = '#f08a72' }) {
   for (const x of [29, 37]) {
     if (o.blink) { p.row(brow, x, 31, 4); continue; }
     p.map(x, 27, { k: '#241222', w: white, i: eye, l: '#ffffff' }, ['.kk.', 'klkk', 'kkik', 'kiik', '.ii.']);
@@ -183,12 +185,32 @@ const HERO = {
     p.fill('#b81f3a', C(17, 38, 10, 24, 14, 20, 24, 34)); p.fill('#b81f3a', C(47, 38, 54, 24, 50, 20, 40, 34)); p.fill(K, C(18, 26, 10, 21, 15, 30, 19, 33)); p.fill(K, E(32, 27, 13.5, 12.5), { soft: 1 }); face(p, o, { brows: 1, brow: B, eye: '#d8244a', lips: 0, blush: '#c8a0d8' });
     p.fill(B, C(18, 27, 17, 15, 25, 7, 39, 6, 47, 15, 47, 25, 43, 19, 38, 17, 33, 23, 28, 17, 22, 20)); p.dot('#6a5a90', 25, 11, 27, 10, 29, 9, 31, 9, 36, 10, 38, 11); p.dot('#7a2040', 31, 35, 32, 36, 33, 36, 34, 36, 35, 36, 36, 36, 37, 35, 38, 34); p.dot('#ffffff', 33, 37, 33, 38, 36, 37, 36, 38); arm(p, 20, 43, B, K);
   },
+  piper(p, o) { // áo hai màu, nón lông chim, sáo cầm tay
+    const K = '#f6cda6', A = '#d8322a', Y = '#ffc33a'; p.dy = o.b; p.fill('#8a1f3a', C(18, 37, 44, 37, 47, 54, 38, 57, 24, 57, 14, 54)); p.dy = 0; legs(p, o, '#3f7a4a', '#7a4526'); p.dy = o.b; arm(p, 42, 42, A, K);
+    p.fill(Y, C(22, 38, 32, 36, 32, 56, 27, 53, 24, 57, 20, 52)); p.fill(A, C(32, 36, 42, 38, 44, 52, 40, 57, 36, 53, 32, 56)); p.fill('#5a3322', P(21, 47, 43, 47, 43, 50, 21, 50)); p.fill('#fff0c0', E(32, 48.5, 2.4)); for (const [x, y] of [[28, 41], [28, 44]]) p.dot(A, x, y); for (const [x, y] of [[36, 41], [36, 44]]) p.dot(Y, x, y);
+    p.fill('#b8622a', C(17, 24, 25, 17, 23, 32, 22, 38, 16, 35)); p.fill('#b8622a', C(44, 20, 49, 26, 47, 34, 43, 30)); p.fill(K, E(32, 27, 13.5, 12), { soft: 1 }); p.fill('#b8622a', C(18, 23, 30, 16, 44, 17, 46, 25, 39, 21, 33, 23, 27, 21, 21, 28)); face(p, o, { brow: '#8a4218', eye: '#3a6ab0', lips: 0 }); p.dot('#a03a34', 34, 35, 35, 35, 34, 36);
+    p.fill('#4f9a5a', C(21, 36, 32, 40, 44, 36, 45, 40, 33, 43, 20, 40)); p.fill(A, C(14, 21, 20, 8, 32, 3, 32, 18, 22, 21)); p.fill(Y, C(32, 3, 43, 6, 50, 18, 42, 19, 32, 18)); p.fill('#5a3322', C(12, 20, 32, 16, 54, 18, 54, 22, 32, 20, 13, 24)); p.fill('#6fd0ea', C(22, 14, 13, 9, 9, -1, 18, 1, 25, 8)); p.dot('#e8fbff', 13, 2, 15, 4, 17, 6, 19, 8, 21, 11);
+    p.fill('#c8843c', P(37, 35, 40, 34, 54, 42, 52, 45)); p.dot('#5a3018', 43, 38, 46, 40, 49, 42); p.fill(K, E(45, 42, 3, 2.8)); arm(p, 21, 42, Y, K);
+  },
+  anansi(p, o) { // áo blouse trắng, khăn kente, kính tròn, bốn chân nhện sau lưng
+    const K = '#9a5f3c', B = '#33264a', w = o.b; p.dy = o.b; for (const [x, y, u, v, m] of [[16, 22, 4, 10 + w, -1], [15, 42, 1, 52 - w, -1], [48, 22, 60, 10 - w, 1], [49, 42, 63, 52 + w, 1]]) { const hx = 32 + m * 10, hy = 40, ex = x - m * -4, ey = y - 6; for (let i = 0; i <= 14; i++) { const t = i / 14, q = 1 - t; p.fill(i % 5 === 3 ? '#ff9a3d' : B, E(q * q * hx + 2 * q * t * ex + t * t * u, q * q * hy + 2 * q * t * ey + t * t * v, 2.3 - t * .8), { line: i % 2 }); } } p.dy = 0; legs(p, o, '#3a4a6a', '#2a2030'); p.dy = o.b;
+    arm(p, 43, 42, '#f6f2ff', K); p.fill('#f6f2ff', C(21, 37, 42, 37, 43, 48, 46, 58, 36, 57, 33, 50, 30, 57, 18, 58, 21, 48)); p.fill('#3f8a5a', C(28, 37, 37, 37, 34, 52, 31, 52)); p.dot('#c8bfe0', 24, 50, 25, 50, 26, 50, 39, 50, 40, 50, 41, 50); p.row('#d8324a', 38, 43, 5, 1).row('#d8324a', 40, 41, 1, 5);
+    const Q = ['#ffb03a', '#d8322a', '#2f8a4a', '#241a30']; p.fill('#ffb03a', C(19, 36, 32, 40, 45, 36, 46, 41, 33, 45, 19, 42)); p.fill('#ffb03a', P(22, 41, 28, 43, 27, 54, 21, 53)); for (let i = 0; i < 9; i++) p.row(Q[1 + i % 3], 20 + i * 3, 39 + (i > 2 && i < 7 ? 2 : 0), 2, 2); for (let i = 0; i < 4; i++) p.row(Q[1 + i % 3], 22, 44 + i * 2 + (i >> 1), 5, 1);
+    for (const [x, y] of [[18, 30], [17, 24], [47, 30], [48, 24]]) p.fill('#2a1c26', C(x - 2, y - 4, x + 3, y - 4, x + 2, y + 7, x - 2, y + 8)); p.fill(K, E(32, 27, 13.5, 12), { soft: 1 }); p.fill('#2a1c26', C(18, 24, 17, 14, 24, 7, 33, 5, 42, 8, 47, 15, 46, 23, 40, 18, 32, 19, 24, 18)); for (const x of [23, 28, 34, 40]) p.fill('#2a1c26', E(x, 9 - (x > 25 && x < 38 ? 3 : 0), 3.4, 4)); p.dot('#ffb03a', 23, 6, 28, 3, 34, 3, 40, 6); p.dot('#6a4a60', 27, 12, 28, 11, 35, 11, 36, 12);
+    face(p, o, { eye: '#e88a1a', brow: '#2a1c26', lips: 0, blush: '#c8704a' }); for (const c of [28, 39]) for (let i = 0; i < 60; i++) { const a = i / 60 * TAU; p.dot('#ffe08a', Math.round(c + Math.cos(a) * 5), Math.round(28 + Math.sin(a) * 5)); } p.dot('#ffe08a', 33, 27, 34, 27); p.dot('#5a2a20', 31, 35, 32, 36, 33, 36, 34, 36, 35, 36, 36, 35, 37, 34); p.dot('#ffffff', 33, 35, 34, 35, 35, 35); arm(p, 20, 43, '#f6f2ff', K);
+  },
+  baba(p, o) { // khăn trùm hoa, mũi dài, khăn choàng tím, băng đô tập yoga
+    const K = '#eebd98', R = '#d8324a', s = o.step, q = s == null ? 0 : [-2, 0, 2, 0][s]; p.fill('#6b3f28', E(27 - q, 60, 4, 2.2)); p.fill('#6b3f28', E(38 + q, 60, 4, 2.2)); p.fill('#3f5a8a', C(23, 45, 42, 45, 47 + q / 2, 59, 18 + q / 2, 59)); p.row('#ffc94d', 21, 55, 24).row('#d8324a', 21, 57, 24); p.dy = o.b;
+    arm(p, 43, 43, '#7a4aa0', K); p.fill('#fff0dc', C(27, 42, 38, 42, 40, 56, 25, 56)); p.dot(R, 29, 51, 33, 53, 36, 51); p.dot('#4f9a4a', 30, 53, 35, 53); p.fill('#7a4aa0', C(18, 40, 32, 36, 46, 40, 45, 49, 36, 45, 32, 50, 28, 45, 19, 49)); for (const x of [21, 25, 29, 35, 39, 43]) p.dot('#d0a8f0', x, 46 + (x % 2), x, 47);
+    p.fill(R, C(15, 27, 17, 12, 32, 5, 46, 11, 49, 26, 45, 38, 32, 42, 19, 38)); p.fill(K, E(33, 28, 12, 11), { soft: 1 }); p.fill('#d8d4e0', C(22, 24, 27, 16, 40, 16, 45, 24, 38, 20, 33, 22, 28, 20)); face(p, o, { eye: '#2f8a5a', brow: '#a8a4b4', lips: 0, brows: 1, blush: '#e88a70' });
+    p.fill(K, C(34, 32, 38, 31, 45, 35, 42, 38, 36, 36)); p.dot('#c87a5a', 42, 36, 41, 37); p.row('#a03a34', 30, 38, 5); p.dot('#ffffff', 32, 39); for (const [x, y] of [[21, 17], [29, 10], [38, 11], [45, 19], [18, 27], [46, 28]]) { p.fill('#ffe08a', E(x, y, 2.2), { line: 0 }); p.dot('#ffffff', x, y); } p.fill(R, C(30, 40, 24, 46, 27, 48, 33, 43, 38, 48, 41, 45, 35, 40)); arm(p, 20, 43, '#7a4aa0', K);
+  },
 };
 const heroCache = {};
 // key: 'id', 'id@i1' (thở ra), 'id@b' (chớp mắt), 'id@w0'..'id@w3' (bước đi)
 function heroPix(key) {
-  if (heroCache[key]) return heroCache[key]; const [id, m = ''] = key.split('@'), p = new Pix(HW, HH), o = { b: m === 'i1' || m === 'w0' || m === 'w2' ? 1 : 0, blink: m === 'b', step: m[0] === 'w' ? +m[1] : null };
-  p.dx = 3; HERO[id](p, o); p.dx = p.dy = 0; p.c.fill(0, 61 * HW); return heroCache[key] = p.rim().canvas();
+  if (heroCache[key]) return heroCache[key]; const [id, m = '', wear = skinNow(id)] = key.split('@'), p = new Pix(HW, HH), o = { b: m === 'i1' || m === 'w0' || m === 'w2' ? 1 : 0, blink: m === 'b', step: m[0] === 'w' ? +m[1] : null };
+  TINT = tintOf(id, +wear); p.dx = 3; HERO[id](p, o); TINT = null; p.dx = p.dy = 0; p.c.fill(0, 61 * HW); return heroCache[key] = p.rim().canvas();
 }
 
 /* ---------- đúc hình vector trong art.js thành pixel ---------- */

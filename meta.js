@@ -1,35 +1,77 @@
 // Tiến trình giữ qua các ván: xu, tướng đã mua, map đã mở, thành tựu.
 // Lưu ngay trong trình duyệt, và lưu thêm vào kho riêng của người chơi (db) nên đổi máy vẫn còn.
 // Số xu không lưu thẳng mà tính ra: kiếm được + quà thành tựu − đã tiêu. Nhờ vậy gộp hai máy không bị sai.
-const HERO_PRICE = { lucha: 120, robin: 200, gorgon: 300, dracula: 400 };
-const META = { st: {}, own: {}, maps: {}, got: {}, seen: {} };
+const HERO_PRICE = { lucha: 120, robin: 200, gorgon: 300, dracula: 400, piper: 250, baba: 350, anansi: 300, cuoi: 300, curu: 350, charm: 400, seoul: 400, zade: 450, rip: 450, midas: 500, pino: 400, sisy: 450 };
+let META = { st: {}, own: {}, maps: {}, got: {}, seen: {} };
 // Mỗi thành tựu: cần đạt need, val lấy số hiện có. coin là quà xu, gem là ngọc có sẵn khi vào ván mới.
 const cnt = o => Object.keys(o || {}).length;
+const PAGES_N = Object.keys(FOES).filter(k => !k.endsWith('0')).length;
 const ACH = [
   { id: 'step', name: 'First Steps', s: 'Clear 1 wave', ic: 'hia', need: 1, val: s => s.waves, coin: 20 },
   { id: 'warm', name: 'Getting Warmer', s: 'Reach wave 5', ic: 'hoama', need: 4, val: s => s.best, coin: 30 },
   { id: 'kill1', name: 'Monster Mash', s: 'Defeat 500 enemies', ic: 'i_dmg', need: 500, val: s => s.kills, coin: 30 },
   { id: 'kill2', name: 'One-Hero Army', s: 'Defeat 5,000 enemies', ic: 'riu', need: 5000, val: s => s.kills, coin: 120, gem: 5 },
-  { id: 'bull', name: 'Bullfighter', s: 'Defeat 5 Minotaurs', ic: 'nhannguu', need: 5, val: s => s.minos, coin: 40 },
+  { id: 'bull', name: 'Champ Champ', s: 'Defeat 5 champions', ic: 'nhannguu', need: 5, val: s => s.minos, coin: 40 },
+  { id: 'toad', name: 'Toadally Rich', s: 'Catch 10 Golden Toads', ic: 'toad', need: 10, val: s => s.toads, coin: 60 },
   { id: 'forge', name: 'Masterpiece', s: 'Merge a level 4 weapon', ic: 'i_up', need: 1, val: s => s.lv4, coin: 40 },
+  { id: 'fuse1', name: 'Culture Clash', s: 'Fuse 2 weapons', ic: 'i_fuse', need: 1, val: s => cnt(s.fuse), coin: 40 },
+  { id: 'met', name: 'Social Butterfly', s: 'Meet 12 different strangers', ic: 'm_genie', need: 12, val: s => cnt(s.met), coin: 100, gem: 5 },
+  { id: 'riddle', name: 'Riddle Me This', s: 'Solve 3 riddles', ic: 'm_sphinx', need: 3, val: s => s.riddle, coin: 60 },
+  { id: 'fuse7', name: 'Melting Pot', s: `Discover all ${FUSED.length} fusions`, ic: 'hatnarok', need: FUSED.length, val: s => cnt(s.fuse), coin: 150, gem: 5 },
   { id: 'set', name: 'Matching Outfit', s: 'Hold 6 weapons of one set', ic: 's_ben', need: 1, val: s => s.set6, coin: 40 },
   { id: 'skill', name: 'Straight-A Student', s: 'Max out a skill', ic: 'k_frenzy', need: 1, val: s => s.sk3, coin: 30 },
   { id: 'rich', name: 'Deep Pockets', s: 'Hold 150 gems at once', ic: 'ngoc', need: 150, val: s => s.gems, coin: 30, gem: 5 },
   { id: 'clean', name: 'Untouchable', s: 'Clear wave 3 or later without a scratch', ic: 'k_guard', need: 1, val: s => s.clean, coin: 50 },
   { id: 'thread', name: 'By a Thread', s: 'Clear a wave with 5 HP or less', ic: 'k_wind', need: 1, val: s => s.thread, coin: 40 },
   { id: 'chem', name: 'Mad Chemist', s: 'Blow up 30 burning, poisoned enemies', ic: 'e_poison', need: 30, val: s => s.chem, coin: 40 },
+  { id: 'mut', name: 'Freak Show', s: 'Beat 60 mutants', ic: 'm_twin', need: 60, val: s => s.mutants, coin: 50 },
+  { id: 'react', name: 'Chemistry Set', s: 'Trigger all 6 reactions', ic: 'e_shock', need: 6, val: s => cnt(s.react), coin: 60 },
   { id: 'fox', name: 'Fox Hunt', s: 'Beat the Nine-Tailed Fox', ic: 'holy', need: 1, val: s => s.boss?.holy, coin: 60 },
   { id: 'giant', name: 'Icebreaker', s: 'Beat the Frost Giant', ic: 'jotun', need: 1, val: s => s.boss?.jotun, coin: 80 },
   { id: 'judge', name: 'Case Dismissed', s: 'Beat Anubis', ic: 'anubis', need: 1, val: s => s.boss?.anubis, coin: 100, gem: 5 },
   { id: 'slay', name: 'Dragon Slayer', s: 'Beat the Lava Dragon', ic: 'dragon', need: 1, val: s => s.boss?.dragon, coin: 150, gem: 10 },
+  { id: 'tide', name: 'Sea You Later', s: 'Beat the Water King', ic: 'tide', need: 1, val: s => s.boss?.tide, coin: 200, gem: 10 },
+  { id: 'quetz', name: 'Ruffled Feathers', s: 'Beat the Feathered Serpent', ic: 'quetz', need: 1, val: s => s.boss?.quetz, coin: 250, gem: 10 },
+  { id: 'ifrit', name: 'Three Wishes, Zero Mercy', s: 'Beat the Blue Ifrit', ic: 'ifrit', need: 1, val: s => s.boss?.ifrit, coin: 300, gem: 10 },
+  { id: 'croc', name: 'See You Later', s: 'Beat Old Fiveoars', ic: 'croc', need: 1, val: s => s.boss?.croc, coin: 400, gem: 10 },
+  { id: 'boats', name: 'Water Taxi', s: 'Hop on 40 boats', ic: 'sampan', need: 40, val: s => s.boats, coin: 80, gem: 5 },
+  { id: 'gasha', name: 'Bad to the Bone', s: 'Beat Big Boned', ic: 'gasha', need: 1, val: s => s.boss?.gasha, coin: 450, gem: 10 },
+  { id: 'gates', name: 'Revolving Door', s: 'Walk through 40 gates', ic: 'gate', need: 40, val: s => s.gates || 0, coin: 80, gem: 5 },
+  { id: 'kosch', name: 'Egg on His Face', s: 'Beat Koschei', ic: 'kosch', need: 1, val: s => s.boss?.kosch, coin: 350, gem: 10 },
   { id: 'iron', name: 'Iron Will', s: 'Win without resting or buying a heal', ic: 'i_armor', need: 1, val: s => s.iron, coin: 80 },
   { id: 'trio', name: 'Team Player', s: 'Win with 3 different heroes', ic: 'cup', need: 3, val: s => cnt(s.hero), coin: 80 },
   { id: 'all', name: 'Folk Legend', s: 'Win with 8 different heroes', ic: 'cup', need: 8, val: s => cnt(s.hero), coin: 200, gem: 10 },
-  { id: 'friend', name: 'New Friend', s: 'Unlock a new hero', ic: 'timmau', need: 1, val: s => cnt(META.own), coin: 30 },
+  { id: 'd3', name: 'Playing with Fire', s: 'Win on Danger 3', ic: 'i_skull', need: 3, val: s => s.dwin, coin: 120, gem: 5 },
+  { id: 'd5', name: 'Nightmare Fuel', s: 'Win on Danger 5', ic: 'i_skull', need: 5, val: s => s.dwin, coin: 300, gem: 10 },
+  { id: 'deep1', name: 'No Bedtime', s: 'Clear wave 15 after the boss', ic: 'i_as', need: 15, val: s => s.deep, coin: 100 },
+  { id: 'deep2', name: 'Insomniac', s: 'Clear wave 25 after the boss', ic: 'i_as', need: 25, val: s => s.deep, coin: 250, gem: 10 },
+  { id: 'bloom', name: 'Green Thumb', s: 'Grow 20 banyans to full size', ic: 'cayda', need: 20, val: s => s.bloom, coin: 60 },
+  { id: 'undo', name: 'Ctrl Z', s: 'Rewind 25 hits as Rewilder', ic: 'undo', need: 25, val: s => s.undo, coin: 60 },
+  { id: 'beats', name: 'On the Beat', s: 'Step on 150 drums as Seoul Survivor', ic: 'janggu', need: 150, val: s => s.beats, coin: 60 },
+  { id: 'tales', name: 'Happily Ever After', s: 'Reach The End 40 times as Cliffhanger', ic: 'tome', need: 40, val: s => s.tales, coin: 60 },
+  { id: 'dares', name: 'Double Dog Dare', s: 'Win 25 dares', ic: 'm_twin', need: 25, val: s => s.dares, coin: 60 },
+  { id: 'naps', name: 'Beauty Sleep', s: 'Finish 40 full naps as Rip Van Wrinkle', ic: 'pillow', need: 40, val: s => s.naps, coin: 60 },
+  { id: 'rolls', name: 'Again, Again!', s: 'Kick the boulder 200 times as Sisyphew', ic: 'rock', need: 200, val: s => s.rolls, coin: 60 },
+  { id: 'lies', name: 'Nothing but the Truth', s: 'Reach the longest nose 30 times as Pinocchi-Oh-No', ic: 'longnose', need: 30, val: s => s.lies, coin: 60 },
+  { id: 'gilds', name: 'All That Glitters', s: 'Turn 200 enemies to gold as Midas Well', ic: 'goldhand', need: 200, val: s => s.gilds, coin: 60 },
+  { id: 'charm', name: 'Fan Service', s: 'Charm 100 monsters as Hiss Majesty', ic: 'swoon', need: 100, val: s => s.charm, coin: 60 },
+  { id: 'rush', name: 'Back to Back to Back', s: 'Win a Boss Rush', ic: 'crown', need: 1, val: s => s.rush || s.rush8 || s.rush10 ? 1 : 0, coin: 300, gem: 10 },
+  { id: 'zoo', name: 'Monsterpedia', s: 'Defeat every kind of monster', ic: 'book', need: PAGES_N, val: () => PAGES.filter(slain).length, coin: 200, gem: 10 },
+  { id: 'tall', name: 'Tall Order', s: 'Win all 10 Tall Tales', ic: 'book', need: 10, val: s => cnt(s.tall), coin: 200, gem: 10 },
+  { id: 'daily', name: 'Regular Guest', s: 'Win 3 Daily Tales', ic: 'cal', need: 3, val: s => cnt(s.daily), coin: 80, gem: 5 },
+  { id: 'camp', name: 'Happy Camper', s: 'Upgrade everything at the campfire', ic: 'hoama', need: 18, val: () => campSum(), coin: 150, gem: 10 },
+  { id: 'friend', name: 'New Friend', s: 'Unlock a new hero', ic: 'timmau', need: 1, val: () => Object.keys(META.own).filter(k => HERO_PRICE[k]).length, coin: 30 },
+  { id: 'ult', name: 'Main Character', s: 'Use your ultimate 50 times', ic: 'crown', need: 50, val: s => s.ults || 0, coin: 60 },
+  { id: 'drip', name: 'Drip', s: 'Unlock a golden outfit', ic: 'giong', need: 1, val: s => cnt(s.gold), coin: 100 },
+  { id: 'relic', name: 'Treasure Hunter', s: 'Hold 12 different relics', ic: 'r_aegis', need: 12, val: s => cnt(s.relics), coin: 150 },
+  { id: 'shrines', name: 'Pray Tell', s: 'Get 25 blessings from shrines', ic: 'shrine', need: 25, val: s => s.shrines || 0, coin: 60 },
+  { id: 'jars', name: 'Pottery Class', s: 'Break 60 jars', ic: 'jar', need: 60, val: s => s.jars || 0, coin: 60 },
+  { id: 'streak', name: 'On a Roll', s: 'Defeat 100 monsters in a row', ic: 'j_rage', need: 100, val: s => s.streak || 0, coin: 80 },
+  { id: 'pet', name: 'Good Boy', s: 'Adopt a pet', ic: 'pet_cat', need: 1, val: () => Object.keys(META.own).filter(k => PETS[k.slice(4)]).length, coin: 30 },
 ];
 const achVal = a => Math.min(a.need, Math.floor(a.val(META.st) || 0)), achDone = a => achVal(a) >= a.need;
 const startGems = () => ACH.reduce((n, a) => n + (META.got[a.id] ? a.gem || 0 : 0), 0);
-const coins = () => Math.max(0, (META.st.earned || 0) + ACH.reduce((n, a) => n + (META.got[a.id] ? a.coin : 0), 0) - Object.keys(META.own).reduce((n, k) => n + (HERO_PRICE[k] || 0), 0) - Object.keys(META.maps).reduce((n, k) => n + (MAPS[k]?.price || 0), 0));
+const coins = () => Math.max(0, (META.st.earned || 0) + ACH.reduce((n, a) => n + (META.got[a.id] ? a.coin : 0), 0) - Object.keys(META.own).reduce((n, k) => n + (HERO_PRICE[k] || PETS[k.slice(4)]?.price || 0), 0) - Object.keys(META.maps).reduce((n, k) => n + (MAPS[k]?.price || 0), 0) - campSpent());
 const ownsHero = id => !HERO_PRICE[id] || !!META.own[id];
 const mapOpen = id => { const m = MAPS[id]; return !m.price || !!META.maps[id] || !!META.st.boss?.[MAPS[m.after].boss]; };
 const claimable = () => ACH.filter(a => achDone(a) && !META.got[a.id]).length;
@@ -37,24 +79,37 @@ const claimable = () => ACH.filter(a => achDone(a) && !META.got[a.id]).length;
 /* ---------- ghi nhận ---------- */
 const tally = (k, n = 1) => { META.st[k] = (META.st[k] || 0) + n; };
 const peak = (k, v) => { if (v > (META.st[k] || 0)) META.st[k] = v; };
+const PAGES = Object.keys(FOES).filter(k => !k.endsWith('0')), slain = id => Math.max(META.st.foes?.[id] || 0, META.st.boss?.[id] ? 1 : 0); // sổ quái
+const countFoe = id => { const f = META.st.foes ||= {}, k = id.replace(/0$/, ''); f[k] = (f[k] || 0) + 1; };
+const heroWaves = id => Math.max(META.st.hw?.[id] || 0, META.st.hero?.[id] ? START_AT[1] : 0), gunOpen = (id, i) => heroWaves(id) >= START_AT[i];
+const startGun = id => { const g = store.get().guns?.[id], i = STARTERS[id].indexOf(g); return i > 0 && gunOpen(id, i) ? g : STARTERS[id][0]; };
+function countWave(id) { // vượt thêm một wave bằng tướng này, đủ số thì mở vũ khí khởi đầu mới
+  const a = START_AT.filter((_, i) => gunOpen(id, i)).length; (META.st.hw ||= {})[id] = heroWaves(id) + 1;
+  for (let i = a; i < 3; i++) if (gunOpen(id, i)) { const g = STARTERS[id][i]; news.push({ ic: g, name: WEAPONS[g].name, s: `New starting weapon for ${CHARS[id].name}` }); }
+  for (const i of [1, 2]) if (heroWaves(id) === SKINS[i].at) news.push({ ic: id, name: SKINS[i].name, s: `New outfit for ${CHARS[id].name}` });
+}
 const flag = (k, id) => { (META.st[k] ||= {})[id] = 1; };
-function earn(n) { n = Math.round(n * MAPS[G.run.map].coin); tally('earned', n); G.run.coins = (G.run.coins || 0) + n; return n; }
+const dangerMax = () => Math.min(DANGER.length - 1, Math.max(META.st.danger || 0, META.st.wins ? 1 : 0));
+function earn(n) { n = Math.round(n * MAPS[G.run.map].coin * (1 + .25 * (G.run.danger || 0))); tally('earned', n); G.run.coins = (G.run.coins || 0) + n; return n; }
 function buyHero(id) { if (ownsHero(id) || coins() < HERO_PRICE[id]) return false; META.own[id] = 1; saveMeta(); return true; }
 function buyMap(id) { if (mapOpen(id) || coins() < MAPS[id].price) return false; META.maps[id] = 1; saveMeta(); return true; }
 function claim(id) { const a = ACH.find(q => q.id === id); if (!a || META.got[id] || !achDone(a)) return false; META.got[id] = 1; saveMeta(); return true; }
 let newsT, news = [];
 function checkAch() { // báo thành tựu mới đạt, mỗi cái đúng một lần
+  if (gymHeld) { news = []; return; }
+  checkQuests();
   for (const a of ACH) if (!META.seen[a.id] && achDone(a)) { META.seen[a.id] = 1; news.push(a); } if (!G.manual && news.length && !newsT) tellNews();
 }
 function tellNews() {
+  if (info || !$('pause').hidden) { newsT = setTimeout(tellNews, 500); return; } // đang mở bảng thì đợi, khỏi che nút
   news = news.filter(a => !META.got[a.id]); if (!$('ach').hidden) news = []; const a = news.shift(), n = $('news'); if (!a) { newsT = 0; n.classList.remove('on'); return; }
-  n.innerHTML = `${ic('cup')}<span><b>${a.name}</b>${a.s}</span>`; n.classList.add('on'); S.up(); newsT = setTimeout(() => { n.classList.remove('on'); newsT = setTimeout(tellNews, 300); }, 2600);
+  n.innerHTML = `${ic(a.need ? 'cup' : a.ic)}<span><b>${a.name}</b>${a.s}</span>`; n.classList.add('on'); S.up(); newsT = setTimeout(() => { n.classList.remove('on'); newsT = setTimeout(tellNews, 300); }, 2600);
 }
 
 /* ---------- lưu ---------- */
 function mergeMeta(o) { // số thì lấy cái lớn hơn, danh sách thì gộp
   if (!o || typeof o !== 'object') return; const mix = (a, b) => { for (const k in b) { const v = b[k]; if (v && typeof v === 'object') mix(a[k] && typeof a[k] === 'object' ? a[k] : a[k] = {}, v); else if (typeof v === 'number' && isFinite(v)) a[k] = Math.max(typeof a[k] === 'number' ? a[k] : 0, v); } };
-  for (const k in META) mix(META[k], o[k] || {});
+  const M = gymHeld?.meta || META; for (const k in M) mix(M[k], o[k] || {}); // đang ở sân tập thì gộp vào bản thật
 }
 // Mỗi tài liệu trong kho một ngăn riêng: chỉ ghi khi đã đọc được bản thật, khi có gì mới, và từng lần một.
 const vault = value => ({ ref: null, last: '', busy: false, timer: 0,
@@ -64,20 +119,21 @@ const vault = value => ({ ref: null, last: '', busy: false, timer: 0,
     try { await this.ref.set(JSON.parse(s)); this.last = s; } catch { } this.busy = false; if (this.ref && JSON.stringify(value()) !== this.last) this.later(5000);
   },
   open(ref, take) { ref.onSnapshot(snap => { const d = snap.exists ? snap.data() : null; if (d) { this.last = JSON.stringify(d); take(d); } if (snap.metadata?.fromCache) return; this.ref = ref; this.later(); }, () => { this.ref = null; }); } });
-const metaCell = vault(() => META), runCell = vault(() => RUN);
-function saveMeta() { if (G.manual) return; store.set({ meta: META }); metaCell.later(); }
+const metaCell = vault(() => gymHeld?.meta || META), runCell = vault(() => RUN);
+function saveMeta() { if (G.manual || gymHeld) return; store.set({ meta: META }); metaCell.later(); }
 
 /* ---------- ván đang dở ---------- */
 // t là lúc lưu: hai máy có hai ván khác nhau thì lấy ván mới hơn. run rỗng nghĩa là ván đã xong.
 let RUN = { t: 0, run: null };
-function setRun(run, quiet) { if (G.manual || (!run && !RUN.run)) return; RUN = { t: Date.now(), run: run && JSON.parse(JSON.stringify(run)) }; store.set({ run: RUN }); if (!quiet) runCell.later(); }
+function setRun(run, quiet) { if (G.manual || gymHeld || (!run && !RUN.run)) return; RUN = { t: Date.now(), run: run && JSON.parse(JSON.stringify(run)) }; store.set({ run: RUN }); if (!quiet) runCell.later(); }
 function goodRun(r) { // ván lưu phải khớp với luật hiện tại, thiếu thì bù, sai thì bỏ
   try {
-    if (!r) return null; r = JSON.parse(JSON.stringify(r)); r.skills ||= {}; r.coins ||= 0; r.offers ||= []; r.talents ||= []; r.items ||= {}; if (!MAPS[r.map]) r.map = 'drum'; if (r.pick === true) r.pick = 'talent';
+    if (!r) return null; r = JSON.parse(JSON.stringify(r)); r.skills ||= {}; r.coins ||= 0; r.offers ||= []; r.talents ||= []; r.items ||= {}; r.dealt = Object.fromEntries(Object.entries(r.dealt || {}).filter(([k, n]) => WEAPONS[k] && n >= 0 && isFinite(n))); r.omens = Object.fromEntries(Object.entries(r.omens || {}).filter(([, k]) => OMENS[k])); r.seed = Math.abs(Math.floor(r.seed)) || 0; r.relics = Array.isArray(r.relics) ? r.relics.filter(k => RELICS[k]) : undefined; if (!r.relics) delete r.relics; r.juice = clamp(+r.juice || 0, 0, ULT_NEED); if (!PETS[r.pet]) delete r.pet; if (r.dare && !(DARES[r.dare.id] && r.dare.w >= 0)) delete r.dare; if (r.rush && !(r.rush.n >= 0 && r.rush.n < RUSH.length && r.rush.t >= 0)) return null; r.danger = clamp(Math.floor(r.danger) || 0, 0, DANGER.length - 1); if (!MAPS[r.map]) r.map = 'drum'; if (r.pick === true) r.pick = 'talent'; r.meets = Object.fromEntries(Object.entries(r.meets || {}).filter(([, k]) => MEETS[k])); r.boon = Object.fromEntries(Object.entries(r.boon || {}).filter(([k, n]) => BOONS.has(k) && isFinite(n))); if (r.tall !== undefined && !(isTall(r) && r.wave >= TALL[r.tall].from && r.wave <= tallEnd(r))) return null; if (r.tw || r.daily) { r.tw = (r.tw || []).filter(k => TWISTS[k]); if (!/^\d{4}-\d\d-\d\d$/.test(r.daily)) delete r.daily; } if (r.pick === 'meet' && !goodMeet(r.meet)) r.pick = 0;
     if (r.fight && !(r.fight.p?.hp > 0 && r.fight.foes.every(e => FOES[e.id] && isFinite(e.x + e.y + e.hp)) && FROZEN_LISTS.every(k => Array.isArray(r.fight[k])))) delete r.fight;
+    for (const e of r.fight?.foes || []) if (e.mut && !MUTS[e.mut]) delete e.mut;
     const num = [r.wave, r.cash, r.kills, r.deaths, r.coins].every(n => typeof n === 'number' && isFinite(n) && n >= 0), gun = w => WEAPONS[w.id] && [1, 2, 3, 4].includes(w.lv);
-    return num && r.wave <= CFG.waves.length && CHARS[r.char] && r.weapons.every(gun) && Object.keys(r.items).every(i => ITEMS[i]) && Object.entries(r.skills).every(([i, n]) => SKILLS[i] && [1, 2, 3].includes(n)) && r.talents.every(t => CHARS[r.char].tal[t])
-      && r.offers.every(o => (o.gun ? WEAPONS : ITEMS)[o.id] && isFinite(o.price)) && (!r.wave || r.offers.length) && (r.pick !== 'skill' || r.choices?.length && r.choices.every(k => SKILLS[k])) ? r : null;
+    return num && (r.endless || r.wave <= LAST) && CHARS[r.char] && r.weapons.every(gun) && Object.keys(r.items).every(i => ITEMS[i]) && Object.entries(r.skills).every(([i, n]) => SKILLS[i] && [1, 2, 3].includes(n)) && r.talents.every(t => CHARS[r.char].tal[t])
+      && r.offers.every(o => (o.gun ? WEAPONS : ITEMS)[o.id] && isFinite(o.price)) && (!r.wave || r.offers.length) && goodRelics(r) && (r.pick !== 'skill' || r.choices?.length && r.choices.every(k => SKILLS[k])) ? r : null;
   } catch { return null; }
 }
 function takeRun(d) { if (!d || typeof d.t !== 'number' || d.t <= RUN.t) return false; RUN = { t: d.t, run: goodRun(d.run) }; return true; }
@@ -85,7 +141,7 @@ function takeRun(d) { if (!d || typeof d.t !== 'number' || d.t <= RUN.t) return 
 async function openCloud() { // không có kho thì vẫn chơi bình thường với bản lưu trong trình duyệt
   try {
     if (!window.claude?.use) return; const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]); if (!db || !user) return; const id = await user.id(); if (!id) return;
-    metaCell.open(db.doc(`data/users/${id}/save`), d => { const old = JSON.stringify(META); mergeMeta(d); checkSeen(); if (JSON.stringify(META) !== old) { store.set({ meta: META }); refreshMeta(); } });
+    metaCell.open(db.doc(`data/users/${id}/save`), d => { const old = JSON.stringify(META); mergeMeta(d); checkSeen(); if (gymHeld) store.set({ meta: gymHeld.meta }); else if (JSON.stringify(META) !== old) { store.set({ meta: META }); refreshMeta(); } });
     runCell.open(db.doc(`data/users/${id}/run`), d => { if (takeRun(d)) { store.set({ run: RUN }); if (!$('start').hidden) drawStart(); } });
   } catch { }
 }

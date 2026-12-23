@@ -3,12 +3,12 @@
 const $ = id => document.getElementById(id);
 const store = { get() { try { return JSON.parse(localStorage.tuxu || '{}'); } catch { return {}; } }, set(o) { try { localStorage.tuxu = JSON.stringify({ ...this.get(), ...o }); } catch { } } };
 let fresh = 0, chosen = 'giong', info = null, save = null, toastT, back = null;
-const show = id => { $('shop').inert = $('talent').inert = false; for (const k of ['start', 'menu', 'maps', 'ach', 'shop', 'talent', 'hud', 'pause', 'end']) $(k).hidden = !(k === id || (k === 'hud' && id === 'pause')); closeInfo(); setStage(id === 'start' ? 'start' : id === 'menu' ? 'pick' : '', id === 'menu' ? chosen : ''); };
+const show = id => { hush(); if (id !== 'hud' && id !== 'pause') leaveGym(); $('shop').inert = $('talent').inert = $('start').inert = $('menu').inert = false; for (const k of ['start', 'menu', 'maps', 'ach', 'shop', 'talent', 'hud', 'pause', 'end', 'daily', 'pets', 'sets']) $(k).hidden = !(k === id || (k === 'hud' && id === 'pause')); closeInfo(); if (id !== 'hud' && id !== 'pause') $('toast').classList.remove('on'); $('news').classList.toggle('top', id === 'end'); setStage(id === 'start' ? 'start' : id === 'menu' ? 'pick' : '', id === 'menu' ? chosen : ''); };
 function toast(s) { if (G.manual) return; $('toast').textContent = s; $('toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('on'), 1200); }
 const keepSave = () => { save = JSON.parse(JSON.stringify(G.run)); setRun(save); };
 let savedAt = 0;
 function keepFight(quiet) { // lưu cả trận đang đánh: mỗi giây một lần, và ngay khi tạm dừng hay đóng trang
-  if (G.manual || G.phase !== 'fight' || W.over) return; savedAt = performance.now(); save = { ...JSON.parse(JSON.stringify(G.run)), fight: freezeFight() }; setRun(save, quiet);
+  if (G.manual || gymHeld || G.phase !== 'fight' || W.over) return; savedAt = performance.now(); save = { ...JSON.parse(JSON.stringify(G.run)), fight: freezeFight() }; setRun(save, quiet);
 }
 
 /* ---------- mảnh ghép giao diện ---------- */
@@ -25,22 +25,27 @@ const PLAY = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"
 
 /* ---------- start menu ---------- */
 let logo;
-const knob = (act, on, text, icon) => `<button class="knob ${on ? '' : 'off'}" data-act="${act}" aria-pressed="${on}">${icon}<span>${text}</span></button>`;
-const SND = '<svg viewBox="0 0 12 12" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 4h2v4H1zM3 3h1v6H3zM4 2h1v8H4zM5 1h1v10H5zM7 4h1v4H7zM9 2h1v8H9z" fill="currentColor"/></svg>', SHK = '<svg viewBox="0 0 12 12" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 2h4v8H4zM2 3h1v6H2zM9 3h1v6H9zM0 5h1v2H0zM11 5h1v2h-1z" fill="currentColor"/></svg>';
-const knobs = () => knob('mute', !G.mute, 'Sound', SND) + knob('still', !G.still, 'Shake', SHK);
+const knob = (act, on, text, icon, lv) => { const s = lv === 1 ? 'low' : on ? 'on' : 'off'; return `<button class="knob ${on ? '' : 'off'}" data-act="${act}" aria-pressed="${!!on}" aria-label="${text}: ${s}" title="${text}: ${s}">${icon}<span>${text}</span>${lv === undefined ? '' : `<i class="lv lv${lv}"></i>`}</button>`; };
+const SND = '<svg viewBox="0 0 12 12" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 4h2v4H1zM3 3h1v6H3zM4 2h1v8H4zM5 1h1v10H5zM7 4h1v4H7zM9 2h1v8H9z" fill="currentColor"/></svg>';
+const NOTE = '<svg viewBox="0 0 12 12" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 1h7v2H4zM4 1h1v8H4zM10 1h1v7h-1zM2 8h3v3H2zM8 7h3v3H8z" fill="currentColor"/></svg>';
+const FULL = '<svg viewBox="0 0 12 12" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 1h4v1H2v3H1zM7 1h4v4h-1V2H7zM1 7h1v3h3v1H1zM10 7h1v4H7v-1h3z" fill="currentColor"/></svg>';
+const knobs = () => knob('mute', !G.mute, 'Sound', SND, level('mute', 'soft')) + knob('music', !G.quietMusic, 'Music', NOTE, level('quietMusic', 'softMusic')) + knob('sets', true, 'Settings', GEAR);
 function drawStart() {
-  $('start').classList.toggle('has', !!RUN.run); $('start').innerHTML = `${purse()}<h1><img class="logo" src="${logo ||= logoURL()}" alt="Folklash"></h1><nav>${RUN.run ? `<button class="gold go cont" data-act="continue">${img(RUN.run.char, 100)}<span>Continue<small>${waveName(RUN.run)}</small></span></button><button class="cups newg" data-act="menu">${PLAY}New game</button>` : `<button class="gold go" data-act="menu">${PLAY}Play</button>`}<button class="cups" data-act="ach">${ic('cup')}Achievements${claimable() ? `<b>${claimable()}</b>` : ''}</button><div class="row">${knobs()}</div></nav><small>Fire, snow and petal effects: pixelfx (MIT)</small>`;
+  $('start').classList.toggle('has', !!RUN.run); $('start').innerHTML = `${purse()}<div class="knobs">${knobs()}</div><h1><img class="logo" src="${logo ||= logoURL()}" alt="Folklash"></h1><nav>${RUN.run ? `<button class="gold go cont" data-act="continue">${img(RUN.run.char, 100)}<span>Continue<small>${waveName(RUN.run)}</small></span></button><button class="cups newg" data-act="menu">${PLAY}New game</button>` : `<button class="gold go" data-act="menu">${PLAY}Play</button>`}<div class="row two"><button class="cups" data-act="ach">${ic('cup')}Awards${claimable() ? `<b>${claimable()}</b>` : ''}</button><button class="cups" data-act="book">${ic('book')}Book</button></div><button class="cups dayb" data-act="daily">${ic('cal')}Tales${taleDone(dayKey()) ? ic('i_check', 'Won today') : `<span>+${DAILY_COIN}${ic('coin', 'coins')}</span>`}</button></nav><small>Fire, snow and petal effects: pixelfx (MIT)</small>`;
 }
 const purse = () => `<span class="wallet" role="img" aria-label="${coins()} coins">${ic('coin')}${coins()}</span>`;
-const waveName = r => r.wave >= CFG.waves.length ? 'Boss' : 'Wave ' + (r.wave + 1);
+const waveName = r => r.rush ? `Boss ${r.rush.n + 1}/${RUSH.length}` : isBoss(r.wave) ? 'Boss' : 'Wave ' + (r.wave + 1);
 // Vào lại ván đang dở, đúng chỗ đã thoát: giữa trận, lúc chọn kỹ năng, hoặc ở shop
-function enterRun(r) { const { fight, ...run } = JSON.parse(JSON.stringify(r)); G.run = run; if (fight) go(fight); else if (r.pick) openTalent(); else if (r.wave) openShop(); else go(); }
+function enterRun(r) { const { fight, ...run } = JSON.parse(JSON.stringify(r)); G.run = run; if (fight) go(fight); else if (r.pick === 'meet') openMeet(); else if (r.pick === 'relic') openRelic(); else if (r.pick) openTalent(); else if (r.wave) openShop(); else go(); }
 function continueRun() { const r = goodRun(RUN.run); if (r) enterRun(r); else { setRun(null); openStart(); } }
-function openStart() { G.phase = 'menu'; save = null; drawStart(); show('start'); }
+function openStart() { G.phase = 'menu'; save = null; gather(); drawStart(); show('start'); }
 const redraw = act => { if (!$('start').hidden) { drawStart(); $('start').querySelector(`[data-act=${act}]`).focus(); } else drawPause(); };
 // Phím: mũi tên đổi nhân vật, Enter vào trận, Esc quay lại
 function menuKeys(e) {
   if (info || e.repeat) return false; const enter = e.code === 'Enter' || e.code === 'Space', on = document.activeElement?.tagName === 'BUTTON' && document.activeElement.offsetParent !== null;
+  if (!$('pets').hidden) { if (e.code === 'Escape') { closePets(); return true; } return false; }
+  if (!$('sets').hidden) { if (e.code === 'Escape' || e.code === 'KeyP') { if (!e.repeat) closeSets(); return true; } return false; }
+  if (!$('daily').hidden) { if (e.code === 'Escape') { closeDaily(); return true; } return false; }
   if (!$('start').hidden) { if (enter && !on) { $('start').querySelector('.go').click(); return true; } return false; }
   if (e.code === 'Escape' && !$('ach').hidden) { openStart(); return true; } if (e.code === 'Escape' && !$('maps').hidden) { openMenu(); return true; }
   if ($('menu').hidden) return false; const k = Object.keys(CHARS), s = { ArrowLeft: -1, ArrowRight: 1, KeyA: -1, KeyD: 1 }[e.code];
@@ -52,36 +57,67 @@ function menuKeys(e) {
 const backBtn = (act, label) => `<button class="back" data-act="${act}" aria-label="${label}"><svg viewBox="0 0 12 12" width="24" height="24" shape-rendering="crispEdges"><path d="M7 1h2v2H7zM5 3h2v2H5zM3 5h2v2H3zM5 7h2v2H5zM7 9h2v2H7z" fill="currentColor"/></svg></button>`;
 const priceTag = n => `${ic('i_lock')}${ic('coin')}${n}`;
 function pickHero() { if (ownsHero(chosen)) return openMaps(); if (buyHero(chosen)) { S.up(); checkAch(); drawMenu(); setStage('pick', chosen); $('menu').querySelector('.go').focus(); } }
-function openMenu() { G.phase = 'menu'; save = null; const r = store.get(); if (CHARS[r.char]) chosen = r.char; drawMenu(); show('menu'); }
+function openMenu() { G.phase = 'menu'; save = null; $('menu').innerHTML = ''; const r = store.get(); if (CHARS[r.char]) chosen = r.char; show('menu'); drawMenu(); }
+// Ba vũ khí khởi đầu: bấm để chọn, bấm lại món đang chọn để xem chi tiết
+function gunRow() {
+  const now = startGun(chosen), n = heroWaves(chosen);
+  return `<div class="guns" role="group" aria-label="Starting weapon">${STARTERS[chosen].map((g, i) => { const on = gunOpen(chosen, i), w = WEAPONS[g].name; return `<button data-start="${g}" data-k="sg${g}" aria-pressed="${on && g === now}" class="${on ? '' : 'shut'}" aria-label="${on ? w : `${w}, locked. Clear ${START_AT[i]} waves with ${CHARS[chosen].name}, ${n} done`}">${img(g, 100)}${on ? '' : `<em>${ic('i_lock')}${n}/${START_AT[i]}</em>`}</button>`; }).join('')}<b>${WEAPONS[now].name}</b></div>`;
+}
+function takeStart(g) {
+  const i = STARTERS[chosen].indexOf(g); if (!gunOpen(chosen, i) || g === startGun(chosen)) return openInfo('w:' + g + ':' + i);
+  store.set({ guns: { ...store.get().guns, [chosen]: g } }); S.buy(); const t = $('menu').scrollTop; drawMenu(); $('menu').scrollTop = t; $('menu').querySelector(`[data-start=${g}]`).focus({ preventScroll: true });
+}
 function drawMenu() {
-  const c = CHARS[chosen], won = META.st.hero || {};
+  const was = $('menu').querySelector('.chars')?.scrollLeft, c = CHARS[chosen], won = META.st.hero || {};
   $('menu').innerHTML = `<header>${backBtn('home', 'Back to start menu')}<h1>Choose a hero</h1>${purse()}</header>
-  <section class="hero"><button class="big" data-info="c:${chosen}" aria-label="Details: ${c.name}"></button>
-    <div class="tx"><small>${c.from}</small><h2>${c.name}</h2><p>${c.s}</p><div class="chips">${chip(c.gun, WEAPONS[c.gun].name, 'gun')}${chips(c.st)}${(c.ex || []).map(([i, t]) => chip(i, t, 'neg')).join('')}</div>
-    <div class="row">${ownsHero(chosen) ? `<button class="gold go" data-act="start">${PLAY}Choose</button>` : `<button class="gold go" data-act="start" aria-label="Unlock ${c.name} for ${HERO_PRICE[chosen]} coins" ${coins() < HERO_PRICE[chosen] ? 'disabled' : ''}>Unlock ${ic('coin')}${HERO_PRICE[chosen]}</button>`}<button class="more" data-info="c:${chosen}" aria-label="Details: ${c.name}">?</button></div></div></section>
+  <section class="hero"><button class="big" data-info="c:${chosen}" aria-label="Details: ${c.name}"></button><button class="petb ${petNow() ? '' : 'none'}" data-act="pets">${img('pet_' + (petNow() || 'cat'), 100)}Pets</button><button class="petb fitb" data-act="fits">${img(chosen, 100)}Outfits</button><button class="petb campb" data-act="camp">${img('hoama', 100)}Camp${campSum() ? `<small>${campSum()}/18</small>` : ''}</button>
+    <div class="tx"><small>${c.from}</small><h2>${c.name}</h2><p>${c.s}</p>${gunRow()}<div class="chips">${chips(c.st)}${(c.ex || []).map(([i, t]) => chip(i, t, 'neg')).join('')}</div>
+    <div class="row">${ownsHero(chosen) ? `<button class="gold go" data-act="start">${PLAY}Choose</button>` : `<button class="gold go" data-act="start" aria-label="Unlock ${c.name} for ${HERO_PRICE[chosen]} coins" ${coins() < HERO_PRICE[chosen] ? 'disabled' : ''}>Unlock ${ic('coin')}${HERO_PRICE[chosen]}</button>`}<button class="more" data-info="c:${chosen}" aria-label="Details: ${c.name}">?</button><button class="more try" data-act="gym" aria-label="Practice with ${c.name}">Try</button></div></div></section>
   <section class="chars">${Object.entries(CHARS).map(([id, q]) => `<button class="char ${ownsHero(id) ? '' : 'locked'}" data-char="${id}" aria-label="${q.name}${ownsHero(id) ? '' : ', locked'}" aria-pressed="${id === chosen}">${img(id, 100)}${won[id] ? `<i>${ic('i_check', 'Won')}</i>` : ''}${ownsHero(id) ? '' : `<em>${ic('coin')}${HERO_PRICE[id]}</em>`}</button>`).join('')}</section>`;
+  const L = $('menu').querySelector('.chars'), on = L.querySelector('[aria-pressed=true]'); to = on.offsetLeft - L.offsetLeft - L.clientWidth / 2 + on.offsetWidth / 2; if (was === undefined || calm) L.scrollLeft = to; else { L.scrollLeft = was; L.scrollTo({ left: to, behavior: 'smooth' }); } // dải vuốt ngang: tướng đang chọn nằm giữa
 }
 /* ---------- chọn map ---------- */
 function openMaps() { G.phase = 'menu'; drawMaps(); show('maps'); const m = store.get().map; ($('maps').querySelector(`[data-map="${m}"]`) || $('maps').querySelector('[data-map]')).focus({ preventScroll: true }); }
 function drawMaps() {
   $('maps').innerHTML = `<header>${backBtn('menu', 'Back to heroes')}<h1>Choose a map</h1>${purse()}</header><section class="maps">${Object.entries(MAPS).map(([id, m]) => { const open = mapOpen(id), won = META.st.boss?.[m.boss];
-    return `<button class="map ${open ? '' : 'locked'}" data-map="${id}" ${open || coins() >= m.price ? '' : 'aria-disabled="true"'}><img class="view" src="${mapThumb(id)}" alt="${FOES[m.boss].name}">${won ? `<i>${ic('i_check', 'Won')}</i>` : ''}<b>${m.name}</b><span>${m.s}</span>
-      ${open ? `<em>${ic('coin', 'Coins')}×${m.coin}</em>` : `<em class="cost">${priceTag(m.price)}</em><small>or win at ${MAPS[m.after].name}</small>`}</button>`; }).join('')}</section>`;
+    return `<button class="map ${open ? '' : 'locked'}" data-map="${id}" ${open || coins() >= m.price ? '' : 'aria-disabled="true"'}><img class="view" src="${mapThumb(id)}" alt="${FOES[m.boss].name}">${won || stampOf(id) ? `<i>${stampOf(id) > 1 ? `<u>${ic('i_skull', 'Won at Danger')}${stampOf(id) - 1}</u>` : ic('i_check', 'Won')}</i>` : ''}<b>${m.name}</b><span>${m.s}</span>
+      ${open ? `<em>${ic('coin', 'Coins')}×${m.coin}</em>` : `<em class="cost">${priceTag(m.price)}</em><small>or win at ${MAPS[m.after].name}</small>`}</button>`; }).join('')}</section>${dangerRow()}`;
+}
+// Chọn độ khó: chỉ hiện khi đã thắng ít nhất một ván
+function dangerRow() {
+  const top = dangerMax(), d = Math.min(top, store.get().danger || 0); if (!top) return '';
+  return `<section class="danger"><div role="group" aria-label="Danger">${DANGER.map((q, i) => `<button data-danger="${i}" aria-pressed="${i === d}" aria-label="Danger ${i}: ${q[0]}" ${i > top ? 'disabled' : ''}>${i > top ? ic('i_lock') : i ? ic('i_skull') + i : ic('i_check')}</button>`).join('')}</div>
+    <p>${d ? `<b>Danger ${d}</b><span class="twist">${DANGER.slice(1, d + 1).map(q => ic(q[1], q[0])).join('')}</span>${DANGER[d][0]}<em>${ic('coin', 'Coins')}+${d * 25}%</em>` : '<b>Normal</b>Pick a skull for a harder run and more coins'}</p>${rushBtn()}</section>`;
 }
 function pickMap(id) { if (mapOpen(id)) return newRun(chosen, id); if (buyMap(id)) { S.up(); drawMaps(); $('maps').querySelector(`[data-map=${id}]`).focus(); } }
 
 /* ---------- thành tựu ---------- */
-function openAch() { G.phase = 'menu'; for (const a of ACH) if (achDone(a)) META.seen[a.id] = 1; news = []; $('news').classList.remove('on'); drawAch(); show('ach'); $('ach').scrollTop = 0; }
+let tab = 'ach', page = 'mix';
+const bookTop = () => { const t = (k, s, n, all) => `<button data-page="${k}" aria-pressed="${page === k}">${s} ${all ? `<small>${n}/${all}</small>` : ''}</button>`; return `<header>${backBtn('home', 'Back to start menu')}<div class="tabs" role="group" aria-label="Book">${t('mix', 'Recipes', cnt(META.st.fuse) + cnt(META.st.react), FUSED.length + Object.keys(REACT).length)}${t('foe', 'Monsters', PAGES.filter(slain).length, PAGES.length)}${t('rel', 'Relics', cnt(META.st.relics), Object.keys(RELICS).length)}${t('rec', 'Passport', stampCount(), Object.keys(MAPS).length)}</div>${purse()}</header>`; };
+function drawFoes() { // sổ quái: con nào chưa hạ thì chỉ thấy bóng và chỗ nó ở
+  const home = id => Object.values(MAPS).find(m => m.boss === id || m.foe === id || m.foe2 === id)?.name, card = id => { const n = slain(id), f = FOES[id]; return `<article class="ach foe ${n ? '' : 'dark'}">${img(id, 100)}<div><b>${n ? f.name : '???'}</b><p>${n ? f.s : home(id) || 'Not met yet'}</p></div>${n ? `<em class="${n >= 100 ? 'many' : ''}">×${n}</em>` : ''}</article>`; };
+  const part = (s, L) => `<h2>${s}</h2>${L.map(card).join('')}`, B = PAGES.filter(k => FOES[k].boss), C = PAGES.filter(k => FOES[k].champ);
+  $('ach').innerHTML = `${bookTop()}<section class="achs foes">${part('Monsters', PAGES.filter(k => !FOES[k].boss && !FOES[k].champ))}${mutHTML()}${part('Champions', C)}${part('Bosses', B)}</section>`;
+}
+function drawRelicBook() { const got = META.st.relics || {}; $('ach').innerHTML = `${bookTop()}<section class="achs foes">${Object.entries(RELICS).map(([k, q]) => `<article class="ach foe ${got[k] ? '' : 'dark'}">${img(k, 100)}<div><b>${got[k] ? q.name : '???'}</b><p>${got[k] ? q.s : 'Beat a champion wave to find relics'}</p></div></article>`).join('')}</section>`; }
+function openBook() { G.phase = 'menu'; tab = 'book'; drawAch(); show('ach'); $('ach').scrollTop = 0; }
+function drawBook() { // sổ công thức: món hợp thể nào chưa làm ra thì chỉ thấy bóng
+  if (page === 'foe') return drawFoes(); if (page === 'rel') return drawRelicBook(); if (page === 'rec') return drawRecords(); const got = META.st.fuse || {}, cell = (k, c = '') => `<button class="slot ${c}" data-info="w:${k}" data-k="w${k}" aria-label="${WEAPONS[k].name}">${img(k, 100)}${setBadge(WEAPONS[k].set)}</button>`;
+  $('ach').innerHTML = `${bookTop()}<section class="achs book">${reactHTML()}${FUSED.map(f => { const [a, b] = WEAPONS[f].fuse, on = got[f]; return `<article class="ach"><div class="mix">${cell(a)}<i>+</i>${cell(b)}<i>=</i>${on ? cell(f, 'lv3') : `<div class="slot dark" role="img" aria-label="Not discovered yet">${img(f, 100)}</div>`}</div><b>${on ? WEAPONS[f].name : '???'}</b><p>${on ? WEAPONS[f].s : `${WEAPONS[a].name} + ${WEAPONS[b].name}`}</p></article>`; }).join('')}</section>`;
+}
+function openAch() { G.phase = 'menu'; tab = 'ach'; for (const a of ACH) if (achDone(a)) META.seen[a.id] = 1; news = []; $('news').classList.remove('on'); drawAch(); show('ach'); $('ach').scrollTop = 0; }
 function drawAch() {
-  const rank = a => META.got[a.id] ? 2 : achDone(a) ? 0 : 1, n = ACH.filter(achDone).length;
-  $('ach').innerHTML = `<header>${backBtn('home', 'Back to start menu')}<h1>Achievements <small>${n}/${ACH.length}</small></h1>${purse()}</header><section class="achs">${[...ACH].sort((a, b) => rank(a) - rank(b)).map(a => { const v = achVal(a), k = rank(a), gift = `${ic('coin', 'Coins')}${a.coin}${a.gem ? `<u>${ic('ngoc', 'Gems at the start of every run')}+${a.gem}</u>` : ''}`;
+  if (tab === 'book') return drawBook();
+  const rank = a => META.got[a.id] ? 2 : achDone(a) ? 0 : 1, n = ACH.filter(achDone).length, near = a => rank(a) === 1 ? Math.min(1, achVal(a) / (a.need || 1)) : 0, due = ACH.filter(a => !rank(a));
+  $('ach').innerHTML = `<header>${backBtn('home', 'Back to start menu')}<h1>Awards <small>${n}/${ACH.length}</small></h1>${purse()}</header>${questCards()}${due.length > 1 ? `<div class="allrow"><button class="gold" data-claim="*">Claim all ${ic('coin', 'Coins')}${due.reduce((s, a) => s + a.coin, 0)}</button></div>` : ''}<section class="achs">${[...ACH].sort((a, b) => rank(a) - rank(b) || near(b) - near(a)).map(a => { const v = achVal(a), k = rank(a), gift = `${ic('coin', 'Coins')}${a.coin}${a.gem ? `<u>${ic('ngoc', 'Gems at the start of every run')}+${a.gem}</u>` : ''}`;
     return `<article class="ach r${k}">${img(a.ic, 100)}<div><b>${a.name}</b><p>${a.s}</p>${k === 1 && a.need > 1 ? `<span class="bar"><i style="width:${v / a.need * 100}%"></i><q>${v}/${a.need}</q></span>` : ''}</div>${k === 0 ? `<button class="gold" data-claim="${a.id}" aria-label="Claim ${a.coin} coins for ${a.name}">Claim ${gift}</button>` : k === 2 ? `<em>${ic('i_check', 'Claimed')}</em>` : `<em>${gift}</em>`}</article>`; }).join('')}</section>`;
 }
 const refreshMeta = () => { if (!$('start').hidden) drawStart(); else if (!$('menu').hidden) drawMenu(); else if (!$('maps').hidden) drawMaps(); else if (!$('ach').hidden) drawAch(); };
 
-function newRun(char, map = G.run?.map || 'drum') {
-  wakeAudio(); store.set({ char, map }); tally('runs');
-  G.run = { char, map, coins: 0, healed: 0, wave: 0, cash: startGems(), weapons: [{ id: CHARS[char].gun, lv: 1 }], items: {}, talents: [], deaths: 0, kills: 0, rerolls: 0, offers: [], skills: {}, patches: 0 }; go();
+function newRun(char, map = G.run?.map || 'drum', danger = Math.min(dangerMax(), store.get().danger || 0), tale = null, rush = null) {
+  wakeAudio(); if (!tale) store.set(rush ? { char } : { char, map }); tally('runs');
+  G.run = { char, map, danger, seed: Math.floor(Math.random() * 3), omens: drawOmens(), meets: drawMeets(), coins: 0, healed: 0, wave: 0, cash: startGems() + (tale ? 0 : campLv('gem') * 8), relics: [], weapons: [{ id: tale ? CHARS[char].gun : startGun(char), lv: 1 }], items: {}, talents: [], deaths: 0, kills: 0, rerolls: 0, offers: [], skills: {}, patches: 0, ...(rush ? { rush } : {}), pet: tale ? '' : petNow(), ...(tale ? { daily: tale.day, tw: tale.tw } : {}) };
+  if (hasTwist('payday')) G.run.cash += 50; if (hasTwist('armed')) G.run.weapons.push(...tale.guns.map(id => ({ id, lv: 1 }))); if (!rush) go();
 }
 
 /* ---------- luật shop ---------- */
@@ -89,65 +125,81 @@ function rollOffers(run) {
   const w = run.wave, luck = stats(run).luck, old = run.offers || [], ids = new Set(old.filter(o => o.lock && !o.sold).map(o => o.id)); let guns = 0;
   run.offers = [0, 1, 2, 3].map(i => {
     if (old[i]?.lock && !old[i].sold) return old[i];
-    const gun = i < (w < 3 ? 2 : 1) || (Math.random() < .35 && guns < 3); let pool = Object.keys(gun ? WEAPONS : ITEMS).filter(k => !ids.has(k) && !((run.items[k] || 0) >= (ITEMS[k]?.max || 99)));
-    // Ưu tiên món đang cầm để dễ ghép
-    const mine = gun ? pool.filter(k => run.weapons.some(q => q.id === k)) : []; if (mine.length && Math.random() < .35) pool = mine;
+    const gun = i < (w < 3 ? 2 : 1) || (Math.random() < .35 && guns < 3); let pool = (gun ? BASE_GUNS : Object.keys(ITEMS)).filter(k => !ids.has(k) && !((run.items[k] || 0) >= (ITEMS[k]?.max || 99)));
+    // Ưu tiên món đang cầm để dễ ghép, thỉnh thoảng cho món hợp thể được với nó
+    const mine = gun ? pool.filter(k => run.weapons.some(q => q.id === k)) : []; const duo = gun ? pool.filter(k => run.weapons.some(q => fusionOf(q.id, k))) : [], z = Math.random(); if (mine.length && z < .5) pool = mine; else if (duo.length && z > .78) pool = duo;
     const id = pick(pool); ids.add(id); if (gun) guns++; const q = Math.random(), up = (w - 1) * .09 + luck * .07, lv = !gun ? 1 : q < up * .35 && w > 3 ? 3 : q < up ? 2 : 1;
-    return { id, gun, lv, price: Math.round((gun ? WEAPONS : ITEMS)[id].price * (1 + .1 * w) * CFG.lvPrice[lv - 1]) };
+    return { id, gun, lv, price: Math.round((gun ? WEAPONS : ITEMS)[id].price * (1 + .1 * w) * 1.1 ** deep(w) * CFG.lvPrice[lv - 1]) };
   });
 }
-const rerollCost = () => 3 + G.run.wave + G.run.rerolls * 3;
-const mate = w => G.run.weapons.find(o => o !== w && o.id === w.id && o.lv === w.lv && w.lv < 4);
-const canHold = o => !o.gun || G.run.weapons.length < 6 || G.run.weapons.some(w => w.id === o.id && w.lv === o.lv && w.lv < 4);
+const rerollCost = () => { const n = G.run.rerolls - stats(G.run).free; return n < 0 ? 0 : 3 + G.run.wave + n * 3; };
+// Món hợp thể lên cấp bằng cách ăn thêm một trong hai món gốc cùng cấp
+const grows = (w, o) => w.lv < 4 && o.lv === w.lv && (o.id === w.id || !!WEAPONS[w.id].fuse?.includes(o.id));
+const mate = w => G.run.weapons.find(o => o !== w && grows(w, o));
+const partner = w => w.lv < 2 ? null : G.run.weapons.filter(o => o !== w && o.lv >= 2 && fusionOf(w.id, o.id)).sort((a, b) => b.lv - a.lv)[0];
+const fusesNow = o => o.gun && o.lv >= 2 && G.run.weapons.some(w => w.lv >= 2 && fusionOf(w.id, o.id)); // hết ô vẫn mua được nếu ghép luôn với món đang cầm
+const canHold = o => !o.gun || G.run.weapons.length < maxGuns() || G.run.weapons.some(w => grows(w, o)) || fusesNow(o);
 const sellPrice = w => Math.round(WEAPONS[w.id].price * CFG.lvPrice[w.lv - 1] * .45);
 function buy(i) {
   const r = G.run, o = r.offers[i]; if (!o || o.sold || !canHold(o) || r.cash < o.price) return; r.cash -= o.price; S.buy(); o.sold = true; o.lock = false;
-  if (!o.gun) r.items[o.id] = (r.items[o.id] || 0) + 1; else if (r.weapons.length < 6) r.weapons.push({ id: o.id, lv: o.lv }); else { const w = r.weapons.find(w => w.id === o.id && w.lv === o.lv); if (++w.lv === 3) { S.up(); toast('Ultimate!'); } }
+  if (!o.gun) r.items[o.id] = (r.items[o.id] || 0) + 1; else if (r.weapons.length < maxGuns(r)) r.weapons.push({ id: o.id, lv: o.lv }); else if (!r.weapons.some(w => grows(w, o))) { const g = { id: o.id, lv: o.lv }; r.weapons.push(g); return fuse(g); } else { const w = r.weapons.find(w => grows(w, o)); if (++w.lv === 3) { S.up(); toast('Ultimate!'); } }
 }
 function reroll() { const r = G.run, c = rerollCost(); if (r.cash < c) return; r.cash -= c; r.rerolls++; rollOffers(r); S.buy(); }
 function merge(w) { const r = G.run, m = mate(w); if (!m) return; w.lv++; r.weapons.splice(r.weapons.indexOf(m), 1); fresh = w.lv; if (w.lv === 3) S.up(); else S.buy(); }
+function fuse(w) {
+  const r = G.run, o = partner(w); if (!o) return; const g = { id: fusionOf(w.id, o.id), lv: fuseLv(w, o) }; r.weapons[r.weapons.indexOf(w)] = g; r.weapons.splice(r.weapons.indexOf(o), 1);
+  fresh = 'fuse'; S.up(); S.big(); flag('fuse', g.id); tally('fused'); return g;
+}
 
 /* ---------- màn shop ---------- */
 function noteShop(r) { // các mốc nhìn vào túi đồ là biết
   peak('gems', Math.floor(r.cash)); if (r.weapons.some(w => w.lv >= 4)) peak('lv4', 1); if (r.weapons.length === 6 && Object.values(setCount(r)).some(n => n >= 6)) peak('set6', 1); if (Object.values(r.skills).some(n => n >= 3)) peak('sk3', 1); checkAch();
 }
-function openShop() { $('toast').classList.remove('on'); G.phase = 'shop'; drawShop(); show('shop'); $('shop').scrollTop = 0; }
+function openShop() { if (hasTwist('fast')) { G.run.offers.forEach(o => o.sold = 1); return go(); } $('toast').classList.remove('on'); G.phase = 'shop'; rollDare(G.run); drawShop(); show('shop'); $('shop').scrollTop = 0; }
 function drawShop() {
-  syncHp(G.run); noteShop(G.run); const r = G.run, s = stats(r), n = setCount(r), rc = rerollCost(), pp = patchCost(), last = CFG.waves.length, key = document.activeElement?.dataset?.k;
-  const foe = r.wave >= last ? MAPS[r.map].boss : r.wave === 3 || r.wave === 6 ? 'nhannguu' : '';
-  const line = [['hp', s.hp], ['dmg', num(s.dmg - 1, '%')], ['as', num(s.as - 1, '%')], ['crit', Math.round(s.crit * 100) + '%'], ['armor', s.armor], ['range', num(s.range - 1, '%')], ['spd', num(s.spd - 1, '%')], ['regen', String(Math.round(s.regen * 100) / 100)]];
+  syncHp(G.run); noteShop(G.run); const r = G.run, s = stats(r), n = setCount(r), rc = rerollCost(), pp = patchCost(), last = isBoss(r.wave), key = document.activeElement?.dataset?.k;
+  const om = omenOf(r), foe = last ? bossOf(r) : isElite(r.wave) ? champOf(r) : '';
+  const have = fxHave(r), line = [['hp', s.hp], ['dmg', num(s.dmg - 1, '%')], ['as', num(s.as - 1, '%')], ['crit', Math.round(s.crit * 100) + '%'], ['armor', s.armor], ['range', num(s.range - 1, '%')], ['spd', num(s.spd - 1, '%')], ['regen', String(Math.round(s.regen * 100) / 100)]];
   $('shop').innerHTML = `<header class="top">${pipsHTML(r.wave)}${lifeHTML(`<button class="patch" data-k="hp" data-act="patch" aria-label="Heal ${pc(CFG.patch)}, ${pp} gems" ${r.hp >= r.max || r.cash < pp ? 'disabled' : ''}>+${pc(CFG.patch)}${ic('ngoc')}${pp}</button>`)}<span class="purse">${ic('ngoc', 'Gems')}${r.cash}</span>${homeBtn()}</header>
-  <section class="offers">${r.offers.map((o, i) => { const d = (o.gun ? WEAPONS : ITEMS)[o.id], full = !canHold(o), up = o.gun && !o.sold && r.weapons.some(q => q.id === o.id && q.lv === o.lv && q.lv < 4);
+  <section class="offers">${r.offers.map((o, i) => { const d = (o.gun ? WEAPONS : ITEMS)[o.id], full = !canHold(o), up = o.gun && !o.sold && r.weapons.some(q => grows(q, o)), mix = o.gun && !o.sold && !up && r.weapons.some(q => fusionOf(q.id, o.id)), rx = o.gun && !o.sold && !up && !mix && d.fx && reactsWith(d.fx[0], have)[0];
     return `<article class="offer lv${o.lv} ${o.sold ? 'sold' : ''}">
-      <button class="face" data-k="f${i}" data-info="o:${i}" aria-label="Details: ${d.name}">${img(o.id, 100)}${o.gun ? setBadge(d.set) + stars(o.lv) : ''}${up ? `<span class="upb">${ic('i_up', 'Can merge')}</span>` : ''}<h3>${d.name}</h3>
+      <button class="face" data-k="f${i}" data-info="o:${i}" aria-label="Details: ${d.name}">${img(o.id, 100)}${o.gun ? setBadge(d.set) + stars(o.lv) : ''}${up ? `<span class="upb">${ic('i_up', 'Can merge')}</span>` : mix ? `<span class="upb">${ic('i_fuse', 'Can fuse')}</span>` : rx ? `<span class="upb rx">${ic('i_react', `Reaction: ${REACT[rx].name}`)}</span>` : ''}<h3>${d.name}</h3>
         ${d.s ? `<p>${d.s}</p>` : ''}<span class="chips">${o.gun ? gunChips(o.id, o.lv) + fxChip(o.id) : chips(d.st)}</span></button>
       <button class="lock" data-k="k${i}" data-keep="${i}" aria-label="Keep ${d.name}" aria-pressed="${!!o.lock}" ${o.sold ? 'disabled' : ''}>${ic(o.lock ? 'i_lock' : 'i_open')}</button>
-      <button class="gold buy" data-k="b${i}" data-buy="${i}" aria-label="Buy ${d.name}, ${o.price} gems" ${o.sold || full || r.cash < o.price ? 'disabled' : ''}>${o.sold ? ic('i_check', 'Bought') : full ? 'Full' : ic('ngoc') + o.price}</button></article>`; }).join('')}</section>
-  <section class="bag"><div class="slots">${[0, 1, 2, 3, 4, 5].map(i => { const g = r.weapons[i]; return g ? `<button class="slot lv${g.lv}" data-k="s${i}" data-info="g:${i}" aria-label="${WEAPONS[g.id].name} level ${g.lv}">${img(g.id, 100)}${stars(g.lv)}${mate(g) ? `<span class="upb">${ic('i_up', 'Can merge')}</span>` : ''}</button>` : '<div class="slot empty"></div>'; }).join('')}</div>
+      <button class="gold buy" data-k="b${i}" data-buy="${i}" aria-label="Buy ${d.name}, ${o.price} gems" ${o.sold || full || r.cash < o.price ? 'disabled' : ''}>${o.sold ? ic('i_check', 'Bought') : full ? 'Full' : ic('ngoc') + o.price}<kbd>${i + 1}</kbd></button></article>`; }).join('')}</section>
+  <section class="bag"><div class="slots">${slotList(r).map(i => { const g = r.weapons[i]; return g ? `<button class="slot lv${g.lv}" data-k="s${i}" data-info="g:${i}" aria-label="${WEAPONS[g.id].name} level ${g.lv}">${img(g.id, 100)}${stars(g.lv)}${partner(g) ? `<span class="upb">${ic('i_fuse', 'Can fuse')}</span>` : mate(g) ? `<span class="upb">${ic('i_up', 'Can merge')}</span>` : ''}</button>` : '<div class="slot empty"></div>'; }).join('')}</div>
     <div class="sets">${Object.keys(SETS).map(q => { const m = Math.min(6, n[q] || 0); return `<button class="set ${setTier(m) ? 'on' : ''}" data-k="t${q}" data-info="t:${q}" aria-label="${SETS[q].name} set, ${m} equipped">${setBadge(q)}<span class="dots">${[1, 2, 3, 4, 5, 6].map(j => `<i class="${j <= m ? 'f' : ''} ${j % 2 ? '' : 'm'}"></i>`).join('')}</span></button>`; }).join('')}</div>
-    <div class="items">${r.talents.map(t => `<button class="it tal" data-k="l${t}" data-info="l:${t}" aria-label="${CHARS[r.char].tal[t][0]}">${img(CHARS[r.char].tal[t][3], 100)}</button>`).join('')}${Object.entries(r.skills).map(([id, q]) => `<button class="it sk" data-k="p${id}" data-info="p:${id}" aria-label="${SKILLS[id].name} level ${q}">${img(SKILLS[id].ic, 100)}${q > 1 ? `<b>${q}</b>` : ''}</button>`).join('')}${Object.entries(r.items).map(([id, q]) => `<button class="it" data-k="i${id}" data-info="i:${id}" aria-label="${ITEMS[id].name}">${img(id, 100)}${q > 1 ? `<b>${q}</b>` : ''}</button>`).join('')}</div>
+    <div class="items">${r.talents.map(t => `<button class="it tal" data-k="l${t}" data-info="l:${t}" aria-label="${CHARS[r.char].tal[t][0]}">${img(CHARS[r.char].tal[t][3], 100)}</button>`).join('')}${relicTiles(r)}${Object.entries(r.skills).map(([id, q]) => `<button class="it sk" data-k="p${id}" data-info="p:${id}" aria-label="${SKILLS[id].name} level ${q}">${img(SKILLS[id].ic, 100)}${q > 1 ? `<b>${q}</b>` : ''}</button>`).join('')}${Object.entries(r.items).map(([id, q]) => `<button class="it" data-k="i${id}" data-info="i:${id}" aria-label="${ITEMS[id].name}">${img(id, 100)}${q > 1 ? `<b>${q}</b>` : ''}</button>`).join('')}</div>
     <div class="stats">${line.map(([k, v]) => `<span>${ic(STAT[k][0], STAT[k][1])}${v}</span>`).join('')}</div></section>
-  <footer class="foot"><button data-k="rr" data-act="reroll" aria-label="New offers, ${rc} gems" ${r.cash < rc ? 'disabled' : ''}>${ic('i_dice')}${ic('ngoc')}${rc}</button>
-    <button class="gold" data-k="go" data-act="fight">${PLAY}${r.wave >= last ? 'Boss' : 'Wave ' + (r.wave + 1)}${foe ? img(foe, 100) : ''}</button></footer>`;
+  <footer class="foot">${om ? `<p class="omen">${ic(om.ic)}<span><b>${om.name}</b>${om.s}</span></p>` : dareBtn(r)}<button data-k="rr" data-act="reroll" aria-label="New offers, ${rc} gems" ${r.cash < rc ? 'disabled' : ''}>${ic('i_dice')}${rc ? ic('ngoc') + rc : 'Free'}<kbd>R</kbd></button>
+    <button class="gold" data-k="go" data-act="fight">${PLAY}${waveName(r)}${foe ? img(foe, 100) : ''}</button></footer>`;
   if (key && !info) $('shop').querySelector(`[data-k="${key}"]`)?.focus({ preventScroll: true }); keepSave();
 }
 
 /* ---------- bảng chi tiết: chỉ hiện khi bấm vào ---------- */
 function openInfo(k) {
-  const [t, v] = k.split(':'), r = G.run; let h = '';
-  const gun = (id, lv, more) => { const w = WEAPONS[id]; return `${img(id, 130)}<h2>${w.name}</h2><div class="chips">${chip('s_' + w.set, SETS[w.set].name, w.set)}${gunChips(id, lv)}</div><p>${w.desc}</p>${w.fx ? note(FXS[w.fx[0]][1], `${FXS[w.fx[0]][0]} ${Math.round(w.fx[1] * 100)}%`, FXS[w.fx[0]][2]) : ''}${note(SETS[w.set].crit[1], SETS[w.set].crit[0], SETS[w.set].crit[2])}<p class="up ${lv >= 3 ? 'on' : ''}">${stars(3)}<span>${w.up}</span></p>${more}`; };
-  if (t === 'c') { const c = CHARS[v]; h = `${img(v, 130)}<h2>${c.name}</h2><p><b>${c.perk}.</b> ${c.desc}</p><p class="bad">${c.bad}</p><div class="tlist">${c.tal.map(q => `<div>${img(q[3], 100)}<span><b>${q[0]}</b>${q[1]}</span></div>`).join('')}</div>`; }
+  const [t, v, u] = k.split(':'), r = G.run; let h = '';
+  const gun = (id, lv, more) => { const w = WEAPONS[id]; return `<div class="ia">${img(id, 130)}<h2>${w.name}</h2><div class="chips">${chip('s_' + w.set, SETS[w.set].name, w.set)}${w.set2 && w.set2 !== w.set ? chip('s_' + w.set2, SETS[w.set2].name, w.set2) : ''}${gunChips(id, lv)}</div><p>${w.desc}</p>${more ? `<div class="do">${more}</div>` : ''}</div><div class="ib">${w.fx ? note(FXS[w.fx[0]][1], `${FXS[w.fx[0]][0]} ${Math.round(w.fx[1] * 100)}%`, FXS[w.fx[0]][2]) : ''}${note(SETS[w.set].crit[1], SETS[w.set].crit[0], SETS[w.set].crit[2])}${reactNote(id)}<p class="up ${lv >= 3 ? 'on' : ''}">${stars(3)}<span>${w.up}</span></p>${recipe(id)}</div>`; };
+  if (t === 'c') { const c = CHARS[v]; h = `${img(v, 130)}<h2>${c.name}</h2><p><b>${c.perk}.</b> ${c.desc}</p><p class="bad">${c.bad}</p><p class="ultp">${img(ULTS[v].ic, 100)}<span><b>${ULTS[v].name}</b>${ULTS[v].s}</span></p><div class="tlist">${c.tal.map(q => `<div>${img(q[3], 100)}<span><b>${q[0]}</b>${q[1]}</span></div>`).join('')}</div>`; }
   if (t === 'o') { const o = r.offers[+v]; h = o.gun ? gun(o.id, o.lv, '') : item(o.id); }
-  if (t === 'g') { const w = r.weapons[+v]; if (!w) return closeInfo(); h = gun(w.id, w.lv, !$('pause').hidden ? '' : `<div class="row"><button class="gold" data-merge="${v}" ${mate(w) ? '' : 'disabled'}>${ic('i_up')}Merge</button><button data-sell="${v}" ${r.weapons.length < 2 ? 'disabled' : ''}>Sell ${ic('ngoc')}${sellPrice(w)}</button></div>`); }
+  if (t === 'g') { const w = r.weapons[+v]; if (!w) return closeInfo(); h = gun(w.id, w.lv, !$('pause').hidden ? '' : `${partner(w) ? `<button class="gold" data-fuse="${v}">${ic('i_fuse')}Fuse</button>` : ''}<div class="row">${mate(w) ? `<button class="${partner(w) ? '' : 'gold'}" data-merge="${v}">${ic('i_up')}Merge</button>` : ''}<button data-sell="${v}" ${r.weapons.length < 2 ? 'disabled' : ''}>Sell ${ic('ngoc')}${sellPrice(w)}</button></div>`); }
+  if (t === 'w') h = gun(v, 1, u && !gunOpen(chosen, +u) ? `<p class="lockn">${ic('i_lock')}<span>Clear ${START_AT[u]} waves with ${CHARS[chosen].name}: ${heroWaves(chosen)}/${START_AT[u]}</span></p>` : G.phase === 'menu' ? `<button data-gym="${v}">${PLAY}Try it</button>` : '');
+  if (t === 'd') { if (!r.dare) return; h = dareInfo(r); }
   if (t === 'i') h = item(v);
+  if (t === 'q') h = `${img(v, 130)}<h2>${RELICS[v].name}</h2><p>${RELICS[v].s}</p>`;
   if (t === 'l') { const q = CHARS[r.char].tal[+v]; h = `${img(q[3], 130)}<h2>${q[0]}</h2><p>${q[1]}</p>`; }
   if (t === 'p') { const q = SKILLS[v], n = r.skills[v]; h = `${img(q.ic, 130)}<h2>${q.name}</h2><ul class="tier">${q.v.map((x, i) => `<li class="${n === i + 1 ? 'on' : ''}"><b>Level ${i + 1}</b><span>${q.t(x)}</span></li>`).join('')}</ul>`; }
-  if (t === 't') { const q = SETS[v], m = setTier(setCount(r)[v] || 0); h = `${img('s_' + v, 130)}<h2>${q.name} set</h2><ul class="tier">${q.v.map((x, i) => `<li class="${m === i + 1 ? 'on' : ''}"><b>${(i + 1) * 2} weapons</b>${chip(STAT[q.stat][0], num(x, '%'), '', STAT[q.stat][1])}</li>`).join('')}</ul>${note(q.crit[1], q.crit[0], q.crit[2])}<div class="with">${Object.keys(WEAPONS).filter(w => WEAPONS[w].set === v).map(w => ic(w, WEAPONS[w].name)).join('')}</div>`; }
-  if (!info) back = document.activeElement?.dataset?.k; info = k; $('info').innerHTML = `<div class="card ${fresh ? 'fresh' : ''} ${fresh === 3 ? 'ult' : ''}" role="dialog" aria-modal="true">${fresh === 3 ? '<p class="ultt">Ultimate!</p>' : ''}${h}<button data-act="close">Close</button></div>`; $('info').hidden = false; fresh = 0; $('info').querySelector('[data-act=close]').focus({ preventScroll: true });
+  if (t === 't') { const q = SETS[v], m = setTier(setCount(r)[v] || 0); h = `${img('s_' + v, 130)}<h2>${q.name} set</h2><ul class="tier">${q.v.map((x, i) => `<li class="${m === i + 1 ? 'on' : ''}"><b>${(i + 1) * 2} weapons</b>${chip(STAT[q.stat][0], num(x, '%'), '', STAT[q.stat][1])}</li>`).join('')}</ul>${note(q.crit[1], q.crit[0], q.crit[2])}<div class="with">${BASE_GUNS.filter(w => WEAPONS[w].set === v).map(w => ic(w, WEAPONS[w].name)).join('')}</div>`; }
+  $('news').classList.remove('on'); if (!info) back = document.activeElement?.dataset?.k; info = k; $('info').innerHTML = `<div class="card ${fresh ? 'fresh' : ''} ${fresh === 3 || fresh === 'fuse' ? 'ult' : ''}" role="dialog" aria-modal="true">${fresh === 3 ? '<p class="ultt">Ultimate!</p>' : fresh === 'fuse' ? '<p class="ultt">Fusion!</p>' : ''}<button class="x" data-act="close" aria-label="Close">${XX}</button>${h}</div>`; $('info').hidden = false; fresh = 0; $('info').querySelector('[data-act=close]').focus({ preventScroll: true });
 }
+const XX = '<svg viewBox="0 0 9 9" width="22" height="22" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 1h1V0h2v1h1v1h1V1h1V0h2v1h1v2H8v1H7v1h1v1h1v2H8v1H6V8H5V7H4v1H3v1H1V8H0V6h1V5h1V4H1V3H0z" fill="currentColor"/></svg>';
+// Phần trăm sát thương mỗi vũ khí đã gây ra trong ván
+const share = (r, g) => { const all = Object.values(r.dealt || {}).reduce((a, b) => a + b, 0); if (!all) return ''; const n = Math.round((r.dealt[g.id] || 0) / all / r.weapons.filter(w => w.id === g.id).length * 100); return `<small class="share" title="Share of damage">${n}%</small>`; };
+// Công thức: hai món gốc và món ra lò, món nào đang có thì sáng lên
+const recipe = id => { const f = WEAPONS[id].fuse ? id : fusionWith(id); if (!f) return ''; const [a, b] = WEAPONS[f].fuse, has = k => G.run?.weapons.some(w => w.id === k && w.lv >= 2) ? 'on' : '', cell = (k, c = '') => `<span class="${c}">${img(k, 100)}<small>${WEAPONS[k].name}</small></span>`; return `<div class="recipe">${cell(a, has(a))}<i>+</i>${cell(b, has(b))}<i>=</i>${cell(f, 'out')}</div>${WEAPONS[id].fuse ? '' : `<p class="hintp">Fuse both at ${stars(2)} or higher</p>`}`; };
 const note = (i, b, t) => `<p class="note">${ic(i)}<span><b>${b}.</b> ${t}</span></p>`;
 const item = id => `${img(id, 130)}<h2>${ITEMS[id].name}</h2><p>${ITEMS[id].desc}</p>`;
-function closeInfo() { if (!info) return; info = null; $('info').hidden = true; if (back) ($('pause').hidden ? $('shop') : $('pause')).querySelector(`[data-k="${back}"]`)?.focus({ preventScroll: true }); back = null; }
+function closeInfo() { if (!info) return; info = null; $('info').hidden = true; if (back) (!$('pause').hidden ? $('pause') : !$('ach').hidden ? $('ach') : $('shop')).querySelector(`[data-k="${back}"]`)?.focus({ preventScroll: true }); back = null; }
 
 /* ---------- máu giữa hai trận ---------- */
 const lifeHTML = more => { const r = G.run; return `<div class="life"><span class="hpbar" role="img" aria-label="${r.hp} of ${r.max} HP"><i style="transform:scaleX(${r.hp / r.max})"></i><b>${r.hp}/${r.max}</b></span>${more}</div>`; };
@@ -161,46 +213,52 @@ function rollSkills(run) { // 3 kỹ năng khác nhau, chưa đầy cấp; đang
 }
 function openTalent() {
   const r = G.run, c = CHARS[r.char], skill = r.pick === 'skill'; G.phase = 'talent'; $('toast').classList.remove('on'); syncHp(r);
-  const cards = skill ? r.choices.map(k => { const q = SKILLS[k], n = r.skills[k] || 0; return `<button data-skill="${k}" class="${q.kind}">${img(q.ic, 130)}<b>${q.name}</b><span>${q.t(q.v[n])}</span><em>${n ? 'Level ' + (n + 1) : 'New'}</em></button>`; })
+  const cards = skill ? r.choices.map((k, i) => { const q = SKILLS[k], n = r.skills[k] || 0; return `<button data-skill="${k}" class="${q.kind}">${img(q.ic, 130)}<b>${q.name}</b><span>${q.t(q.v[n])}</span><em>${n ? 'Level ' + (n + 1) : 'New'}</em><kbd>${i + 1}</kbd></button>`; })
     : c.tal.map((t, i) => r.talents.includes(i) ? '' : `<button data-tal="${i}">${img(t[3], 130)}<b>${t[0]}</b><span>${t[1]}</span></button>`);
   const rest = Math.min(r.max - r.hp, Math.round(r.max * CFG.rest));
   $('talent').innerHTML = `${homeBtn()}<div class="tal-wrap">${img(r.char, 200)}<h2>${skill ? 'Choose a skill' : `Choose ${c.name}'s talent`}</h2>${lifeHTML('')}<div class="tals">${cards.join('')}</div>${skill ? `<button class="rest" data-act="rest" ${rest > 0 ? '' : 'disabled'}>${ic('timmau')}Rest instead: +${rest} HP</button>` : ''}</div>`;
   show('talent'); $('talent').scrollTop = 0; keepSave();
 }
-function takeTalent(i) { const r = G.run; if (r.pick !== 'talent' || r.talents.includes(i)) return; r.talents.push(i); r.pick = 0; S.buy(); openShop(); }
-function takeSkill(k) { const r = G.run; if (r.pick !== 'skill' || !r.choices.includes(k)) return; r.skills[k] = (r.skills[k] || 0) + 1; r.pick = 0; S.buy(); openShop(); }
-function takeRest() { const r = G.run; if (r.pick !== 'skill' || !mend(r, CFG.rest)) return; r.healed = 1; r.pick = 0; S.lute(); openShop(); }
+function takeTalent(i) { const r = G.run; if (r.pick !== 'talent' || r.talents.includes(i)) return; r.talents.push(i); r.pick = 0; S.buy(); moveOn(); }
+function takeSkill(k) { const r = G.run; if (r.pick !== 'skill' || !r.choices.includes(k)) return; r.skills[k] = (r.skills[k] || 0) + 1; r.pick = 0; S.buy(); moveOn(); }
+function takeRest() { const r = G.run; if (r.pick !== 'skill' || !mend(r, CFG.rest)) return; r.healed = 1; r.pick = 0; S.lute(); moveOn(); }
 
 /* ---------- HUD ---------- */
 // Dãy chấm tiến trình: chấm đỏ là wave có Nhân ngưu, cuối dãy là trùm.
-const pipsHTML = w => `<div class="pips" role="img" aria-label="${w >= CFG.waves.length ? 'Final fight' : `Wave ${w + 1} of ${CFG.waves.length}`}">${CFG.waves.map((_, i) => `<i class="${i < w ? 'done' : i === w ? 'now' : ''} ${i === 3 || i === 6 ? 'elite' : ''}"></i>`).join('')}<img class="${w >= CFG.waves.length ? 'now' : ''}" src="${iconURL(MAPS[G.run.map].boss, 60)}" alt=""></div>`;
+function pipsHTML(w) { if (isTall(G.run)) return tallPips(G.run); if (G.run.rush) return rushPips(G.run.rush.n); // sau trùm đầu thì mỗi dãy là 4 wave rồi tới trùm kế
+  const a = w > LAST ? LAST + 1 + Math.floor((w - LAST - 1) / 5) * 5 : 0, z = a ? a + 4 : LAST, L = Array.from({ length: z - a }, (_, i) => a + i);
+  return `<div class="pips" role="img" aria-label="${w >= z ? 'Boss fight' : `Wave ${w + 1}, boss at ${z + 1}`}">${a ? `<b>${w + 1}</b>` : ''}${L.map(i => `<i class="${i < w ? 'done' : i === w ? 'now' : ''} ${isElite(i) ? 'elite' : ''}"></i>`).join('')}<img class="${w >= z ? 'now' : ''}" src="${iconURL(MAPS[bossMaps(G.run, z)[0]].boss, 60)}" alt=""></div>`;
+}
+const skulls = d => d ? `<span class="skulls" role="img" aria-label="Danger ${d}">${ic('i_skull').repeat(d)}</span>` : '';
 const seen = {}, put1 = (id, v) => { if (seen[id] !== v) $(id).textContent = seen[id] = v; };
 function perkState() { // [chữ, phần đầy 0..1]
   const p = W.p, r = G.run, k = W.k, cd = t => [String(Math.max(0, Math.ceil(W.perkT))), 1 - clamp(W.perkT / t, 0, 1)];
-  if (k.lives) return ['×' + Math.max(0, k.lives - r.deaths), (k.lives - r.deaths) / k.lives]; if (k.song) return cd(k.song); if (k.clone) return cd(k.clone);
+  if (k.lives) return ['×' + Math.max(0, k.lives - r.deaths), (k.lives - r.deaths) / k.lives]; if (k.song) return cd(k.song); if (k.tree) return cd(k.tree); if (k.undo) return cd(k.undo); if (k.story) return [String(W.chap || 0), clamp(1 - (W.chapT ?? 1) / k.story, 0, 1)]; if (k.nap) return [W.nap > 0 ? 'Zzz' : W.napCd > 0 ? String(Math.ceil(W.napCd)) : '', clamp(W.nap > 0 ? W.nap / k.napMax : W.napCd > 0 ? 1 - W.napCd / k.napRest : 1, 0, 1)]; if (k.touch) return ['×' + Math.floor(W.gilt ?? k.touch), (W.gilt ?? k.touch) / k.touch]; if (k.rock) { const v = W.rock ? hyp(W.rock.vx, W.rock.vy) : 0; return ['', clamp(v / 560, 0, 1)]; } if (k.nose) return [W.noseFull ? '!' : '', clamp((W.nose || 0) / k.nose, 0, 1)]; if (k.beat) return ['×' + (W.combo || 0), (W.combo || 0) / k.comboMax]; if (k.charm) return [String((W.pals || []).length), clamp(1 - W.perkT / k.charm, 0, 1)]; if (k.silk) return [String(W.loops || 0), Math.min(1, (W.silk?.length || 0) / 40)]; if (k.clone) return cd(k.clone);
   if (k.six) { const n = W.shotN % k.six; return [String(k.six - n), (n + 1) / k.six]; } if (k.rage) return ['+' + Math.round(k.rage * wounded() * 100) + '%', wounded()];
   if (k.still) return [p.still >= k.still || p.iai > 0 ? '!' : '', clamp(p.iai > 0 ? 1 : p.still / k.still, 0, 1)]; if (k.grow) return ['×' + r.wave, r.wave / CFG.waves.length];
-  if (k.gaze) return cd(k.gaze); if (k.gold) return [String(Math.ceil(k.gold - W.gold)), W.gold / k.gold]; if (k.ram) { const q = clamp((p.ramT || 0) / k.ram, 0, 1); return [q >= 1 ? '!' : '', q]; } if (k.full) return p.hp >= W.s.hp * .8 ? ['+' + Math.round(k.full * 100) + '%', 1] : ['', clamp(p.hp / W.s.hp / .8, 0, 1)];
+  if (k.gaze) return cd(k.gaze); if (k.brew) return cd(k.brew); if (k.rats) return ['×' + k.rats, 1]; if (k.gold) return [String(Math.ceil(k.gold - W.gold)), W.gold / k.gold]; if (k.ram) { const q = clamp((p.ramT || 0) / k.ram, 0, 1); return [q >= 1 ? '!' : '', q]; } if (k.full) return p.hp >= W.s.hp * .8 ? ['+' + Math.round(k.full * 100) + '%', 1] : ['', clamp(p.hp / W.s.hp / .8, 0, 1)];
   const n = W.shots.filter(s => s.home).length; return ['×' + n, Math.min(1, n / 12)];
 }
 function hud() {
   const p = W.p, r = G.run, hp = Math.max(0, Math.ceil(p.hp)); put1('hpTxt', `${hp}/${W.s.hp}`); $('hpFill').style.transform = `scaleX(${clamp(hp / W.s.hp, 0, 1)})`; put1('cashTxt', String(Math.floor(r.cash)));
-  put1('timeTxt', W.boss ? '' : String(Math.max(0, Math.ceil(W.t))));
+  put1('rowTxt', W.streak >= 5 ? '×' + W.streak : '');
+  hudDare(); put1('timeTxt', W.boss || W.gym ? '' : String(Math.max(0, Math.ceil(W.t))));
   const [t, f] = perkState(), q = Math.round(f * 40) / 40; put1('perkTxt', t); if (seen.f !== q) { seen.f = q; $('perk').style.background = `conic-gradient(var(--gold) ${q * 360}deg,var(--ink) 0)`; $('perk').classList.toggle('full', q >= 1); }
-  if (W.boss) { const b = W.foes.find(e => e.f.boss); $('bossFill').style.transform = `scaleX(${b ? clamp(b.hp / W.bossHp, 0, 1) : 0})`; }
+  const u = Math.floor(W.ult ? 40 * W.ult.t / ULTS[r.char].T : W.juice / ULT_NEED * 40) / 40; if (seen.u !== u) { seen.u = u; $('ultBtn').style.setProperty('--q', u * 360 + 'deg'); $('ultBtn').classList.toggle('full', ultHas()); }
+  if (W.boss) $('bossFill').style.transform = `scaleX(${clamp(W.foes.reduce((n, e) => n + (e.f.boss && !e.dead ? e.hp : 0), 0) / W.bossHp, 0, 1)})`;
   if (!$('hint').hidden && (W.moved = (W.moved || 0) + (p.moving ? 1 : 0)) > 25) $('hint').hidden = true;
 }
 function go(fight) {
-  const r = G.run; document.activeElement?.blur(); startFight(); if (fight) thawFight(fight); keepFight(); $('pips').innerHTML = pipsHTML(r.wave); $('cashIc').src = iconURL('ngoc', 44); $('perkIc').src = iconURL(CHARS[r.char].ic, 44); $('perkIc').alt = CHARS[r.char].perk; $('bossIc').src = iconURL(MAPS[r.map].boss, 100); $('bossIc').alt = FOES[MAPS[r.map].boss].name;
-  $('bossBar').hidden = !W.boss; $('hint').hidden = r.wave > 0; show('hud'); toast(W.boss ? FOES[MAPS[r.map].boss].name : `Wave ${r.wave + 1}`);
+  const r = G.run; document.activeElement?.blur(); startFight(); if (fight) thawFight(fight); keepFight(); $('pips').innerHTML = pipsHTML(r.wave); $('cashIc').src = iconURL('ngoc', 44); $('perkIc').src = iconURL(CHARS[r.char].ic, 44); $('perkIc').alt = CHARS[r.char].perk; $('ultIc').src = iconURL(ULTS[r.char].ic, 100); $('ultBtn').setAttribute('aria-label', 'Ultimate: ' + ULTS[r.char].name); seen.u = -1; $('bossIc').src = iconURL(bossOf(r), 100); $('bossIc').alt = FOES[bossOf(r)].name;
+  $('bossBar').hidden = !W.boss; $('hint').hidden = r.wave > 0; show('hud'); toast(isTall(r) && r.wave === TALL[r.tall].from ? TWISTS[r.tw[0]].name + '!' : W.boss ? bossMaps(r).map(m => FOES[MAPS[m].boss].name).join(' & ') : W.omen ? W.omen.name : `Wave ${r.wave + 1}`);
 }
 
 /* ---------- tạm dừng, kết thúc ---------- */
-function pauseGame(on) { if (G.phase !== 'fight') return; G.paused = on; input.keys.clear(); input.stick = null; if (on) { keepFight(); drawPause(); show('pause'); $('pause').querySelector('[data-act=resume]').focus(); } else show('hud'); }
+function pauseGame(on) { if (G.phase !== 'fight') return; G.paused = on; input.keys.clear(); input.stick = null; if (on) { keepFight(); gymDirty = 0; drawPause(); show('pause'); $('pause').querySelector('[data-act=resume]').focus(); } else if (!gymHeld || !gymResume()) show('hud'); }
 // Đang có gì: 6 ô vũ khí, rồi nội tại của tướng, tài năng và kỹ năng. Bấm vào thì xem chi tiết, không mua bán ở đây.
-const kitHTML = r => `<div class="kit"><h3>Weapons</h3><div class="slots">${[0, 1, 2, 3, 4, 5].map(i => { const g = r.weapons[i]; return g ? `<button class="slot lv${g.lv}" data-k="s${i}" data-info="g:${i}" aria-label="${WEAPONS[g.id].name} level ${g.lv}">${img(g.id, 100)}${stars(g.lv)}</button>` : '<div class="slot empty"></div>'; }).join('')}</div>
-  <h3>Skills</h3><div class="items"><button class="it tal" data-k="c" data-info="c:${r.char}" aria-label="${CHARS[r.char].perk}">${img(CHARS[r.char].ic, 100)}</button>${r.talents.map(t => `<button class="it tal" data-k="l${t}" data-info="l:${t}" aria-label="${CHARS[r.char].tal[t][0]}">${img(CHARS[r.char].tal[t][3], 100)}</button>`).join('')}${Object.entries(r.skills).map(([id, q]) => `<button class="it sk" data-k="p${id}" data-info="p:${id}" aria-label="${SKILLS[id].name} level ${q}">${img(SKILLS[id].ic, 100)}${q > 1 ? `<b>${q}</b>` : ''}</button>`).join('')}</div></div>`;
-const drawPause = () => { $('pause').innerHTML = `<div class="card">${img(G.run.char, 130)}${kitHTML(G.run)}<div class="acts"><button class="gold" data-act="resume">${PLAY}Resume</button><div class="row"><button data-act="mute">${G.mute ? 'Sound on' : 'Sound off'}</button><button data-act="still">${G.still ? 'Shake on' : 'Shake off'}</button></div><button data-act="home">${HOME}Main menu</button>${RUN.run ? `<p class="keep">${ic('i_check')}Saved. Continue any time</p>` : ''}</div></div>`; };
+const kitHTML = r => `<div class="kit"><h3>Weapons</h3><div class="slots">${slotList(r).map(i => { const g = r.weapons[i]; return g ? `<button class="slot lv${g.lv}" data-k="s${i}" data-info="g:${i}" aria-label="${WEAPONS[g.id].name} level ${g.lv}">${img(g.id, 100)}${stars(g.lv)}${share(r, g)}</button>` : '<div class="slot empty"></div>'; }).join('')}</div>
+  <h3>Skills</h3><div class="items"><button class="it tal" data-k="c" data-info="c:${r.char}" aria-label="${CHARS[r.char].perk}">${img(CHARS[r.char].ic, 100)}</button>${r.talents.map(t => `<button class="it tal" data-k="l${t}" data-info="l:${t}" aria-label="${CHARS[r.char].tal[t][0]}">${img(CHARS[r.char].tal[t][3], 100)}</button>`).join('')}${relicTiles(r)}${Object.entries(r.skills).map(([id, q]) => `<button class="it sk" data-k="p${id}" data-info="p:${id}" aria-label="${SKILLS[id].name} level ${q}">${img(SKILLS[id].ic, 100)}${q > 1 ? `<b>${q}</b>` : ''}</button>`).join('')}</div></div>`;
+const drawPause = () => { $('pause').innerHTML = gymHeld ? gymPanel() : `<div class="card">${img(G.run.char, 130)}${skulls(G.run.danger)}${G.run.tw ? `<p class="twchips">${G.run.tw.map(k => `<span class="chip ${TWISTS[k].good ? 'pos' : 'neg'}">${ic(TWISTS[k].ic)}${TWISTS[k].name}</span>`).join('')}</p>` : ''}${kitHTML(G.run)}<div class="acts"><button class="gold" data-act="resume">${PLAY}Resume</button><div class="row kn">${knobs()}</div><button data-act="home">${HOME}Main menu</button>${RUN.run ? `<p class="keep">${ic('i_check')}Saved. Continue any time</p>` : ''}</div></div>`; };
 // Ở shop và màn chọn kỹ năng cũng mở được bảng này. Màn phía sau vẫn còn nguyên, chỉ khoá lại.
 const HOME = '<svg class="house" viewBox="0 0 13 12" width="24" height="22" shape-rendering="crispEdges" aria-hidden="true"><path d="M6 0h1v1h1v1h1v1h1v1h1v1h1v1h1v1h-2v5H8V8H5v4H2V7H0V6h1V5h1V4h1V3h1V2h1V1h1z" fill="currentColor"/></svg>';
 const homeBtn = () => `<button class="homeb" data-k="home" data-act="leave" aria-label="Menu">${HOME}</button>`;
@@ -209,39 +267,53 @@ function openLeave() { const u = under(); if (!u) return; closeInfo(); drawPause
 function closeLeave() { const u = under(); if (!u) return; $('pause').hidden = true; u.inert = false; u.querySelector('.homeb')?.focus({ preventScroll: true }); }
 const quitTo = f => () => { saveMeta(); f(); };
 function showEnd(kind) {
-  const r = G.run, win = kind === 'won'; G.phase = 'end'; save = null; setRun(null); const boss = MAPS[r.map].boss; if (win) { tally('wins'); flag('hero', r.char); flag('boss', boss); if (!r.healed) peak('iron', 1); earn(40); } saveMeta(); checkAch();
-  $('end').innerHTML = `<div class="card ${win ? 'win' : ''}">${img(win ? r.char : W?.boss ? boss : MAPS[r.map].foe || 'cuongthi', 130)}<h2>${win ? 'Victory!' : 'Defeated!'}</h2>${pipsHTML(r.wave)}<p class="haul">${ic('coin', 'Coins')}+${r.coins}</p><div class="slots">${r.weapons.map(g => `<div class="slot lv${g.lv}">${img(g.id, 100)}${stars(g.lv)}</div>`).join('')}</div>
-    <button class="gold" data-act="again">${PLAY}Play again</button><div class="row"><button data-act="menu">Hero & map</button><button data-act="home">${HOME}Main menu</button></div></div>`; show('end'); $('end').querySelector('button').focus();
+  const r = G.run, win = kind === 'won'; G.phase = 'end'; save = null; setRun(null); const boss = isBoss(r.wave) ? bossOf(r) : ''; const up = win && r.danger + 1 > dangerMax() && r.danger + 1 < DANGER.length && !!dangerMax(); if (win && isTall(r)) earn(10); else if (win) { tally('wins'); flag('hero', r.char); if (r.danger >= 3 && !META.st.gold?.[r.char]) { flag('gold', r.char); news.push({ ic: r.char, name: 'Golden', s: `New outfit for ${CHARS[r.char].name}` }); } peak('dwin', r.danger); peak('danger', Math.min(DANGER.length - 1, r.danger + 1)); if (!r.healed) peak('iron', 1); earn(40); } const mark = win ? stampWin(r) : 0, gift = win ? isTall(r) ? payTall(r) : payTale(r) : 0; saveMeta(); checkAch();
+  const by = win || !r.by ? 0 : Array.isArray(r.by) ? r.by : FOES[r.by] ? [r.by, (/^(Anubis)$/.test(FOES[r.by].name) ? '' : FOES[r.by].boss ? 'the ' : /^[AEIOU]/.test(FOES[r.by].name) ? 'an ' : 'a ') + FOES[r.by].name] : 0;
+  $('end').innerHTML = `<div class="card ${win ? 'win' : ''}">${img(win ? r.char : by ? by[0] : boss || MAPS[r.map].foe || 'cuongthi', 130)}<h2>${win ? 'Victory!' : r.rush ? `${r.rush.n}/${RUSH.length} bosses` : r.endless ? `Wave ${r.wave + 1}` : 'Defeated!'}</h2>${by ? `<p class="byw">by ${by[1]}</p>` : ''}${r.endless ? `<p class="note best">${ic('cup')}<span>Best: wave <b>${Math.max(r.wave, META.st.deep || 0) + (r.wave >= (META.st.deep || 0) ? 1 : 0)}</b></span></p>` : pipsHTML(r.wave)}${skulls(r.danger)}<p class="haul">${ic('coin', 'Coins')}+${r.coins}<span>${ic('i_dmg', 'Monsters defeated')}${r.kills}</span></p><div class="slots">${r.weapons.map(g => `<div class="slot lv${g.lv}">${img(g.id, 100)}${stars(g.lv)}${share(r, g)}</div>`).join('')}</div>${questRow()}
+    <div class="ups">${mark ? `<p class="up on">${ic('stamp')}<span>New stamp: +${mark} coins</span></p>` : ''}${gift ? `<p class="up on">${ic('cal')}<span>${isTall(r) ? TALL[r.tall].name : 'Daily Tale won'}: +${gift} coins</span></p>` : ''}${up ? `<p class="up on">${ic('i_skull')}<span>Danger ${r.danger + 1} unlocked</span></p>` : ''}${win && r.rush ? `<p class="up on">${ic('i_as')}<span>${clock(r.rush.t)}${r.rush.rec ? ' New record!' : ''}</span></p>` : ''}</div>${win && isTall(r) ? `<button class="gold" data-act="${r.tall < TALL.length - 1 ? 'nextt' : 'talls'}">${PLAY}${r.tall < TALL.length - 1 ? 'Next tale' : 'All tales'}</button>` : win && !r.rush ? `<button class="gold" data-act="deep">${PLAY}Keep going</button>` : `<button class="gold" data-act="again">${PLAY}Play again</button>`}<div class="row">${isTall(r) ? '<button data-act="talls">Tall Tales</button>' : `<button data-act="menu">${win ? 'New run' : 'Hero & map'}</button>`}<button data-act="home">${HOME}Main menu</button></div></div>`; show('end'); $('end').querySelector('button').focus();
 }
 
 /* ---------- sự kiện ---------- */
 document.addEventListener('click', e => {
   if (e.target.id === 'info') return closeInfo();
+  if (e.target === $('daily')) return closeDaily(); if (e.target === $('pets')) return closePets(); if (e.target === $('sets')) return closeSets(); if (e.target === $('info')) return closeInfo(); // bấm ra ngoài bảng là đóng
   const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset, r = G.run; wakeAudio(); if (b.id === 'pauseBtn') return pauseGame(true);
-  if (d.info) return openInfo(d.info); if (d.act === 'close') return closeInfo();
+  if (d.set) return takeSet(d.set); if (d.tale) { S.buy(); return d.tale === 'tall' ? openTall() : openDaily(); } if (d.tall) { S.buy(); return openTallOne(+d.tall); } if (d.telltall) return playTall(+d.telltall); if (d.info) return openInfo(d.info); if (d.gym) return openGym(d.gym); if (gymHeld && gymTap(d)) return; if (d.act === 'close') return closeInfo();
+  if (d.relic) return takeRelic(d.relic); if (d.pet) return takePet(d.pet); if (d.fit) return takeFit(+d.fit); if (d.camp) return takeCamp(d.camp); if (d.start) return takeStart(d.start);
   if (d.char) { chosen = d.char; S.buy(); const t = $('menu').scrollTop; drawMenu(); setStage('pick', chosen); $('menu').scrollTop = t; $('menu').querySelector(`[data-char=${chosen}]`).focus({ preventScroll: true }); return; }
-  if (d.map) return pickMap(d.map); if (d.claim) { if (claim(d.claim)) { S.coin(); S.buy(); drawAch(); ($('ach').querySelector('[data-claim]') || $('ach').querySelector('.back')).focus({ preventScroll: true }); } return; }
-  if (d.tal) return takeTalent(+d.tal); if (d.skill) return takeSkill(d.skill); if (d.act === 'rest') return takeRest();
+  if (d.map) return pickMap(d.map); if (d.claim) { if (d.claim === '*' ? ACH.filter(a => claim(a.id)).length : claim(d.claim)) { S.coin(); S.buy(); drawAch(); ($('ach').querySelector('[data-claim]') || $('ach').querySelector('.back')).focus({ preventScroll: true }); } return; }
+  if (d.page) { page = d.page; S.buy(); drawAch(); $('ach').scrollTop = 0; return $('ach').querySelector(`[data-page=${page}]`).focus({ preventScroll: true }); }
+  if (d.danger) { store.set({ danger: +d.danger }); S.buy(); drawMaps(); return $('maps').querySelector(`[data-danger="${d.danger}"]`).focus(); }
+  if (d.tal) return takeTalent(+d.tal); if (d.skill) return takeSkill(d.skill); if (d.act === 'rest') return takeRest(); if (d.meet) return takeMeet(+d.meet); if (d.act === 'on') return openShop();
   if (G.phase === 'shop' && d.act !== 'leave' && $('pause').hidden) {
     if (d.merge) { const w = r.weapons[+d.merge]; merge(w); drawShop(); return openInfo('g:' + r.weapons.indexOf(w)); }
+    if (d.fuse) { const g = fuse(r.weapons[+d.fuse]); drawShop(); return g && openInfo('g:' + r.weapons.indexOf(g)); }
     if (d.sell) { r.cash += sellPrice(r.weapons[+d.sell]); r.weapons.splice(+d.sell, 1); S.coin(); closeInfo(); return drawShop(); }
-    if (d.buy) buy(+d.buy); else if (d.keep) r.offers[+d.keep].lock = !r.offers[+d.keep].lock; else if (d.act === 'patch') patchUp(); else if (d.act === 'reroll') reroll(); else if (d.act === 'fight') return go();
+    if (d.dare) return takeDare(+d.dare);
+    if (d.buy) { const g = buy(+d.buy); if (g) { drawShop(); return openInfo('g:' + r.weapons.indexOf(g)); } } else if (d.keep) r.offers[+d.keep].lock = !r.offers[+d.keep].lock; else if (d.act === 'patch') patchUp(); else if (d.act === 'reroll') reroll(); else if (d.act === 'fight') return go();
     return drawShop();
   }
-  ({ continue: continueRun, start: pickHero, ach: openAch, again: () => newRun(r.char), menu: quitTo(openMenu), home: quitTo(openStart), leave: openLeave, resume: () => under() ? closeLeave() : pauseGame(false), still: () => { G.still = !G.still; store.set({ still: G.still }); redraw(d.act); }, mute: () => { G.mute = !G.mute; store.set({ mute: G.mute }); redraw(d.act); } })[d.act]?.();
+  ({ gym: () => openGym(), continue: continueRun, deep: goEndless, start: pickHero, ach: openAch, book: openBook, rush: () => newRush(chosen), nextt: () => { openStart(); $('daily').hidden = false; $('start').inert = true; openTallOne(r.tall + 1); }, talls: () => { openStart(); openTall(); }, again: () => isTall(r) ? playTall(r.tall) : r.rush ? newRush(r.char) : r.daily ? playTale(r.daily) : newRun(r.char), daily: openDaily, pets: openPets, fits: openFits, camp: openCamp, unpets: closePets, undaily: closeDaily, tale: () => playTale(), menu: quitTo(openMenu), home: quitTo(openStart), leave: openLeave, resume: () => under() ? closeLeave() : pauseGame(false), sets: openSets, unsets: closeSets, mute: () => { cycle('mute', 'soft'); redraw(d.act); }, music: () => { cycle('quietMusic', 'softMusic'); redraw(d.act); } })[d.act]?.();
 });
+// Phím ở shop và màn chọn kỹ năng: số để mua hoặc chọn, R đổi hàng, Enter vào trận
+function runKeys(e) {
+  const u = under(); if (!u || e.repeat || info || !$('pause').hidden || e.ctrlKey || e.metaKey || e.altKey) return false;
+  const n = /^(?:Digit|Numpad)([1-4])$/.exec(e.code)?.[1], b = n ? u.querySelector(`[data-buy="${n - 1}"]`) || u.querySelectorAll('.tals button')[n - 1] : e.code === 'KeyR' ? u.querySelector('[data-act=reroll]') : e.code === 'Enter' && document.activeElement === document.body ? u.querySelector('[data-act=fight]') : null;
+  if (!b) return false; b.click(); return true;
+}
 addEventListener('keydown', e => {
-  if (info && e.code === 'Escape') return closeInfo(); if (menuKeys(e)) return e.preventDefault(); if (e.code === 'Escape' && !e.repeat && under()) return $('pause').hidden ? openLeave() : closeLeave(); if (G.phase !== 'fight') return; if ((e.code === 'KeyP' || e.code === 'Escape') && !e.repeat) return pauseGame(!G.paused);
-  if (!G.paused) { input.keys.add(e.code); if (/^(Arrow|Space)/.test(e.code)) e.preventDefault(); }
+  if (info && e.code === 'Escape') return closeInfo(); if (menuKeys(e) || runKeys(e)) return e.preventDefault(); if (e.code === 'Escape' && !e.repeat && under()) return $('pause').hidden ? openLeave() : closeLeave(); const arrow = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.code]; if (arrow && (G.phase !== 'fight' || G.paused)) { if (navMove(...arrow)) e.preventDefault(); return; } if (G.phase !== 'fight') return; if ((e.code === 'KeyP' || e.code === 'Escape') && !e.repeat) return pauseGame(!G.paused);
+  if (!G.paused) { if (e.code === 'Space' && !e.repeat) castUlt(); input.keys.add(e.code); if (/^(Arrow|Space)/.test(e.code)) e.preventDefault(); }
 });
 addEventListener('keyup', e => input.keys.delete(e.code)); addEventListener('blur', () => pauseGame(true)); addEventListener('pagehide', () => keepFight()); document.addEventListener('visibilitychange', () => document.hidden && pauseGame(true));
+$('ultBtn').addEventListener('pointerdown', e => { e.preventDefault(); castUlt(); }); $('ultBtn').addEventListener('click', e => { if (!e.detail) castUlt(); });
 cv.addEventListener('pointerdown', e => { if (G.phase !== 'fight' || G.paused) return; try { cv.setPointerCapture(e.pointerId); } catch { } input.stick = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0 }; });
 cv.addEventListener('pointermove', e => { const s = input.stick; if (!s || s.id !== e.pointerId) return; const dx = (e.clientX - s.x) / 45, dy = (e.clientY - s.y) / 45, m = Math.max(1, Math.hypot(dx, dy)); s.dx = dx / m; s.dy = dy / m; });
 for (const t of ['pointerup', 'pointercancel']) cv.addEventListener(t, e => { if (input.stick?.id === e.pointerId) input.stick = null; });
 
 /* ---------- khởi động; ván đang chơi được giữ khi trang cập nhật bản mới ---------- */
 function boot(d) {
-  loadMeta(); G.mute = !!store.get().mute; G.still = !!store.get().still; const r = goodRun(d?.save);
+  loadMeta(); setTimeout(setHand); G.mute = !!store.get().mute; G.still = !!store.get().still; G.quietMusic = !!store.get().quietMusic; for (const k of ['soft', 'softMusic', 'noNum', 'autoUlt', 'lefty']) G[k] = !!store.get()[k]; const r = goodRun(d?.save);
   if (r && !r.fight && (r.wave || r.pick)) enterRun(r); else openStart();
   document.fonts?.load('900 20px Handjet'); document.fonts?.load('20px "Jersey 20"', '0'); requestAnimationFrame(frame); openCloud();
 }
