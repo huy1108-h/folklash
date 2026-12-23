@@ -359,3 +359,27 @@ Không thêm tính năng.
 - **Người mới:** ván đầu đời chưa gặp Sir Plus, để làm quen trước đã.
 - **Cân bằng:** đo cả 27 tướng ở Danger 3. Tăng nhẹ hai tướng: Seoul Survivor (+10 máu, trống đánh 25 thay vì 21; tỉ lệ thắng từ 22% lên 33%, 64 ván mỗi bên), Paid Piper (bỏ −6 máu, chuột cắn 8 thay vì 7; 64 ván mỗi bên chưa thấy khác rõ).
 - **Giao diện:** mã lưu trên điện thoại nằm ngang xếp hai cột, nút Load không còn bị cắt. Nút Main menu ở màn cuối ván hết rớt dòng trên máy 360px.
+
+## Đợt 106: Plot Twist, tướng tiến hoá giữa ván (Sprout, Rebloom, Strumjack, Stillblade)
+
+- Tám tướng có sẵn từ đầu, mỗi tướng có một việc riêng lấy từ chính truyện của mình. Làm xong giữa ván thì đổi hẳn hình dạng và có sức mạnh mới tới hết ván. Tướng mua bằng xu không có (chủ dự án chốt).
+- **Sprout, Hot to Trot:** mỗi wave trời gửi xuống một món đồ sắt (ngựa, áo giáp, roi). Nhặt đủ ba thì cưỡi ngựa sắt phun lửa, vết lửa sau lưng rộng và lâu tắt hơn.
+- **Rebloom, Queen of Hurts:** sống lại hai lần thì lên hoàng hậu, tám cánh hoa sắc bay quanh người.
+- **Strumjack, String Theory:** hạ 120 con đang đóng băng thì dây đàn vàng nối các con bị đóng băng lại, đánh một con là cả dàn cùng đau.
+- **Stillblade, Final Cut:** hạ 60 con bằng đòn dồn lực thì mỗi lần rút kiếm chém đứt cả sân làm hai.
+- Tiến độ là một icon tròn nhỏ cạnh số ngọc, viền vàng đầy dần, trỏ chuột hay chạm mới hiện chữ. Shop và bảng tạm dừng cũng có ô này; chưa tiến hoá thì chỉ thấy bóng.
+
+## Đợt 107: Plot Twist cho Grudgebeard, Sixshot, Swarmhotep, Mobkey
+
+- **Grudgebeard, Valhalla Back:** hạ 80 con khi dưới nửa máu. Mỗi wave một lần, đáng lẽ gục thì mọc cánh Valkyrie, 4 giây không thể chết và hạ con nào hồi máu con đó.
+- **Sixshot, Sixth Sense:** hạ 40 con bằng phát thứ sáu. Phát thứ sáu bắn cùng lúc sáu con.
+- **Swarmhotep, Beetlemania:** gọi 120 con bọ hung. Cứ 16 con thì một con bọ hung vàng khổng lồ lăn mặt trời qua sân, nhắm hướng đông quái nhất.
+- **Mobkey, Staff Meeting:** phân thân hạ 81 con. Phân thân tan thì gậy như ý khổng lồ nện xuống chỗ đông.
+
+## Đợt 108: thành tựu, Practice và cân bằng cho Plot Twist
+
+- Bảng chi tiết của tướng ghi rõ việc phải làm. Practice có nút bật thử dạng mới, không tính vào thành tựu. Nút Continue, Ghost of Runs Past và con rối của Puppet Regime đều mặc đúng hình mới.
+- Boss Rush không có quái nhỏ nên mọi tướng chung một việc: hạ hai trùm. Tall Tales thì tắt.
+- Thành tựu Character Development (tiến hoá lần đầu) và Plot Armor (đủ tám tướng).
+- Đo bằng bot ở Danger 3 (14–24 ván mỗi tướng): thường tiến hoá ở wave 4–6. Tướng mạnh lên khoảng 10–20 điểm phần trăm. Strumjack ban đầu tiến hoá từ wave 3 và thắng 86%, nên việc phải làm tăng gấp đôi và dây đàn nhẹ tay hơn.
+- Bài test `plot-twist`.

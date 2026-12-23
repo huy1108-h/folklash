@@ -41,6 +41,7 @@ folklash/
 │   │   ├── gear.js         Bộ giáp
 │   │   ├── stickers.js     Sticker dán vũ khí
 │   │   ├── trophy.js       Chiến lợi phẩm của trùm
+│   │   ├── evolve.js       Plot Twist: 8 tướng đầu tiến hoá giữa ván, kèm hình 8 dạng mới
 │   │   └── buddy.js        Bạn đồng hành, Sir Plus, cặp bạn thân
 │   │
 │   ├── heroes/         TƯỚNG CÓ LỐI CHƠI RIÊNG
@@ -112,6 +113,7 @@ Cột "Tìm chữ" là chữ để tìm (Ctrl+F) trong file đó.
 |---|---|---|
 | Chỉ số, mô tả, tài năng của 15 tướng đầu | `js/play/data.js` | tên tướng |
 | Chỉ số, mô tả, tài năng của 11 tướng sau | file của tướng đó trong `js/heroes/` | `CHARS` |
+| Tiến hoá (Plot Twist): việc phải làm, sức mạnh, hình dạng mới | `js/play/evolve.js` | `const EVO` |
 | Tuyệt chiêu | `js/play/ult.js`; năm tướng cuối ở `boulder.js`, `peak.js`, `fan.js` | `ULTS` |
 | Hình tướng | `js/engine/pix.js`, tướng sau ở file riêng | `HERO` |
 | Cảnh quê nhà phía sau | `js/art/scenes.js`, tướng sau ở file riêng | `LANDS` |

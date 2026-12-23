@@ -80,7 +80,7 @@ function stepLoot(dt) {
 /* ---------- phần nhìn ---------- */
 const lootList = list => { const d = W.tro?.d; if (d && !W.lost) list.push([d.y + 22, 8, d]); };
 function drawDoll(d) { // con rối gỗ treo trên que chữ thập, giật giật cho quái chú ý
-  const id = G.run.char, in_ = clamp(d.w / .25, 0, 1), y = d.y - (1 - in_) * 160, s = calm ? 0 : Math.sin(d.w * 9), top = y - 92 + (calm ? 0 : Math.sin(d.w * 4) * 5), hot = d.t < .8 && !calm && Math.sin(d.w * 34) > 0; shadow(d.x, d.y + 28, 22 * in_);
+  const id = lookOf(G.run), in_ = clamp(d.w / .25, 0, 1), y = d.y - (1 - in_) * 160, s = calm ? 0 : Math.sin(d.w * 9), top = y - 92 + (calm ? 0 : Math.sin(d.w * 4) * 5), hot = d.t < .8 && !calm && Math.sin(d.w * 34) > 0; shadow(d.x, d.y + 28, 22 * in_);
   cx.strokeStyle = '#fff3da'; cx.lineWidth = 2; cx.beginPath(); for (const k of [-1, 1]) { cx.moveTo(d.x + k * 20, top + s * k * 5); cx.lineTo(d.x + k * 17, y - 4); } cx.moveTo(d.x, top); cx.lineTo(d.x, y - 26); cx.stroke(); put('strings', 54, d.x, top - 2, { rot: s * .12 });
   put(`${id}@c`, 66, d.x, y - Math.abs(s) * 5, { flip: s > 0 ? 1 : -1, rot: s * .13 }); if (hot) put(`${id}@c`, 66, d.x, y - Math.abs(s) * 5, { flip: s > 0 ? 1 : -1, rot: s * .13, white: '#ff5a3c', a: .5 });
 }

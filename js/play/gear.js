@@ -63,7 +63,7 @@ function goodGear(g) { const o = {}; for (const k of GEAR_SLOTS) if (Object.hasO
 // Khoá hình của tướng đang mặc đồ, ví dụ '@0@metal,,bear'. Không mặc gì thì trống.
 const wearKey = (char, gear, fit = skinNow(char)) => gear && GEAR_SLOTS.some(k => gear[k]) ? `@${fit}@${GEAR_SLOTS.map(k => gear[k] || '').join(',')}` : '';
 const dress = (key, wear = W.wear) => wear ? key + (key.includes('@') ? '' : '@') + wear : key;
-const meKey = (r, gear = r.gear) => dress(r.char, wearKey(r.char, gear));
+const meKey = (r, gear = r.gear) => dress(lookOf(r), wearKey(r.char, gear));
 const CLAY = c => { const [, s, l] = toHsl(h2r(c)); return fromHsl(15 + l * 10, .34 + s * .12, .1 + l * .62); }; // người đất: mọi màu thành đất nung
 function gearIcon(id) { // cắt sát hình rồi đặt giữa ô vuông
   const { suit, slot } = GEARS[id], p = new Pix(HW, HH), d = SUIT_ART[suit][slot]; p.dx = 3; p.dy = slot === 'hat' ? 1 : 0; if (slot === 'boot') feet({}, (x, j) => d(p, x, j)); else d(p); p.dx = p.dy = 0;
