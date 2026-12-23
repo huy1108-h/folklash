@@ -77,7 +77,7 @@ const tallWon = i => !!META.st.tall?.[i], tallOpen = i => i <= Object.keys(META.
 const maxGuns = (r = G.run) => hasTwist('two', r) ? 2 : 6, slotList = r => Array.from({ length: maxGuns(r) }, (_, i) => i);
 const isTall = r => Number.isInteger(r?.tall) && !!TALL[r.tall], tallEnd = r => TALL[r.tall].from + TALL[r.tall].n - 1;
 const gunsRest = () => dareOn('late') && W.time < DARE_LATE || !!G.run.tw && (hasTwist('still') ? W.p.still < .12 : hasTwist('move') ? !W.p.moving : false);
-function potLuck(r) { if (hasTwist('pot', r)) { const L = shuffled(BASE_GUNS); r.weapons = r.weapons.map((w, i) => ({ id: L[i], lv: Math.min(3, w.lv) })); } }
+function potLuck(r) { if (hasTwist('pot', r)) { const L = shuffled(BASE_GUNS); r.weapons = r.weapons.map((w, i) => ({ ...w, id: L[i], lv: Math.min(3, w.lv) })); } }
 function playTall(i) {
   const t = TALL[i]; if (!t) return; $('daily').hidden = true; $('start').inert = false; newRun(t.char, t.map, 0, { tw: t.tw, tall: i, guns: [] }); const r = G.run; delete r.daily; r.tall = i; r.wave = t.from; r.omens = {}; r.meets = {}; r.cash = t.cash; r.talents = (t.tal || []).slice(); r.skills = { ...t.sk }; r.weapons = t.guns.map(g => ({ id: g.slice(0, -1), lv: +g.slice(-1) })); potLuck(r); r.relics = []; rollOffers(r); syncHp(r); r.hp = r.max; openShop();
 }
