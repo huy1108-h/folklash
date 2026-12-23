@@ -112,7 +112,7 @@ function moveOn() {
 function openMeet(done) {
   const r = G.run, m = MEETS[r.meet.id], say = typeof m.say === 'function' ? m.say(r) : m.say, res = done && (done.t ? done : { t: done }); G.phase = 'talent'; $('toast').classList.remove('on'); syncHp(r);
   $('talent').innerHTML = `${homeBtn()}<div class="tal-wrap meet"><div class="who">${img('m_' + r.meet.id, 200)}<div class="bub"><h2>${m.name}</h2><p role="status">${res ? res.t : say}</p></div></div>${lifeHTML(`<span class="purse">${ic('ngoc', 'Gems')}${Math.floor(r.cash)}</span>`)}${res ? `${res.ic ? `<div class="got">${img(res.ic, 130)}</div>` : ''}<button class="gold" data-act="on">${PLAY}Continue</button>`
-    : `${m.tip ? `<p class="tip">${m.tip}</p>` : ''}<div class="tals ${m.id}">${m.o(r).map((o, i) => `<button data-meet="${i}" class="${o.ic ? '' : 'word'}" ${o.ok === false ? 'disabled' : ''}>${o.ic ? img(o.ic, 130) : ''}<b>${o.b}</b>${o.s ? `<span>${o.s}</span>` : ''}<kbd>${i + 1}</kbd></button>`).join('')}</div>`}</div>`;
+    : `${m.tip ? `<p class="tip">${m.tip}</p>` : ''}<div class="tals ${m.id}">${m.o(r).map((o, i) => `<button data-meet="${i}" class="${o.ic ? '' : 'word'}" ${o.ok === false ? 'disabled' : ''}>${o.ic ? img(o.ic, 130) : ''}<b>${o.b}</b>${o.s ? `<span>${o.s}</span>` : ''}<kbd>${i + 1}</kbd></button>`).join('')}</div><div class="passes">${SKIP}</div>`}</div>`;
   show('talent'); $('talent').scrollTop = 0; if (res) $('talent').querySelector('[data-act=on]').focus({ preventScroll: true }); keepSave();
 }
 function takeMeet(i) { const r = G.run; if (r.pick !== 'meet') return; const o = MEETS[r.meet.id].o(r)[i]; if (!o || o.ok === false) return; S.buy(); const t = o.go(); r.pick = 0; flag('met', r.meet.id); saveMeta(); checkAch(); openMeet(t); }

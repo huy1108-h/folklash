@@ -30,6 +30,7 @@ function mask(s, x0, y0, w, h) {
 }
 
 let TINT = null; const repaint = c => TINT ? TINT(c) : c; // trang phục: đổi màu ngay lúc vẽ, xem skins.js
+const CPU = { willReadFrequently: true }; // canvas nằm ở bộ nhớ thường, card đồ hoạ có sập cũng không mất
 class Pix {
   constructor(w, h) { this.w = w; this.h = h; this.c = new Uint32Array(w * h); this.dx = this.dy = 0; }
   get(x, y) { return x < 0 || y < 0 || x >= this.w || y >= this.h ? 0 : this.c[y * this.w + x]; }
@@ -52,7 +53,7 @@ class Pix {
   // Vẽ theo khuôn chữ: mỗi ký tự là một màu, dấu chấm là trống
   map(x, y, pal, rows) { rows.forEach((r, j) => [...r].forEach((k, i) => pal[k] && this.set(x + i, y + j, pack(h2r(repaint(pal[k])))))); return this; }
   rim() { const s = this.c.slice(), g = (x, y) => x < 0 || y < 0 || x >= this.w || y >= this.h ? 0 : s[y * this.w + x], k = pack(LINE); for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) if (!g(x, y) && (g(x + 1, y) || g(x - 1, y) || g(x, y + 1) || g(x, y - 1))) this.c[y * this.w + x] = k; return this; }
-  canvas() { const c = document.createElement('canvas'); c.width = this.w; c.height = this.h; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(this.c.buffer), this.w, this.h), 0, 0); return c; }
+  canvas() { const c = document.createElement('canvas'); c.width = this.w; c.height = this.h; c.getContext('2d', CPU).putImageData(new ImageData(new Uint8ClampedArray(this.c.buffer), this.w, this.h), 0, 0); return c; }
 }
 
 /* ---------- anh hùng: khung 66×64 (chừa lề 3), quay mặt sang phải, chân ở y = 61 ---------- */
@@ -227,5 +228,5 @@ function mold(n, draw) {
   return p.canvas();
 }
 // Phóng to nguyên khối để khi xoay hay thu phóng thì các điểm vẫn vuông
-function blow(c, k) { const o = document.createElement('canvas'); o.width = c.width * k; o.height = c.height * k; const x = o.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(c, 0, 0, o.width, o.height); return o; }
-function dye(c, col) { const o = document.createElement('canvas'); o.width = c.width; o.height = c.height; const x = o.getContext('2d'); x.drawImage(c, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, o.width, o.height); return o; }
+function blow(c, k) { const o = document.createElement('canvas'); o.width = c.width * k; o.height = c.height * k; const x = o.getContext('2d', CPU); x.imageSmoothingEnabled = false; x.drawImage(c, 0, 0, o.width, o.height); return o; }
+function dye(c, col) { const o = document.createElement('canvas'); o.width = c.width; o.height = c.height; const x = o.getContext('2d', CPU); x.drawImage(c, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, o.width, o.height); return o; }

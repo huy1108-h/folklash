@@ -217,11 +217,14 @@ function openTalent() {
   const cards = skill ? r.choices.map((k, i) => { const q = SKILLS[k], n = r.skills[k] || 0; return `<button data-skill="${k}" class="${q.kind}">${img(q.ic, 130)}<b>${q.name}</b><span>${q.t(q.v[n])}</span><em>${n ? 'Level ' + (n + 1) : 'New'}</em><kbd>${i + 1}</kbd></button>`; })
     : c.tal.map((t, i) => r.talents.includes(i) ? '' : `<button data-tal="${i}">${img(t[3], 130)}<b>${t[0]}</b><span>${t[1]}</span></button>`);
   const rest = canHeal(r) ? Math.min(r.max - r.hp, Math.round(r.max * CFG.rest)) : 0;
-  $('talent').innerHTML = `${homeBtn()}<div class="tal-wrap">${img(r.char, 200)}<h2>${skill ? 'Choose a skill' : `Choose ${c.name}'s talent`}</h2>${lifeHTML('')}<div class="tals">${cards.join('')}</div>${skill ? `<button class="rest" data-act="rest" ${rest > 0 ? '' : 'disabled'}>${ic('timmau')}Rest instead: +${rest} HP</button>` : ''}</div>`;
+  $('talent').innerHTML = `${homeBtn()}<div class="tal-wrap">${img(r.char, 200)}<h2>${skill ? 'Choose a skill' : `Choose ${c.name}'s talent`}</h2>${lifeHTML('')}<div class="tals">${cards.join('')}</div><div class="passes">${skill ? `<button class="rest" data-act="rest" ${rest > 0 ? '' : 'disabled'}>${ic('timmau')}Rest instead: +${rest} HP</button>` : ''}${SKIP}</div></div>`;
   show('talent'); $('talent').scrollTop = 0; keepSave();
 }
 function takeTalent(i) { const r = G.run; if (r.pick !== 'talent' || r.talents.includes(i)) return; r.talents.push(i); r.pick = 0; S.buy(); moveOn(); }
 function takeSkill(k) { const r = G.run; if (r.pick !== 'skill' || !r.choices.includes(k)) return; r.skills[k] = (r.skills[k] || 0) + 1; r.pick = 0; S.buy(); moveOn(); }
+// Không chọn gì, đi tiếp: dùng chung cho tài năng, kỹ năng, bảo vật và người lạ
+const SKIP = '<button class="rest skip" data-act="skip">Skip</button>';
+function skipPick() { const r = G.run; if (G.phase !== 'talent' || !['talent', 'skill', 'relic', 'meet'].includes(r.pick)) return; const now = performance.now(), meet = r.pick === 'meet'; if (!G.manual && now - (skipPick.t || 0) < 400) return; skipPick.t = now; delete r.relc; r.pick = 0; S.buy(); if (meet) openShop(); else moveOn(); }
 function takeRest() { const r = G.run; if (r.pick !== 'skill' || !mend(r, CFG.rest)) return; r.healed = 1; r.pick = 0; S.lute(); moveOn(); }
 
 /* ---------- HUD ---------- */
@@ -285,7 +288,7 @@ document.addEventListener('click', e => {
   if (d.map) return pickMap(d.map); if (d.claim) { if (d.claim === '*' ? ACH.filter(a => claim(a.id)).length : claim(d.claim)) { S.coin(); S.buy(); drawAch(); ($('ach').querySelector('[data-claim]') || $('ach').querySelector('.back')).focus({ preventScroll: true }); } return; }
   if (d.page) { page = d.page; S.buy(); drawAch(); $('ach').scrollTop = 0; return $('ach').querySelector(`[data-page=${page}]`).focus({ preventScroll: true }); }
   if (d.danger) { store.set({ danger: +d.danger }); S.buy(); drawMaps(); return $('maps').querySelector(`[data-danger="${d.danger}"]`).focus(); }
-  if (d.tal) return takeTalent(+d.tal); if (d.skill) return takeSkill(d.skill); if (d.act === 'rest') return takeRest(); if (d.meet) return takeMeet(+d.meet); if (d.act === 'on') return openShop();
+  if (d.tal) return takeTalent(+d.tal); if (d.skill) return takeSkill(d.skill); if (d.act === 'rest') return takeRest(); if (d.act === 'skip') return skipPick(); if (d.meet) return takeMeet(+d.meet); if (d.act === 'on') return openShop();
   if (G.phase === 'shop' && d.act !== 'leave' && $('pause').hidden) {
     if (d.merge) { const w = r.weapons[+d.merge]; merge(w); drawShop(); return openInfo('g:' + r.weapons.indexOf(w)); }
     if (d.fuse) { const g = fuse(r.weapons[+d.fuse]); drawShop(); return g && openInfo('g:' + r.weapons.indexOf(g)); }

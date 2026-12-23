@@ -651,7 +651,7 @@ const q = pose(p), hop = p.moving ? Math.abs(Math.sin(p.walk)) * 6 : 0, rage = (
   if (W.omen || hasTwist('dark')) { // sương mù và trăng máu phủ lên sân
     cx.setTransform(dpr, 0, 0, dpr, 0, 0); const X = (p.x - ox) * z, Y = (p.y - oy) * z;
     if (hasTwist('dark')) { const g = cx.createRadialGradient(X, Y, 120 * z, X, Y, 340 * z); g.addColorStop(0, '#120c2400'); g.addColorStop(.6, '#120c24a0'); g.addColorStop(1, '#120c24ee'); cx.fillStyle = g; cx.fillRect(0, 0, w, h); }
-    if (omenIs('fog') && !hasTwist('dark')) { const g = cx.createRadialGradient(X, Y, 130 * z, X, Y, 330 * z); g.addColorStop(0, '#c3d2da00'); g.addColorStop(1, '#c3d2dae2'); cx.fillStyle = g; cx.fillRect(0, 0, w, h); }
+    if (omenIs('fog') && !hasTwist('dark')) { const sm = Math.min(w, h) < 600, g = cx.createRadialGradient(X, Y, (sm ? 170 : 130) * z, X, Y, (sm ? 520 : 330) * z); g.addColorStop(0, '#c3d2da00'); g.addColorStop(1, sm ? '#c3d2dab8' : '#c3d2dae2'); cx.fillStyle = g; cx.fillRect(0, 0, w, h); }
     else if (omenIs('moon')) { cx.fillStyle = '#b0101a2b'; cx.fillRect(0, 0, w, h); }
   }
   if (input.stick) { const s = input.stick; cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.fillStyle = '#fff3'; cx.beginPath(); cx.arc(s.x, s.y, 52, 0, TAU); cx.fill(); cx.fillStyle = '#fffb'; cx.beginPath(); cx.arc(s.x + s.dx * 42, s.y + s.dy * 42, 22, 0, TAU); cx.fill(); }
@@ -664,11 +664,16 @@ function easeOff(ms) {
   if (lagWas && avg > lagWas * .85) { G.sharp = 0; lagOff = 1; return; } // hạ rồi mà không nhanh hơn: máy đang khoá 30 hình/giây chứ không yếu, trả lại nét như cũ
   lagWas = 0; if (avg > 24 && now > 1) { lagWas = avg; G.sharp = Math.max(1, now - .5); }
 }
+// Một khung hình lỗi thì bỏ khung đó, đặt lại mặt vẽ rồi chạy tiếp. Lỗi vẫn hiện ở console, mỗi lỗi một lần.
+const slips = new Set();
+function slip(e) { cv.width = cv.width; const s = String(e?.stack || e); if (slips.has(s)) return; slips.add(s); setTimeout(() => { throw e; }); }
 function frame(t) {
+  requestAnimationFrame(frame); try { turn(t); } catch (e) { slip(e); } try { tendShelf(t); draw(); if (G.phase === 'fight') hud(); } catch (e) { slip(e); }
+}
+function turn(t) {
   pollPad(t);
   stageFrame(t); if (G.phase === 'fight' && !G.paused && !G.manual) easeOff(t - prev); else lagN = lagS = 0;
   const dt = Math.min(.05, (t - prev) / 1000 || 0); prev = t;
   if (G.phase === 'fight' && !G.paused && !G.manual) { if (W.stop > 0) W.stop -= dt; else { const q = W.slowT > 0 ? dt * .35 : dt; W.slowT -= dt; step(q / 2); if (G.phase === 'fight') step(q / 2); } }
   if (G.phase === 'fight' && !G.paused && t - savedAt > 1000) keepFight(true);
-  draw(); if (G.phase === 'fight') hud(); requestAnimationFrame(frame);
 }

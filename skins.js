@@ -14,7 +14,7 @@ function tintOf(id, i) {
     return l < .2 ? fromHsl(28, .5, .2) : fromHsl(38 + l * 14, .88, .26 + l * .56);
   })();
 }
-function skinChanged(id) { for (const box of [heroCache, cache, urls]) for (const k in box) if (k.startsWith(id)) delete box[k]; }
+function skinChanged(id) { for (const box of [heroCache, urls]) for (const k in box) if (k.startsWith(id)) delete box[k]; for (const k in cache) if (k.startsWith(id)) unshelve(k); }
 const skinURL = (id, i) => urls[id + 'skin' + i] ||= heroPix(`${id}@@${i}`).toDataURL();
 function openFits() { openPets(drawFits); }
 function drawFits() {

@@ -187,15 +187,9 @@ function paint(c, id, white) {
     if (w && stroke !== N) { c.lineWidth = w; c.strokeStyle = white || stroke; c.stroke(p); }
   }
 }
-const cache = {}, molds = {};
 const TEXEL = 1.2; // một điểm pixel bằng bấy nhiêu đơn vị trong trận
 const molded = (id, n, rot = 0) => molds[id + n + '|' + rot] ||= mold(n, x => { x.rotate(rot); paint(x, id); });
 const isHero = id => !!HERO[id.split('@')[0]];
-function sprite(id, size, white) {
-  if (isBeast(id)) { const k = id + '|' + (white || ''); if (cache[k]) return cache[k]; let c = beastPix(id); if (white) c = dye(c, white === 1 || white === true ? '#fff' : white); return cache[k] = blow(c, BEAST[id.split('@')[0]].w > 100 ? 2 : 3); }
-  const hero = isHero(id), n = hero ? 0 : Math.max(9, Math.round(size * 1.24 / TEXEL)), k = id + '|' + n + (white || ''); if (cache[k]) return cache[k];
-  let c = hero ? heroPix(id) : molded(id, n); if (white) c = dye(c, white === 1 || white === true ? '#fff' : white); return cache[k] = blow(c, n > 110 ? 2 : 4);
-}
 const TILT = new Set(['katana', 'lao', 'riu', 'tre', 'gay', 'banhmi', 'no', 'bua', 'dan', 'slashlight', 'bamboom', 'monkey', 'zeppelin']);
 const urls = {};
 const iconURL = (id, s = 100) => urls[id + s] ||= (isBeast(id) ? beastIcon(id) : isHero(id) ? heroPix(id) : molded(id, s <= 44 ? 24 : s <= 100 ? 48 : 60, TILT.has(id) ? -.7 : 0)).toDataURL();

@@ -42,6 +42,7 @@ Các file `.js` là `<script>` thường (trừ `fx.js`), dùng chung một khô
 | Bộ vẽ pixel, hình tướng (`HERO`) | `pix.js` |
 | Hình quái và trùm (`BEAST`) | `beasts.js` |
 | Hình vũ khí, đồ, biểu tượng (`ART`) | `art.js` |
+| **Kho hình trong trận** (`sprite`, `cache`): cất, giới hạn dung lượng, tự vẽ lại khi hình bị trống | `shelf.js` |
 | **Số liệu**: `CFG`, `CHARS`, `WEAPONS`, `ITEMS`, `SKILLS`, `FOES`, `OMENS`, `DANGER` | `data.js` |
 | Mô phỏng, đánh nhau, âm thanh, vẽ trận, vòng lặp | `game.js` |
 | Vũ khí thêm (`MORE`, `CRAFT`) | `arms.js`, `toys.js`, `craft.js` |
@@ -68,7 +69,7 @@ Các file `.js` là `<script>` thường (trừ `fx.js`), dùng chung một khô
 - `W`: trận đang đánh. `W.p` người chơi, `W.foes` quái, `W.s` chỉ số đã tính, `W.k` thông số nội tại đã cộng tài năng, `W.guns`, `W.shots`, `W.bad` (đạn quái), `W.ult`.
 - `META`: tiến trình giữ mãi. Lưu ở `localStorage.tuxu` (tên cũ của game). **Đừng đổi khoá này**, đổi là mất tiến trình người chơi.
 
-Mỗi khung hình: `frame()` gọi `step(dt)` (mô phỏng), `draw()`, rồi `hud()`. Tâm sân là `(0,0)`, bán kính sân `R = CFG.R`.
+Mỗi khung hình: `frame()` gọi `turn()` (trong đó có `step(dt)`, mô phỏng), `tendShelf()` (chăm kho hình), `draw()`, rồi `hud()`. Tâm sân là `(0,0)`, bán kính sân `R = CFG.R`.
 
 ## 5. Chỗ dễ sai
 
@@ -86,7 +87,10 @@ Mỗi khung hình: `frame()` gọi `step(dt)` (mô phỏng), `draw()`, rồi `hu
 9. Tôn trọng `calm` (người chơi tắt chuyển động) khi thêm rung hay chớp.
 10. **Hồi máu phải đi qua `heal(n)` (trong trận) hoặc `mend(run, q)` (ngoài trận)**, và nút hồi máu hỏi `canHeal(run)`. Cộng thẳng vào `hp` là Heavy Crown mất tác dụng.
 11. `META.past` (bóng ma đang đợi) là ngoại lệ của luật gộp hai máy: bản có `t` mới hơn thắng, xem `newerPast()`.
-12. `rush.js` lấy danh sách map ngay lúc nạp, nên map nạp sau nó phải tự nối thêm vào `RUSH`, `RUSH_HP` và `RUSH_DMG`; xem `market.js`, `torii.js`, `court.js`. Ba mảng phải dài bằng nhau.
+12. **Đừng tự giữ canvas chứa hình.** Điện thoại thiếu bộ nhớ có thể xoá trắng canvas mà không báo (đợt 93: tướng và quái biến mất, sân vẫn còn). Hình trong trận luôn lấy qua `put()` hoặc `sprite()` mỗi lần vẽ, đừng cất kết quả lại, vì kho có thể vừa vẽ lại.
+13. `frame()` bắt lỗi từng khung hình nên game không đứng, nhưng mỗi lỗi vẫn hiện một lần ở console và vẫn làm hỏng test.
+14. Màn chọn giữa wave (tài năng, kỹ năng, bảo vật, người lạ) luôn phải có nút Skip: chèn `SKIP` vào trong `.passes`, `skipPick()` lo phần còn lại.
+15. `rush.js` lấy danh sách map ngay lúc nạp, nên map nạp sau nó phải tự nối thêm vào `RUSH`, `RUSH_HP` và `RUSH_DMG`; xem `market.js`, `torii.js`, `court.js`. Ba mảng phải dài bằng nhau.
 
 ## 6. Thêm nội dung
 
@@ -133,7 +137,7 @@ Sửa giao diện thì xem lại ở 1280×720, 390×844, 360×640 và 844×390.
 
 ## 8. Chưa làm, chưa kiểm
 
-- Chưa thử trên điện thoại thật và tay cầm thật, mới giả lập trong trình duyệt.
+- Chủ dự án chơi thử trên điện thoại thật. Lỗi mất hình ở đợt 93 chỉ tái hiện được bằng cách xoá kho hình, chưa thấy tận mắt trên máy thật. Tay cầm thật thì chưa thử.
 - Nhạc và tiếng chưa được chỉnh theo tai người nghe.
 - Độ khó được đo bằng bot, chưa phải bằng người chơi. Khó nhất là Storm Lagoon, Torii Story và Checkmate Court.
 - Ý tưởng còn để dành: tướng, trang phục, vũ khí và luật Tall Tales mới; đo lại Danger, Boss Rush và Endless với hai tướng mới nhất.
