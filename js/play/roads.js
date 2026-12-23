@@ -81,7 +81,7 @@ function jobLost(s) { W.job.end = -1; if (!G.manual) { toast(s); tone(400, 140, 
 function settleJob() { // hết wave: làm xong thì nhận thưởng. Trả về [hình, chữ]
   const q = W.job; if (!q || q.paid || !(q.end > 0)) return null; q.paid = 1; if (SCENES[q.k]) return ['page', SCENES[q.k].won]; const got = JOBS[q.k].pay(G.run, q); tally('jobs'); flag('jobk', q.k); if (!G.manual) news.push({ ic: got[0], name: JOBS[q.k].name, s: got[1] }); return got;
 }
-const jobHud = () => { const q = W?.job; return q && JOBS[q.k] ? [JOBS[q.k], q.end || 0, q.end ? '' : JOBS[q.k].show(q), q.k === 'fire' && q.f < 30] : null; };
+const jobHud = () => { if (W?.room) return [ROOMS[W.room.k], W.room.end, W.room.end ? '' : ROOMS[W.room.k].show(W.room)]; const q = W?.job; return q && JOBS[q.k] ? [JOBS[q.k], q.end || 0, q.end ? '' : JOBS[q.k].show(q), q.k === 'fire' && q.f < 30] : null; };
 
 /* ---------- vẽ ---------- */
 const wayTo = (x, y, c = '#ffe9a8') => { // mũi tên quanh chân chỉ về chỗ cần tới

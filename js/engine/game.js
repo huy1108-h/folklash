@@ -108,7 +108,7 @@ function startFight() {
   labelAll(G.run); const run = G.run, boss = isBoss(run.wave), s = stats(run), sk = {}; syncHp(run); for (const id in run.skills) sk[id] = SKILLS[id].v[run.skills[id] - 1];
   W = { boss, omen: omenOf(run), sk, guardT: sk.guard ? 2 : 0, boltT: 2, fren: 0, frenT: 0, t: boss ? 0 : waveTime(run.wave), time: 0, s, k: kit(run), foes: [], marks: [], shots: [], bad: [], drops: [], fx: [], txt: [], zones: [], haz: [], terra: [], lavaT: 3, surfT: 5, surf: null, clones: [], hits: 0, gold: 0, thirstT: 0, spawnT: .3, shake: 0, stop: 0, slowT: 0, kx: 0, ky: 0, punch: 0, hurtT: 0, over: 0, got: 0, shotN: 0, perkT: 3, trailT: 0,
     p: { x: 0, y: boss ? 240 : 0, hp: run.hp, inv: 0, face: 1, walk: 0, still: 0, iai: 0, reg: 0 }, guns: makeGuns(run) };
-  suitUp(run); W.eye = s.eye; W.stinkT = .5; makeTerra(); W.bossHp = 0; if (boss) bossMaps(run).forEach((m, i, L) => { spawnFoe(L.length > 1 ? MAPS[m].boss : bossOf(run), L.length > 1 ? i * 300 - 150 : 0, -200); const e = W.foes[i]; e.hp = e.hp0 = CFG.bossHp * mapOf(run, m).bhp * tough(run).hp * .9 ** deep(run.wave) * (L.length > 1 ? i ? .45 : .8 : 1); e.dmg *= .95 ** deep(run.wave); e.t += i * 1.1; W.bossHp += e.hp; partyHat(e); });
+  suitUp(run); if (run.room) return roomScene(); W.eye = s.eye; W.stinkT = .5; makeTerra(); W.bossHp = 0; if (boss) bossMaps(run).forEach((m, i, L) => { spawnFoe(L.length > 1 ? MAPS[m].boss : bossOf(run), L.length > 1 ? i * 300 - 150 : 0, -200); const e = W.foes[i]; e.hp = e.hp0 = CFG.bossHp * mapOf(run, m).bhp * tough(run).hp * .9 ** deep(run.wave) * (L.length > 1 ? i ? .45 : .8 : 1); e.dmg *= .95 ** deep(run.wave); e.t += i * 1.1; W.bossHp += e.hp; partyHat(e); });
   // Wave 4 có một Nhân ngưu, wave 7 có hai.
   if (isElite(run.wave)) for (let i = 0, n = (run.wave === 3 ? 1 : 2 + Math.floor(deep(run.wave) / 5)) * (run.danger >= 4 ? 2 : 1); i < n; i++) mark(champOf(run, i), 2 + 7 * i);
   if (omenIs('toads')) for (let i = 0; i < 4; i++) mark('toad', 2.5 + i * 6);
@@ -117,7 +117,7 @@ function startFight() {
 }
 // Đóng băng trận đang đánh để lưu lại, và dựng lại y như cũ: máu, giờ, quái, đạn địch, đồ rơi, thời gian hồi chiêu.
 // Vũ khí đang bay của mình thì bỏ, nên thoát ra vào lại không bao giờ có lợi.
-const FROZEN = ['t', 'time', 'hits', 'gold', 'thirstT', 'spawnT', 'got', 'shotN', 'perkT', 'trailT', 'guardT', 'boltT', 'fren', 'frenT', 'lavaT', 'bossHp', 'rage', 'juice', 'winded', 'starT', 'eye', 'surfT', 'surf', 'wantN', 'wantAt', 'combo', 'boatGot', 'gateCd', 'lanes', 'laneT', 'gold1', 'goldT', 'promo', 'wax', 'late', 'troy', 'troyed', 'pastN', 'soldN', 'itchT', 'hungT', 'rainT', 'chap', 'chapN', 'nap', 'napCd', 'gilt', 'rock', 'nose', 'noseA', 'noseFull', 'kill0', 'dareTop', 'dareBad', 'dareEnd', 'shrine', 'shrineN', 'shrineAt', 'job', 'gearT', 'gearN', 'gearOn', 'show', 'showT', 'showN', 'wyrm', 'drape', 'crack', 'stinky', 'zaps', 'wells', 'hill', 'hillT', 'rideCd', 'tro', 'buddy', 'iron', 'ironN', 'odin', 'odinN', 'bugN', 'gangs', 'gangAt', 'gangN', 'fin', 'ed', 'hol', 'crowd', 'sec', 'moon'], FROZEN_LISTS = ['marks', 'bad', 'drops', 'zones', 'haz', 'terra'];
+const FROZEN = ['t', 'time', 'hits', 'gold', 'thirstT', 'spawnT', 'got', 'shotN', 'perkT', 'trailT', 'guardT', 'boltT', 'fren', 'frenT', 'lavaT', 'bossHp', 'rage', 'juice', 'winded', 'starT', 'eye', 'surfT', 'surf', 'wantN', 'wantAt', 'combo', 'boatGot', 'gateCd', 'lanes', 'laneT', 'gold1', 'goldT', 'promo', 'wax', 'late', 'troy', 'troyed', 'pastN', 'soldN', 'itchT', 'hungT', 'rainT', 'chap', 'chapN', 'nap', 'napCd', 'gilt', 'rock', 'nose', 'noseA', 'noseFull', 'kill0', 'dareTop', 'dareBad', 'dareEnd', 'shrine', 'shrineN', 'shrineAt', 'job', 'gearT', 'gearN', 'gearOn', 'show', 'showT', 'showN', 'wyrm', 'drape', 'crack', 'stinky', 'zaps', 'wells', 'hill', 'hillT', 'rideCd', 'tro', 'buddy', 'iron', 'ironN', 'odin', 'odinN', 'bugN', 'gangs', 'gangAt', 'gangN', 'fin', 'ed', 'hol', 'crowd', 'sec', 'moon', 'rit', 'door', 'room'], FROZEN_LISTS = ['marks', 'bad', 'drops', 'zones', 'haz', 'terra'];
 function freezeFight() {
   const o = { p: W.p, foes: [...W.foes.filter(e => !e.dead), ...(W.ride ? [{ ...W.ride.e, x: W.p.x + 90, y: W.p.y }] : [])].map(({ f, ...e }) => e) }; for (const k of [...FROZEN, ...FROZEN_LISTS]) if (W[k] !== undefined) o[k] = W[k]; if (o.buddy) o.buddy = { ...o.buddy, guns: undefined };
   return JSON.parse(JSON.stringify(o, (k, v) => typeof v === 'number' ? Math.round(v * 1000) / 1000 : v));
@@ -467,7 +467,7 @@ function step(dt) {
   if (!G.manual) { const h = (...c) => c.some(q => input.keys.has(q)) ? 1 : 0; ix = h('KeyD', 'ArrowRight') - h('KeyA', 'ArrowLeft'); iy = h('KeyS', 'ArrowDown') - h('KeyW', 'ArrowUp'); if (input.stick) { ix = input.stick.dx; iy = input.stick.dy; } if (input.pad) { ix = input.pad.x; iy = input.pad.y; } }
   if (hasTwist('mirror')) { ix = -ix; iy = -iy; } const m = hyp(ix, iy); if (m > 1) { ix /= m; iy /= m; }
   const soil = finIs('jotun') ? 'ice' : W.terra.length && inTerra(p) ? MAPS[run.map].terra : '', sp = 230 * W.s.spd * (W.ult?.spd || 1) * (W.hot > 0 ? 1.2 : 1) * moonPace() * footing() * (soil === 'mud' ? .55 : soil === 'ice' ? 1.12 : 1), gl = soil === 'ice' ? 1 - Math.exp(-2.6 * dt) : 1;
-  p.vx = (p.vx || 0) + (ix * sp - (p.vx || 0)) * gl; p.vy = (p.vy || 0) + (iy * sp - (p.vy || 0)) * gl; p.x += p.vx * dt; p.y += p.vy * dt; keep(p, 24); p.moving = m > .1; p.still = p.moving ? 0 : p.still + dt; p.trot = p.moving ? (p.trot || 0) + dt : 0; if (p.moving) p.walk += dt * 13; if (Math.abs(ix) > .1) p.face = Math.sign(ix); p.inv = Math.max(0, p.inv - dt);
+  p.vx = (p.vx || 0) + (ix * sp - (p.vx || 0)) * gl; p.vy = (p.vy || 0) + (iy * sp - (p.vy || 0)) * gl; p.x += p.vx * dt; p.y += p.vy * dt; keep(p, 24); p.moving = m > .1; p.still = p.moving ? 0 : p.still + dt; p.trot = p.moving ? (p.trot || 0) + dt : 0; if (p.moving) p.walk += dt * 13; if (Math.abs(ix) > .1) p.face = Math.sign(ix); p.inv = Math.max(0, p.inv - dt); if (W.room) return stepRoom(dt);
 
   const w = Math.min(run.wave, 7), pool = ['cuongthi', 'cuongthi', 'matroi']; if (w >= 1) pool.push('duyeu'); if (w >= 2) pool.push('bingo'); if (w >= 4) pool.push('matroi', 'bingo', 'terra'); if (w >= 2) pool.push('mochi'); if (w >= 3) pool.push('dokk'); if (w >= 2 && Math.random() < .5) pool.push('banshee'); if (w >= 3 && Math.random() < .6) pool.push('wheel'); if (w >= 1 && Math.random() < .3 && !W.foes.some(e => e.f.steal)) pool.push('magpie'); if (w >= 3 && Math.random() < .4) pool.push('tho'); if (w >= 2 && Math.random() < .06 + .02 * w) pool.push('chantinh', 'chantinh'); const own = MAPS[run.map].foe; if (own) pool.push(own, own, ...(w >= 2 ? [own] : [])); const own2 = MAPS[run.map].foe2; if (own2 && w >= 2) pool.push(own2, ...(w >= 5 ? [own2] : []));
   if (omenIs('wisps')) pool.splice(0, 99, 'matroi'); else if (omenIs('ogres')) pool.splice(0, 99, 'chantinh');
@@ -479,7 +479,7 @@ function step(dt) {
     const a = W.foes[i], b = W.foes[j], dx = b.x - a.x, dy = b.y - a.y, Q = (a.r + b.r) * .85; if (Math.abs(dx) > Q || Math.abs(dy) > Q) continue; const d = hyp(dx, dy) || .1; if (d >= Q) continue;
     const q = (Q - d) / d * .4, wa = b.r / (a.r + b.r), wb = 1 - wa; a.x -= dx * q * wa; a.y -= dy * q * wa; b.x += dx * q * wb; b.y += dy * q * wb;
   }
-  stepBuddy(dt); stepHaz(dt * napSlow()); stepWind(dt); stepShroom(dt); stepBoats(dt); stepGates(dt); stepBoard(dt); stepShow(dt); stepTales(dt); stepLegacy(); stepCurse(dt); stepJob(dt); stepEd(dt); stepHol(dt); stepCrowd(dt); stepGear(dt); stepLoot(dt); stepStick(); if (W.over) return; stepSecrets(dt); stepPerk(dt); for (const g of W.guns) if (!struck(g)) stepGun(g, dt, p);
+  stepBuddy(dt); stepHaz(dt * napSlow()); stepWind(dt); stepShroom(dt); stepBoats(dt); stepGates(dt); stepBoard(dt); stepShow(dt); stepTales(dt); stepLegacy(); stepCurse(dt); stepJob(dt); stepEd(dt); stepHol(dt); stepCrowd(dt); stepGear(dt); stepLoot(dt); stepStick(); if (W.over) return; stepSecrets(dt); stepDoor(dt); if (W.room) return; stepPerk(dt); for (const g of W.guns) if (!struck(g)) stepGun(g, dt, p);
 
   for (const s of W.shots) {
     s.t -= dt;
@@ -586,12 +586,12 @@ function drawGuns(o, guns, al = 1) {
 }
 function draw() {
   const dpr = Math.min(G.sharp || 2, devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight; if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
-  if (!W || G.phase !== 'fight') return; floor = floorOf(G.run.map); SHELF.fresh = 2;
+  if (!W || G.phase !== 'fight') return; if (W.room) return drawRoom(w, h, dpr); floor = floorOf(G.run.map); SHELF.fresh = 2;
   const p = W.p, run = G.run, live = !calm && !G.still, z = clamp(Math.min(w, h) / 640, .74, 1.5) * (live ? 1 + W.punch * .05 : 1), vw = w / z, vh = h / z, M = R + 60, cam = (q, v) => v >= 2 * M ? -v / 2 : clamp(q - v / 2, -M, M - v);
   const gl = glideOf(); let ox = cam(p.x + gl[0], vw), oy = cam(p.y + gl[1], vh); if (live) { ox += W.kx + rnd(-1, 1) * W.shake; oy += W.ky + rnd(-1, 1) * W.shake; }
   cx.setTransform(1, 0, 0, 1, 0, 0); cx.fillStyle = MAPS[run.map].out; cx.fillRect(0, 0, cv.width, cv.height); cx.setTransform(z * dpr, 0, 0, z * dpr, -ox * z * dpr, -oy * z * dpr); cx.drawImage(floor, -R - 70, -R - 70, 2 * R + 140, 2 * R + 140); cx.lineCap = 'round'; drawPale(); drawTerra(); drawFinLow(); drawSurf(); drawDark(); drawWind(); drawShroom(); drawBoats(); drawGates(); drawHaz();
 
-  drawBoard(); drawShowLow(); drawTales(); drawTreeArea(); drawHist(); drawPads(); drawCue(); drawJobLow(); drawEdLow(); drawHolLow(); drawCrowdLow(); drawGearLow(); drawLootLow(); drawBuddyLow(); drawEvoLow(); drawSplitLow(); drawGangLow(); drawShrine(); drawToys(); drawJars(); drawSilk(); drawRocks(); drawMoonLow(); if (W.ult) ultOf(run).under?.(W.ult);
+  drawBoard(); drawShowLow(); drawTales(); drawTreeArea(); drawHist(); drawPads(); drawCue(); drawJobLow(); drawEdLow(); drawHolLow(); drawCrowdLow(); drawGearLow(); drawLootLow(); drawBuddyLow(); drawEvoLow(); drawSplitLow(); drawGangLow(); drawShrine(); drawDoorLow(); drawToys(); drawJars(); drawSilk(); drawRocks(); drawMoonLow(); if (W.ult) ultOf(run).under?.(W.ult);
   for (const q of W.zones) if (q.psn) { // vũng thuốc của Baba Yoga
     cx.globalAlpha = Math.min(.7, q.t * 1.5); for (const [c, m] of [['#2f6a34', 1], ['#5fb03a', .9], ['#a8e05a', .6]]) { cx.fillStyle = c; cx.beginPath(); for (let i = 0; i <= 24; i++) { const a = i / 24 * TAU, r = q.r * m * (1 + Math.sin(a * 5 + q.x + (calm ? 0 : W.time * 2)) * .05); cx.lineTo(q.x + Math.cos(a) * r, q.y + Math.sin(a) * r); } cx.fill(); }
     cx.fillStyle = '#e4ff9a'; for (let i = 0; i < 6; i++) { const u = (W.time * .8 + i * .37) % 1, a = i * 2.4 + q.y; cx.globalAlpha = Math.min(1, q.t) * (1 - u); cx.beginPath(); cx.arc(q.x + Math.cos(a) * q.r * .6, q.y + Math.sin(a) * q.r * .6 - u * 14, 3 + u * 5, 0, TAU); cx.fill(); } cx.globalAlpha = 1;
@@ -647,9 +647,22 @@ const q = pose(p), hop = p.moving ? Math.abs(Math.sin(p.walk)) * 6 : 0, rage = (
     if (s.spin) { if (v > 60) for (const q of s.hi ? [.03, .06, .09] : [.035, .07]) put(s.id, s.size, s.x - s.vx * q, s.y - s.vy * q, { rot: (W.time - q) * s.spin, a: .34 - q * 3 }); }
     else { const l = Math.min(v * .07, s.hi ? 60 : 42); cx.globalAlpha = .6; cx.strokeStyle = c; cx.lineWidth = s.size * .22; cx.beginPath(); cx.moveTo(s.x, s.y); cx.lineTo(s.x - s.vx / v * l, s.y - s.vy / v * l); cx.stroke(); cx.globalAlpha = 1; }
   }
-  drawWanted(); drawWish(); drawJobTop(); drawEdTop(); drawHolTop(); drawCrowdTop(); drawRookRun(); drawShowTop(); drawToysTop(); drawTroy(); drawGearTop(); drawLootTop(); drawBuddyTop(); drawEvoTop(); drawGangTop(); drawFinTop(); drawMeteors(); drawStory(); drawNap(vw, vh); drawGold(); drawNose(); drawFan(); drawMoonTop(); if (W.ult) ultOf(run).draw?.(W.ult); for (const s of W.shots) { const up = s.lob ? Math.sin(clamp(s.t / s.T, 0, 1) * Math.PI) * 70 : 0; if (s.hide || s.low) continue; if (s.lob) shadow(s.x, s.y, 11); put(s.id, s.size, s.x, s.y - up, { sx: s.sx, sy: s.sy, rot: s.run || s.sway || s.kite ? Math.sin(W.time * (s.run ? 18 : s.sway ? 14 : 4) + s.y * (s.run ? 1 : 0)) * .12 : s.spin ? W.time * s.spin : s.rot || 0, flip: s.flip || 1 }); }
+  drawWanted(); drawWish(); drawJobTop(); drawEdTop(); drawHolTop(); drawCrowdTop(); drawRookRun(); drawShowTop(); drawToysTop(); drawTroy(); drawGearTop(); drawLootTop(); drawBuddyTop(); drawEvoTop(); drawGangTop(); drawFinTop(); drawMeteors(); drawStory(); drawNap(vw, vh); drawGold(); drawNose(); drawFan(); drawMoonTop(); drawDoorTop(); if (W.ult) ultOf(run).draw?.(W.ult); for (const s of W.shots) { const up = s.lob ? Math.sin(clamp(s.t / s.T, 0, 1) * Math.PI) * 70 : 0; if (s.hide || s.low) continue; if (s.lob) shadow(s.x, s.y, 11); put(s.id, s.size, s.x, s.y - up, { sx: s.sx, sy: s.sy, rot: s.run || s.sway || s.kite ? Math.sin(W.time * (s.run ? 18 : s.sway ? 14 : 4) + s.y * (s.run ? 1 : 0)) * .12 : s.spin ? W.time * s.spin : s.rot || 0, flip: s.flip || 1 }); }
   for (const b of W.bad) if (b.old) { cx.globalAlpha = .75; cx.fillStyle = '#6a3ad0'; cx.beginPath(); cx.arc(b.x, b.y, 18, 0, TAU); cx.fill(); cx.globalAlpha = 1; cx.strokeStyle = '#ffb0e0'; cx.lineWidth = 3; cx.stroke(); }
   for (const b of W.bad) put(b.id, b.old ? 26 : 30, b.x, b.y, b.id === 'luama' || b.id === 'hoama' ? {} : { rot: W.time * 5 });
+  drawFx(); drawHolSky(ox, oy, vw, vh); drawTxt();
+  const low = p.hp < W.s.hp * .3 && !W.lost ? .22 + (calm ? 0 : Math.sin(W.time * 6) * .08) : 0, red = Math.max(low, W.hurtT * 1.3);
+  if (red > 0) { cx.setTransform(dpr, 0, 0, dpr, 0, 0); const g = cx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .32, w / 2, h / 2, hyp(w, h) * .55); g.addColorStop(0, 'rgba(200,20,10,0)'); g.addColorStop(1, `rgba(200,20,10,${red})`); cx.fillStyle = g; cx.fillRect(0, 0, w, h); }
+  if (W.omen || hasTwist('dark')) { // sương mù và trăng máu phủ lên sân
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0); const X = (p.x - ox) * z, Y = (p.y - oy) * z;
+    if (hasTwist('dark')) { const g = cx.createRadialGradient(X, Y, 120 * z, X, Y, 340 * z); g.addColorStop(0, '#120c2400'); g.addColorStop(.6, '#120c24a0'); g.addColorStop(1, '#120c24ee'); cx.fillStyle = g; cx.fillRect(0, 0, w, h); }
+    if (omenIs('fog') && !hasTwist('dark')) { const sm = Math.min(w, h) < 600, g = cx.createRadialGradient(X, Y, (sm ? 170 : 130) * z, X, Y, (sm ? 520 : 330) * z); g.addColorStop(0, '#c3d2da00'); g.addColorStop(1, sm ? '#c3d2dab8' : '#c3d2dae2'); cx.fillStyle = g; cx.fillRect(0, 0, w, h); }
+    else if (omenIs('moon')) { cx.fillStyle = '#b0101a2b'; cx.fillRect(0, 0, w, h); }
+  }
+  if (W.fin?.bow > 0) { cx.setTransform(dpr, 0, 0, dpr, 0, 0); drawCurtain(w, h); }
+  drawIris(w, h, dpr, (p.x - ox) * z, (p.y - oy) * z); drawThumb(dpr);
+}
+function drawFx() { // hạt, tia, vòng sáng
   for (const f of W.fx) {
     if (f.k === 'dot') { const r = f.r * Math.min(1, f.t * 4), u = r * .55; cx.fillStyle = f.c; cx.fillRect(f.x - r, f.y - u, r * 2, u * 2); if (r > 2.5) cx.fillRect(f.x - u, f.y - r, u * 2, r * 2); continue; } // hạt vuông vát góc: hợp hình pixel, nhẹ hơn hình tròn nhiều
     const q = 1 - f.t / f.T;
@@ -665,17 +678,12 @@ const q = pose(p), hop = p.moving ? Math.abs(Math.sin(p.walk)) * 6 : 0, rage = (
     else if (f.k === 'zap') { for (const [c, l] of [[f.c || '#2f6fd0', 10], ['#e8f6ff', 4]]) { cx.strokeStyle = c; cx.lineWidth = l; cx.beginPath(); f.pts.forEach(([a, b], i) => { if (!i) return cx.moveTo(a, b); const [u, v] = f.pts[i - 1]; cx.lineTo((u + a) / 2 + Math.sin(i * 9) * 16, (v + b) / 2 + Math.cos(i * 7) * 16); cx.lineTo(a, b); }); cx.stroke(); } }
     else { const e2 = f.a - f.h + 2 * f.h * Math.min(1, q * 1.6); cx.fillStyle = f.c || (f.hi ? '#ffd23fb0' : '#fff8eaaa'); cx.beginPath(); cx.arc(f.x, f.y, f.r, f.a - f.h, e2); cx.arc(f.x + Math.cos(f.a) * f.r * .2, f.y + Math.sin(f.a) * f.r * .2, f.r * .62, e2, f.a - f.h, true); cx.fill(); cx.strokeStyle = '#fff'; cx.lineWidth = 4; cx.beginPath(); cx.arc(f.x, f.y, f.r, f.a - f.h, e2); cx.stroke(); } cx.globalAlpha = 1;
   }
-  drawHolSky(ox, oy, vw, vh); cx.textAlign = 'center'; cx.lineJoin = 'round';
+}
+function drawTxt() { // số sát thương và chữ nổi
+  cx.textAlign = 'center'; cx.lineJoin = 'round';
   for (const t of W.txt) { const age = t.T - t.t, pop = age < .1 ? 1 + (t.big ? .9 : .45) * (1 - age / .1) : 1; cx.globalAlpha = Math.min(1, t.t * 3); if (inkDry()) { word(t.s, t.big ? 36 : 25, (t.big ? 36 : 25) * pop, t.x, t.y, t.c); continue; } lettering(cx, Math.round((t.big ? 36 : 25) * pop)); cx.strokeStyle = INK; cx.strokeText(t.s, t.x, t.y); cx.fillStyle = t.c; cx.fillText(t.s, t.x, t.y); } cx.globalAlpha = 1;
-  const low = p.hp < W.s.hp * .3 && !W.lost ? .22 + (calm ? 0 : Math.sin(W.time * 6) * .08) : 0, red = Math.max(low, W.hurtT * 1.3);
-  if (red > 0) { cx.setTransform(dpr, 0, 0, dpr, 0, 0); const g = cx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .32, w / 2, h / 2, hyp(w, h) * .55); g.addColorStop(0, 'rgba(200,20,10,0)'); g.addColorStop(1, `rgba(200,20,10,${red})`); cx.fillStyle = g; cx.fillRect(0, 0, w, h); }
-  if (W.omen || hasTwist('dark')) { // sương mù và trăng máu phủ lên sân
-    cx.setTransform(dpr, 0, 0, dpr, 0, 0); const X = (p.x - ox) * z, Y = (p.y - oy) * z;
-    if (hasTwist('dark')) { const g = cx.createRadialGradient(X, Y, 120 * z, X, Y, 340 * z); g.addColorStop(0, '#120c2400'); g.addColorStop(.6, '#120c24a0'); g.addColorStop(1, '#120c24ee'); cx.fillStyle = g; cx.fillRect(0, 0, w, h); }
-    if (omenIs('fog') && !hasTwist('dark')) { const sm = Math.min(w, h) < 600, g = cx.createRadialGradient(X, Y, (sm ? 170 : 130) * z, X, Y, (sm ? 520 : 330) * z); g.addColorStop(0, '#c3d2da00'); g.addColorStop(1, sm ? '#c3d2dab8' : '#c3d2dae2'); cx.fillStyle = g; cx.fillRect(0, 0, w, h); }
-    else if (omenIs('moon')) { cx.fillStyle = '#b0101a2b'; cx.fillRect(0, 0, w, h); }
-  }
-  if (W.fin?.bow > 0) { cx.setTransform(dpr, 0, 0, dpr, 0, 0); drawCurtain(w, h); }
+}
+function drawThumb(dpr) { // cần điều khiển trên điện thoại
   if (input.stick) { const s = input.stick; cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.fillStyle = '#fff3'; cx.beginPath(); cx.arc(s.x, s.y, 52, 0, TAU); cx.fill(); cx.fillStyle = '#fffb'; cx.beginPath(); cx.arc(s.x + s.dx * 42, s.y + s.dy * 42, 22, 0, TAU); cx.fill(); }
 }
 let prev = 0;

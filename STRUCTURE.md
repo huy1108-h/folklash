@@ -74,6 +74,7 @@ folklash/
 │   │   ├── torii.js        Torii Story
 │   │   ├── court.js        Checkmate Court
 │   │   ├── splash.js       Splash Hit
+│   │   ├── doors.js        Off the Map: 12 cánh cửa giấu, 12 căn phòng và trò chơi, chủ nhà
 │   │   └── locals.js       Quái địa phương thứ hai của 7 map
 │   │
 │   └── ui/             GIAO DIỆN
@@ -159,6 +160,7 @@ Cột "Tìm chữ" là chữ để tìm (Ctrl+F) trong file đó.
 | Dịp lễ: ngày nào, trò gì, thưởng gì | `js/play/holiday.js` | `HOLS`, `TET`, `RAM`, `HAT_NEED`, `PARTY_COST` |
 | Tướng nào hợp, kỵ map nào, cộng trừ bao nhiêu | `js/play/tour.js` | `FEEL`, `UPS`, `DOWNS` |
 | Nghề tay trái: chỉ số, giá, lối chơi, hình | `js/heroes/moonlight.js` | `const NIGHTS`, `MOON_STEP`, `HERO['piper~']` |
+| Cửa giấu trên map: cách mở, trò chơi trong phòng, sàn phòng, chủ nhà | `js/maps/doors.js` | `const RITES`, `const ROOMS`, `const RUG` |
 | Thành tựu bí mật: câu đồn, cách mở, số Hush Money | `js/play/secrets.js` | `const SECRETS`, `TIP_COST` |
 | Lưu diễn: độ khó từng chặng, sao, xu, đổi phe khán giả | `js/play/tour.js` | `STOPS`, `GRADE`, `FAN_NEED` |
 | Mũ lễ: tên và hình | `js/play/holiday.js` | `HATS`, `SUIT_ART.h_…`, `ART.h_…` |

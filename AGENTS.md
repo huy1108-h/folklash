@@ -24,7 +24,7 @@ Giữa các ván, xu dùng để mở tướng, map, thú cưng, Campfire. Trong
 
 ### Đang có
 
-27 tướng, 12 map, 36 vũ khí gốc và 18 món hợp thể, 55 món đồ (4 món nguyền rủa, 13 chiến lợi phẩm trùm), 12 kỹ năng, 7 bộ giáp, 12 sticker, 20 bảo vật, 19 người lạ, 8 thú cưng, 8 dạng tiến hoá, 24 vũ khí có hai kiểu đánh ở cấp 4, 5 đội quái, 12 màn Encore, 18 tuyệt chiêu đôi, 8 dịp lễ (mỗi dịp một trò và một cái mũ), 104 thành tựu, 20 thành tựu bí mật (trả bằng Hush Money), 8 nghề tay trái (mua bằng Hush Money). Chế độ: Danger 1–5, Endless, Daily Tale, Boss Rush, 18 Tall Tales, truyện 12 chương và chương kết (The Missing Pages), Home and Away (lưu diễn năm chặng, mỗi tướng có 4 map hợp và 4 map kỵ), Practice.
+27 tướng, 12 map, 36 vũ khí gốc và 18 món hợp thể, 55 món đồ (4 món nguyền rủa, 13 chiến lợi phẩm trùm), 12 kỹ năng, 7 bộ giáp, 12 sticker, 20 bảo vật, 19 người lạ, 8 thú cưng, 8 dạng tiến hoá, 24 vũ khí có hai kiểu đánh ở cấp 4, 5 đội quái, 12 màn Encore, 18 tuyệt chiêu đôi, 8 dịp lễ (mỗi dịp một trò và một cái mũ), 105 thành tựu, 20 thành tựu bí mật và 12 cánh cửa giấu (trả bằng Hush Money), 8 nghề tay trái (mua bằng Hush Money). Chế độ: Danger 1–5, Endless, Daily Tale, Boss Rush, 18 Tall Tales, truyện 12 chương và chương kết (The Missing Pages), Home and Away (lưu diễn năm chặng, mỗi tướng có 4 map hợp và 4 map kỵ), Practice.
 
 ## 2. Đang ở đâu, làm gì tiếp
 
@@ -161,6 +161,8 @@ Mỗi khung hình: `frame()` gọi `turn()` (trong đó có `step(dt)`, mô ph�
 
 **Nghề tay trái (Moonlighting).** Một nghề là một mục trong `NIGHTS` (`moonlight.js`), cùng khuôn với `CHARS` cộng thêm `title`, `job`, `price`; hình là `HERO['<id>~']`, lối chơi là một hàm trong `MOON_STEP`, vẽ trong `drawMoonLow`/`drawMoonTop`, tuyệt chiêu riêng (nếu có) là `ULTS['<id>~']`. Ván đang đi làm có `run.moon = 1`. Vì vậy **trong một ván đừng đọc thẳng `CHARS[run.char]` hay `ULTS[run.char]`**: chỉ số, nội tại, tài năng thì `who(run)`, tên thì `titleOf(run)`, tuyệt chiêu thì `ultOf(run)`. Trạng thái nằm trong `W.moon`, chỉ gồm số và các mảng liệt kê trong `MOON_LISTS` (bản lưu hỏng bị `goodMoon` loại). Tổng giá các nghề phải nhỏ hơn tổng Hush Money kiếm được; bài `moonlight` kiểm chỗ này.
 
+**Cửa giấu và căn phòng (Off the Map).** Tất cả ở `js/maps/doors.js`. Map mới bắt buộc có ba mục cùng khoá: `RITES` (câu đồn `h` và `step` tăng `q.u` từ 0 tới 1, đủ 1 là cửa mở), `ROOMS` (trò chơi) và `RUG` (sàn, viền, đồ bày quanh tường); bài `doors` sẽ nhắc. Một trò có `go` dựng `q`, `step` gọi `roomEnd(thắng)`, `list` thêm hình cần xếp trước sau theo `y`, `low`/`top` vẽ dưới và trên, `show` là con số trên đầu, `aim` chỉ cho bot chỗ cần tới, `keys` là các khoá phải có trong bản lưu. `q` nằm ở `W.room` và được lưu giữa trận, nên chỉ để dữ liệu thuần. Trận bên ngoài nằm trong `outside` (bộ nhớ) và `run.room.out` (bản đóng băng, dùng khi tải lại trang). Trong phòng `step()` dừng lại ngay sau phần đi lại, `draw()` chuyển sang `drawRoom()`: hệ thống mới nào chạy trong `step()` cũng không cần biết tới phòng. Trò mới phải thắng được bằng `aim` và phải thua khi đứng yên.
+
 **Quest, Tall Tale, luật lạ.** Quest nằm trong `QUESTS` (`events.js`), thêm **cuối hàng**. Tall Tale thêm vào cuối `TALL` (`modes.js`), nhớ sửa số trong thành tựu `tall2`; vũ khí có sticker viết dạng `'katana3+hot2'`. Luật lạ nằm trong `TWISTS`; có `tall: 1` thì không ra trong Daily Tale.
 
 **Chương truyện (The Missing Pages).** Một chương là một dòng trong `STORY` (`story.js`): map, tướng khách, `from` (wave tương đương: 1, 4 hoặc 7 để cảnh thứ hai không rơi vào wave tinh anh), `k`/`d` nhân máu và sát thương quái, `sc` là hai cảnh, chữ trước và sau. Loại cảnh mới là một mục trong `SCENES`, cùng khung `W.job` với việc ở ngã ba (dữ liệu thuần), thêm khoá vào `SCENES_SHAPE` để bản lưu hỏng bị loại, rồi dạy bot làm việc đó trong `tests/bot.js`. Đo bằng `MODE=story node tests/run.js bot <số chương>`. Chỗ nào chỉ dành cho chế độ chính thì hỏi `isTale(run)` (Tall Tales và truyện). Chương cuối nằm ở `editor.js` và có `last: 1`: nó không tính vào 12 trang, và trùm của nó không thuộc map nào, nên hỏi trùm thì gọi `bossOf(run)`, đừng lấy thẳng `MAPS[...].boss`.
@@ -196,7 +198,7 @@ node tests/run.js bot giong 10 drum 0   # bot đánh 10 ván, in tỉ lệ thắ
 MODE=rush node tests/run.js bot giong 10       # bot chạy Boss Rush; MODE=endless thì chơi tiếp sau khi thắng, MODE=tall thì thay tên tướng bằng số thứ tự truyện (0–17), MODE=tour thì chạy Home and Away
 ```
 
-- Các bài thường chạy như ngày không có lễ (`run.js` thêm `?plain`), để Giáng Sinh hay Tết không làm lệch kết quả. Bài `holiday`, `fuzz`, `monkey`, `bot` theo ngày thật.
+- Các bài thường chạy như ngày không có lễ (`run.js` thêm `?plain`), để Giáng Sinh hay Tết không làm lệch kết quả. Bài `holiday`, `fuzz`, `monkey`, `bot` theo ngày thật. Cửa giấu (Off the Map) cũng không tự mở trong các bài thường, trừ bài `doors`.
 - `HỎNG` là lỗi thật. `chập chờn` là sai lúc chạy chung nhưng chạy riêng thì qua, thường do máy bận.
 - Mỗi bài trong `tests/cases/` là một file độc lập; sai thì in `SAI` kèm dữ liệu. Ảnh chụp màn hình rơi vào `tests/out/` (không commit).
 - Thêm nội dung mới thì thêm một bài. Lấy `heroes-son-thumb.js` làm mẫu.

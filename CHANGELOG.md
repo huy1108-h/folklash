@@ -571,9 +571,35 @@ Tính năng mới mà Hush Money mua được. Không thêm tướng: tám tư�
 - **Seoul Food** (Seoul Survivor, giao đồ ăn): chạy tới địa chỉ kịp giờ thì đồ ăn nổ như bom, giao liên tục thì đánh nhanh dần.
 - **Rip Van Twinkle** (Rip Van Wrinkle, bảo vệ ca đêm): cầm đèn pin, quái trong vùng sáng bị cháy, chậm và ăn đòn nặng hơn 25%.
 - **Audit Man Out** (Robin Hoodwink, thu thuế): con dấu khổng lồ nện xuống, càng để dành nhiều ngọc càng đau.
-- Ba tuyệt chiêu mới đi kèm: *Perfect Game*, *The Whole Cast*, *Rush Hour*.
+- Ba tuyệt chiêu mới đi kèm: *Perfect Game*, *The Whole Cast*, *Rush Order*.
 - Tìm ra bí mật đầu tiên thì mới thấy nút **Night job** cạnh Pets. Mua một lần, bật tắt lúc nào cũng được. Thử trước được trong Practice. Trang Secrets có hàng tám nghề.
 - Dùng ở ván thường, Endless, Boss Rush và Home and Away; Daily Tale, Tall Tales và truyện thì không, để ai cũng chơi như nhau.
 - Đo ở Danger 3 trên ba map khó: tám tướng bình thường thắng 48%, đi làm nghề tay trái thắng 48%.
 - Thành tựu thứ 104: *Side Hustle*, thắng bằng 3 nghề khác nhau.
 - Sửa: hàng tab trong Book tràn ra ngoài ở khung rộng chừng 645px.
+
+## Đợt 124: Off the Map
+
+Mỗi map giấu một cánh cửa. Làm đúng một việc nhỏ trên sân thì cửa hiện ra; bước vào là một căn phòng riêng có chủ nhà và một trò chơi.
+
+| Map | Chủ nhà | Trò chơi |
+|---|---|---|
+| Bronze Drum | Beak Drop (chim Lạc) | Drum Roll, Please: nghe trống rồi đi lại đúng thứ tự |
+| Frozen Fjord | Snorri Snorelson (troll) | Let Sleeping Trolls Lie: trộm phô mai, ông mở mắt thì đứng im |
+| Cursed Sands | Sphinx Twice (nhân sư) | The Cup Final: nhìn ba cái hũ tráo chỗ |
+| Dragon Crater | Little Smolder (rồng con) | Egg Drop Coop: đỡ trứng, né lửa |
+| Storm Lagoon | Davy Jeans (bạch tuộc) | Plank You Very Much: ván giẫm lên là chìm |
+| Sky Temple | Ask-a-Lotl (kỳ giông) | Hoop Dreams: chạy qua từng vòng |
+| Sesame Vault | Genie Pig (chuột lang) | Déjà Vase: lật hũ tìm cặp |
+| Toadstool Woods | Hedge Fund Manager (nhím) | Mole Money, Mole Problems: đập chuột chũi |
+| Floating Market | Auntie Cipation (dì bán hàng) | Crab, Gourd, Fish: bầu cua |
+| Torii Story | Fox Populi (cáo) | Spot the Faux: tìm con cáo thật giữa sáu bức tượng |
+| Checkmate Court | Grin Reaper (mèo Cheshire) | Paint It Red: giành ô với con mèo |
+| Splash Hit | Stan Dinn (rối đóng thế) | Break a Leg: chạy đúng hướng mũi tên |
+
+- Trong phòng không mất máu, không cần vũ khí. Trận bên ngoài đứng đợi, ra là đánh tiếp y nguyên. Thắng được một món đồ và ngọc, thua vẫn được ít ngọc. Đẩy cửa hoặc bấm *Leave the room* là ra.
+- Tìm ra một cửa được 1 Hush Money, thắng trò đó lần đầu được thêm 1. Cả 12 cửa là 24.
+- Trang Secrets có hàng **Back doors**: cửa chưa tìm ra thì chỉ có câu đồn, tìm ra rồi thì chơi lại cho vui lúc nào cũng được.
+- Mỗi ván gặp nhiều nhất một cửa, chỉ ở ván thường và Endless, không ở wave trùm hay wave có việc.
+- Thoát game giữa phòng rồi vào lại thì vẫn ở đúng chỗ đang chơi.
+- Thành tựu thứ 105: *Open Door Policy*, thắng 6 trò.

@@ -11,10 +11,10 @@ const ROOT = path.join(__dirname, '..'), OUT = path.join(__dirname, 'out'), CASE
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png' };
 const server = http.createServer((q, r) => {
   let f = path.normalize(path.join(ROOT, decodeURIComponent(q.url.split('?')[0]))); if (f !== ROOT && !f.startsWith(ROOT + path.sep)) return r.writeHead(403).end();
-  if (f.endsWith(path.sep)) f += 'index.html'; fs.readFile(f, (e, b) => { if (e) return r.writeHead(404).end(); if (/[?&]plain/.test(q.url)) b = b.toString().replace('</body>', NO_HOLIDAY + '</body>'); r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }).end(b); });
+  if (f.endsWith(path.sep)) f += 'index.html'; fs.readFile(f, (e, b) => { if (e) return r.writeHead(404).end(); if (/[?&]plain/.test(q.url)) b = b.toString().replace('</body>', NO_HOLIDAY + (/[?&]doors/.test(q.url) ? '' : NO_DOORS) + '</body>'); r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }).end(b); });
 });
 // Các bài thường chạy như ngày không có lễ, để kết quả giống nhau mọi ngày trong năm. Bài holiday, fuzz, monkey và bot thì theo ngày thật.
-const NO_HOLIDAY = '<script>HOL_DAYS.find = () => undefined</script>', envOf = (c, env) => c.n === 'holiday' ? env : { ...env, GAME_URL: env.GAME_URL + '?plain' };
+const NO_HOLIDAY = '<script>HOL_DAYS.find = () => undefined</script>', NO_DOORS = '<script>for (const k in RITES) RITES[k].step = () => {}</script>', envOf = (c, env) => c.n === 'holiday' ? env : { ...env, GAME_URL: env.GAME_URL + (c.n === 'doors' ? '?plain&doors' : '?plain') }; // bài thường: không có lễ, cửa giấu không tự mở
 const run = (file, args, env, limit = 100000) => new Promise(ok => {
   let s = ''; const t0 = Date.now(), p = spawn(process.execPath, [file, ...args], { cwd: OUT, env: { ...process.env, ...env } }), t = setTimeout(() => { s += '\nSAI: quá giờ'; p.kill('SIGKILL'); }, limit);
   p.stdout.on('data', d => s += d); p.stderr.on('data', d => s += d); p.on('close', code => { clearTimeout(t); const last = s.trimEnd().split('\n').pop(); ok({ s: s.trim(), sec: Math.round((Date.now() - t0) / 1000), bad: !!code || /\bSAI\b|\w*Error\b/.test(s) || /\[[^\[\]]+\]$/.test(last) && /pageerror/.test(fs.readFileSync(file, 'utf8')) && !/\[\s*\]$/.test(last) }); });

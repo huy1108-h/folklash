@@ -1,0 +1,40 @@
+// đợt 124: mỗi map một cánh cửa giấu, sau cửa là một căn phòng với một trò chơi
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const errs=[];const bad=(n,c,x='')=>{if(!c)console.log('SAI',n,JSON.stringify(x))};const p=await b.newPage({viewport:{width:390,height:844}});p.on('pageerror',e=>errs.push(e.message));
+await p.goto(process.env.GAME_URL);await p.waitForTimeout(400);
+await p.evaluate(()=>{G.manual=true;window.to=(x,y,m=6)=>{const dx=x-W.p.x,dy=y-W.p.y,d=Math.hypot(dx,dy);input.x=d>m?dx/d:0;input.y=d>m?dy/d:0;return d};
+ window.mk=(k,w=2)=>{newRun('giong',k,0);const r=G.run;r.wave=w;r.omens={};rollOffers(r);startFight();W.t=60;W.spawnT=1e9;W.shrineN=9;W.jarT=1e9;W.wantN=9};
+ // làm đúng việc mà câu đồn nhắc tới
+ window.WALK={drum:()=>{const a=Math.atan2(W.p.y,W.p.x)+.5;to(Math.cos(a)*140,Math.sin(a)*140)},
+  fjord:()=>{const L=W.rit?.L||[],i=W.terra.findIndex((t,i)=>!L.includes(i));if(i>=0)to(W.terra[i].x,W.terra[i].y-20)},sands:()=>to(W.terra[0].x,W.terra[0].y-10,20),
+  crater:()=>{const h=W.haz.filter(h=>h.foe).sort((a,b)=>hyp(a.x-W.p.x,a.y-W.p.y)-hyp(b.x-W.p.x,b.y-W.p.y))[0];if(!h)return to(0,0);const d=hyp(h.x-W.p.x,h.y-W.p.y)||1;if(h.t<.24)to(W.p.x+(W.p.x-h.x||1)*50,W.p.y+(W.p.y-h.y)*50);else if(Math.abs(d-44)>5)to(h.x+(W.p.x-h.x)/d*44,h.y+(W.p.y-h.y)/d*44,3);else input.x=input.y=0},
+  lagoon:()=>{const s=W.surf;if(!s)return to(0,0);const c=Math.cos(s.a),q=Math.sin(s.a),u=W.p.x*c+W.p.y*q;if(s.t>0||s.s<u-10&&!surfIn(W.p,s))to(-c*300,-q*300);else to(W.p.x+c*90,W.p.y+q*90)},
+  sky:()=>{const w=(W.winds||[]).filter(w=>!(w.w>0)).sort((a,b)=>hyp(a.x-W.p.x,a.y-W.p.y)-hyp(b.x-W.p.x,b.y-W.p.y))[0];if(w)to(w.x,w.y,1);else to(0,0)},
+  vault:()=>{const L=W.rit?.L||[],i=LAMPS.findIndex((l,i)=>!L.includes(i)&&litNow(i)>.5);if(i>=0)to(LAMPS[i].x,LAMPS[i].y+30)},woods:()=>{const L=W.rit?.L||[],i=SHROOMS.findIndex((s,i)=>!L.includes(i));if(i>=0)to(SHROOMS[i].x,SHROOMS[i].y-14,2)},
+  market:()=>{const b=[0,1,2].map(boatAt).filter(b=>b.on&&Math.abs(b.x+b.v)<420).sort((a,b)=>hyp(a.x-W.p.x,a.y-W.p.y)-hyp(b.x-W.p.x,b.y-W.p.y))[0];if(b)to(b.x+(W.aboard?0:b.v*.3),b.y-14)},
+  torii:()=>{const cd=W.gateCd||[0,0],L=GATES.filter(g=>!cd[g.c]).sort((a,b)=>hyp(a.x-W.p.x,a.y-W.p.y)-hyp(b.x-W.p.x,b.y-W.p.y));if(L[0])to(L[0].x,L[0].y-10,2);else to(0,0)},
+  court:()=>{const x=tileMid(0),g=window.up||=1;to(x,g*550);if(Math.abs(W.p.y-g*550)<14)window.up=-g},splash:()=>{to(0,0,60)}}});
+// 1. việc ở mỗi map mở được cửa trong một wave, và không tự mở khi đứng yên
+const rites=await p.evaluate(()=>{const o={};for(const k in RITES){let n=0;for(let i=0;i<3;i++){window.up=0;mk(k);let t=0;while(!W.door&&t<40*40){WALK[k]();W.p.hp=W.s.hp;W.p.x+=0;step(1/40);W.foes=[];W.t=60;t++}if(W.door)n++;else o['treo '+k]=(o['treo '+k]||0)+1;if(!i){mk(k);let s=0;input.x=input.y=0;for(let j=0;j<800;j++){W.p.hp=W.s.hp;step(1/40);W.foes=[];if(W.door)s=1}if(s&&!['market','splash','sky'].includes(k))o['dung yen '+k]=1}}o[k]=n}return o});
+bad('nghi thuc',Object.values(rites).filter(v=>v===3).length===12&&!Object.keys(rites).some(k=>k.includes(' ')),rites);
+// 2. chế độ khác, wave trùm, lúc đang làm việc: không có cửa; mỗi ván một lần
+const no=await p.evaluate(()=>{const o=[];mk('drum',8);o.push(doorTime());playTall(0);o.push(doorTime());playTale();startFight();o.push(doorTime());mk('drum');W.job={k:'fire'};o.push(doorTime());mk('drum');G.run.doored=1;o.push(doorTime());mk('drum');o.push(doorTime());return o});bad('khi nao',no.join()==='false,false,false,false,false,true',no);
+// 3. vào phòng rồi ra: trận bên ngoài y nguyên, có thưởng, có Hush Money đúng một lần
+const io=await p.evaluate(()=>{META.st.door={};META.st.doorw={};const h0=doorPay();mk('drum');spawnFoe('cuongthi',300,0);spawnFoe('matroi',-300,40);W.p.hp=33;W.t=17;const cash=G.run.cash,out=W;openDoor();const d=W.door;for(let i=0;i<40;i++)step(1/40);W.p.x=d.x;W.p.y=d.y+26;const hp0=W.p.hp;for(let i=0;i<6&&!W.room;i++)step(1/40);const nf=out.foes.length;const inside=!!W.room&&!W.foes.length&&!W.guns.length&&G.run.doored===1;
+ let hurt=0;for(let i=0;i<60;i++){step(1/40);if(W.p.hp!==hp0)hurt=1}roomEnd(true);for(let i=0;i<200&&W.room;i++)step(1/40);const a=[W===out,W.foes.length===nf,W.p.hp===hp0,Object.values(G.run.items).reduce((x,y)=>x+y,0),G.run.cash>cash,doorPay()-h0,!G.run.room,doorTime()];
+ mk('drum');enterRoom('drum');roomEnd(true);for(let i=0;i<200&&W.room;i++)step(1/40);return [inside,hurt,a,doorPay()-h0]});
+bad('ra vao',io[0]&&!io[1]&&io[2].join()==='true,true,true,1,true,2,true,false'&&io[3]===2,io);
+// 4. thoát game giữa phòng rồi chơi tiếp; bản lưu hỏng thì vẫn giữ được trận
+const sv=await p.evaluate(()=>{const o={};for(const k in ROOMS){mk(k);spawnFoe('cuongthi',300,0);W.p.hp=21;enterRoom(k);for(let i=0;i<170;i++){const a=i%4?0:ROOMS[k].aim(W.room);if(a)to(a[0],a[1]);step(1/40)}if(!W.room)continue;const s=goodRun({...JSON.parse(JSON.stringify(G.run)),fight:freezeFight()}),was=JSON.stringify(freezeFight().room);if(!s?.room||!s.fight?.room){o[k]='mat phong';continue}
+  G.run=s;const f=s.fight;delete s.fight;outside=null;startFight();thawFight(f);if(JSON.stringify(freezeFight().room)!==was)o[k]='lech';for(let i=0;i<40;i++)step(1/40);if(W.room&&!W.room.end)roomEnd(false);for(let i=0;i<300&&W.room;i++)step(1/40);if(W.room||W.foes.length!==1||W.p.hp!==21)o[k]=['ra',!!W.room,W.foes.length,W.p.hp]}
+ mk('sky');spawnFoe('cuongthi',300,0);enterRoom('sky');step(.02);const full={...JSON.parse(JSON.stringify(G.run)),fight:freezeFight()},cl=()=>JSON.parse(JSON.stringify(full)),t=f=>{const c=cl();f(c);const g=goodRun(c);return g?(g.room?'phong':g.fight?'tran'+g.fight.foes.length:'shop'):'null'};
+ o.hong=[t(c=>{}),t(c=>{c.fight.room.t=null}),t(c=>{delete c.fight.room.L}),t(c=>{delete c.fight}),t(c=>{c.room.k='xyz'}),t(c=>{c.room.out.foes=[{id:'zzz'}]}),t(c=>{c.room.out.door={x:null}})].join();return o});
+bad('luu giua phong',Object.keys(sv).length===1&&sv.hong==='phong,tran1,tran1,tran1,shop,shop,phong',sv);
+// 5. trò nào cũng thắng được, đứng yên thì không
+const win=await p.evaluate(()=>{const o={};for(const k in ROOMS){let w=0,idle=0;for(let n=0;n<8&&w<1;n++){mk(k);enterRoom(k);const q=W.room;for(let t=0;t<9000&&!q.end;t++){if(t%4===0){const a=ROOMS[k].aim(q);if(a)to(a[0],a[1],7);else input.x=input.y=0}step(1/40)}if(q.end>0)w++}mk(k);enterRoom(k);const q=W.room;input.x=input.y=0;for(let t=0;t<9000&&!q.end;t++)step(1/40);idle=q.end;if(w<1||idle!==-1)o[k]=[w,idle]}return o});bad('thang thua',!Object.keys(win).length,win);
+// 6. trang Secrets: chưa tìm ra thì chỉ có câu đồn; chơi lại cho vui thì không ghi gì
+const ui=await p.evaluate(()=>{META.st.door={drum:1};META.st.doorw={};G.phase='menu';page='sec';openBook();const n=document.querySelectorAll('.doors button').length,t=document.querySelector('.doors').textContent;openInfo('b:sky');const a=$('info').textContent;openInfo('b:drum');const c=$('info').textContent,m=JSON.stringify(META);playRoom('drum');const on=!!W.room&&gymHeld;drawPause();const pp=$('pause').textContent;roomEnd(true);for(let i=0;i<300&&W.room&&G.phase==='fight';i++)step(1/40);return [n,t.includes(ROOMS.sky.name),a.includes(RITES.sky.h)&&!a.includes(ROOMS.sky.name),c.includes(ROOMS.drum.name),!!on,pp.includes('Leave the room'),!gymHeld,JSON.stringify(META)===m,!$('ach').hidden]});bad('trang Secrets',ui.join()==='12,false,true,true,true,true,true,true,true',ui);
+// 7. đủ hình, câu ngắn, tên không trùng
+const art=await p.evaluate(()=>{const o=[];for(const k in MAPS)if(!RITES[k]||!ROOMS[k]||!RUG[k])o.push('thieu '+k);for(const k in RUG)for(const [id] of RUG[k].set)if(!ART[id])o.push(id);for(const k in ROOMS){const g=ROOMS[k];if(!ART[g.ic]&&!BEAST[g.ic]||!BEAST[g.beast]||g.s.length>56)o.push(k)}return o});bad('hinh va chu',!art.length,art);
+// 8. vẽ mọi phòng không lỗi, cả lúc mở và lúc thắng thua
+await p.evaluate(()=>{for(const k in ROOMS)for(const e of [0,1,-1]){mk(k);enterRoom(k);draw();for(let i=0;i<150;i++)step(1/40);draw();if(e&&W.room&&!W.room.end)roomEnd(e>0);draw();step(.1);draw();hud()}});
+bad('loi',!errs.length,errs);await b.close()})()
