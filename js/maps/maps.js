@@ -102,7 +102,7 @@ function stepHaz(dt) {
   if (omenIs('stars') && !W.over && (W.starT = (W.starT ?? 2) - dt) <= 0) { W.starT = .75; for (let i = 0; i < 2; i++) { const a = rnd(TAU), d = i ? rnd(R - 60) : rnd(40, 240), o = i ? { x: Math.cos(a) * d, y: Math.sin(a) * d } : { x: p.x + Math.cos(a) * d, y: p.y + Math.sin(a) * d }; keep(o, 40); danger(o.x, o.y, 64, 1.2, 6 * CFG.dmg(Math.min(7, G.run.wave)) * tough(G.run).dmg, { foe: 1, star: 1, c: '#ffe15a', by: ['o_star', 'a falling star'] }); } }
   for (const h of W.haz) { if ((h.t -= dt) > 0) continue; const w = G.run.wave; if (h.safe) { floodHit(h); continue; }
     if (h.ray) { const c = Math.cos(h.a), s = Math.sin(h.a), u = (p.x - h.x) * c + (p.y - h.y) * s, v = Math.abs((p.x - h.x) * s - (p.y - h.y) * c); if (u > 0 && u < h.l && v < h.r + 12) hurtMe(h.dmg, h.by); if (h.soft) { if (!quiet('bite', .1)) noise(1400, 500, .07, .16, 1.2); continue; } W.fx.push({ k: 'beam', x: h.x, y: h.y, a: h.a, l: h.l, r: h.r, c: h.c, t: .28, T: .28 }); jolt(4); S.boom(); continue; }
-    ring(h.x, h.y, h.r, h.c, .3); W.fx.push({ k: 'flash', x: h.x, y: h.y, r: h.r * .8, t: .12, T: .12 }); puff(h.x, h.y, h.c, 9); puff(h.x, h.y, '#fff3c4', 4); jolt(3); S.boom(); if (h.sq ? Math.max(Math.abs(p.x - h.x), Math.abs(p.y + 8 - h.y)) < h.sq : hyp(p.x - h.x, p.y - h.y) < h.r + 10) hurtMe(h.dmg, h.by);
+    if (h.pole) popPole(h); ring(h.x, h.y, h.r, h.c, .3); W.fx.push({ k: 'flash', x: h.x, y: h.y, r: h.r * .8, t: .12, T: .12 }); puff(h.x, h.y, h.c, 9); puff(h.x, h.y, '#fff3c4', 4); jolt(3); S.boom(); if (h.sq ? Math.max(Math.abs(p.x - h.x), Math.abs(p.y + 8 - h.y)) < h.sq : hyp(p.x - h.x, p.y - h.y) < h.r + 10) hurtMe(h.dmg, h.by);
     if (h.foe) for (const e of W.foes) if (!e.dead && !e.f.boss && hyp(e.x - h.x, e.y - h.y) < h.r + e.r * .6) hurtFoe(e, (h.bite || (h.star ? 26 : 18)) * CFG.hp(Math.min(7, w)) * tough(G.run).hp, 0, 0, { dot: 1, c: '#ffa04a' });
   } W.haz = W.haz.filter(h => h.t > 0);
 }
@@ -125,7 +125,7 @@ function bossTurn(e, a, low) {
   const dry = act === 'surge' && !W.surf; if (dry) { startSurf(a, d); e.t += .6; }
   if (act === 'gap' || act === 'surge' && !dry) { const g = a + rnd(-.9, .9); for (let j = 0; j < (low ? 2 : 1); j++) for (let i = 0; i < 26; i++) { const b = i / 26 * TAU; if (Math.abs(Math.atan2(Math.sin(b - g), Math.cos(b - g))) > .42) shoot(e, b, 185 - j * 50, B.b, d); } }
   if (act === 'twist') for (let i = 0; i < (low ? 4 : 3); i++) { const q = a + (i - 1) * 1.1 + rnd(-.2, .2), o = { x: e.x + Math.cos(q) * 130, y: e.y + Math.sin(q) * 130 }; keep(o, 50); addWind(o.x, o.y, { a: q, v: 128, t: 5.5, w: .8, hunt: 1, dmg: d }); }
-  if (act === 'bones') boneLines(e, a, low, d); if (act === 'tiles') queenTiles(e, low, d); if (act === 'lanes') queenLanes(low, d);
+  if (act === 'bones') boneLines(e, a, low, d); if (act === 'tiles') queenTiles(e, low, d); if (act === 'lanes') queenLanes(low, d); if (act === 'cage') poleCage(e, low, d); if (act === 'cue') cueWyrm(e, low, d);
   if (act === 'chomp') chomp(e, a, low, d); if (act === 'clap') clap(e, a, low, d);
   if (act === 'coins') coinRoll(e, a + Math.PI / 2, low, d);
   if (act === 'fan') for (let i = -4; i <= 4; i++) shoot(e, a + i * .17, 240, B.b, d);

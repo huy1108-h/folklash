@@ -8,7 +8,7 @@ Roguelike trên trình duyệt kiểu Brotato: nhân vật đi lại, vũ khí t
 
 Một ván thường có 8 wave (`CFG.waves`) rồi tới trùm: ngã ba trước wave 3, 6, 8, tinh anh ở wave 4 và 7. Trong code, `run.wave` đếm từ 0, nên trùm thường là `run.wave === 8`, còn `LAST === 8` là số wave trước trùm.
 
-Đang có: 24 tướng, 11 map, 36 vũ khí gốc và 18 món hợp thể, 42 món đồ (4 món nguyền rủa), 7 bộ giáp (mỗi bộ mũ, áo, giày), 20 bảo vật, 8 thú cưng. Chế độ: Danger 1–5, Endless, Daily Tale, Boss Rush, 15 Tall Tales, Practice.
+Đang có: 24 tướng, 12 map, 36 vũ khí gốc và 18 món hợp thể, 42 món đồ (4 món nguyền rủa), 7 bộ giáp (mỗi bộ mũ, áo, giày), 20 bảo vật, 8 thú cưng. Chế độ: Danger 1–5, Endless, Daily Tale, Boss Rush, 15 Tall Tales, Practice.
 
 ## 2. Ý muốn của chủ dự án
 
@@ -97,7 +97,7 @@ Mỗi khung hình: `frame()` gọi `turn()` (trong đó có `step(dt)`, mô ph�
 12. **Đừng tự giữ canvas chứa hình.** Điện thoại thiếu bộ nhớ có thể xoá trắng canvas mà không báo (đợt 93: tướng và quái biến mất, sân vẫn còn). Hình trong trận luôn lấy qua `put()` hoặc `sprite()` mỗi lần vẽ, đừng cất kết quả lại, vì kho có thể vừa vẽ lại.
 13. `frame()` bắt lỗi từng khung hình nên game không đứng, nhưng mỗi lỗi vẫn hiện một lần ở console và vẫn làm hỏng test.
 14. Màn chọn giữa wave (tài năng, kỹ năng, bảo vật, người lạ) luôn phải có nút Skip: chèn `SKIP` vào trong `.passes`, `skipPick()` lo phần còn lại. Riêng ngã ba thì Quiet Road chính là "không chọn".
-15. `modes.js` lấy danh sách map ngay lúc nạp, nên map nạp sau nó phải tự nối thêm vào `RUSH`, `RUSH_HP` và `RUSH_DMG`; xem `market.js`, `torii.js`, `court.js`. Ba mảng phải dài bằng nhau.
+15. `modes.js` lấy danh sách map ngay lúc nạp, nên map nạp sau nó phải tự nối thêm vào `RUSH`, `RUSH_HP` và `RUSH_DMG`; xem `market.js`, `torii.js`, `court.js`, `splash.js`. Ba mảng phải dài bằng nhau.
 16. Sổ quái (`PAGES`) được lập ở đầu `ui.js`, lúc mọi map đã nạp. Đừng lập sớm hơn, quái của map nạp sau sẽ bị sót.
 
 ## 6. Thêm nội dung
@@ -111,7 +111,7 @@ Mỗi khung hình: `frame()` gọi `turn()` (trong đó có `step(dt)`, mô ph�
 
 **Vũ khí mới.** Viết tiếp vào `weapons.js`, lấy phần cuối file (Reel Deal trở đi) làm mẫu: `ART`, `WEAPONS`, `POSE`, `FIRE`, `MORE[id]`; thêm id vào hàng `case` dài trong `stepGun()` (`game.js`). Món để lại trên sân thì vào `W.toys` và có hàm trong `CRAFT`. Hợp thể khai báo `fuse: ['a', 'b']`; mỗi vũ khí gốc chỉ thuộc một công thức.
 
-**Map mới.** Lấy `torii.js` hoặc `court.js` làm mẫu: `MAPS`, `BOSS`, `BEAST`, `FOES`, `LANDS`, và nhạc trong `music.js`.
+**Map mới.** Lấy `court.js` hoặc `splash.js` làm mẫu: `MAPS`, `BOSS`, `BEAST`, `FOES`, `LANDS`, `FLOOR`, ba mảng `RUSH…`, và nhạc trong `music.js`. Luật riêng của map có hàm `step…` gọi trong `step()`, hàm vẽ gọi trong `draw()`, trạng thái thêm vào `FROZEN`. Quái có `dip: 1` thì lúc `e.down > 0` là đang lặn (chỉ thấy gợn nước), xem `goUnder()`.
 
 **Bảo vật, thú cưng, người lạ.** Lấy `troupe.js` làm mẫu, đủ cả ba. Hình người lạ (`m_…`) nằm trong `HERO`, hình thú cưng (`pet_…`) nằm trong `BEAST`. Biến đếm trong trận của bảo vật thì thêm khoá vào `FROZEN`.
 
@@ -151,5 +151,5 @@ Sửa giao diện thì xem lại ở 1280×720, 390×844, 360×640 và 844×390.
 
 - Chủ dự án chơi thử trên điện thoại thật. Lỗi mất hình ở đợt 93 chỉ tái hiện được bằng cách xoá kho hình, chưa thấy tận mắt trên máy thật. Tay cầm thật thì chưa thử.
 - Nhạc và tiếng chưa được chỉnh theo tai người nghe.
-- Độ khó được đo bằng bot, chưa phải bằng người chơi. Khó nhất là Storm Lagoon, Torii Story và Checkmate Court.
+- Độ khó được đo bằng bot, chưa phải bằng người chơi. Khó nhất là Storm Lagoon, Torii Story, Checkmate Court và Splash Hit.
 - Ý tưởng còn để dành: tướng, trang phục, vũ khí và luật Tall Tales mới; đo lại Danger, Boss Rush và Endless với hai tướng mới nhất.
