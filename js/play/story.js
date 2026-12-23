@@ -233,5 +233,5 @@ function storyOver(kind) { // cuối chương: tranh trang sách tô màu lại 
     ${win ? `<button class="gold" data-act="${more ? 'nextpage' : 'story1'}">${PLAY}${more ? 'Next page' : 'All pages'}</button>` : `<button class="gold" data-act="again">${PLAY}Try again</button>`}<div class="row"><button data-act="story1">All pages</button><button data-act="home">${HOME}Main menu</button></div></div>`; show('end'); $('end').querySelector('button').focus();
 }
 function storyTap(d) { // các nút của truyện. Trả về true nếu đã xử lý
-  if (d.page1) { S.buy(); openPage(+d.page1); return true; } if (d.as) { storyAs = d.as; S.buy(); openPage(storyAt, 1); return true; } if (d.tellpage) { playStory(+d.tellpage); return true; } return false;
+  if (d.hol) { S.buy(); openHols(d.hol); $('daily').querySelector('.hgrid .on').focus({ preventScroll: true }); return true; } if (d.page1) { S.buy(); openPage(+d.page1); return true; } if (d.as) { storyAs = d.as; S.buy(); openPage(storyAt, 1); return true; } if (d.tellpage) { playStory(+d.tellpage); return true; } return false;
 }

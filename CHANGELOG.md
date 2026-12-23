@@ -501,3 +501,14 @@ Không thêm gì mới.
 - Thắng thì có màn cả đoàn ra chào.
 - Chiến lợi phẩm thứ 13, *Rub It In*: cứ 9 giây một cục tẩy của riêng bạn quét qua chỗ đông quái nhất, dùng được ở mọi chế độ. Thành tựu Final Edit.
 - Bot thắng khoảng 75% (từ 50% tới 100% tuỳ tướng).
+
+## Đợt 118: Holiday Spirits (dịp lễ theo ngày thật)
+
+- **Tám dịp lễ** tự tới theo ngày trên máy: Lunar New Year, Valentine's Day, April Fools' Day, Mid-Autumn, Halloween, Day of the Dead, Christmas, New Year's Eve. Sân treo đèn, có tuyết hay lá rơi lất phất, một phần quái đội mũ, cả đoàn ở màn hình chính cũng đội mũ.
+- **Giữa wave có một trò nhỏ**, mỗi dịp một kiểu: múa cùng Ông Địa trong vòng pháo, nhặt tên của Cupid để quái mê mình, đạp gối xì hơi (có cái biết né), tìm đèn lồng đúng hình, đá quả bí khổng lồ vào đám đông, thắp nến dẫn anh nhạc công xương về nhà, mở quà ông già Noel thả xuống (hộp có mắt thì cắn), châm pháo hoa trước giờ giao thừa. Không chơi cũng không sao, chỉ mất phần thưởng.
+- **Tám cái mũ**: xong trò của một dịp ba lần thì được cái mũ, đội quanh năm cho mọi tướng. Chỉ để đẹp, không cộng chỉ số; đang mặc mũ giáp thì mũ giáp hiện trước.
+- **Bảng Holidays** (cái mũ nhỏ góc trên bên trái màn hình chính): xem ngày, đội mũ, tắt không khí lễ, hoặc bỏ 40 xu mở tiệc cho ván kế tiếp ngoài dịp lễ.
+- Chỉ có ở ván thường và Endless. Daily Tale, Boss Rush, Tall Tales và truyện giữ nguyên.
+- Hai thành tựu: Party Animal, Hat Trick.
+- Đo ở Danger 3, 40 ván mỗi dịp: tỉ lệ thắng khoảng 68–83%, không có lễ 75%. Bot chơi xong trò được 80–100%, riêng quả bí ngô khoảng 45% (bot không biết ngắm).
+- Sửa: nút Tales tràn chữ 6 px ở khung rộng 645; tướng hàng dưới ở màn hình chính bị cắt chân ở khung rộng 640–930; tuyệt chiêu đôi Stew Be Continued báo lỗi vẽ ở khoảnh khắc đầu tiên.

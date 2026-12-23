@@ -115,7 +115,7 @@ const crowns = { wolf: [.29, .06], alebrije: [.27, .12], mummy: [.05, .07] }, cr
 };
 const gangHop = e => e.gang && W.gangs?.some(g => g.id === e.gang && g.k === 'conga') ? Math.abs(Math.sin(W.time * 6.5 - e.slot * .7)) * 11 : 0;
 function drawHat(e, hop) {
-  const b = BEAST[e.id], k = (e.f.k || 1.2) * e.f.size / FOES[e.id].size, [u, v] = crown(e.id); if (b) put(e.hat, 38, e.x + u * b.w * k * e.face, e.y - hop + e.f.size * .46 - (b.foot - v * b.h) * k - (e.hat === 'g_party' ? 13 : 3), { flip: e.face, rot: e.hat === 'g_party' && !calm ? Math.sin(W.time * 6.5 - e.slot) * .16 : 0 });
+  const b = BEAST[e.id], k = (e.f.k || 1.2) * e.f.size / FOES[e.id].size, [u, v] = crown(e.id); if (b) put(e.hat, Math.max(38, e.f.size * .34), e.x + u * b.w * k * e.face, e.y - hop + e.f.size * .46 - (b.foot - v * b.h) * k - (e.hat === 'g_party' ? 13 : 3), { flip: e.face, rot: e.hat === 'g_party' && !calm ? Math.sin(W.time * 6.5 - e.slot) * .16 : 0 });
 }
 function drawShield(e, front) { // khiên chĩa lên trên thì nằm sau lưng con quái
   const c = Math.cos(e.sa), s = Math.sin(e.sa); if (s > -.3 !== front) return; const q = e.shield / e.shield0, n = e.clang > W.time ? 1 : 0, x = e.x + c * (24 - n * 4), y = e.y + (front ? 2 : -7) + s * 18; put('g_shield', 52, x, y, { sx: .42 + .58 * Math.abs(s), flip: c < 0 ? -1 : 1, white: n && '#fff' });

@@ -18,6 +18,7 @@ const r=await p.evaluate(([ch,N,PATCH,MAP,DG,MODE])=>{G.manual=true;if(PATCH)eva
    if(q.k==='anubis'&&q.st===1){const u=P.x*Math.cos(q.a)+P.y*Math.sin(q.a)-q.o;if(u>-45){x-=Math.cos(q.a)*8;y-=Math.sin(q.a)*8}}if(q.k==='dragon'){const l=hyp(P.x,P.y)||1;if(l>q.r-90){x-=P.x/l*9;y-=P.y/l*9}}if(q.k==='quetz'&&hyp(q.x-P.x,q.y-P.y)>q.r-60)go(q.x,q.y,8);
    if(q.k==='croc'&&q.st===1){const v=P.y*Math.cos(q.a)-P.x*Math.sin(q.a)-q.o;if(Math.abs(v)>45){x+=Math.sin(q.a)*Math.sign(v)*8;y-=Math.cos(q.a)*Math.sign(v)*8}}if(q.k==='kosch'&&q.st===3){q.gs??=Math.random()<.65?q.ok:(q.ok+1)%3;const o=q.L[q.gs];if(o)go(o.x,o.y,5)}else if(q.k==='kosch')delete q.gs}
   const D=hyp(P.x,P.y),Q=hasTwist('ring')?ringR()-30:R;if(D>Q-130){const f=Q<R?5:2.5;x-=P.x/D*f*(D-Q+130)/130;y-=P.y/D*f*(D-Q+130)/130}if(hasTwist('spot')){const q=spotAt(),d=hyp(q.x-P.x,q.y-P.y)||1;if(d>90){x+=(q.x-P.x)/d*.8;y+=(q.y-P.y)/d*.8}}
+  {const q=W.hol;if(q?.on&&!q.end){const o=q.k==='moon'?q.L.find(o=>!o.got&&o.ic===q.ask):q.k==='hallow'?q:HOLS[q.k].aim(q);if(o){const dx=o.x-P.x,dy=o.y-P.y,d=hyp(dx,dy)||1;x+=dx/d*2.4;y+=dy/d*2.4}}}
   {const j=W.job;if(j&&!j.end&&SCENES[j.k]){ // các cảnh truyện
    const go=(a,b,k)=>{const d=hyp(a-P.x,b-P.y)||1;x+=(a-P.x)/d*k;y+=(b-P.y)/d*k},near=L=>L.slice().sort((a,b)=>hyp(a.x-P.x,a.y-P.y)-hyp(b.x-P.x,b.y-P.y))[0];
    if(j.k==='pages'){const o=near([...j.L,...W.foes.filter(e=>e.page&&!e.dead)]);if(o)go(o.x,o.y,o.f&&hyp(o.x-P.x,o.y-P.y)<120?0:2.6)}

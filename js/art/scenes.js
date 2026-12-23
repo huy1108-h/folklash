@@ -128,7 +128,7 @@ function logoURL() {
 /* ---------- chạy cảnh ---------- */
 const stage = { mode: '', id: '', t: 0, n: 0, born: 0, blink: 2, fx: [], base: null };
 function lay() { // cỡ điểm ảnh, chỗ đứng và mặt đất tính theo màn hình
-  const vw = innerWidth, vh = innerHeight, start = stage.mode === 'start', tall = vw <= 640, S = start ? Math.max(2, Math.min(Math.round(vw / 340), Math.round(vh / 190))) : Math.max(3, Math.min(Math.round(vw / (tall ? 100 : 190)), Math.round(vh / (tall ? 185 : 142))));
+  const vw = innerWidth, vh = innerHeight, start = stage.mode === 'start', tall = vw <= 640, wide = Math.round(vw / 340), S = start ? Math.max(2, Math.min(wide - (!tall && vw / wide < 310), Math.round(vh / 190))) : Math.max(3, Math.min(Math.round(vw / (tall ? 100 : 190)), Math.round(vh / (tall ? 185 : 142))));
   const W = Math.ceil(vw / S), H = Math.ceil(vh / S); return { S, W, H, start, tall, x: start || tall ? W >> 1 : Math.round(W * .68), y: Math.round(H * (start ? tall ? .72 : .78 : tall ? .39 : .64)) };
 }
 function setStage(mode, id = '') { stage.mode = mode; if (!mode) { sc.hidden = true; return; } if (id !== stage.id) stage.born = stage.t; stage.id = id; stage.base = null; sc.hidden = false; }
@@ -151,7 +151,7 @@ function fxDraw(back, to) {
   const X = window.PFX, L = stage.fx.filter(q => q.back === back); if (!X || !L.length) return; X.clearFrame(stage.frame); for (const q of L) q.f.draw(stage.frame, q.layer); X.composite(stage.frame, stage.data.data, null); const c = stage.tmp.getContext('2d'); c.putImageData(stage.data, 0, 0); to.drawImage(stage.tmp, 0, 0);
 }
 const CREW = ['tam', 'giong', 'ngokhong', 'thachsanh', 'samurai', 'viking', 'caoboi', 'xacuop'];
-function stand(id, x, y, flip, i) { const T = calm ? 0 : stage.t + i * .37, m = calm ? '' : (T % 3.7) < .13 ? '@b' : Math.floor(T * 2.2) % 2 ? '@i1' : ''; sx.fillStyle = '#0c1a2466'; sx.beginPath(); sx.ellipse(x, y - 1, 15, 3.4, 0, 0, TAU); sx.fill(); sx.save(); sx.translate(x, y - 61); sx.scale(flip, 1); sx.drawImage(heroPix(id + m), -HW / 2, 0); sx.restore(); }
+function stand(id, x, y, flip, i) { const T = calm ? 0 : stage.t + i * .37, m = calm ? '' : (T % 3.7) < .13 ? '@b' : Math.floor(T * 2.2) % 2 ? '@i1' : ''; sx.fillStyle = '#0c1a2466'; sx.beginPath(); sx.ellipse(x, y - 1, 15, 3.4, 0, 0, TAU); sx.fill(); sx.save(); sx.translate(x, y - 61); sx.scale(flip, 1); sx.drawImage(heroPix(hatKey(id, m, stage.mode === 'start' ? crewHat() : hatNow())), -HW / 2, 0); sx.restore(); }
 let lastS = 0;
 function stageFrame(now) {
   if (!stage.mode || G.phase === 'fight') return; if (now - lastS < 30 && stage.base) return; const dt = Math.min(.06, (now - lastS) / 1000 || 0); lastS = now; if (!calm) stage.t += dt;

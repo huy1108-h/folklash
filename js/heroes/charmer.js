@@ -9,14 +9,14 @@ function palBye(e) { // hết giờ: bạn cũ ngã xuống như bị hạ, vẫ
   puff(e.x, e.y, '#ff8fd0', 8); if (W.k.charmBoom) boom(e.x, e.y, 96, W.k.charmBoom * ultD(), { big: 1, c: '#ffb0e0' }); if (e.own) return; e.rose = 1; e.hx = 0; e.hy = 0; killFoe(e);
 }
 function stepPals(dt) {
-  const k = W.k, p = W.p, L = W.pals ||= []; if (W.over) { for (const e of L) puff(e.x, e.y, '#ff8fd0', 6); W.pals = []; return; } if (!W.piped) { W.piped = 1; W.perkT = Math.min(W.perkT, 1); }
-  if (W.perkT <= 0 && W.foes.length) {
+  const k = W.k, p = W.p, L = W.pals ||= []; if (W.over) { for (const e of L) puff(e.x, e.y, '#ff8fd0', 6); W.pals = []; return; } if (k.charm && !W.piped) { W.piped = 1; W.perkT = Math.min(W.perkT, 1); }
+  if (k.charm && W.perkT <= 0 && W.foes.length) {
     if (L.filter(e => !e.ult).length < k.charmN) { const C = foesIn(330).filter(canCharm).sort((a, b) => b.f.dmg * b.f.size - a.f.dmg * a.f.size); W.perkT = k.charm; act(p, 'song', .7); for (const j of [-1, 1]) W.txt.push({ x: p.x + j * 26, y: p.y - 48, s: '♪', c: '#ffb0e0', t: .8, T: .8, big: 1 }); if (!quiet('pungi', .2)) [523, 622, 587].forEach((f, i) => tone(f, f * 1.03, .13, 'sawtooth', .025, i * .11)); if (C.length) charm(C[0]); else cobra(); } else W.perkT = .3;
   }
   for (const e of L) {
     e.t -= dt; e.cd -= dt; e.pop = Math.max(0, (e.pop || 0) - dt); let b = null, bl = 1e9; for (const q of W.foes) if (!q.dead && !(q.down > 0)) { const l = hyp(q.x - e.x, q.y - e.y) - q.r; if (l < bl) { bl = l; b = q; } }
     const to = b || p, dx = to.x - e.x, dy = to.y - e.y, l = hyp(dx, dy) || 1, near = b ? e.r + 6 : 90, v = Math.max(150, e.f.spd * 1.5); if (Math.abs(dx) > 4) e.face = Math.sign(dx); if ((b ? bl : l) > near) { e.x += dx / l * v * dt; e.y += dy / l * v * dt; } for (const q of L) if (q !== e) { const ax = e.x - q.x, ay = e.y - q.y, al = hyp(ax, ay) || 1, w = (e.r + q.r) * .8; if (al < w) { e.x += ax / al * (w - al) * .5; e.y += ay / al * (w - al) * .5; } } keep(e, e.r);
-    if (b && bl < near + 8 && e.cd <= 0) { e.cd = .5; e.pop = .16; hurtFoe(b, (k.palDmg + e.f.dmg * k.palDmg * .1) * ultD() * (b.f.boss ? .8 : 1), dx / l * 190, dy / l * 190, { c: '#ffb0e0' }); if (e.own && !b.dead) afflict(b, 'poison', 5 * ultD()); if (!quiet('palhit', .08)) noise(900, 300, .07, .07, 1.2); }
+    if (b && bl < near + 8 && e.cd <= 0) { e.cd = .5; e.pop = .16; const pd = k.palDmg || 4.6; hurtFoe(b, (pd + e.f.dmg * pd * .1) * ultD() * (b.f.boss ? .8 : 1), dx / l * 190, dy / l * 190, { c: '#ffb0e0' }); if (e.own && !b.dead) afflict(b, 'poison', 5 * ultD()); if (!quiet('palhit', .08)) noise(900, 300, .07, .07, 1.2); }
     if (e.t <= 0) { e.bye = 1; palBye(e); }
   }
   W.pals = W.pals.filter(e => !e.bye);
