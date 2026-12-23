@@ -305,4 +305,10 @@ Commit `31fd036`: đã push.
 - Đo lại 26 tướng ở Dragon Crater: đa số 57–100%, Rule of Thumb khoảng 50%.
 - Ván lưu của 4 bản cũ mở được bằng bản mới, 240/240 lần không lỗi.
 - Thêm bài test `round-100` giữ các lỗi trên khỏi quay lại; bot chơi ngẫu nhiên giờ thử cả sticker, luật lạ, thú cưng, Boss Rush và Endless.
-- Viết ba file tài liệu: `AGENTS.md` (viết lại), `CHANGELOG.md`, `STRUCTURE.md`.
+- Viết ba file tài liệu: `AGENTS.md` (viết lại), `CHANGELOG.md`, `STRUCTURE.md`. Commit `f60b08a`.
+
+**Vá sau đợt 100. Chữ tràn ở khung cỡ giữa.** Chủ dự án gửi ảnh nút Unlock bị tràn chữ khi mở game trong khung rộng khoảng 850px, cỡ chưa từng được thử.
+- Khung rộng 641–1000px: nút Unlock/Choose, giá trên thẻ map, số xu trong Book và tên món trong shop nằm gọn trong khung của nó.
+- Điện thoại xoay ngang, cao dưới 380px: hàng giáp và đồ không còn đè lên nút mua gói sticker (có từ đợt 98).
+- Máy hẹp dưới 375px: nút nhà trong shop không rớt xuống hàng.
+- Bài test `widths` mở các màn hình ở 21 cỡ khung, bắt chữ tràn khỏi nút và nút bị nút khác che.

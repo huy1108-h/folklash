@@ -59,7 +59,7 @@ Chủ dự án từng hỏi về database. Câu trả lời lúc đó: chưa c�
 
 1. Chọn một việc, viết ra nó khác gì những thứ đang có.
 2. Code, tìm file cùng loại mà viết tiếp ([STRUCTURE.md](STRUCTURE.md)).
-3. Chụp màn hình ở bốn cỡ máy và nhìn tận mắt. Nhiều lỗi giao diện chỉ thấy bằng mắt.
+3. Chụp màn hình ở năm cỡ khung (mục 9) và nhìn tận mắt. Nhiều lỗi giao diện chỉ thấy bằng mắt.
 4. Đo bằng bot, so trước với sau. Viết một bài trong `tests/cases/`.
 5. Chạy hết bộ kiểm tra, thêm `fuzz` và `monkey`.
 6. Viết thêm vào cuối `CHANGELOG.md`; đổi file hay hệ thống thì sửa `STRUCTURE.md` và file này.
@@ -172,7 +172,7 @@ MODE=rush node tests/run.js bot giong 10       # bot chạy Boss Rush; MODE=endl
 - Thêm nội dung mới thì thêm một bài. Lấy `heroes-son-thumb.js` làm mẫu.
 - Bot chơi vụng hơn người, nên chỉ dùng số của nó để so trước với sau, ít nhất 10 ván mỗi lần. Ở Danger 0, mức đang nhắm là khoảng 50–90% tuỳ map.
 
-Sửa giao diện thì xem lại ở 1280×720, 390×844, 360×640 và 844×390. Nút trên điện thoại nên rộng từ 44px. Sửa số liệu thì nhớ là đổi một vũ khí ảnh hưởng tới mọi tướng.
+Sửa giao diện thì chạy bài `widths` (21 cỡ khung, bắt chữ tràn và nút bị che) rồi xem tận mắt ở 1280×720, 390×844, 360×640, 844×390 và **850×700**. Cỡ cuối là khung game mở cạnh cửa sổ chat, nơi chủ dự án gặp lỗi tràn chữ ngày 23/12. Nút trên điện thoại nên rộng từ 44px. Sửa số liệu thì nhớ là đổi một vũ khí ảnh hưởng tới mọi tướng.
 
 ## 10. Chưa kiểm được
 
