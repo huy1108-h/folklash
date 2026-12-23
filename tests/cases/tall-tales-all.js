@@ -1,2 +1,2 @@
-// mở và chơi được cả 10 Tall Tales
+// mở và chơi được hết các Tall Tales
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const errs=[];const p=await b.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto(process.env.GAME_URL);await p.waitForTimeout(400);const o=await p.evaluate(()=>{META.st.tall=Object.fromEntries(TALL.map((t,i)=>[i,1]));const o=[];TALL.forEach((t,i)=>{try{openTallOne(i);if(!document.querySelector('#daily .go'))o.push(i);playTall(i);go();G.manual=true;for(let k=0;k<80;k++)step(1/40);draw();G.manual=false}catch(e){o.push(i+e.message)}});return o});console.log(JSON.stringify(o));if(o.length)console.log('SAI tall');console.log(errs);await b.close()})()

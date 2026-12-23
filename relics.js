@@ -46,7 +46,7 @@ function takeRelic(k) { const r = G.run; if (r.pick !== 'relic' || !r.relc.inclu
 const relicTiles = r => (r.relics || []).map(k => `<button class="it rel" data-k="q${k}" data-info="q:${k}" aria-label="${RELICS[k].name}">${img(k, 100)}</button>`).join('');
 // Việc phải làm từng nhịp: sao rơi, hơi lạnh
 function stepRelics(dt) {
-  if (!G.run.relics?.length || W.over) return; const p = W.p; stepSocks(dt);
+  if (!G.run.relics?.length || W.over) return; const p = W.p; stepSocks(dt); stepTroupe(dt);
   if (hasRelic('r_star') && (W.starfall = (W.starfall ?? 3) - dt) <= 0) {
     let b = null, n = 0; for (const e of foesIn(520)) { const q = foesIn(110, e.x, e.y).length + (e.f.boss ? 4 : 0); if (q > n) { n = q; b = e; } } W.starfall = b ? 7 : .5; if (b) (W.meteors ||= []).push({ x: b.x, y: b.y, t: .75 });
   }
@@ -60,7 +60,7 @@ function stepRelics(dt) {
   if (hasRelic('r_snow') && (W.chill = (W.chill || 0) - dt) <= 0) { W.chill = .5; for (const e of foesIn(150)) { afflict(e, 'slow'); hurtFoe(e, 3 * ultD(), 0, 0, { dot: 1, c: '#c8f0ff' }); } }
 }
 function drawRelics() {
-  if (!G.run.relics?.length) return; const p = W.p;
+  if (!G.run.relics?.length) return; const p = W.p; drawWings();
   if (hasRelic('r_snow')) { cx.globalAlpha = .13; cx.fillStyle = '#8fdcff'; cx.beginPath(); cx.arc(p.x, p.y, 150, 0, TAU); cx.fill(); cx.globalAlpha = .5; cx.strokeStyle = '#d8f8ff'; cx.lineWidth = 2; cx.setLineDash([10, 12]); cx.lineDashOffset = calm ? 0 : -W.time * 24; cx.stroke(); cx.setLineDash([]); cx.globalAlpha = 1; }
   for (const q of W.peels || []) { shadow(q.x, q.y + 9, 12); put('peel', 32, q.x, q.y, { a: Math.min(1, q.t * 2) }); }
   for (const m of W.meteors || []) { cx.globalAlpha = .4; cx.fillStyle = '#5a1a10'; cx.beginPath(); cx.arc(m.x, m.y, 125 * (1 - m.t / .75 * .7), 0, TAU); cx.fill(); cx.globalAlpha = 1; }

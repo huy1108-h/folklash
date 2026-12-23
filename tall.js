@@ -1,4 +1,4 @@
-// Tall Tales: mười ván thử thách ngắn dựng sẵn (tướng, vũ khí, map, luật lạ). Thắng truyện này thì mở truyện kế, thắng lần đầu được xu.
+// Tall Tales: các ván thử thách ngắn dựng sẵn (tướng, vũ khí, map, luật lạ). Thắng truyện này thì mở truyện kế, thắng lần đầu được xu.
 Object.assign(TWISTS, {
   still: { name: 'Statue Rules', s: 'You only attack while standing still', ic: 'golem', tall: 1 }, move: { name: 'Never Stop', s: 'You only attack while moving', ic: 'hia', tall: 1 }, freaks: { name: 'Freak Parade', s: 'Almost every monster is a mutant', ic: 'm_twin', tall: 1 },
   fast: { name: 'Shop Closed', s: 'No shopping between waves', ic: 'ngoc', tall: 1 }, paper: { name: 'Paper Hero', s: 'Only 14 max HP', ic: 'timmau', tall: 1 }, two: { name: 'Two Hands', s: 'Only 2 weapon slots', ic: 'katana', tall: 1 }, pot: { name: 'Pot Luck', s: 'New random weapons every wave', ic: 'durian', tall: 1 },

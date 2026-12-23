@@ -1,8 +1,10 @@
 // Chạy bộ test. Cần: npm i playwright (và npx playwright install chromium).
 //   node tests/run.js                 chạy hết
 //   node tests/run.js hero map-torii  chỉ những bài có tên chứa các chữ này
+//   PICS=1 node tests/run.js map-court  chụp thêm ảnh vào tests/out (vài bài có)
 //   node tests/run.js fuzz 60         chơi ngẫu nhiên trong 60 giây
-//   node tests/run.js bot giong 10 drum 0   bot đánh 10 ván, in tỉ lệ thắng
+//   node tests/run.js monkey 60       bấm loạn mọi nút trong 60 giây
+//   node tests/run.js bot giong 10 drum 0   bot đánh 10 ván, in tỉ lệ thắng (thêm MODE=endless để chơi tiếp tới chết, MODE=rush cho Boss Rush, MODE=tall với số thứ tự truyện thay cho tên tướng)
 // Bài nào sai sẽ in chữ SAI kèm dữ liệu. Bài sai lúc chạy chung được chạy lại một mình, vì vài bài nhạy với máy đang bận.
 const http = require('http'), fs = require('fs'), path = require('path'), { spawn } = require('child_process');
 const ROOT = path.join(__dirname, '..'), OUT = path.join(__dirname, 'out'), CASES = path.join(__dirname, 'cases');
@@ -17,9 +19,9 @@ const run = (file, args, env, limit = 100000) => new Promise(ok => {
 });
 server.listen(0, '127.0.0.1', async () => {
   fs.mkdirSync(OUT, { recursive: true }); const env = { GAME_URL: `http://localhost:${server.address().port}/index.html` }, [cmd, ...a] = process.argv.slice(2); let fail = 0;
-  if (cmd === 'fuzz' || cmd === 'bot') { const r = await run(path.join(__dirname, cmd + '.js'), a, { ...env, ...(cmd === 'bot' ? { MAP: a[2] || 'drum', DG: a[3] || '0' } : {}) }, 1800000); console.log(r.s); fail = r.bad ? 1 : 0; }
+  if (['fuzz', 'bot', 'monkey'].includes(cmd)) { const r = await run(path.join(__dirname, cmd + '.js'), a, { ...env, ...(cmd === 'bot' ? { MAP: a[2] || 'drum', DG: a[3] || '0' } : {}) }, 1800000); console.log(r.s); fail = r.bad ? 1 : 0; }
   else {
-    const want = process.argv.slice(2), L = []; for (const f of fs.readdirSync(CASES).sort()) { const n = f.replace('.js', ''); if (want.length && !want.some(w => n.includes(w))) continue; for (const x of n === 'continue-run' ? ['A', 'B', 'C', 'D'] : ['']) L.push({ n: (n + ' ' + x).trim(), f: path.join(CASES, f), a: x ? [x] : [] }); }
+    const want = process.argv.slice(2), L = []; for (const f of fs.readdirSync(CASES).sort()) { const n = f.replace('.js', ''); if (want.length && !want.some(w => n.includes(w))) continue; for (const x of n === 'continue-run' ? ['A', 'B', 'C', 'D'] : ['']) L.push({ n: (n + ' ' + x).trim(), f: path.join(CASES, f), a: x ? [x] : process.env.PICS ? ['1'] : [] }); }
     if (!L.length) { console.log('Không có bài nào khớp.'); process.exit(1); }
     const q = [...L], again = []; await Promise.all(Array.from({ length: +process.env.JOBS || 4 }, async () => { for (let c; c = q.shift();) { const r = await run(c.f, c.a, env); console.log(r.bad ? '?' : 'ok', c.n, r.sec + 's'); if (r.bad) again.push([c, r]); if (process.env.VERBOSE) console.log(r.s); } }));
     for (const [c, r] of again) { const r2 = await run(c.f, c.a, env); if (r2.bad) { fail++; console.log('\nHỎNG', c.n, '\n' + r2.s.slice(0, 1500)); } else console.log('\nchập chờn', c.n, '(chạy riêng thì qua) lần đầu:', r.s.slice(0, 300)); }

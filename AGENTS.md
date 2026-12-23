@@ -8,7 +8,7 @@ Roguelike trên trình duyệt kiểu Brotato: nhân vật đi lại, vũ khí t
 
 Một ván thường có 8 wave (`CFG.waves`): tinh anh ở wave 4 và 7, trùm ở wave 8. Trong code, `run.wave` đếm từ 0, nên trùm thường là `run.wave === 8`, còn `LAST === 8` là số wave trước trùm.
 
-Đang có: 24 tướng, 10 map, 36 vũ khí gốc và 18 món hợp thể, 38 món đồ, 17 bảo vật, 7 thú cưng. Chế độ: Danger 1–5, Endless, Daily Tale, Boss Rush, 10 Tall Tales, Practice.
+Đang có: 24 tướng, 11 map, 36 vũ khí gốc và 18 món hợp thể, 38 món đồ, 20 bảo vật, 8 thú cưng. Chế độ: Danger 1–5, Endless, Daily Tale, Boss Rush, 15 Tall Tales, Practice.
 
 ## 2. Ý muốn của chủ dự án
 
@@ -47,13 +47,13 @@ Các file `.js` là `<script>` thường (trừ `fx.js`), dùng chung một khô
 | Vũ khí thêm (`MORE`, `CRAFT`) | `arms.js`, `toys.js`, `craft.js` |
 | Quái thêm và cách nghĩ của chúng (`PACK`) | `pack.js`, `crew.js`, `local.js`, `wild.js` |
 | Cảnh nền từng tướng (`LANDS`) | `scenes.js` |
-| Map (`MAPS`, `BOSS`) | `maps.js`, `sky.js`, `vault.js`, `woods.js`, `market.js`, `torii.js` |
+| Map (`MAPS`, `BOSS`) | `maps.js`, `sky.js`, `vault.js`, `woods.js`, `market.js`, `torii.js`, `court.js` |
 | Tướng có lối chơi riêng | `spider`, `banyan`, `rewilder`, `charmer`, `seoul`, `zade`, `dozer`, `boulder` (`.js`) |
 | Tuyệt chiêu (`ULTS`), chiêu trùm khi nổi giận (`WRATH`) | `ult.js`, `wrath.js` |
 | Xu, giá tướng, thành tựu, lưu tiến trình, kiểm tra ván lưu | `meta.js` |
-| Chế độ chơi | `daily.js`, `rush.js`, `tall.js`, `gym.js` |
-| Người lạ giữa wave | `folk.js`, `guests.js` |
-| Bảo vật, thú cưng, trang phục, Campfire | `relics.js`, `pets.js`, `skins.js`, `camp.js` |
+| Chế độ chơi | `daily.js`, `rush.js`, `tall.js`, `tales.js` (luật lạ và Tall Tales thêm), `gym.js` |
+| Người lạ giữa wave | `folk.js`, `guests.js`, `troupe.js` |
+| Bảo vật, thú cưng, trang phục, Campfire | `relics.js`, `pets.js`, `skins.js`, `camp.js`, thêm trong `guests.js`, `troupe.js` |
 | Việc phụ trong ván | `quests.js`, `wanted.js`, `shrine.js`, `jars.js`, `dares.js`, `react.js`, `mutant.js` |
 | Nhạc, tay cầm, lửa trại và câu nói, Settings, Passport | `music.js`, `pad.js`, `cozy.js`, `sets.js`, `passport.js` |
 | Menu, shop, HUD, điều khiển, `localStorage`, khởi động | `ui.js` |
@@ -83,7 +83,7 @@ Mỗi khung hình: `frame()` gọi `step(dt)` (mô phỏng), `draw()`, rồi `hu
 7. Trình duyệt có thể không mở được âm thanh. Dùng `tone()`, `noise()`, `sfx()` có sẵn, đừng gọi thẳng `ac`.
 8. `G.manual = true` tắt vòng lặp tự chạy, tiếng và việc lưu ván. Chỉ dùng khi test.
 9. Tôn trọng `calm` (người chơi tắt chuyển động) khi thêm rung hay chớp.
-10. `rush.js` lấy danh sách map ngay lúc nạp, nên map nạp sau nó phải tự nối thêm vào `RUSH`, `RUSH_HP` và `RUSH_DMG`; xem `market.js`, `torii.js`. Ba mảng phải dài bằng nhau.
+10. `rush.js` lấy danh sách map ngay lúc nạp, nên map nạp sau nó phải tự nối thêm vào `RUSH`, `RUSH_HP` và `RUSH_DMG`; xem `market.js`, `torii.js`, `court.js`. Ba mảng phải dài bằng nhau.
 
 ## 6. Thêm nội dung
 
@@ -96,7 +96,9 @@ Mỗi khung hình: `frame()` gọi `step(dt)` (mô phỏng), `draw()`, rồi `hu
 
 **Vũ khí mới.** Lấy `craft.js` làm mẫu: `ART`, `WEAPONS`, `POSE`, `FIRE`, `MORE[id]`; thêm id vào hàng `case` dài trong `stepGun()` (`game.js`). Món để lại trên sân thì vào `W.toys` và có hàm trong `CRAFT`. Hợp thể khai báo `fuse: ['a', 'b']`; mỗi vũ khí gốc chỉ thuộc một công thức.
 
-**Map mới.** Lấy `torii.js` làm mẫu: `MAPS`, `BOSS`, `BEAST`, `FOES`, `LANDS`, và nhạc trong `music.js`.
+**Map mới.** Lấy `torii.js` hoặc `court.js` làm mẫu: `MAPS`, `BOSS`, `BEAST`, `FOES`, `LANDS`, và nhạc trong `music.js`.
+
+**Bảo vật, thú cưng, người lạ.** Lấy `troupe.js` làm mẫu, đủ cả ba. Hình người lạ (`m_…`) nằm trong `HERO`, hình thú cưng (`pet_…`) nằm trong `BEAST`. Biến đếm trong trận của bảo vật thì thêm khoá vào `FROZEN`.
 
 **Đồ, kỹ năng.** Thường chỉ cần thêm một dòng trong `data.js` và hình trong `art.js`.
 
@@ -111,7 +113,10 @@ npm i --no-save playwright && npx playwright install chromium   # lần đầu
 node tests/run.js                    # chạy hết, khoảng 4 phút
 node tests/run.js hero map-torii     # chỉ những bài có tên chứa các chữ này
 node tests/run.js fuzz 60            # chơi ngẫu nhiên 60 giây, bắt lỗi, NaN và ván lưu hỏng
+node tests/run.js monkey 60          # bấm loạn mọi nút trên 4 cỡ màn hình, bắt lỗi, kẹt màn hình, chữ tràn nút
+PICS=1 node tests/run.js map-court   # chụp thêm ảnh soi hình, bài nào có hỗ trợ
 node tests/run.js bot giong 10 drum 0   # bot đánh 10 ván, in tỉ lệ thắng (tướng, số ván, map, Danger)
+MODE=rush node tests/run.js bot giong 10       # bot chạy Boss Rush; MODE=endless thì chơi tiếp sau khi thắng, MODE=tall thì thay tên tướng bằng số thứ tự truyện (0–14)
 ```
 
 - `HỎNG` là lỗi thật. `chập chờn` là sai lúc chạy chung nhưng chạy riêng thì qua, thường do máy bận.
@@ -125,5 +130,5 @@ Sửa giao diện thì xem lại ở 1280×720, 390×844, 360×640 và 844×390.
 
 - Chưa thử trên điện thoại thật và tay cầm thật, mới giả lập trong trình duyệt.
 - Nhạc và tiếng chưa được chỉnh theo tai người nghe.
-- Độ khó được đo bằng bot, chưa phải bằng người chơi. Khó nhất là Storm Lagoon và Torii Story.
-- Ý tưởng còn để dành: thêm bảo vật, thú cưng, trang phục, người lạ giữa wave, map mới; đo lại Danger, Boss Rush và Endless với hai tướng mới nhất.
+- Độ khó được đo bằng bot, chưa phải bằng người chơi. Khó nhất là Storm Lagoon, Torii Story và Checkmate Court.
+- Ý tưởng còn để dành: tướng, trang phục, vũ khí và luật Tall Tales mới; đo lại Danger, Boss Rush và Endless với hai tướng mới nhất.
