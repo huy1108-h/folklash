@@ -7,8 +7,8 @@ await start();await wait(3500);const a=await cnt();bad('kho',a.n>30&&!a.trong&&a
 // máy xoá trống mọi hình, sân còn nguyên: đúng cảnh lỗi trên điện thoại
 await p.evaluate(()=>{for(const k in cache){const c=document.createElement('canvas');c.width=cache[k].im.width;c.height=cache[k].im.height;cache[k].im=c}});await wait(900);const d=await cnt();bad('ve lai',d.lan===1&&!d.trong&&d.n>10&&d.san,d);
 await wait(2500);let d2=await cnt();for(let i=0;i<16&&d2.anh/d2.n<=.7;i++){await wait(500);d2=await cnt()}bad('khong ve lai hoai',d2.lan===1&&!d2.trong&&d2.anh/d2.n>.7,d2);
-// chỉ vài con quái bị trống, và cả nền sân
-await p.evaluate(()=>{const K=Object.keys(cache).filter(k=>isBeast(k.split('|')[0])).slice(-3);for(const k of K){const c=document.createElement('canvas');c.width=c.height=40;cache[k].im=c}const c=document.createElement('canvas');c.width=c.height=50;floors.fjord=c});await wait(3200);const d3=await cnt();bad('mat vai tam',d3.lan===2&&!d3.trong&&d3.san,d3);
+// chỉ vài con quái bị trống, và cả nền sân. Lấy hình đã cất xong: hình đang cất dở thì tự lành, không cần vẽ lại cả kho
+await p.evaluate(()=>{const K=Object.keys(cache).filter(k=>isBeast(k.split('|')[0])&&cache[k].im.tagName==='IMG').slice(-3);for(const k of K){const c=document.createElement('canvas');c.width=c.height=40;cache[k].im=c}const c=document.createElement('canvas');c.width=c.height=50;floors.fjord=c});await wait(3200);const d3=await cnt();bad('mat vai tam',d3.lan===2&&!d3.trong&&d3.san,d3);
 // đầy kho thì bỏ hình cũ, tướng vẫn còn
 const t=await p.evaluate(()=>{SHELF.cap=SHELF.px*.8;const n=Object.keys(cache).length;SHELF.tick+=200;for(const w of ['w0','w1','w2','w3'])sprite('samurai@'+w,68);for(let i=0;i<30;i++)sprite('samurai',68,'#0000'+(10+i));const o=[n,Object.keys(cache).length,SHELF.px<=SHELF.cap*1.3,!!cache['samurai@w1|']];SHELF.cap=11e6;return o});bad('gioi han',t[1]<t[0]+30&&t[2]&&t[3],t);
 // đổi trang phục: bỏ hình cũ mà vẫn đếm đúng dung lượng

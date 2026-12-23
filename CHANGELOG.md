@@ -522,3 +522,17 @@ Không thêm gì mới.
 - Trong trận chỉ có một icon nhỏ cạnh số ngọc, trỏ chuột hoặc chạm vào mới hiện chữ.
 - Kỷ lục sao theo từng tướng, sao mới nào cũng ra xu. Ba thành tựu: Frequent Flyer Smiles, World Tour, Tomato Harvest.
 - Đo ở Danger 3, 8 tướng, 14 ván mỗi loại: luôn chọn sân nhà thắng 80%, trung lập 79%, sân khách 70%.
+
+## Đợt 120: Soát tổng đợt 111–119
+
+Không thêm tính năng. Đi lại 21 màn hình ở 5 cỡ máy, mở ván lưu của bản đợt 110, lưu rồi dựng lại giữa trận 80 lần qua cả tám dịp lễ, 48 trận trùm Danger 4–5 có bạn đồng hành.
+
+- Sửa: tab *Tall Tales* bị xuống dòng trong bảng Today trên máy tính.
+- Sửa: nhãn thưởng của *Grudge Match* đè lên tên trên điện thoại.
+- Sửa: ảnh Floating Market và Bronze Drum bị cắt mất con trùm trên thẻ chọn chặng khi cầm ngang điện thoại.
+- Sửa: hàng nút Danger của Tour tràn ra ngoài ở màn hình rất hẹp.
+- Dấu ✕ đóng bảng giờ cùng một kiểu ở mọi bảng. Dòng ghi chú trong bảng Holidays được canh giữa.
+- **Spin Doctor** trâu hơn (+10 máu), tơ dài hơn một chút và vòng tơ đau hơn: thắng 50% lên 62% ở Danger 3. **Seoul Survivor** thêm 8 máu: 52% lên 70%.
+- Hai bài kiểm tra có lúc báo sai: Encore tính nhầm đòn của quái thường, kho hình thì xoá nhầm hình đang cất dở. Đã thử riêng từng cảnh, game không có lỗi ở hai chỗ này, nên chỉ sửa bài kiểm tra.
+- Đo cả 27 tướng: bot thắng trung bình 84% ở mức thường, 66% ở Danger 3, 54% ở Danger 5. Khó nhất là Splash Hit và Toadstool Woods, dễ nhất là Bronze Drum.
+- Tốc độ vẽ ngang bản đợt 110, chế độ Tour có khán giả cũng không nặng hơn.

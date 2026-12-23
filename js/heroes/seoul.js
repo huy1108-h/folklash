@@ -24,7 +24,7 @@ function drawPads() {
 }
 ART.janggu = [['#c8432e', 'M-34 -30L-8 -9V9L-34 30ZM34 -30L8 -9V9L34 30Z', 7], ['#e8705a', 'M-30 -20L-10 -5H10L30 -20L30 -12L10 0H-10L-30 -12Z', 0], ['#fff3da', el(-36, 0, 10, 32), 7], ['#fff3da', el(36, 0, 10, 32), 7], ['#3a7ae0', el(-36, 0, 4, 14), 0], ['#e8413a', el(36, 0, 4, 14), 0], [N, 'M-28 -26L28 26M-28 26L28 -26', 3, '#ffd23f']];
 Object.assign(CHARS, { seoul: { name: 'Seoul Survivor', s: 'Dances on glowing drums', ic: 'janggu', from: 'Korea', gun: 'bumer', perk: 'Drop the Beat', desc: 'A drum lights up on the ground every 2.4 seconds. Step on it in time for a shockwave and a combo: up to 5, each adds 7% attack speed and a bigger blast. A missed drum costs 2 combo.', bad: '−8% attack speed.',
-  st: { as: -.08, spd: .06, hp: 10 }, k: { beat: 2.4, beatDmg: 25, beatR: 135, comboMax: 5, comboAs: .07, beat2: 0, beatHeal: 0, ribbon: 0 }, tal: [
+  st: { as: -.08, spd: .06, hp: 18 }, k: { beat: 2.4, beatDmg: 25, beatR: 135, comboMax: 5, comboAs: .07, beat2: 0, beatHeal: 0, ribbon: 0 }, tal: [
     ['Ribbon Hat', 'From combo 3, a ribbon whips everyone near', { k: { ribbon: 1 } }, 'bumer'], ['Double Tap', 'Every drum hits a second time', { k: { beat2: 1 } }, 'janggu'], ['Fan Chant', 'Combo goes up to 7, every 3rd drum heals 1 HP', { k: { comboMax: 2, beatHeal: 1 } }, 'timmau']] } });
 SKIN.seoul = '#f4c8a0'; STARTERS.seoul = ['bumer', 'dan', 'cards'];
 HERO.seoul = (p, o) => { // mũ sangmo đen có dải lụa trắng xoáy, áo trắng, ba dải khăn đỏ xanh vàng, trống janggu ngang hông

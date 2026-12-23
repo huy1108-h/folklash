@@ -69,8 +69,8 @@ const CHARS = {
     st: { spd: -.06, hp: 22 }, k: { brew: 3, brewN: 1, brewR: 98, brewDmg: 11, tea: 0 }, tal: [
       ['Double Batch', 'Throw 2 brews at once', { k: { brewN: 1 } }, 'brew'], ['Extra Spicy', 'Brews hurt twice as much', { k: { brewDmg: 11 } }, 'ot'], ['Herbal Tea', 'Stand in a puddle to heal', { k: { tea: 1.2 } }, 'i_regen']] },
   anansi: { name: 'Spin Doctor', s: 'Circle enemies to tie them up', ic: 'web', from: 'Ghana', gun: 'bola', perk: 'Web Design', desc: 'He leaves a silk thread as he walks. Close a loop and every enemy inside is tied up and hurt. The more enemies, the more it hurts.', bad: '−8% range.',
-    st: { range: -.08, hp: 6, spd: .04 }, k: { silk: 1, silkT: 3.4, silkDmg: 30, silkHold: 1.1, silkHeal: 0 }, tal: [
-      ['Silk Road', 'Thread lasts 2 seconds longer', { k: { silkT: 2 } }, 'web'], ['Tight Knot', 'Loops hurt 80% more', { k: { silkDmg: 24 } }, 'i_dmg'], ['Takeaway Dinner', 'Catch 4 or more to heal 2 HP', { k: { silkHeal: 2 } }, 'i_regen']] },
+    st: { range: -.08, hp: 16, spd: .04 }, k: { silk: 1, silkT: 3.8, silkDmg: 34, silkHold: 1.1, silkHeal: 0 }, tal: [
+      ['Silk Road', 'Thread lasts 2 seconds longer', { k: { silkT: 2 } }, 'web'], ['Tight Knot', 'Loops hurt 80% more', { k: { silkDmg: 27 } }, 'i_dmg'], ['Takeaway Dinner', 'Catch 4 or more to heal 2 HP', { k: { silkHeal: 2 } }, 'i_regen']] },
 };
 
 // Kỹ năng bị động ai cũng học được, tối đa cấp 3. v: số liệu từng cấp. t: câu mô tả theo số đó. st: chỉ số cộng thẳng.

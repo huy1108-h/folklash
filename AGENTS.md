@@ -28,8 +28,7 @@ Giữa các ván, xu dùng để mở tướng, map, thú cưng, Campfire. Trong
 
 ## 2. Đang ở đâu, làm gì tiếp
 
-Xong đợt 119 (23/12/2026). Chủ dự án đã gọi làm đợt 111–120; làm xong 120 thì **dừng, báo cáo và chờ duyệt mới push**. Trong các đợt này không thêm tướng hay map mới:
-111 Bad Company (quái đi theo đội), 112 Encore (trùm có giai đoạn 3 từ Danger 4), 113 thêm 12 vũ khí vào Split Decision, 114 Hand-Me-Downs (đưa vũ khí cho bạn đồng hành, tuyệt chiêu đôi), 115 soát lỗi, 116 The Missing Pages (truyện 12 chương trên 12 map cũ), 117 The Editor (trùm cuối của truyện), 118 Holiday Spirits (sự kiện theo ngày thật), 119 Home and Away (chế độ riêng: mỗi tướng có map hợp và map kỵ; chế độ chính không đổi), 120 soát tổng.
+Xong đợt 120 (23/12/2026). Đợt 111–120 đã làm hết, theo danh sách chủ dự án chọn: đội quái, màn Encore, 24 vũ khí hai kiểu đánh, đồ đưa cho bạn đồng hành, truyện và trùm cuối, dịp lễ, Home and Away, hai đợt soát lỗi. Loạt này không thêm tướng hay map mới, theo lời chủ dự án. **Bây giờ dừng, đợi chủ dự án chơi thử và nói làm gì tiếp.** Chỉ push khi được duyệt.
 
 Muốn biết phần nào đã lên GitHub thì so `git log origin/main..main`.
 
@@ -203,4 +202,4 @@ Sửa giao diện thì chạy bài `widths` (21 cỡ khung, bắt chữ tràn v�
 
 - Chủ dự án chơi thử trên điện thoại thật. Lỗi mất hình ở đợt 93 chỉ tái hiện được bằng cách xoá kho hình, chưa thấy tận mắt trên máy thật. Tay cầm thật thì chưa thử.
 - Nhạc và tiếng chưa được chỉnh theo tai người nghe.
-- Độ khó được đo bằng bot, chưa phải bằng người chơi. Khó nhất là Storm Lagoon, Torii Story, Checkmate Court và Splash Hit.
+- Độ khó được đo bằng bot, chưa phải bằng người chơi. Đo ở đợt 120: mức thường khó nhất là Checkmate Court và Torii Story, từ Danger 3 trở lên là Splash Hit, Toadstool Woods và Torii Story.

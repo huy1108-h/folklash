@@ -28,7 +28,7 @@ let taleDay = '';
 const twistRow = id => `<li class="${TWISTS[id].good ? 'pos' : 'neg'}">${img(TWISTS[id].ic, 100)}<span><b>${TWISTS[id].name}</b>${TWISTS[id].s}</span></li>`;
 function openDaily() {
   taleDay = dayKey(); const t = taleOf(taleDay), done = taleDone(taleDay), date = new Date().toLocaleDateString('en', { weekday: 'long', month: 'short', day: 'numeric' });
-  $('daily').innerHTML = `<div class="card day"><button class="x" data-act="undaily" aria-label="Close">✕</button>${taleTabs('day')}<p class="date">${date}</p>
+  $('daily').innerHTML = `<div class="card day"><button class="x" data-act="undaily" aria-label="Close">${XX}</button>${taleTabs('day')}<p class="date">${date}</p>
     <div class="scene"><img class="view" src="${mapThumb(t.map)}" alt=""><img class="who" src="${iconURL(t.char)}" alt=""></div><p class="cast"><b>${CHARS[t.char].name}</b> at <b>${MAPS[t.map].name}</b></p>
     <ul class="twists">${t.tw.map(twistRow).join('')}</ul>
     <button class="gold go" data-act="tale">${PLAY}Play</button><p class="prize ${done ? 'done' : ''}">${done ? `${ic('i_check')}Won today. New tale tomorrow` : `First win today ${ic('coin', 'coins')}+${DAILY_COIN}`}</p>${RUN.run ? '<p class="warn">Your saved run will be replaced</p>' : ''}</div>`;
@@ -90,7 +90,7 @@ function drawCue() { // vòng dưới chân: sáng là đang đánh được
 /* ---------- bảng ---------- */
 const taleTabs = on => `<div class="tabs2"><button data-tale="day" class="${on === 'day' ? 'on' : ''}">Today</button><button data-tale="tall" class="${on === 'tall' ? 'on' : ''}">Tall Tales <small>${tallCount()}/${TALL.length}</small></button><button data-tale="tour" class="${on === 'tour' ? 'on' : ''}">Tour</button></div>`;
 function openTall() {
-  $('daily').innerHTML = `<div class="card tall"><button class="x" data-act="undaily" aria-label="Close">✕</button>${taleTabs('tall')}<div class="tlist">${TALL.map((t, i) => { const o = tallOpen(i), w = tallWon(i); return `<button data-tall="${i}" class="${w ? 'won' : ''}" ${o ? '' : 'disabled'}><span class="face">${img(t.char, 100)}</span><span class="t"><b>${o ? t.name : '???'}</b>${o ? t.tw.map(k => TWISTS[k].name).join(' + ') : 'Win the tale before it'}</span><span class="g">${w ? ic('i_check', 'Won') : o ? `+${t.coin}${ic('coin', 'coins')}` : ic('i_lock', 'Locked')}</span></button>`; }).join('')}</div></div>`;
+  $('daily').innerHTML = `<div class="card tall"><button class="x" data-act="undaily" aria-label="Close">${XX}</button>${taleTabs('tall')}<div class="tlist">${TALL.map((t, i) => { const o = tallOpen(i), w = tallWon(i); return `<button data-tall="${i}" class="${w ? 'won' : ''}" ${o ? '' : 'disabled'}><span class="face">${img(t.char, 100)}</span><span class="t"><b>${o ? t.name : '???'}</b>${o ? t.tw.map(k => TWISTS[k].name).join(' + ') : 'Win the tale before it'}</span><span class="g">${w ? ic('i_check', 'Won') : o ? `+${t.coin}${ic('coin', 'coins')}` : ic('i_lock', 'Locked')}</span></button>`; }).join('')}</div></div>`;
   $('daily').hidden = false; $('start').inert = true; const L = $('daily').querySelectorAll('.tlist button:not(:disabled):not(.won)'); (L[0] || $('daily').querySelector('.x')).focus({ preventScroll: true }); L[0]?.scrollIntoView({ block: 'nearest' });
 }
 function openTallOne(i) {
