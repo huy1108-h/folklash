@@ -415,3 +415,25 @@ Không thêm tính năng.
 - Sổ quái có mục Gangs. Practice có thêm đối thủ Gangs, lần lượt đủ năm đội. Luật lạ mới cho Daily Tale: Mob Mentality. Thành tựu Breaking the Band và Gangbuster.
 - Bot chơi 128 ván mỗi bên (Danger 2 và 5, bốn map): có đội thắng 64%, không có đội thắng 63%. Một đội trụ được khoảng 3–8 giây.
 - Bài test `gangs`. Bài test `practice` chạy bốn cỡ máy cùng lúc nên nhanh hơn ba lần.
+
+## Đợt 112: Encore, màn diễn cuối của trùm
+
+- Từ Danger 4, trùm còn 25% máu thì ngã xuống giả vờ thua. Màn nhung khép lại, khán giả gọi "ENCORE!", rồi trùm quay ra với một màn cuối đổi luật cả sân. Khán giả tiếp sức cho bạn 15% máu trong lúc màn khép.
+- Mười hai trùm, mười hai màn:
+  - **Nine Lives** (cáo): hai cái bóng giống hệt, cứ vài giây lại tráo chỗ; hạ bóng thì nó nổ.
+  - **Thin Ice** (Frost Giant): cả sân trơn trượt, hai cục tuyết lăn tới lui và to dần.
+  - **Judgement Day** (Anubis): cán cân nghiêng bên nào thì nửa sân bên đó bị phán.
+  - **The Floor Is Lava** (Lava Dragon): dung nham dâng từ mép vào, hai cánh lửa quay quanh tâm.
+  - **Bathtub Drain** (Water King): nước xoáy kéo hết vào giữa, vịt và thuyền trôi quanh.
+  - **Eye of the Storm** (Feathered Serpent): cả sân là bão, chỉ mắt bão là yên, mà mắt bão thì đi.
+  - **Carpet Bombing** (Blue Ifrit): ba tấm thảm bay ngang thành hàng, vừa bay vừa thả.
+  - **Shell Game** (Koschei): ba quả trứng tráo nhau, giẫm đúng quả giấu kim thì trùm choáng, giẫm sai thì nổ.
+  - **Open Wide** (Old Fiveoars): cả sân là cái miệng, hai hàm răng khép lại chừa một dải ở giữa.
+  - **Helping Hands** (Big Boned): hai bàn tay khổng lồ rình trên đầu rồi đập xuống.
+  - **Croquet** (Drama Queen): ba con nhím ngắm bằng vạch đỏ rồi lăn thẳng tới.
+  - **Duck Crossing** (Teu Much): vịt bơi thành hàng ngang sân, đi qua như qua đường.
+- Trong màn cuối trùm đi chậm lại, bớt chiêu thường, quái lính ngưng ra. Đánh nhanh quá thì trùm lì đòn hơn, để ai cũng kịp xem khoảng 10 giây.
+- Danger 5 có hai trùm: con còn lại sau cùng mới diễn. Boss Rush và Tall Tales không có Encore. Practice thì luôn có, để tập trước.
+- Thanh máu trùm có ngôi sao ở mốc 25%, vào màn cuối thì đổi sang vàng. Sổ quái ghi tên màn cuối của trùm nào đã hạ. Hạ xong được mưa hoa hồng và thêm 15 xu. Thành tựu Curtain Call và Tough Critic.
+- Cho 95 đội hình đã tới trùm đánh lại đúng trận đó trên cả 12 map: Danger 4 thắng 94% không có Encore, 86% có Encore. Trận trùm dài từ khoảng 6 giây lên khoảng 18 giây.
+- Bài test `encore`.

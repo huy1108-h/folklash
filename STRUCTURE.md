@@ -35,6 +35,7 @@ folklash/
 │   │   ├── pets.js         Thú cưng, trang phục, Campfire
 │   │   ├── events.js       Quests, quái truy nã, miếu, bình gốm, lời thách
 │   │   ├── modes.js        Daily Tale, Boss Rush, Tall Tales, luật lạ
+│   │   ├── finale.js       Màn diễn cuối của trùm từ Danger 4 (Encore)
 │   │   ├── gangs.js        Quái đi theo đội (Bad Company)
 │   │   ├── gym.js          Practice (sân tập)
 │   │   ├── past.js         Bóng ma ván trước, vũ khí đã bán, đồ nguyền rủa
@@ -136,6 +137,7 @@ Cột "Tìm chữ" là chữ để tìm (Ctrl+F) trong file đó.
 
 | Muốn sửa | File | Tìm chữ |
 |---|---|---|
+| Màn cuối của trùm: lúc nào diễn, dài bao lâu, từng màn | `js/play/finale.js` | `FIN_AT`, `FIN_LAST`, `finOn`, `FINALES` |
 | Quái đi theo đội: máu, cách phối hợp, lúc nào ghé | `js/play/gangs.js` | `GANGS`, `GANG_HP`, `rollGang` |
 | Bảo vật | `js/play/folk.js`, `js/play/troupe.js` | `RELICS` |
 | Người lạ giữa wave | `js/play/folk.js`, `js/play/troupe.js` | `MEETS` |

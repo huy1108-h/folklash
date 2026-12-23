@@ -96,7 +96,7 @@ function pickMap(id) { if (mapOpen(id)) return newRun(chosen, id); if (buyMap(id
 let tab = 'ach', page = 'mix';
 const bookTop = () => { const t = (k, s, n, all) => `<button data-page="${k}" aria-pressed="${page === k}">${s} ${all ? `<small>${n}/${all}</small>` : ''}</button>`; return `<header>${backBtn('home', 'Back to start menu')}<div class="tabs" role="group" aria-label="Book">${t('mix', 'Recipes', cnt(META.st.fuse) + cnt(META.st.react), FUSED.length + Object.keys(REACT).length)}${t('foe', 'Monsters', PAGES.filter(slain).length, PAGES.length)}${t('rel', 'Relics', cnt(META.st.relics), Object.keys(RELICS).length)}${t('suit', 'Armor', cnt(META.st.gear), Object.keys(GEARS).length)}${t('stk', 'Stickers', cnt(META.st.stk), Object.keys(STICKS).length)}${t('rec', 'Passport', stampCount(), Object.keys(MAPS).length)}</div>${purse()}</header>`; };
 function drawFoes() { // sổ quái: con nào chưa hạ thì chỉ thấy bóng và chỗ nó ở
-  const home = id => Object.values(MAPS).find(m => m.boss === id || m.foe === id || m.foe2 === id)?.name, card = id => { const n = slain(id), f = FOES[id]; return `<article class="ach foe ${n ? '' : 'dark'}">${img(id, 100)}<div><b>${n ? f.name : '???'}</b><p>${n ? f.s : home(id) || 'Not met yet'}</p></div>${n ? `<em class="${n >= 100 ? 'many' : ''}">×${n}</em>` : ''}</article>`; };
+  const home = id => Object.values(MAPS).find(m => m.boss === id || m.foe === id || m.foe2 === id)?.name, card = id => { const n = slain(id), f = FOES[id]; return `<article class="ach foe ${n ? '' : 'dark'}">${img(id, 100)}<div><b>${n ? f.name : '???'}</b><p>${n ? f.s + (META.st.enc?.[id] ? `<br>${ic('f_rose', 'Encore')} ${FINALES[id].name}` : '') : home(id) || 'Not met yet'}</p></div>${n ? `<em class="${n >= 100 ? 'many' : ''}">×${n}</em>` : ''}</article>`; };
   const part = (s, L) => `<h2>${s}</h2>${L.map(card).join('')}`, B = PAGES.filter(k => FOES[k].boss), C = PAGES.filter(k => FOES[k].champ);
   $('ach').innerHTML = `${bookTop()}<section class="achs foes">${part('Monsters', PAGES.filter(k => !FOES[k].boss && !FOES[k].champ))}${mutHTML()}${gangHTML()}${part('Champions', C)}${part('Bosses', B)}</section>`;
 }
@@ -252,13 +252,13 @@ function perkState() { // [chữ, phần đầy 0..1]
 // Hiệu ứng xấu đang dính: icon nhỏ dưới thanh máu, trỏ chuột hoặc chạm vào mới hiện chữ. Chỉ đọc trận đấu, không giữ trạng thái riêng; hết dính thì nán lại .7 giây cho kịp nhìn.
 const ILLS = {
   grab: { name: 'Grabbed', s: 'Wet hair reels you in. Kill it or run', ic: 'x_grab', on: () => W.foes.some(e => e.pull > 0 && !e.dead) },
-  gale: { name: 'Pulled in', s: 'A whirlwind is dragging you', ic: 'x_gale', on: p => (W.winds || []).some(w => !(w.w > 0) && w.t > 0 && hyp(w.x - p.x, w.y - p.y) < WINDR) },
+  gale: { name: 'Pulled in', s: 'A whirlwind or a drain is dragging you', ic: 'x_gale', on: p => finIs('tide') || (W.winds || []).some(w => !(w.w > 0) && w.t > 0 && hyp(w.x - p.x, w.y - p.y) < WINDR) },
   wave: { name: 'Swept', s: 'The wave pushes you along', ic: 'p_drop', on: p => !!W.surf && !(W.surf.t > 0) && surfIn(p, W.surf) },
   rob: { name: 'Robbed', s: 'A magpie has your gems. Catch it', ic: 'magpie', on: () => W.foes.some(e => e.sack > 0 && !e.dead) },
   toss: { name: 'Knocked', s: 'You were thrown off your feet', ic: 'e_stun', on: () => !!W.toss && !(W.hop > 0) },
   mud: { name: 'Slowed', s: 'Quicksand: −45% move speed', ic: 'e_slow', on: p => MAPS[G.run.map].terra === 'mud' && W.terra.length > 0 && !!inTerra(p) },
-  ice: { name: 'Slippery', s: 'Ice: hard to stop or turn', ic: 'j_ice', on: p => MAPS[G.run.map].terra === 'ice' && W.terra.length > 0 && !!inTerra(p) },
-  out: { name: 'Get inside', s: 'It hurts outside the ring', ic: 'tw_ring', on: p => hasTwist('ring') && hyp(p.x, p.y) > ringR() },
+  ice: { name: 'Slippery', s: 'Ice: hard to stop or turn', ic: 'j_ice', on: p => finIs('jotun') || MAPS[G.run.map].terra === 'ice' && W.terra.length > 0 && !!inTerra(p) },
+  out: { name: 'Get inside', s: 'It hurts outside the ring', ic: 'tw_ring', on: p => (finIs('quetz') || finIs('dragon')) && FINALES[W.fin.k].zone(W.fin, p.x, p.y) || hasTwist('ring') && hyp(p.x, p.y) > ringR() },
   itch: { name: 'Keep moving', s: 'The Red Shoes hurt you when you stand still', ic: 'c_shoes', on: p => !!W.s.itch && p.still >= .35 && !(W.nap > 0) },
   hungry: { name: 'Starving', s: 'You lose 1 HP every 2 seconds', ic: 'tw_bowl', on: () => hasTwist('hungry') },
   mirror: { name: 'Reversed', s: 'Your controls are flipped', ic: 'tw_mirror', on: () => hasTwist('mirror') }
@@ -271,8 +271,8 @@ function hudIlls() {
 }
 // Thanh máu trên đầu màn hình: trùm, tinh anh, bóng ma ván trước. Nhiều con thì mỗi con một thanh, tối đa ba.
 function hudBoss() {
-  const L = W.foes.filter(e => !e.dead && !e.pal && (e.f.boss || e.f.champ)).sort((a, b) => (b.f.boss || 0) - (a.f.boss || 0)).slice(0, 3), s = L.length ? (W.boss ? 'boss:' : 'champ:') + L.map(e => e.id + (e.mad ? '!' : '')) : '', B = $('bossBar');
-  if (seen.big !== s) { seen.big = s; $('hud').dataset.bar = s.split(':')[0]; B.className = 'n' + L.length; B.innerHTML = L.map(e => `<div class="bb${e.f.boss ? ' big' : ''}${e.mad ? ' mad' : ''}"><s></s><i></i><img src="${iconURL(e.id, 100)}" alt=""><b>${e.f.name}</b><u></u></div>`).join(''); }
+  const L = W.foes.filter(e => !e.dead && !e.pal && (e.f.boss || e.f.champ)).sort((a, b) => (b.f.boss || 0) - (a.f.boss || 0)).slice(0, 3), s = L.length ? (W.boss ? 'boss:' : 'champ:') + L.map(e => e.id + (e.mad ? '!' : '') + (W.fin ? '*' : '')) : '', B = $('bossBar');
+  if (seen.big !== s) { seen.big = s; $('hud').dataset.bar = s.split(':')[0]; B.className = 'n' + L.length; B.innerHTML = L.map(e => `<div class="bb${e.f.boss ? ' big' : ''}${e.mad ? ' mad' : ''}${e.f.boss && finOn(G.run) ? W.fin ? ' enc' : ' due' : ''}"><s></s><i></i><img src="${iconURL(e.id, 100)}" alt=""><b>${e.f.name}</b><u></u></div>`).join(''); }
   L.forEach((e, i) => { const q = B.children[i], n = Math.max(0, Math.ceil(e.hp)).toLocaleString('en-US'), k = `scaleX(${Math.round(clamp(e.hp / e.hp0, 0, 1) * 500) / 500})`; if (q.lastChild.textContent !== n) q.lastChild.textContent = n; if (q.k !== k) { q.k = k; q.children[0].style.transform = q.children[1].style.transform = k; } });
 }
 function hud() {

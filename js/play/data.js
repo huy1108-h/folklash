@@ -10,7 +10,7 @@ const CFG = {
 };
 
 // Độ khó: mỗi bậc thêm một thứ và giữ luôn các bậc dưới. Thắng bậc này thì mở bậc sau. Mỗi bậc +25% xu.
-const DANGER = [['Normal', 'i_check'], ['Tougher monsters', 'timmau'], ['Monsters hit harder', 'i_dmg'], ['Bigger crowds', 'cuongthi'], ['Twice the champions', 'nhannguu'], ['Two bosses at once', 'i_skull']];
+const DANGER = [['Normal', 'i_check'], ['Tougher monsters', 'timmau'], ['Monsters hit harder', 'i_dmg'], ['Bigger crowds', 'cuongthi'], ['Twice the champions, and bosses take an encore', 'nhannguu'], ['Two bosses at once', 'i_skull']];
 
 // Điềm báo: vài wave có luật riêng, báo trước trong shop để còn tính. gem: hệ số ngọc.
 const OMENS = {
