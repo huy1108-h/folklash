@@ -24,7 +24,7 @@ Giữa các ván, xu dùng để mở tướng, map, thú cưng, Campfire. Trong
 
 ### Đang có
 
-27 tướng, 12 map, 36 vũ khí gốc và 18 món hợp thể, 54 món đồ (4 món nguyền rủa, 12 chiến lợi phẩm trùm), 12 kỹ năng, 7 bộ giáp, 12 sticker, 20 bảo vật, 19 người lạ, 8 thú cưng, 84 thành tựu. Chế độ: Danger 1–5, Endless, Daily Tale, Boss Rush, 18 Tall Tales, Practice.
+27 tướng, 12 map, 36 vũ khí gốc và 18 món hợp thể, 54 món đồ (4 món nguyền rủa, 12 chiến lợi phẩm trùm), 12 kỹ năng, 7 bộ giáp, 12 sticker, 20 bảo vật, 19 người lạ, 8 thú cưng, 8 dạng tiến hoá, 12 vũ khí có hai kiểu đánh ở cấp 4, 88 thành tựu. Chế độ: Danger 1–5, Endless, Daily Tale, Boss Rush, 18 Tall Tales, Practice.
 
 ## 2. Đang ở đâu, làm gì tiếp
 
@@ -120,6 +120,8 @@ Mỗi khung hình: `frame()` gọi `turn()` (trong đó có `step(dt)`, mô ph�
 19. Thông báo thành tựu (`#news`) phải tránh thanh máu lúc đang đánh và tự ẩn khi có bảng (`.veil`) mở. Bảng mới nhớ dùng lớp `.veil`.
 20. Số viết trong mô tả phải khớp số trong code. Sửa số liệu thì đọc lại câu mô tả.
 21. **Cái gì mới mà kéo, đẩy, làm chậm hay đổi cách điều khiển người chơi thì thêm một dòng vào `ILLS`** trong `ui.js` (tên, một câu giải thích, hình, hàm `on` cho biết đang dính). Trên màn hình chỉ có icon nhỏ, chữ hiện khi trỏ chuột hoặc chạm vào: chủ dự án không muốn chữ chiếm chỗ. `hudIlls()` chỉ đọc trận đấu, không cần lưu gì thêm. Thanh máu trên đầu màn hình (`hudBoss()`) tự nhận mọi quái có `boss` hoặc `champ`.
+22. **Hình của tướng lấy qua `lookOf(run)`, đừng dùng thẳng `run.char`**, không thì tướng đã tiến hoá hiện lại hình cũ. Ngược lại, cần id gốc từ tên hình (`giong+`) thì dùng `baseId()`.
+23. Đòn quét theo đường thẳng tính từ chân tướng, còn vũ khí lơ lửng cách đó 46 điểm. Góc `a` trong `stepGun` tính từ vũ khí, nên đòn dài phải tự tính góc lại (xem `lane()` trong `split.js`).
 
 ## 8. Thêm nội dung
 
@@ -142,6 +144,10 @@ Mỗi khung hình: `frame()` gọi `turn()` (trong đó có `step(dt)`, mô ph�
 **Đồ, kỹ năng.** Thường chỉ cần thêm một dòng trong `data.js` và hình trong `icons.js`. Đồ có `curse: 1` là đồ nguyền rủa: chỉ vào shop qua `dealCurse()`, không bao giờ được tặng (`freeItem`).
 
 **Chiến lợi phẩm trùm.** Map mới có trùm mới thì phải có một món: thêm id trùm vào `TROPHY` và món vào `ITEMS` trong `trophy.js` (tên chơi chữ, sức mạnh khác 12 món kia), hình `t_…` trong `ART`. Món tự hiện ở góc thẻ map, Passport và shop. Trạng thái giữa trận để trong `W.tro`, viết sức mạnh trong `stepLoot` hoặc móc vào `hurtFoe`, `killFoe`, `hurtMe`, `heal`.
+
+**Tiến hoá (Plot Twist).** Chỉ tám tướng có sẵn từ đầu mới có (chủ dự án chốt ngày 23/12/2026), đừng thêm cho tướng mua bằng xu. Mỗi dạng là một mục trong `EVO` (`evolve.js`) và hình `HERO['<id>+']`. Tiến độ là `run.evo.n`, tăng qua `evoTick()`; `run.evo.on` là đã tiến hoá. Sức mạnh bật bằng cờ trong `kit()`.
+
+**Kiểu đánh (Split Decision).** Thêm một mục cùng id vũ khí vào `SPLIT` (`split.js`) gồm đúng hai kiểu: `go(c)` ra đòn, `demo(u)` trả về danh sách hình cho khung diễn. Luôn truyền `op` vào sát thương để sticker còn chạy. Đạn của `shot()` nhận thêm ba hàm `tick`, `on`, `fin`; đạn không lưu vào ván nên để hàm được. Thêm vũ khí thì sửa số 12 trong bài `split-decision`.
 
 **Bộ giáp.** Thêm một mục cùng tên vào `SUIT_ART` (ba hàm vẽ `hat`, `top`, `boot`, theo khung của tướng trong `pix.js`, đừng che mắt) và `ARMOR` (tên, chỉ số ba món, `two` cho hai món, `s`/`pow` cho ba món), rồi viết chiêu trong `stepGear`/`gearKill`. `run.gear` chỉ ghi tên bộ cho từng ô. Món bày trong shop có `gear: 1`; tra món bất kỳ trên kệ bằng `goods(o)`. Hình tướng đang mặc đồ: `dress(gait(...))` trong trận, `meKey(run)` ngoài giao diện.
 

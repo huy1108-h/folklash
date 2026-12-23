@@ -383,3 +383,13 @@ Không thêm tính năng.
 - Thành tựu Character Development (tiến hoá lần đầu) và Plot Armor (đủ tám tướng).
 - Đo bằng bot ở Danger 3 (14–24 ván mỗi tướng): thường tiến hoá ở wave 4–6. Tướng mạnh lên khoảng 10–20 điểm phần trăm. Strumjack ban đầu tiến hoá từ wave 3 và thắng 86%, nên việc phải làm tăng gấp đôi và dây đàn nhẹ tay hơn.
 - Bài test `plot-twist`.
+
+## Đợt 109: Split Decision, vũ khí cấp 4 chọn một trong hai kiểu đánh
+
+- Mười hai vũ khí có từ lâu nhất: Conical Hat, Ivory Bamboo, Viking Axe, Golden Staff, Battle Baguette, Katana, Revolver, Golden Scarab, Shuriken, Magic Crossbow, Bamboo Firecracker, Magic Lute. Lên cấp 4 thì chọn một trong hai kiểu, mỗi kiểu đánh khác hẳn chứ không chỉ thêm số.
+- Ví dụ Conical Hat: **Brim Reaper** tách đôi ở cuối đường rồi quét về, hoặc **Hard Hat** ba chiếc nón bay quanh người và chặn đạn địch.
+- Thẻ chọn hiện ngay khi vừa ghép lên cấp 4. Mỗi thẻ có một cảnh diễn nhỏ đang chạy nên nhìn là hiểu, chữ chỉ một câu. Đổi lại được tới khi vào wave kế. Chưa chọn thì đánh như cũ và ô vũ khí có dấu nhắc.
+- Vũ khí cấp thấp hơn ghi trước hai kiểu sẽ có. Practice có nút thử cả hai kiểu.
+- Thành tựu Decision Maker và Both Sides of the Story.
+- Đo riêng từng kiểu với đám đông và với một con đứng yên: kiểu nào cũng hơn vũ khí thường ở ít nhất một mặt, trừ Hard Hat vì nó đổi sát thương lấy việc chặn đạn. Bot ở Danger 3 (56 ván mỗi bên): không chọn 57%, kiểu thứ nhất 68%, kiểu thứ hai 70%.
+- Bài test `split-decision`.
