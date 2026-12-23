@@ -118,7 +118,7 @@ const BOSS = {
   dragon: { say: 'The dragon burns hotter!', acts: ['breath', 'charge', 'rocks', 'ring', 'call'], b: 'hoama', call: ['imp', 4, 'chantinh'], c: '#ff8a3a' },
   tide: { say: 'The sea rises!', acts: ['surge', 'gap', 'rocks', 'surge', 'rays', 'call'], b: 'p_drop', call: ['kappa', 4, 'chantinh'], c: '#5fd0f0' },
 };
-const bossDmg = e => 13.5 * (Object.values(MAPS).find(m => m.boss === e.id)?.bdmg || 1) * tough(G.run).dmg;
+const bossDmg = e => { const id = Object.keys(MAPS).find(k => MAPS[k].boss === e.id); return 13.5 * (id ? mapOf(G.run, id).bdmg || 1 : 1) * tough(G.run).dmg; };
 function bossTurn(e, a, low) {
   const p = W.p, B = BOSS[e.id], d = bossDmg(e), act = B.acts[e.n++ % B.acts.length]; e.t = low ? 1.5 : 2.1; e.cast = .55;
   if (act === 'ring') for (let j = 0; j < (low ? 2 : 1); j++) for (let i = 0; i < 18; i++) shoot(e, i / 18 * TAU + e.n + j * .17, 165 - j * 45, B.b, d);

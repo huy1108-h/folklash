@@ -48,10 +48,10 @@ const jobNow = () => W.omen && !W.boss ? Object.keys(JOBS).find(k => JOBS[k] ===
 
 /* ---------- ngã ba ---------- */
 const forkAt = w => w === 2 || w === 5 || w === 7 || w > LAST && (w - LAST) % 5 === 2;
-const forkDue = r => forkAt(r.wave) && !r.omens?.[r.wave] && r.forked !== r.wave && !r.rush && !isTale(r) && !r.gym;
+const forkDue = r => forkAt(r.wave) && !r.omens?.[r.wave] && r.forked !== r.wave && !r.rush && !isTale(r) && !isTour(r) && !r.gym;
 const goodRoad = r => Array.isArray(r.road) && r.road.length === 3 && r.road.every(k => k === 'calm' || OMENS[k]);
 function rollRoads(r) { const used = Object.values(r.omens || {}), L = shuffled(Object.keys(OMENS).filter(k => !used.includes(k))), ok = Object.keys(JOBS).filter(k => !(k !== 'duel' && hasTwist('spot', r) || (k === 'cargo' || k === 'nests') && hasTwist('ring', r))), J = shuffled(ok.filter(k => !used.includes(k))); r.road = [L[0] || pick(Object.keys(OMENS)), J[0] || pick(ok), 'calm']; r.pick = 'road'; }
-function toShop() { const r = G.run; if (!forkDue(r)) return openShop(); rollRoads(r); openRoads(); }
+function toShop() { const r = G.run; if (stopDue(r)) { rollStops(r); return openStops(); } if (!forkDue(r)) return openShop(); rollRoads(r); openRoads(); }
 const ROAD_GIFT = { toads: ['toad', '×4'], wisps: ['ngoc', 'Extra'], feast: ['timmau', 'Hearts'] };
 const roadCard = (k, i) => { const o = k === 'calm' ? CALM : OMENS[k], g = o.gem ? ['ngoc', `+${Math.round((o.gem - 1) * 100)}%`] : o.prize || ROAD_GIFT[k]; return `<button data-road="${k}" class="${JOBS[k] ? 'job' : k === 'calm' ? 'calm' : 'odd'}">${img(o.ic, 130)}<b>${o.name}</b><span>${o.s.replace(/, \+\d+% gems/, '')}</span>${g ? `<em>${ic(g[0])}${g[1]}${g[2] ? ic(g[2]) + g[3] : ''}</em>` : ''}<kbd>${i + 1}</kbd></button>`; };
 // Đường đi của ván: chỗ đã qua, chỗ đang đứng, ngã ba, tinh anh và trùm phía trước

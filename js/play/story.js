@@ -29,7 +29,7 @@ const STORY = [
 ];
 const isStory = r => Number.isInteger(r?.story) && !!STORY[r.story], isTale = r => isTall(r) || isStory(r), pageWon = i => !!META.st.story?.[i], pageCount = () => STORY.filter((t, i) => !t.last && pageWon(i)).length, pageOpen = i => !i || pageWon(i - 1) || pageWon(i), storyBoss = t => t.boss || MAPS[t.map].boss, PAGES12 = STORY.length; // chương cuối (The End) nằm ở editor.js
 const sceneNow = (r = G.run) => isStory(r) ? STORY[r.story].sc[r.wave - STORY[r.story].from] : null, storyLast = r => r.wave >= STORY[r.story].from + STORY[r.story].sc.length - 1;
-const foeDmg = n => n * CFG.dmg(Math.min(G.run.wave, 7)) * mapUp(MAPS[G.run.map].dmg) * tough(G.run).dmg; // sát thương của bẫy, lớn theo wave như quái
+const foeDmg = n => n * CFG.dmg(Math.min(G.run.wave, 7)) * mapUp(mapOf(G.run).dmg) * tough(G.run).dmg; // sát thương của bẫy, lớn theo wave như quái
 const SCENE_LATE = 70, sceneLate = () => isStory(G.run) && !W.boss && W.time > SCENE_LATE; // ở lì một cảnh quá lâu thì quái thôi rơi ngọc
 
 /* ---------- các việc ---------- */

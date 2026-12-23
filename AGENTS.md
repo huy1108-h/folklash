@@ -24,11 +24,11 @@ Giữa các ván, xu dùng để mở tướng, map, thú cưng, Campfire. Trong
 
 ### Đang có
 
-27 tướng, 12 map, 36 vũ khí gốc và 18 món hợp thể, 55 món đồ (4 món nguyền rủa, 13 chiến lợi phẩm trùm), 12 kỹ năng, 7 bộ giáp, 12 sticker, 20 bảo vật, 19 người lạ, 8 thú cưng, 8 dạng tiến hoá, 24 vũ khí có hai kiểu đánh ở cấp 4, 5 đội quái, 12 màn Encore, 18 tuyệt chiêu đôi, 8 dịp lễ (mỗi dịp một trò và một cái mũ), 99 thành tựu. Chế độ: Danger 1–5, Endless, Daily Tale, Boss Rush, 18 Tall Tales, truyện 12 chương và chương kết (The Missing Pages), Practice.
+27 tướng, 12 map, 36 vũ khí gốc và 18 món hợp thể, 55 món đồ (4 món nguyền rủa, 13 chiến lợi phẩm trùm), 12 kỹ năng, 7 bộ giáp, 12 sticker, 20 bảo vật, 19 người lạ, 8 thú cưng, 8 dạng tiến hoá, 24 vũ khí có hai kiểu đánh ở cấp 4, 5 đội quái, 12 màn Encore, 18 tuyệt chiêu đôi, 8 dịp lễ (mỗi dịp một trò và một cái mũ), 102 thành tựu. Chế độ: Danger 1–5, Endless, Daily Tale, Boss Rush, 18 Tall Tales, truyện 12 chương và chương kết (The Missing Pages), Home and Away (lưu diễn năm chặng, mỗi tướng có 4 map hợp và 4 map kỵ), Practice.
 
 ## 2. Đang ở đâu, làm gì tiếp
 
-Xong đợt 118 (23/12/2026). Chủ dự án đã gọi làm đợt 111–120; làm xong 120 thì **dừng, báo cáo và chờ duyệt mới push**. Trong các đợt này không thêm tướng hay map mới:
+Xong đợt 119 (23/12/2026). Chủ dự án đã gọi làm đợt 111–120; làm xong 120 thì **dừng, báo cáo và chờ duyệt mới push**. Trong các đợt này không thêm tướng hay map mới:
 111 Bad Company (quái đi theo đội), 112 Encore (trùm có giai đoạn 3 từ Danger 4), 113 thêm 12 vũ khí vào Split Decision, 114 Hand-Me-Downs (đưa vũ khí cho bạn đồng hành, tuyệt chiêu đôi), 115 soát lỗi, 116 The Missing Pages (truyện 12 chương trên 12 map cũ), 117 The Editor (trùm cuối của truyện), 118 Holiday Spirits (sự kiện theo ngày thật), 119 Home and Away (chế độ riêng: mỗi tướng có map hợp và map kỵ; chế độ chính không đổi), 120 soát tổng.
 
 Muốn biết phần nào đã lên GitHub thì so `git log origin/main..main`.
@@ -162,6 +162,8 @@ Mỗi khung hình: `frame()` gọi `turn()` (trong đó có `step(dt)`, mô ph�
 
 **Dịp lễ (Holiday Spirits).** Một dịp là một mục trong `HOLS` (`holiday.js`) và một chỗ trong `HOL_DAYS`: `when(năm)` trả về ngày đầu và ngày cuối, `go` dựng trò (dữ liệu thuần, vì `W.hol` được lưu giữa trận), `step` chạy và gọi `holWon`, `aim` chỉ chỗ cần tới, `low`/`top` vẽ. Thêm trường số nào thì ghi vào `HOL_KEYS` để bản lưu hỏng bị loại. Mũ của dịp đó cần ba thứ cùng khoá `h_…`: `SUIT_ART` (đội trên đầu tướng, từ y = 2 trở xuống kẻo bị khung cắt; `keep: 1` nếu là băng đô), `ART` (hình nhỏ, cũng là mũ của quái) và tên trong `HATS`. Tết và Trung thu lấy ngày từ bảng `TET`, `RAM` (tới 2040). `run.hol` chỉ có ở ván thường và Endless; khi `G.manual` thì game không tự đặt, để bài test cho kết quả giống nhau mọi ngày trong năm.
 
+**Home and Away.** Tất cả ở `tour.js`. Tướng mới bắt buộc có một mục trong `FEEL`: bốn map hợp, bốn map kỵ, mỗi mục là `map chỉ-số câu lý do` (câu không quá 34 ký tự, không trùng câu nào, chỉ số lấy trong `UPS` hoặc `DOWNS`). Mỗi map nên có từ 5 tướng hợp và 5 tướng kỵ trở lên, bài `tour` sẽ nhắc. Chủ dự án dặn bảng này **chỉ được có tác dụng trong chuyến lưu diễn**, không đụng chế độ chính, nên mọi thứ đều hỏi `isTour(run)`. Cần số nhân của map (`hp`, `dmg`, `bhp`, `bdmg`, `coin`) thì gọi `mapOf(run)`, đừng lấy thẳng `MAPS[run.map]`: trong chuyến lưu diễn độ khó đi theo chặng, không theo map.
+
 **Việc ở ngã ba.** Thêm một mục trong `JOBS` (`roads.js`): `start` trả về dữ liệu thuần, `step` gọi `jobDone`/`jobLost`, `pay` trao thưởng. Việc cũng là một điềm (`run.omens[wave]`) nhưng giấu khỏi danh sách, nên lưu ván và shop không cần sửa.
 
 **Màn cuối của trùm (Encore).** Mỗi trùm một mục trong `FINALES` (`finale.js`): `go` dựng màn, `step` chạy, `hot` trả về các vòng tròn chạm vào là đau, `zone` nói chỗ nào đứng là đau, `hush` là lúc trùm không được tung thêm chiêu thường, `low`/`top` vẽ dưới và trên quái. Mọi trạng thái nằm trong `W.fin` và chỉ được là số, chuỗi, mảng (nó được lưu giữa trận). `W.fin.res` làm trùm lì đòn hơn khi người chơi đánh quá nhanh, nhờ vậy màn nào cũng kéo được chừng 10 giây. Map mới bắt buộc phải có màn cuối cho trùm của nó, bài `encore` sẽ nhắc.
@@ -186,7 +188,7 @@ node tests/run.js fuzz 60            # chơi ngẫu nhiên 60 giây, bắt lỗi
 node tests/run.js monkey 60          # bấm loạn mọi nút trên 4 cỡ màn hình, bắt lỗi, kẹt màn hình, chữ tràn nút
 PICS=1 node tests/run.js map-court   # chụp thêm ảnh soi hình, bài nào có hỗ trợ
 node tests/run.js bot giong 10 drum 0   # bot đánh 10 ván, in tỉ lệ thắng (tướng, số ván, map, Danger)
-MODE=rush node tests/run.js bot giong 10       # bot chạy Boss Rush; MODE=endless thì chơi tiếp sau khi thắng, MODE=tall thì thay tên tướng bằng số thứ tự truyện (0–17)
+MODE=rush node tests/run.js bot giong 10       # bot chạy Boss Rush; MODE=endless thì chơi tiếp sau khi thắng, MODE=tall thì thay tên tướng bằng số thứ tự truyện (0–17), MODE=tour thì chạy Home and Away
 ```
 
 - Các bài thường chạy như ngày không có lễ (`run.js` thêm `?plain`), để Giáng Sinh hay Tết không làm lệch kết quả. Bài `holiday`, `fuzz`, `monkey`, `bot` theo ngày thật.

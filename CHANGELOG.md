@@ -512,3 +512,13 @@ Không thêm gì mới.
 - Hai thành tựu: Party Animal, Hat Trick.
 - Đo ở Danger 3, 40 ván mỗi dịp: tỉ lệ thắng khoảng 68–83%, không có lễ 75%. Bot chơi xong trò được 80–100%, riêng quả bí ngô khoảng 45% (bot không biết ngắm).
 - Sửa: nút Tales tràn chữ 6 px ở khung rộng 645; tướng hàng dưới ở màn hình chính bị cắt chân ở khung rộng 640–930; tuyệt chiêu đôi Stew Be Continued báo lỗi vẽ ở khoảnh khắc đầu tiên.
+
+## Đợt 119: Home and Away (map hợp, map kỵ)
+
+- Chế độ riêng, nằm ở tab **Tour** trong bảng Tales. Ván thường, Endless, Daily Tale, Boss Rush, Tall Tales và truyện không đổi gì.
+- **Mỗi tướng có 4 map hợp và 4 map kỵ**, mỗi map một lý do và một chỉ số riêng: Swarmhotep về Cursed Sands thì thêm 20% máu, xuống Splash Hit thì mất 3 giáp vì băng quấn bung ra. Tất cả 216 cặp.
+- **Năm chặng**, mỗi chặng hai wave, chặng cuối là trùm. Trước mỗi chặng chọn 1 trong 3 map: sân nhà, trung lập, sân khách. Sân khách trả gấp đôi xu sân nhà và cho 3 sao thay vì 1. Độ khó đi theo chặng, không theo map, nên map nào cũng chọn được từ đầu.
+- **Khán giả đứng quanh sân.** Sân nhà ném tim và ngọc. Sân khách ném cà chua (có vòng báo trước); hạ đủ quái, hoặc đánh trùm còn nửa máu, thì họ đổi phe: hết bị trừ chỉ số và quay ra ném quà.
+- Trong trận chỉ có một icon nhỏ cạnh số ngọc, trỏ chuột hoặc chạm vào mới hiện chữ.
+- Kỷ lục sao theo từng tướng, sao mới nào cũng ra xu. Ba thành tựu: Frequent Flyer Smiles, World Tour, Tomato Harvest.
+- Đo ở Danger 3, 8 tướng, 14 ván mỗi loại: luôn chọn sân nhà thắng 80%, trung lập 79%, sân khách 70%.
