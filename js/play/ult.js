@@ -30,11 +30,11 @@ const ULTS = {
 function charge(n) { if (W.ult || W.over) return; if (hasRelic('r_drum')) n *= 1.7; n *= 1 + (W.s.star || 0); const was = ultHas(); W.juice = Math.min(ULT_NEED, W.juice + n); if (!was && ultHas() && !G.manual) { S.up(); ring(W.p.x, W.p.y, 90, '#ffd23f', .5); if (!META.st.ults && !W.told) { W.told = 1; toast(COARSE() ? 'Tap the big button!' : document.body.classList.contains('pad') ? 'Press A!' : 'Press Space!'); } } }
 const COARSE = () => matchMedia('(pointer:coarse)').matches;
 function castUlt() {
-  if (G.phase !== 'fight' || G.paused || W.over || !ultHas()) return false; const u = ULTS[G.run.char], q = W.ult = { t: u.T, tick: 0, n: 0, spd: u.spd || 1, as: u.as || 0, arm: u.arm || 1 };
+  if (G.phase !== 'fight' || G.paused || W.over || !ultHas()) return false; const u = ultOf(G.run), q = W.ult = { t: u.T, tick: 0, n: 0, spd: u.spd || 1, as: u.as || 0, arm: u.arm || 1 };
   W.juice = 0; W.dareBad = 1; if (!W.boss && !foesIn(760).length) secret('shadow'); if (W.s.dream) heal(Math.max(1, Math.round(W.s.hp * W.s.dream))); W.cut = .6; tally('ults'); buddySlam(); const two = duetGo(); W.punch = 1; jolt(6); ring(W.p.x, W.p.y, 160, '#fff', .35); if (!G.manual) { sfx(180, 900, .28, 'sawtooth', .05); S.crit(); two ? cutIn(two.name, W.buddy.id) : cutIn(u.name); } makeWish(); if (lively()) { W.stop = .14; W.slowT = .5; } u.on?.(q); return true;
 }
 function stepUlt(dt) {
-  W.cut = Math.max(0, (W.cut || 0) - dt); const q = W.ult; if (!q) { charge(dt * .35); return autoUlt(); } const u = ULTS[G.run.char]; q.t -= dt; u.step?.(q, dt); if (q.t <= 0) { u.off?.(q); W.ult = null; }
+  W.cut = Math.max(0, (W.cut || 0) - dt); const q = W.ult; if (!q) { charge(dt * .35); return autoUlt(); } const u = ultOf(G.run); q.t -= dt; u.step?.(q, dt); if (q.t <= 0) { u.off?.(q); W.ult = null; }
 }
 // Tấm biển tên chiêu: dựng sẵn từ đầu trận (setCut), lúc tung chỉ việc chạy ngang, khỏi nặn hình giữa lúc đang đông
 function setCut(name, pal) {
@@ -45,7 +45,7 @@ function cutIn(name, pal) { $('toast').classList.remove('on'); const el = setCut
 let cutT;
 // Phần nhìn: nền tối lại lúc tung chiêu, tướng phóng to hay bay lên
 function dimUlt(vw, vh, x, y) { if (!(W.cut > 0)) return; cx.globalAlpha = Math.min(.55, W.cut * 1.6); cx.fillStyle = '#0a0e1c'; cx.fillRect(x - vw, y - vh, vw * 2, vh * 2); cx.globalAlpha = 1; if (calm) return; cx.strokeStyle = '#fff6d8'; cx.lineWidth = 3; cx.beginPath(); for (let i = 0; i < 22; i++) { const a = i / 22 * TAU + W.time, l = 90 + (i * 37 % 60) + (.6 - W.cut) * 260; cx.moveTo(x + Math.cos(a) * l, y + Math.sin(a) * l); cx.lineTo(x + Math.cos(a) * (l + 70), y + Math.sin(a) * (l + 70)); } cx.stroke(); }
-const ultLook = () => { const q = W.ult, u = q && ULTS[G.run.char]; if (!u) return { size: 1, lift: 0, hide: false }; const v = 1 - q.t / u.T; return { size: u.size ? 1 + (u.size - 1) * Math.min(1, Math.min(v * 9, (1 - v) * 9)) : 1, lift: u.lift ? Math.sin(v * Math.PI) * u.lift : 0, hide: G.run.char === 'dracula' }; };
+const ultLook = () => { const q = W.ult, u = q && ultOf(G.run); if (!u) return { size: 1, lift: 0, hide: false }; const v = 1 - q.t / u.T; return { size: u.size ? 1 + (u.size - 1) * Math.min(1, Math.min(v * 9, (1 - v) * 9)) : 1, lift: u.lift ? Math.sin(v * Math.PI) * u.lift : 0, hide: G.run.char === 'dracula' }; };
 Object.assign(BEAST, {
   bat: { w: 34, h: 24, foot: 20, draw(p, o) { const u = o.f % 2, K = '#4a2a5a'; if (u) { p.fill(K, C(15, 10, 6, 2, 1, 9, 7, 9, 9, 14, 14, 15)); p.fill(K, C(19, 10, 28, 2, 33, 9, 27, 9, 25, 14, 20, 15)); } else { p.fill(K, C(15, 9, 6, 11, 2, 20, 8, 16, 11, 19, 15, 15)); p.fill(K, C(19, 9, 28, 11, 32, 20, 26, 16, 23, 19, 19, 15)); } p.fill('#6a4080', P(13, 7, 13, 1, 17, 5, 21, 1, 21, 7)); p.fill('#6a4080', E(17, 10, 5, 5.5)); p.dot('#ff5a5a', 15, 9, 19, 9, 15, 10, 19, 10).dot('#fff', 16, 13, 18, 13); } },
   hut: { w: 74, h: 88, foot: 84, draw(p, o) { // nhà chân gà

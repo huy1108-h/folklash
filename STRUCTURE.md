@@ -62,7 +62,8 @@ folklash/
 │   │   ├── dozer.js        Rip Van Wrinkle, Midas Well
 │   │   ├── boulder.js      Sisyphew, Pinocchi-Oh-No
 │   │   ├── peak.js         Son of a Peak, Rule of Thumb
-│   │   └── fan.js          Fan Favorite (thằng Bờm) và phú ông xin đổi quạt
+│   │   ├── fan.js          Fan Favorite (thằng Bờm) và phú ông xin đổi quạt
+│   │   └── moonlight.js    Moonlighting: tám nghề tay trái mua bằng Hush Money
 │   │
 │   ├── maps/           MAP, TRÙM VÀ QUÁI RIÊNG CỦA MAP
 │   │   ├── maps.js         Bronze Drum, Frozen Fjord, Cursed Sands, Dragon Crater, Storm Lagoon
@@ -157,6 +158,7 @@ Cột "Tìm chữ" là chữ để tìm (Ctrl+F) trong file đó.
 | The Editor: chiêu, lúc xoá trắng sân, câu nói của các tướng | `js/play/editor.js` | `EDITS`, `EDIT_AT`, `CHEERS` |
 | Dịp lễ: ngày nào, trò gì, thưởng gì | `js/play/holiday.js` | `HOLS`, `TET`, `RAM`, `HAT_NEED`, `PARTY_COST` |
 | Tướng nào hợp, kỵ map nào, cộng trừ bao nhiêu | `js/play/tour.js` | `FEEL`, `UPS`, `DOWNS` |
+| Nghề tay trái: chỉ số, giá, lối chơi, hình | `js/heroes/moonlight.js` | `const NIGHTS`, `MOON_STEP`, `HERO['piper~']` |
 | Thành tựu bí mật: câu đồn, cách mở, số Hush Money | `js/play/secrets.js` | `const SECRETS`, `TIP_COST` |
 | Lưu diễn: độ khó từng chặng, sao, xu, đổi phe khán giả | `js/play/tour.js` | `STOPS`, `GRADE`, `FAN_NEED` |
 | Mũ lễ: tên và hình | `js/play/holiday.js` | `HATS`, `SUIT_ART.h_…`, `ART.h_…` |

@@ -57,7 +57,7 @@ const roadCard = (k, i) => { const o = k === 'calm' ? CALM : OMENS[k], g = o.gem
 // Đường đi của ván: chỗ đã qua, chỗ đang đứng, ngã ba, tinh anh và trùm phía trước
 function routeHTML(r) {
   const a = r.wave <= LAST ? 0 : r.wave - (r.wave - LAST - 1) % 5, b = r.wave <= LAST ? LAST : a + 4, L = [];
-  for (let w = a; w <= b; w++) { const o = OMENS[r.omens?.[w]], id = w === r.wave ? r.char : w < r.wave ? o?.ic || 'i_check' : isBoss(w) ? bossMaps(r, w).map(m => MAPS[m].boss)[0] : isElite(w) ? champOf({ ...r, wave: w }) : forkAt(w) ? 'm_fork' : ''; L.push(`<i class="${w < r.wave ? 'past' : w === r.wave ? 'now' : ''}${id ? '' : ' dot'}${isBoss(w) ? ' boss' : ''}">${id ? img(id, 64) : ''}</i>`); }
+  for (let w = a; w <= b; w++) { const o = OMENS[r.omens?.[w]], id = w === r.wave ? lookOf(r) : w < r.wave ? o?.ic || 'i_check' : isBoss(w) ? bossMaps(r, w).map(m => MAPS[m].boss)[0] : isElite(w) ? champOf({ ...r, wave: w }) : forkAt(w) ? 'm_fork' : ''; L.push(`<i class="${w < r.wave ? 'past' : w === r.wave ? 'now' : ''}${id ? '' : ' dot'}${isBoss(w) ? ' boss' : ''}">${id ? img(id, 64) : ''}</i>`); }
   return `<div class="route" role="img" aria-label="Wave ${r.wave + 1}">${L.join('')}</div>`;
 }
 function openRoads() {

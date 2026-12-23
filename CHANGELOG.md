@@ -558,3 +558,22 @@ Không thêm tính năng. Đo từng tuyệt chiêu của 27 tướng trên máy
 - **Hush Money** (đồng xu tím khoá miệng): chỉ kiếm được từ bí mật, dễ 1, vừa 2, khó 3. Dùng cho đợt 123.
 - Bán được vũ khí cuối cùng (phải bấm hai lần) để đi tìm bí mật *Look, No Hands*.
 - Thành tựu thứ 103: *Loose Lips*, tìm ra 8 bí mật.
+
+## Đợt 123: Moonlighting
+
+Tính năng mới mà Hush Money mua được. Không thêm tướng: tám tướng cũ có thêm **nghề tay trái**, mỗi nghề là một lối chơi khác hẳn, với hình, nội tại và ba tài năng riêng.
+
+- **Pest Side Story** (Paid Piper, diệt chuột): ném bẫy phô mai, quái bỏ mình chạy tới gặm rồi bẫy sập.
+- **Downward Crone** (Baba Yoga, dạy yoga): hít vào kéo cả đám lại, thở ra thổi bay. Đứng yên thì hút mạnh hơn.
+- **Dr. Acula** (Count Snackula, nha sĩ): nhặt răng quái rơi, đủ 8 cái thì ghép thành hàm răng khổng lồ tự đi táp.
+- **Roll Model** (Sisyphew, vua bowling): lăn bóng theo làn đông nhất, đổ 7 con là Strike.
+- **Puppet Regime** (Pinocchi-Oh-No, múa rối): buộc dây con quái dữ nhất rồi quay nó như quả tạ.
+- **Seoul Food** (Seoul Survivor, giao đồ ăn): chạy tới địa chỉ kịp giờ thì đồ ăn nổ như bom, giao liên tục thì đánh nhanh dần.
+- **Rip Van Twinkle** (Rip Van Wrinkle, bảo vệ ca đêm): cầm đèn pin, quái trong vùng sáng bị cháy, chậm và ăn đòn nặng hơn 25%.
+- **Audit Man Out** (Robin Hoodwink, thu thuế): con dấu khổng lồ nện xuống, càng để dành nhiều ngọc càng đau.
+- Ba tuyệt chiêu mới đi kèm: *Perfect Game*, *The Whole Cast*, *Rush Hour*.
+- Tìm ra bí mật đầu tiên thì mới thấy nút **Night job** cạnh Pets. Mua một lần, bật tắt lúc nào cũng được. Thử trước được trong Practice. Trang Secrets có hàng tám nghề.
+- Dùng ở ván thường, Endless, Boss Rush và Home and Away; Daily Tale, Tall Tales và truyện thì không, để ai cũng chơi như nhau.
+- Đo ở Danger 3 trên ba map khó: tám tướng bình thường thắng 48%, đi làm nghề tay trái thắng 48%.
+- Thành tựu thứ 104: *Side Hustle*, thắng bằng 3 nghề khác nhau.
+- Sửa: hàng tab trong Book tràn ra ngoài ở khung rộng chừng 645px.

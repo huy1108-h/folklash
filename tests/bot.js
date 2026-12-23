@@ -1,6 +1,7 @@
 // Bot chơi trọn ván để đo độ khó. Chạy: node tests/run.js bot <tướng> <số ván> <map> [danger]
 // MODE=story và <tướng> = số chương (0..), hoặc 'số:tướng' thì đo một chương truyện; MODE=tall, rush, endless tương tự.
 // MODE=tour: chuyến Home and Away; PATCH="window.SEAT='home'" (even, away) thì luôn chọn loại sân đó.
+// PATCH="META.own.moon_rip=1;store.set({moon:{rip:1}})" thì Rip đi làm nghề tay trái.
 // PATCH=<mã> chạy trước khi chơi; đẩy chữ vào window.LOG thì in ra cuối dòng.
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.route(/googleapis/,r=>r.abort());await p.goto(process.env.GAME_URL);
@@ -27,6 +28,8 @@ const r=await p.evaluate(([ch,N,PATCH,MAP,DG,MODE])=>{G.manual=true;if(PATCH)eva
    else if(j.k==='draw'){const o=near(j.L.filter(g=>g.u<1));if(o&&hyp(o.x-P.x,o.y-P.y)>60)go(o.x,o.y,2.6)}
    else if(j.k==='lost'){const L=j.L.filter(c=>c.st===0),o=near(L),n=j.L.filter(c=>c.st===1).length;if(n&&(n>1||!o))go(0,0,2.8);else if(o)go(o.x,o.y,2.6)}
    else if(j.k==='erase'||j.S)for(const s of j.S){const c=Math.cos(s.a),n=Math.sin(s.a),v=-(P.x-s.x)*n+(P.y-s.y)*c;if(Math.abs(v)<SWIPE_W+34){x+=-n*Math.sign(v||1)*6;y+=c*Math.sign(v||1)*6}}}}
+  {const q=W.moon,go=(o,k)=>{const d=hyp(o.x-P.x,o.y-P.y)||1;x+=(o.x-P.x)/d*k;y+=(o.y-P.y)/d*k}; // nghề tay trái: đi giao hàng, nhặt răng
+   if(q?.k==='seoul'&&q.T)go(q,2.6);else if(q?.k==='dracula'&&q.L.length){let b=null,bd=1e9;for(const o of q.L){const d=hyp(o.x-P.x,o.y-P.y);if(d<bd){bd=d;b=o}}go(b,1.2)}}
   if(W.ed){const q=W.ed,go=(a,b,k)=>{const d=hyp(a-P.x,b-P.y)||1;x+=(a-P.x)/d*k;y+=(b-P.y)/d*k};if(q.open){const c=Math.cos(q.open.a),n=Math.sin(q.open.a),v=q.open.k*LANE-(P.y*c-P.x*n);if(Math.abs(v)>30){x+=-n*Math.sign(v)*12;y+=c*Math.sign(v)*12}}else for(const s of q.S){const c=Math.cos(s.a),n=Math.sin(s.a),v=-(P.x-s.x)*n+(P.y-s.y)*c;if(Math.abs(v)<SWIPE_W+34){x+=-n*Math.sign(v||1)*7;y+=c*Math.sign(v||1)*7}}if(q.cut)go(q.cut.x,q.cut.y,1.6)} // The Editor
   {const j=W.job;if(j&&!j.end){const o=j.k==='cargo'?cartAt(j):j.k==='fire'?j:j.k==='nests'?W.foes.filter(e=>e.id==='nest0'&&!e.dead).sort((a,b)=>hyp(a.x-P.x,a.y-P.y)-hyp(b.x-P.x,b.y-P.y))[0]:null;if(o){const dx=o.x-P.x,dy=o.y-P.y,d=hyp(dx,dy)||1,m=j.k==='nests'?150:90;if(d>m){x+=dx/d*2.4;y+=dy/d*2.4}}}}
   let q=null,bd=1e9;for(const o of W.drops){const d=hyp(o.x-P.x,o.y-P.y);if(d<bd){bd=d;q=o}}

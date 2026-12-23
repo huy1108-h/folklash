@@ -57,7 +57,7 @@ function refill() { // vẽ lại từ đầu; cứ mất hoài thì đổi các
   SHELF.wet = []; SHELF.px = 0; SHELF.fight = null; for (const k in floors) if (blank(floors[k])) delete floors[k];
 }
 function checkShelf() {
-  if (cx.isContextLost?.() || performance.now() < SHELF.hold) return; const K = Object.keys(cache); if (!K.length) return; const t0 = performance.now(), hero = K.filter(k => k.startsWith(G.run?.char + '@w')).slice(0, 1);
+  if (cx.isContextLost?.() || performance.now() < SHELF.hold) return; const K = Object.keys(cache); if (!K.length) return; const t0 = performance.now(), hero = K.filter(k => G.run && k.startsWith(lookOf(G.run) + '@w')).slice(0, 1);
   for (let j = 0; j < 40; j++) {
     const k = j < hero.length ? hero[j] : K[SHELF.i++ % K.length], e = cache[k]; if (e && SHELF.bad[k] !== 3) { if (blank(e.im)) { SHELF.bad[k] = (SHELF.bad[k] || 0) + 1; return refill(); } delete SHELF.bad[k]; } // trống ba lần liền thì coi như hình đó vốn trống
     if (j > 2 && performance.now() - t0 > 1.5) break;
@@ -66,10 +66,10 @@ function checkShelf() {
 }
 // Vẽ trước trong lúc rảnh: dáng của tướng, rồi con quái nào vừa có dấu X báo sắp ra
 // Tuyệt chiêu nào có hình thật to (pre) thì nặn sẵn từ lúc còn trong shop, mỗi khung một tấm
-function warmBig() { const r = G.run; if (!r || G.phase !== 'shop' && G.phase !== 'fight') return; const L = [...ULTS[r.char].pre || [], ...(r.buddy ? DUETS[duoKey(r)]?.pre || [] : [])]; for (const [id, z] of L) if (!cache[`${id}|${isHero(id) || isBeast(id) ? '' : moldSize(z)}`]) { sprite(id, z); return; } }
+function warmBig() { const r = G.run; if (!r || G.phase !== 'shop' && G.phase !== 'fight') return; const L = [...ultOf(r).pre || [], ...(r.buddy ? DUETS[duoKey(r)]?.pre || [] : [])]; for (const [id, z] of L) if (!cache[`${id}|${isHero(id) || isBeast(id) ? '' : moldSize(z)}`]) { sprite(id, z); return; } }
 function warmShelf() {
   warmBig();
-  if (G.phase !== 'fight' || !W) return; if (SHELF.fight !== W) { SHELF.fight = W; SHELF.seen.clear(); SHELF.soon = []; for (const [h, g] of [[lookOf(G.run), W.wear], [G.run.haunt && lookOf(G.run.haunt), W.hauntWear]]) if (h) for (const m of ['', '@w0', '@w1', '@w2', '@w3', '@i1', '@b']) SHELF.soon.push([dress(h + m, g), 68]); SHELF.soon.push(() => setCut(ULTS[G.run.char].name)); if (W.buddy) SHELF.soon.push(() => iconURL(W.buddy?.id || G.run.char, 220)); }
+  if (G.phase !== 'fight' || !W) return; if (SHELF.fight !== W) { SHELF.fight = W; SHELF.seen.clear(); SHELF.soon = []; for (const [h, g] of [[lookOf(G.run), W.wear], [G.run.haunt && lookOf(G.run.haunt), W.hauntWear]]) if (h) for (const m of ['', '@w0', '@w1', '@w2', '@w3', '@i1', '@b']) SHELF.soon.push([dress(h + m, g), 68]); SHELF.soon.push(() => setCut(ultOf(G.run).name)); if (W.buddy) SHELF.soon.push(() => iconURL(W.buddy?.id || G.run.char, 220)); }
   for (const { id } of W.marks) if (!SHELF.seen.has(id)) { SHELF.seen.add(id); if (id === 'terra') for (let i = 0; i < 4; i++) SHELF.soon.push(['terra0@' + i, FOES.terra0?.size || 40]); if (isBeast(id)) for (const a of ['', 'a']) for (let i = 0; i < 4; i++) SHELF.soon.push([`${id}@${i}${a}`, FOES[id].size]); }
   const t0 = performance.now(); while (SHELF.soon.length && performance.now() - t0 < 2.5) { const q = SHELF.soon.shift(); typeof q === 'function' ? q() : sprite(...q); }
 }

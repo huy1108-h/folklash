@@ -25,7 +25,7 @@ const SECRETS = {
 };
 const TIP_COST = 40, foundSecret = id => !!META.st.secret?.[id], tipBill = () => cnt(META.st.tip) * TIP_COST;
 const secretCount = () => Object.keys(SECRETS).filter(foundSecret).length, hushGot = () => Object.keys(SECRETS).reduce((n, k) => n + (foundSecret(k) ? SECRETS[k].pay : 0), 0);
-const hush$ = () => Math.max(0, hushGot());
+const hush$ = () => Math.max(0, hushGot() - nightBill());
 function secret(id) { // vừa tìm ra: ghi lại, báo một lần
   if (gymHeld || G.run?.gym || foundSecret(id)) return false; const q = SECRETS[id]; flag('secret', id); news.unshift({ ic: q.ic, name: q.name, s: 'Secret found', hush: q.pay }); if (!G.manual) saveMeta(); checkAch(); return true;
 }
@@ -73,7 +73,7 @@ document.getElementById('menu').addEventListener('click', e => { const b = e.tar
 const secretTab = () => secretCount() ? 'Secrets' : '???';
 function drawSecrets() {
   const L = Object.entries(SECRETS).sort((a, b) => foundSecret(b[0]) - foundSecret(a[0])), rich = coins() >= TIP_COST;
-  $('ach').innerHTML = `${bookTop()}<p class="bh hushh">${ic('hush')}<b>${hush$()}</b><span>Hush Money</span></p><section class="achs secs">${L.map(([k, q]) => { const on = foundSecret(k), tip = META.st.tip?.[k];
+  $('ach').innerHTML = `${bookTop()}<p class="bh hushh">${ic('hush')}<b>${hush$()}</b><span>Hush Money</span></p>${nightRow()}<section class="achs secs">${L.map(([k, q]) => { const on = foundSecret(k), tip = META.st.tip?.[k];
     return `<article class="ach sec ${on ? 'on' : ''}">${img(on ? q.ic : 'i_secret', 100)}<div><b>${on ? q.name : '???'}</b><p>${on || tip ? q.s : `“${q.h}”`}</p></div>${on ? `<em>${ic('hush', 'Hush Money')}+${q.pay}</em>` : tip ? `<em class="wait">${ic('hush', 'Hush Money')}${q.pay}</em>` : `<button data-tip="${k}" ${rich ? '' : 'disabled'} aria-label="Ask around: ${TIP_COST} coins for the plain answer">Ask${ic('coin')}${TIP_COST}</button>`}</article>`; }).join('')}</section>`;
 }
 Object.assign(ART, {

@@ -29,13 +29,13 @@ const goodPast = q => !!q && CHARS[q.char] && goodGuns(q.guns) && q.wave >= 0 &&
 const plainRun = r => !r.rush && !r.daily && !r.gym && !isTale(r) && !isTour(r);
 function newerPast(a, b) { return b && typeof b.t === 'number' && isFinite(b.t) && b.t > (a?.t || 0) && (goodPast(b) || !b.char) ? JSON.parse(JSON.stringify(b)) : a; }
 function leaveGhost(r) { // thua ván thường từ wave 2 trở đi thì để lại bóng ma; trả về wave nó sẽ đợi
-  if (!plainRun(r) || r.wave < 1 || !goodGuns(r.weapons)) return 0; META.past = { t: Date.now(), char: r.char, fit: skinNow(r.char), guns: r.weapons.map(w => ({ id: w.id, lv: w.lv })), gear: goodGear(r.gear), wave: Math.min(r.wave, 99), ...(evoOn(r) ? { evo: { on: 1 } } : {}) }; return hauntAt(r.wave) + 1;
+  if (!plainRun(r) || r.wave < 1 || !goodGuns(r.weapons)) return 0; META.past = { t: Date.now(), char: r.char, fit: skinNow(r.char), guns: r.weapons.map(w => ({ id: w.id, lv: w.lv })), gear: goodGear(r.gear), wave: Math.min(r.wave, 99), ...(evoOn(r) ? { evo: { on: 1 } } : {}), ...(nightOf(r) ? { moon: 1 } : {}) }; return hauntAt(r.wave) + 1;
 }
 function bookGhost(r) { // đầu ván: hẹn trước wave gặp
   if (!plainRun(r) || !goodPast(META.past)) return; r.haunt = JSON.parse(JSON.stringify(META.past)); r.haunt.at = hauntAt(r.haunt.wave); (r.omens ||= {})[r.haunt.at] = 'past';
 }
 // Là một điềm, nên shop báo trước sẵn. Giấu khỏi danh sách để không bị bốc ngẫu nhiên.
-Object.defineProperty(OMENS, 'past', { enumerable: false, value: { name: 'Ghost of Runs Past', get s() { const h = G.run?.haunt; return h ? `Your last ${CHARS[h.char].name} wants a rematch` : 'Someone you know'; }, get ic() { const h = G.run?.haunt; return h ? lookOf(h) : 'past0'; } } });
+Object.defineProperty(OMENS, 'past', { enumerable: false, value: { name: 'Ghost of Runs Past', get s() { const h = G.run?.haunt; return h ? `Your last ${titleOf(h)} wants a rematch` : 'Someone you know'; }, get ic() { const h = G.run?.haunt; return h ? lookOf(h) : 'past0'; } } });
 FOES.past0 = { name: 'Ghost of Runs Past', s: 'You, but bitter', hp: 360, spd: 98, dmg: 11.5, r: 24, size: 72, cash: 20, elite: 1, champ: 1, mind: 'past' }; FOECOL.past0 = '#b9a6ff';
 function stepPast() {
   const h = G.run.haunt; if (!h || W.boss || W.over) return;
