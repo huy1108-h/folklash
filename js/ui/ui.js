@@ -261,6 +261,7 @@ const ILLS = {
   out: { name: 'Get inside', s: 'It hurts outside the ring', ic: 'tw_ring', on: p => (finIs('quetz') || finIs('dragon')) && FINALES[W.fin.k].zone(W.fin, p.x, p.y) || hasTwist('ring') && hyp(p.x, p.y) > ringR() },
   itch: { name: 'Keep moving', s: 'The Red Shoes hurt you when you stand still', ic: 'c_shoes', on: p => !!W.s.itch && p.still >= .35 && !(W.nap > 0) },
   hungry: { name: 'Starving', s: 'You lose 1 HP every 2 seconds', ic: 'tw_bowl', on: () => hasTwist('hungry') },
+  cut: { name: 'Crossed out', s: 'A weapon fell on the stage. Pick it up', ic: 'x_cut', on: () => !!W.ed?.cut },
   mirror: { name: 'Reversed', s: 'Your controls are flipped', ic: 'tw_mirror', on: () => hasTwist('mirror') }
 }, illTip = { k: '', end: 0 }; // ô đang được trỏ (chuột: tới khi rời ra) hoặc vừa chạm (điện thoại: 2,5 giây)
 function hudIlls() {
@@ -303,7 +304,7 @@ const under = () => G.phase === 'shop' ? $('shop') : G.phase === 'talent' ? $('t
 function openLeave() { const u = under(); if (!u) return; closeInfo(); drawPause(); u.inert = true; $('pause').hidden = false; $('pause').querySelector('[data-act=resume]').focus(); }
 function closeLeave() { const u = under(); if (!u) return; $('pause').hidden = true; u.inert = false; u.querySelector('.homeb')?.focus({ preventScroll: true }); }
 const quitTo = f => () => { saveMeta(); f(); };
-const foeCalled = k => (/^(Anubis)$/.test(FOES[k].name) ? '' : FOES[k].boss ? 'the ' : /^[AEIOU]/.test(FOES[k].name) ? 'an ' : 'a ') + FOES[k].name;
+const foeCalled = k => (/^(Anubis$|The )/.test(FOES[k].name) ? '' : FOES[k].boss ? 'the ' : /^[AEIOU]/.test(FOES[k].name) ? 'an ' : 'a ') + FOES[k].name;
 function showEnd(kind) {
   if (isStory(G.run)) { save = null; return storyOver(kind); } const r = G.run, win = kind === 'won'; G.phase = 'end'; save = null; setRun(null); const boss = isBoss(r.wave) ? bossOf(r) : ''; const up = win && r.danger + 1 > dangerMax() && r.danger + 1 < DANGER.length && !!dangerMax(); if (win && isTall(r)) earn(10); else if (win) { tally('wins'); flag('hero', r.char); if (r.danger >= 3 && !META.st.gold?.[r.char]) { flag('gold', r.char); news.push({ ic: r.char, name: 'Golden', s: `New outfit for ${CHARS[r.char].name}` }); } peak('dwin', r.danger); peak('danger', Math.min(DANGER.length - 1, r.danger + 1)); if (!r.healed) peak('iron', 1); if (cursed(r).length) peak('cursewin', 1); if (fullSuit(r.gear)) peak('suitwin', 1); earn(40); } const haunt = kind === 'lost' ? leaveGhost(r) : 0; const mark = win ? stampWin(r) : 0, gift = win ? isTall(r) ? payTall(r) : payTale(r) : 0; saveMeta(); checkAch();
   const by = win || !r.by ? 0 : r.by === 'past0' ? ['past0', 'your own ghost'] : Array.isArray(r.by) ? r.by : FOES[r.by] ? [r.by, foeCalled(r.by)] : 0;

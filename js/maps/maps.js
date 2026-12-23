@@ -118,7 +118,7 @@ const BOSS = {
   dragon: { say: 'The dragon burns hotter!', acts: ['breath', 'charge', 'rocks', 'ring', 'call'], b: 'hoama', call: ['imp', 4, 'chantinh'], c: '#ff8a3a' },
   tide: { say: 'The sea rises!', acts: ['surge', 'gap', 'rocks', 'surge', 'rays', 'call'], b: 'p_drop', call: ['kappa', 4, 'chantinh'], c: '#5fd0f0' },
 };
-const bossDmg = e => 13.5 * Object.values(MAPS).find(m => m.boss === e.id).bdmg * tough(G.run).dmg;
+const bossDmg = e => 13.5 * (Object.values(MAPS).find(m => m.boss === e.id)?.bdmg || 1) * tough(G.run).dmg;
 function bossTurn(e, a, low) {
   const p = W.p, B = BOSS[e.id], d = bossDmg(e), act = B.acts[e.n++ % B.acts.length]; e.t = low ? 1.5 : 2.1; e.cast = .55;
   if (act === 'ring') for (let j = 0; j < (low ? 2 : 1); j++) for (let i = 0; i < 18; i++) shoot(e, i / 18 * TAU + e.n + j * .17, 165 - j * 45, B.b, d);
@@ -126,6 +126,7 @@ function bossTurn(e, a, low) {
   if (act === 'gap' || act === 'surge' && !dry) { const g = a + rnd(-.9, .9); for (let j = 0; j < (low ? 2 : 1); j++) for (let i = 0; i < 26; i++) { const b = i / 26 * TAU; if (Math.abs(Math.atan2(Math.sin(b - g), Math.cos(b - g))) > .42) shoot(e, b, 185 - j * 50, B.b, d); } }
   if (act === 'twist') for (let i = 0; i < (low ? 4 : 3); i++) { const q = a + (i - 1) * 1.1 + rnd(-.2, .2), o = { x: e.x + Math.cos(q) * 130, y: e.y + Math.sin(q) * 130 }; keep(o, 50); addWind(o.x, o.y, { a: q, v: 128, t: 5.5, w: .8, hunt: 1, dmg: d }); }
   if (act === 'bones') boneLines(e, a, low, d); if (act === 'tiles') queenTiles(e, low, d); if (act === 'lanes') queenLanes(low, d); if (act === 'cage') poleCage(e, low, d); if (act === 'cue') cueWyrm(e, low, d);
+  if (EDITS[act] && e.id === 'editor') { scold(e, act); EDITS[act](e, a, low, d); } else if (e.id === 'editor') scold(e, act);
   if (act === 'chomp') chomp(e, a, low, d); if (act === 'clap') clap(e, a, low, d);
   if (act === 'coins') coinRoll(e, a + Math.PI / 2, low, d);
   if (act === 'fan') for (let i = -4; i <= 4; i++) shoot(e, a + i * .17, 240, B.b, d);

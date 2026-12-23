@@ -96,7 +96,7 @@ const LAST = CFG.waves.length, isBoss = w => w >= LAST && (w - LAST) % 5 === 0, 
 const CHAMPS = ['nhannguu', 'rider', 'golem', 'cerb', 'moai'], champOf = (run, i = 0) => CHAMPS[((run.seed || 0) + (run.wave === 6 ? 1 : run.wave > LAST ? run.wave : 0) + i) % CHAMPS.length]; // mỗi ván một thứ tự
 const waveTime = w => CFG.waves[w] || 40;
 function bossMaps(run, w = run.wave) { if (run.rush) return [run.map]; const k = Object.keys(MAPS), n = deep(w) / 5, i = k.indexOf(run.map) + Math.floor(n); return run.danger >= 5 || n >= 2 ? [k[i % k.length], k[(i + 1) % k.length]] : [k[i % k.length]]; }
-const bossOf = run => MAPS[bossMaps(run)[0]].boss;
+const bossOf = run => STORY[run.story]?.boss || MAPS[bossMaps(run)[0]].boss;
 const omenOf = run => isBoss(run.wave) ? null : OMENS[run.omens?.[run.wave]] || null, omenIs = id => W.omen === OMENS[id];
 const drawOmens = () => ({ 4: pick(Object.keys(OMENS)) }); // wave 5 bất ngờ, còn wave 3, 6, 8 thì chọn ở ngã ba (roads.js)
 const tough = run => { const d = run.danger || 0, n = deep(run.wave), q = run.rush?.n, page = STORY[run.story]; return { hp: (d >= 1 ? 1.15 + .1 * d : 1) * 1.3 ** n * 1.1 ** Math.max(0, n - 7) * (RUSH_HP[q] || 1) * (page?.k || 1), dmg: (d >= 2 ? 1.08 + .08 * d : 1) * 1.13 ** n * 1.05 ** Math.max(0, n - 7) * (RUSH_DMG[q] || 1) * (hasTwist('glass', run) ? 1.8 : 1) * (page?.d || 1), crowd: (d >= 3 ? 1.25 : 1) * (1 + .04 * n) * (hasTwist('rush', run) ? 2.1 : hasTwist('big', run) ? .75 : 1), spd: Math.min(1.5, 1 + .025 * n) }; };
@@ -107,7 +107,7 @@ function startFight() {
   labelAll(G.run); const run = G.run, boss = isBoss(run.wave), s = stats(run), sk = {}; syncHp(run); for (const id in run.skills) sk[id] = SKILLS[id].v[run.skills[id] - 1];
   W = { boss, omen: omenOf(run), sk, guardT: sk.guard ? 2 : 0, boltT: 2, fren: 0, frenT: 0, t: boss ? 0 : waveTime(run.wave), time: 0, s, k: kit(run), foes: [], marks: [], shots: [], bad: [], drops: [], fx: [], txt: [], zones: [], haz: [], terra: [], lavaT: 3, surfT: 5, surf: null, clones: [], hits: 0, gold: 0, thirstT: 0, spawnT: .3, shake: 0, stop: 0, slowT: 0, kx: 0, ky: 0, punch: 0, hurtT: 0, over: 0, got: 0, shotN: 0, perkT: 3, trailT: 0,
     p: { x: 0, y: boss ? 240 : 0, hp: run.hp, inv: 0, face: 1, walk: 0, still: 0, iai: 0, reg: 0 }, guns: makeGuns(run) };
-  suitUp(run); W.eye = s.eye; W.stinkT = .5; makeTerra(); W.bossHp = 0; if (boss) bossMaps(run).forEach((m, i, L) => { spawnFoe(MAPS[m].boss, L.length > 1 ? i * 300 - 150 : 0, -200); const e = W.foes[i]; e.hp = e.hp0 = CFG.bossHp * MAPS[m].bhp * tough(run).hp * .9 ** deep(run.wave) * (L.length > 1 ? i ? .45 : .8 : 1); e.dmg *= .95 ** deep(run.wave); e.t += i * 1.1; W.bossHp += e.hp; });
+  suitUp(run); W.eye = s.eye; W.stinkT = .5; makeTerra(); W.bossHp = 0; if (boss) bossMaps(run).forEach((m, i, L) => { spawnFoe(L.length > 1 ? MAPS[m].boss : bossOf(run), L.length > 1 ? i * 300 - 150 : 0, -200); const e = W.foes[i]; e.hp = e.hp0 = CFG.bossHp * MAPS[m].bhp * tough(run).hp * .9 ** deep(run.wave) * (L.length > 1 ? i ? .45 : .8 : 1); e.dmg *= .95 ** deep(run.wave); e.t += i * 1.1; W.bossHp += e.hp; });
   // Wave 4 có một Nhân ngưu, wave 7 có hai.
   if (isElite(run.wave)) for (let i = 0, n = (run.wave === 3 ? 1 : 2 + Math.floor(deep(run.wave) / 5)) * (run.danger >= 4 ? 2 : 1); i < n; i++) mark(champOf(run, i), 2 + 7 * i);
   if (omenIs('toads')) for (let i = 0; i < 4; i++) mark('toad', 2.5 + i * 6);
@@ -116,7 +116,7 @@ function startFight() {
 }
 // Đóng băng trận đang đánh để lưu lại, và dựng lại y như cũ: máu, giờ, quái, đạn địch, đồ rơi, thời gian hồi chiêu.
 // Vũ khí đang bay của mình thì bỏ, nên thoát ra vào lại không bao giờ có lợi.
-const FROZEN = ['t', 'time', 'hits', 'gold', 'thirstT', 'spawnT', 'got', 'shotN', 'perkT', 'trailT', 'guardT', 'boltT', 'fren', 'frenT', 'lavaT', 'bossHp', 'rage', 'juice', 'winded', 'starT', 'eye', 'surfT', 'surf', 'wantN', 'wantAt', 'combo', 'boatGot', 'gateCd', 'lanes', 'laneT', 'gold1', 'goldT', 'promo', 'wax', 'late', 'troy', 'troyed', 'pastN', 'soldN', 'itchT', 'hungT', 'rainT', 'chap', 'chapN', 'nap', 'napCd', 'gilt', 'rock', 'nose', 'noseA', 'noseFull', 'kill0', 'dareTop', 'dareBad', 'dareEnd', 'shrine', 'shrineN', 'shrineAt', 'job', 'gearT', 'gearN', 'gearOn', 'show', 'showT', 'showN', 'wyrm', 'drape', 'crack', 'stinky', 'zaps', 'wells', 'hill', 'hillT', 'rideCd', 'tro', 'buddy', 'iron', 'ironN', 'odin', 'odinN', 'bugN', 'gangs', 'gangAt', 'gangN', 'fin'], FROZEN_LISTS = ['marks', 'bad', 'drops', 'zones', 'haz', 'terra'];
+const FROZEN = ['t', 'time', 'hits', 'gold', 'thirstT', 'spawnT', 'got', 'shotN', 'perkT', 'trailT', 'guardT', 'boltT', 'fren', 'frenT', 'lavaT', 'bossHp', 'rage', 'juice', 'winded', 'starT', 'eye', 'surfT', 'surf', 'wantN', 'wantAt', 'combo', 'boatGot', 'gateCd', 'lanes', 'laneT', 'gold1', 'goldT', 'promo', 'wax', 'late', 'troy', 'troyed', 'pastN', 'soldN', 'itchT', 'hungT', 'rainT', 'chap', 'chapN', 'nap', 'napCd', 'gilt', 'rock', 'nose', 'noseA', 'noseFull', 'kill0', 'dareTop', 'dareBad', 'dareEnd', 'shrine', 'shrineN', 'shrineAt', 'job', 'gearT', 'gearN', 'gearOn', 'show', 'showT', 'showN', 'wyrm', 'drape', 'crack', 'stinky', 'zaps', 'wells', 'hill', 'hillT', 'rideCd', 'tro', 'buddy', 'iron', 'ironN', 'odin', 'odinN', 'bugN', 'gangs', 'gangAt', 'gangN', 'fin', 'ed'], FROZEN_LISTS = ['marks', 'bad', 'drops', 'zones', 'haz', 'terra'];
 function freezeFight() {
   const o = { p: W.p, foes: [...W.foes.filter(e => !e.dead), ...(W.ride ? [{ ...W.ride.e, x: W.p.x + 90, y: W.p.y }] : [])].map(({ f, ...e }) => e) }; for (const k of [...FROZEN, ...FROZEN_LISTS]) if (W[k] !== undefined) o[k] = W[k]; if (o.buddy) o.buddy = { ...o.buddy, guns: undefined };
   return JSON.parse(JSON.stringify(o, (k, v) => typeof v === 'number' ? Math.round(v * 1000) / 1000 : v));
@@ -151,7 +151,7 @@ function dmgOf(g, mul = 1) {
   return w.dmg * CFG.lvDmg[g.lv - 1] * Math.max(.2, m) * mul * stickMul(g);
 }
 function hurtFoe(e, d, kx = 0, ky = 0, o = {}) {
-  if (e.dead || e.down > 0 || e.f.boss && W.fin?.bow > 0) return;
+  if (e.dead || e.down > 0 || e.f.boss && (W.fin?.bow > 0 || edSafe())) return;
   if (e.guard > 0 && !o.dot) { e.flash = .06; sparks(e.x, e.y - 6, Math.atan2(e.y - W.p.y, e.x - W.p.x) + Math.PI, 3, '#ffe0b0'); if (!quiet('clink', .05)) { tone(1900, 1500, .06, 'square', .02); noise(3200, 1800, .05, .1, 3); } if (--e.guard <= 0) { e.id = 'terra0'; e.f = foeKind('terra0'); puff(e.x, e.y, '#d0885a', 12); say(e.x, e.y - 34, 'Crack!', '#ffd0a0'); } return; }
   if (e.bub > 0 && !o.dot) return popBub(e); if (e.f.vip) { const q = vipGuard(e); if (q) return hurtFoe(q, d, kx * .4, ky * .4, o); } if (e.shield > 0 && !o.dot && shieldBlock(e, d, kx, ky)) return;
   if (e.id === 'kosch' && eggUp()) d *= .25; if (W.fin && e.f.boss) d *= W.fin.res; if (e === W.mark) d *= 1.25; d *= goldMul(e) * icarMul() * (lit() ? 2 : 1); const k = W.k, w = WEAPONS[o.w], set = w?.set, boss = e.f.boss, sure = !o.dot && W.p.iai > 0;
@@ -442,7 +442,7 @@ function stepFoe(e, dt) {
     if (e.st === 0 && d < far && e.t <= 0) { e.st = 1; e.t = aim; e.vx = ux; e.vy = uy; } else if (e.st === 1) { v = 0; if (e.t <= 0) { e.st = 2; e.t = go; } }
     else if (e.st === 2) { v = fast; mx = e.vx; my = e.vy; e.face = Math.sign(e.vx) || 1; if (e.t <= 0) { e.st = f.boss ? 0 : 3; e.t = 1; if (f.burst) for (let i = 0; i < f.burst; i++) shoot(e, i / f.burst * TAU + rnd(.3), 165, 'p_pump', e.dmg * .7); } } else if (e.st === 3) { v *= .15; if (e.t <= 0) { e.st = 0; e.t = rest; } }
   } else if (f.boss) {
-    const low = e.hp < e.hp0 * .5; if (low) v *= 1.15; if (low && !e.mad) wrathRoar(e); wrathFlow(e, dt); if (e.id === 'kosch') eggFlow(e); crocFlow(e, dt); if (e.dazed > 0) { e.dazed -= dt; v *= .15; } if (e.t <= 0 && !wrathTurn(e, Math.atan2(dy, dx))) { bossTurn(e, Math.atan2(dy, dx), low); if (W.fin) e.t += 1.9; }
+    const low = e.hp < e.hp0 * .5; if (low) v *= 1.15; if (low && !e.mad) wrathRoar(e); wrathFlow(e, dt); if (e.id === 'kosch') eggFlow(e); if (e.id === 'editor' && editFlow(e, dt)) v = 0; crocFlow(e, dt); if (e.dazed > 0) { e.dazed -= dt; v *= .15; } if (e.t <= 0 && !wrathTurn(e, Math.atan2(dy, dx))) { bossTurn(e, Math.atan2(dy, dx), low); if (W.fin) e.t += 1.9; }
   }
   if (W.ult?.back && !f.boss) { mx = -ux; my = -uy; v = Math.max(120, f.spd * 1.3); }
   e.x += mx * v * dt; e.y += my * v * dt; keep(e, e.r); if ((at === p ? d : hyp(p.x - e.x, p.y - e.y)) < e.r + 17 && !f.prize && !f.egg && !f.vip && !f.still && !(e.air > 0) && !(W.k.ram && p.ramT >= W.k.ram && !f.elite && !f.boss) && !touchGold(e) && !tooHigh(e) && !hopOn(e)) hurtMe(e.dmg * (e.st === 2 ? 1.4 : 1) * (f.boss && W.fin ? .6 : 1), e.id);
@@ -471,7 +471,7 @@ function step(dt) {
     const a = W.foes[i], b = W.foes[j], dx = b.x - a.x, dy = b.y - a.y, Q = (a.r + b.r) * .85; if (Math.abs(dx) > Q || Math.abs(dy) > Q) continue; const d = hyp(dx, dy) || .1; if (d >= Q) continue;
     const q = (Q - d) / d * .4, wa = b.r / (a.r + b.r), wb = 1 - wa; a.x -= dx * q * wa; a.y -= dy * q * wa; b.x += dx * q * wb; b.y += dy * q * wb;
   }
-  stepBuddy(dt); stepHaz(dt * napSlow()); stepWind(dt); stepShroom(dt); stepBoats(dt); stepGates(dt); stepBoard(dt); stepShow(dt); stepTales(dt); stepLegacy(); stepCurse(dt); stepJob(dt); stepGear(dt); stepLoot(dt); stepStick(); if (W.over) return; stepPerk(dt); for (const g of W.guns) stepGun(g, dt, p);
+  stepBuddy(dt); stepHaz(dt * napSlow()); stepWind(dt); stepShroom(dt); stepBoats(dt); stepGates(dt); stepBoard(dt); stepShow(dt); stepTales(dt); stepLegacy(); stepCurse(dt); stepJob(dt); stepEd(dt); stepGear(dt); stepLoot(dt); stepStick(); if (W.over) return; stepPerk(dt); for (const g of W.guns) if (!struck(g)) stepGun(g, dt, p);
 
   for (const s of W.shots) {
     s.t -= dt;
@@ -563,7 +563,7 @@ const auraAt = (x, y, r, t) => { const p = new Path2D(); for (let i = 0; i <= 18
 const hand = (x, y, al, who = G.run.char) => { cx.globalAlpha = al; cx.fillStyle = SKIN[who]; cx.strokeStyle = INK; cx.lineWidth = 2.5; cx.beginPath(); cx.arc(x, y, 5.5, 0, TAU); cx.fill(); cx.stroke(); cx.globalAlpha = 1; };
 function drawGuns(o, guns, al = 1) {
   for (const g of guns) {
-    if (g.away) continue; const w = WEAPONS[g.id], [x, y] = gunPos(g, o), left = Math.cos(g.a) < 0, q = g.swing ? 1 - g.swing / g.T : 0, rg = o.hp0 ? Math.min(150, w.range) : w.range * W.s.range * (1 + (stickSt(g).range || 0)) * reachOf(g), who = o.hp0 ? o.hero : G.run.char;
+    if (g.away) continue; if (struck(g)) { const [x, y] = gunPos(g, o); put('x_cut', 26, x, y); continue; } const w = WEAPONS[g.id], [x, y] = gunPos(g, o), left = Math.cos(g.a) < 0, q = g.swing ? 1 - g.swing / g.T : 0, rg = o.hp0 ? Math.min(150, w.range) : w.range * W.s.range * (1 + (stickSt(g).range || 0)) * reachOf(g), who = o.hp0 ? o.hero : G.run.char;
     if (g.swing && w.melee) {
       if (g.id === 'gay') { const l = rg * Math.sin(q * Math.PI), up = g.lv >= 3; put('gay', 200, o.x + Math.cos(g.a) * l * (up ? .1 : .5), o.y + Math.sin(g.a) * l * (up ? .1 : .5), { rot: g.a, sx: Math.max(.18, l * (up ? 1.8 : 1) / 200), sy: up ? .5 : .3, a: al }); }
       else { const a = SPINNER.has(g.id) ? g.a + q * TAU : g.a + (q - .5) * 2.2;
@@ -581,9 +581,9 @@ function draw() {
   if (!W || G.phase !== 'fight') return; floor = floorOf(G.run.map);
   const p = W.p, run = G.run, live = !calm && !G.still, z = clamp(Math.min(w, h) / 640, .74, 1.5) * (live ? 1 + W.punch * .05 : 1), vw = w / z, vh = h / z, M = R + 60, cam = (q, v) => v >= 2 * M ? -v / 2 : clamp(q - v / 2, -M, M - v);
   const gl = glideOf(); let ox = cam(p.x + gl[0], vw), oy = cam(p.y + gl[1], vh); if (live) { ox += W.kx + rnd(-1, 1) * W.shake; oy += W.ky + rnd(-1, 1) * W.shake; }
-  cx.setTransform(1, 0, 0, 1, 0, 0); cx.fillStyle = MAPS[run.map].out; cx.fillRect(0, 0, cv.width, cv.height); cx.setTransform(z * dpr, 0, 0, z * dpr, -ox * z * dpr, -oy * z * dpr); cx.drawImage(floor, -R - 70, -R - 70, 2 * R + 140, 2 * R + 140); cx.lineCap = 'round'; drawTerra(); drawFinLow(); drawSurf(); drawDark(); drawWind(); drawShroom(); drawBoats(); drawGates(); drawHaz();
+  cx.setTransform(1, 0, 0, 1, 0, 0); cx.fillStyle = MAPS[run.map].out; cx.fillRect(0, 0, cv.width, cv.height); cx.setTransform(z * dpr, 0, 0, z * dpr, -ox * z * dpr, -oy * z * dpr); cx.drawImage(floor, -R - 70, -R - 70, 2 * R + 140, 2 * R + 140); cx.lineCap = 'round'; drawPale(); drawTerra(); drawFinLow(); drawSurf(); drawDark(); drawWind(); drawShroom(); drawBoats(); drawGates(); drawHaz();
 
-  drawBoard(); drawShowLow(); drawTales(); drawTreeArea(); drawHist(); drawPads(); drawCue(); drawJobLow(); drawGearLow(); drawLootLow(); drawBuddyLow(); drawEvoLow(); drawSplitLow(); drawGangLow(); drawShrine(); drawToys(); drawJars(); drawSilk(); drawRocks(); if (W.ult) ULTS[run.char].under?.(W.ult);
+  drawBoard(); drawShowLow(); drawTales(); drawTreeArea(); drawHist(); drawPads(); drawCue(); drawJobLow(); drawEdLow(); drawGearLow(); drawLootLow(); drawBuddyLow(); drawEvoLow(); drawSplitLow(); drawGangLow(); drawShrine(); drawToys(); drawJars(); drawSilk(); drawRocks(); if (W.ult) ULTS[run.char].under?.(W.ult);
   for (const q of W.zones) if (q.psn) { // vũng thuốc của Baba Yoga
     cx.globalAlpha = Math.min(.7, q.t * 1.5); for (const [c, m] of [['#2f6a34', 1], ['#5fb03a', .9], ['#a8e05a', .6]]) { cx.fillStyle = c; cx.beginPath(); for (let i = 0; i <= 24; i++) { const a = i / 24 * TAU, r = q.r * m * (1 + Math.sin(a * 5 + q.x + (calm ? 0 : W.time * 2)) * .05); cx.lineTo(q.x + Math.cos(a) * r, q.y + Math.sin(a) * r); } cx.fill(); }
     cx.fillStyle = '#e4ff9a'; for (let i = 0; i < 6; i++) { const u = (W.time * .8 + i * .37) % 1, a = i * 2.4 + q.y; cx.globalAlpha = Math.min(1, q.t) * (1 - u); cx.beginPath(); cx.arc(q.x + Math.cos(a) * q.r * .6, q.y + Math.sin(a) * q.r * .6 - u * 14, 3 + u * 5, 0, TAU); cx.fill(); } cx.globalAlpha = 1;
@@ -639,7 +639,7 @@ const q = pose(p), hop = p.moving ? Math.abs(Math.sin(p.walk)) * 6 : 0, rage = (
     if (s.spin) { if (v > 60) for (const q of s.hi ? [.03, .06, .09] : [.035, .07]) put(s.id, s.size, s.x - s.vx * q, s.y - s.vy * q, { rot: (W.time - q) * s.spin, a: .34 - q * 3 }); }
     else { const l = Math.min(v * .07, s.hi ? 60 : 42); cx.globalAlpha = .6; cx.strokeStyle = c; cx.lineWidth = s.size * .22; cx.beginPath(); cx.moveTo(s.x, s.y); cx.lineTo(s.x - s.vx / v * l, s.y - s.vy / v * l); cx.stroke(); cx.globalAlpha = 1; }
   }
-  drawWanted(); drawWish(); drawJobTop(); drawRookRun(); drawShowTop(); drawToysTop(); drawTroy(); drawGearTop(); drawLootTop(); drawBuddyTop(); drawEvoTop(); drawGangTop(); drawFinTop(); drawMeteors(); drawStory(); drawNap(vw, vh); drawGold(); drawNose(); drawFan(); if (W.ult) ULTS[run.char].draw?.(W.ult); for (const s of W.shots) { const up = s.lob ? Math.sin(clamp(s.t / s.T, 0, 1) * Math.PI) * 70 : 0; if (s.hide || s.low) continue; if (s.lob) shadow(s.x, s.y, 11); put(s.id, s.size, s.x, s.y - up, { sx: s.sx, sy: s.sy, rot: s.run || s.sway || s.kite ? Math.sin(W.time * (s.run ? 18 : s.sway ? 14 : 4) + s.y * (s.run ? 1 : 0)) * .12 : s.spin ? W.time * s.spin : s.rot || 0, flip: s.flip || 1 }); }
+  drawWanted(); drawWish(); drawJobTop(); drawEdTop(); drawRookRun(); drawShowTop(); drawToysTop(); drawTroy(); drawGearTop(); drawLootTop(); drawBuddyTop(); drawEvoTop(); drawGangTop(); drawFinTop(); drawMeteors(); drawStory(); drawNap(vw, vh); drawGold(); drawNose(); drawFan(); if (W.ult) ULTS[run.char].draw?.(W.ult); for (const s of W.shots) { const up = s.lob ? Math.sin(clamp(s.t / s.T, 0, 1) * Math.PI) * 70 : 0; if (s.hide || s.low) continue; if (s.lob) shadow(s.x, s.y, 11); put(s.id, s.size, s.x, s.y - up, { sx: s.sx, sy: s.sy, rot: s.run || s.sway || s.kite ? Math.sin(W.time * (s.run ? 18 : s.sway ? 14 : 4) + s.y * (s.run ? 1 : 0)) * .12 : s.spin ? W.time * s.spin : s.rot || 0, flip: s.flip || 1 }); }
   for (const b of W.bad) if (b.old) { cx.globalAlpha = .75; cx.fillStyle = '#6a3ad0'; cx.beginPath(); cx.arc(b.x, b.y, 18, 0, TAU); cx.fill(); cx.globalAlpha = 1; cx.strokeStyle = '#ffb0e0'; cx.lineWidth = 3; cx.stroke(); }
   for (const b of W.bad) put(b.id, b.old ? 26 : 30, b.x, b.y, b.id === 'luama' || b.id === 'hoama' ? {} : { rot: W.time * 5 });
   for (const f of W.fx) {

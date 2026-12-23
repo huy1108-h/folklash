@@ -487,6 +487,17 @@ Không thêm gì mới.
 - **Rough Draft.** Trong truyện có con quái chỉ mới phác thảo: hạ lần đầu thì nó hiện nguyên hình đánh tiếp.
 - Ba quái mới: Typo, Bookworm, Book Wyrm. Thành tựu Turn the Page và By the Book.
 - Ở lì một cảnh quá 70 giây thì quái thôi rơi ngọc, để không cày được.
-- Truyện không tính vào kỷ lục, Passport hay tiến hoá, nên chế độ chính không đổi.
+- Truyện không tính vào kỷ lục hay tiến hoá, nên chế độ chính không đổi. Hạ trùm map trong truyện thì vẫn được ghi nhận như ở Tall Tales (chiến lợi phẩm, thành tựu, mở map kế).
 - Bot chơi tướng khách mời: ba chương đầu 90–100%, giữa truyện 70–95%, bốn chương cuối 65–80%.
 - Đổi tên hai tuyệt chiêu đôi bị trùng với tên khác: Golden Opportunity, Fetch Quest.
+
+## Đợt 117: The Editor (trùm cuối của truyện)
+
+- **Chương "The End"** mở ra khi tìm đủ 12 trang. Ngồi trên trang cuối là The Editor, người đã xoá hết các truyện: mũ xanh toà soạn, cục tẩy khổng lồ, bút đỏ. Không thêm map, chương này diễn trên sân đầu tiên, bị tẩy trắng.
+- **Chiêu riêng**: gạch ba đường bút đỏ theo chân, khoanh tròn chỗ đang đứng, tẩy ngang sân (tẩy trúng ông ta thì ông ta cũng đau), gọi một bầy Typo.
+- **Cut!** Ông ta gạch bỏ một vũ khí. Nó rơi ra sân, chạy tới nhặt lại hoặc đợi 14 giây là dùng được tiếp.
+- **Blank page!** Còn một phần ba máu thì ông ta xoá trắng cả sân và lật trang ba lần, mỗi lần chỉ chừa một dải tô xanh.
+- **Nobody cuts our scene!** Sau đó mười hai tướng khách mời chạy vào từng người, mỗi người đánh một đòn kèm một câu, màu của sân trở lại dần.
+- Thắng thì có màn cả đoàn ra chào.
+- Chiến lợi phẩm thứ 13, *Rub It In*: cứ 9 giây một cục tẩy của riêng bạn quét qua chỗ đông quái nhất, dùng được ở mọi chế độ. Thành tựu Final Edit.
+- Bot thắng khoảng 75% (từ 50% tới 100% tuỳ tướng).

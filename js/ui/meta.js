@@ -65,6 +65,7 @@ const ACH = [
   { id: 'tall', name: 'Tall Order', s: 'Win 10 Tall Tales', ic: 'book', need: 10, val: s => cnt(s.tall), coin: 200, gem: 10 },
   { id: 'story', name: 'Turn the Page', s: 'Find 5 of The Missing Pages', ic: 'page', need: 5, val: s => cnt(s.story), coin: 150 },
   { id: 'story2', name: 'By the Book', s: 'Find all 12 of The Missing Pages', ic: 'obook', need: 12, val: s => cnt(s.story), coin: 300, gem: 10 },
+  { id: 'editor', name: 'Final Edit', s: 'Beat The Editor', ic: 'editor', need: 1, val: s => s.boss?.editor, coin: 400, gem: 10 },
   { id: 'tall2', name: 'Tallest Order', s: 'Win all 18 Tall Tales', ic: 'tw_mirror', need: 18, val: s => cnt(s.tall), coin: 300, gem: 10 },
   { id: 'daily', name: 'Regular Guest', s: 'Win 3 Daily Tales', ic: 'cal', need: 3, val: s => cnt(s.daily), coin: 80, gem: 5 },
   { id: 'camp', name: 'Happy Camper', s: 'Upgrade everything at the campfire', ic: 'hoama', need: 18, val: () => campSum(), coin: 150, gem: 10 },
