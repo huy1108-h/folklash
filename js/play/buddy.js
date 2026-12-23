@@ -6,7 +6,7 @@
 const ROLES = {
   guard: { name: 'Bodyguard', s: 'Monsters go for them first', ic: 'i_armor', hp: 1.15, dmg: .8, who: ['giong', 'viking', 'lucha', 'son', 'sisy', 'thachsanh'] },
   medic: { name: 'Medic', s: 'Heals you when you stay close', ic: 'timmau', hp: .65, dmg: .8, who: ['tam', 'cuoi', 'curu', 'rip', 'baba', 'seoul'] },
-  fetch: { name: 'Gofer', s: 'Picks up gems for you', ic: 'ngoc', hp: .65, dmg: .9, who: ['piper', 'robin', 'midas', 'pino', 'thumb', 'anansi'] },
+  fetch: { name: 'Gofer', s: 'Picks up gems for you', ic: 'ngoc', hp: .65, dmg: .9, who: ['piper', 'robin', 'midas', 'pino', 'thumb', 'anansi', 'bom'] },
   ace: { name: 'Ace', s: 'Hits much harder', ic: 'i_dmg', hp: .65, dmg: 1.5, who: ['samurai', 'caoboi', 'ngokhong', 'dracula', 'xacuop', 'gorgon', 'zade', 'charm'] },
 };
 const DUOS = {
@@ -22,6 +22,7 @@ const DUOS = {
   brew: { two: ['baba', 'zade'], name: 'Spelling Bee', s: 'Your friend keeps throwing poison brews' },
   web: { two: ['anansi', 'pino'], name: 'Web of Lies', s: 'The thread between you two cuts monsters' },
   time: { two: ['curu', 'rip'], name: 'Time Share', s: 'Monsters near your friend are slowed' },
+  leaf: { two: ['cuoi', 'bom'], name: 'Leaf It to Me', s: 'Every 5 seconds your friend blows the crowd off you' },
   year: { two: ['ngokhong', 'charm'], name: 'Signs of Trouble', s: 'Your friend attacks 50% faster' },
 };
 const roleOf = id => Object.keys(ROLES).find(k => ROLES[k].who.includes(id)) || 'ace';
@@ -34,15 +35,17 @@ function buddyStat(run, s) { const k = duoKey(run); if (k === 'noon') s.crit += 
 
 /* ---------- thuê người ---------- */
 const hireAt = w => w === 1 || w === 4 || w > LAST && (w - LAST) % 5 === 3;
-const hireDue = r => plainRun(r) && hireAt(r.wave) && r.hired !== r.wave && !!FORHIRE(r).length;
+const rookie = r => (META.st.waves || 0) <= r.wave; // ván đầu đời: để người mới làm quen đã, Sir Plus khoan ghé
+const hireDue = r => plainRun(r) && !rookie(r) && hireAt(r.wave) && r.hired !== r.wave && !!FORHIRE(r).length;
 const FORHIRE = r => Object.keys(CHARS).filter(id => id !== r.char && id !== r.buddy?.id);
 function hireList(r) { // bạn thân đứng đầu, hai người còn lại khác vai nhau
   const L = shuffled(FORHIRE(r)), b = bestie(r.char)?.id, o = b && L.includes(b) ? [b] : []; for (const id of L) if (o.length < 3 && !o.some(q => q === id || roleOf(q) === roleOf(id))) o.push(id); return o;
 }
 const hirePrice = (r, id) => Math.round(loot(r) * (duoOf(r.char, id) ? 1.2 : .8));
 const goodHires = m => Array.isArray(m.L) && m.L.length === 3 && m.L.every(id => CHARS[id]);
+const buddyDealt = d => { const b = G.run.buddy; if (b) b.d = (b.d || 0) + d; }; // tính riêng, không cộng vào vũ khí của mình
 function goodBuddy(r) { // ván lưu: người lạ hoặc trùng với tướng đang chơi thì bỏ
-  if (r.buddy && !(CHARS[r.buddy.id] && r.buddy.id !== r.char)) delete r.buddy; const b = r.fight?.buddy; if (b && !(r.buddy && b.id === r.buddy.id && goodGuns(b.guns) && isFinite(b.x + b.y + b.hp + b.hp0))) delete r.fight.buddy;
+  if (r.buddy && !(CHARS[r.buddy.id] && r.buddy.id !== r.char)) delete r.buddy; if (r.buddy) r.buddy = { id: r.buddy.id, d: Math.max(0, +r.buddy.d || 0) }; const b = r.fight?.buddy; if (b && !(r.buddy && b.id === r.buddy.id && goodGuns(b.guns) && isFinite(b.x + b.y + b.hp + b.hp0))) delete r.fight.buddy;
 }
 function openHire(r) { r.hired = r.wave; r.meet = { id: 'plus', q: 0, ord: [1, 2, 3], L: hireList(r) }; r.pick = 'meet'; openMeet(); }
 // Không nằm trong danh sách người lạ bốc ngẫu nhiên, vì ông này có lịch riêng
@@ -84,6 +87,7 @@ function stepDuo(b, k, dt, far) {
   else if (k === 'band') { if (!foesIn(150, b.x, b.y).length && !foesIn(150).length) { b.duo = .4; return; } b.duo = 6; if (!quiet('band', .3)) for (const f of [262, 330, 392]) tone(f, f, .3, 'square', .03); const hit = new Set(); for (const o of [b, p]) { ring(o.x, o.y, 150, '#ffd23f', .45); act(o, 'song', .5); for (const j of [-1, 1]) if (W.txt.length < 45) W.txt.push({ x: o.x + j * 26, y: o.y - 46, s: '♪', c: '#ffd23f', t: .8, T: .8, big: 1 }); for (const e of foesIn(150, o.x, o.y)) hit.add(e); } for (const e of hit) { const l = hyp(e.x - b.x, e.y - b.y) || 1; hurtFoe(e, 24 * d, (e.x - b.x) / l * 200, (e.y - b.y) / l * 200, { dot: 1, c: '#ffe08a' }); } }
   else if (k === 'brew') { const e = nearest(b.x, b.y, 340); if (!e) { b.duo = .4; return; } b.duo = 4.5; act(b, 'rise', .4); W.fx.push({ k: 'zap', pts: [[b.x, b.y - 20], [(b.x + e.x) / 2, (b.y + e.y) / 2 - 40], [e.x, e.y]], x: b.x, y: b.y, t: .16, T: .16 }); puff(e.x, e.y, '#a8e05a', 12); if (W.zones.length < 40) W.zones.push({ x: e.x, y: e.y, r: 74 * area(), t: 3, tick: 0, dmg: 3.4 * d, psn: 1 }); }
   else if (k === 'web') { b.duo = .1; if (far > WEB || far < 30) return; for (const e of W.foes) { if (e.dead || e.down > 0 || e.webT > W.time) continue; const u = clamp(((e.x - p.x) * (b.x - p.x) + (e.y - p.y) * (b.y - p.y)) / (far * far), 0, 1), x = p.x + (b.x - p.x) * u, y = p.y + (b.y - p.y) * u; if (hyp(e.x - x, e.y - y) > e.r + 6) continue; e.webT = W.time + .45; hurtFoe(e, 11 * d, 0, 0, { dot: 1, c: '#e8f4ff' }); if (!e.dead) afflict(e, 'slow'); } }
+  else if (k === 'leaf') { if (!foesIn(110).length) { b.duo = .2; return; } b.duo = 5; act(b, 'spin', .3); ring(p.x, p.y, 165, '#cfe48a', .4); gust(p.x, p.y, 0, Math.PI, 165, 8 * d, 620); }
   else if (k === 'time') { b.duo = .25; for (const e of foesIn(170, b.x, b.y)) afflict(e, 'slow'); }
 }
 const buddyDmg = () => duoOn('axes') && hyp(W.p.x - W.buddy.x, W.p.y - W.buddy.y) < NEARBY ? .2 : 0;
@@ -123,7 +127,7 @@ function drawBuddy(b) {
 }
 function drawBuddyTop() { const b = W.buddy; if (b?.down && !W.over && hyp(b.x - W.p.x, b.y - W.p.y) > HELP + 50) wayTo(b.x, b.y, '#5fd08a'); }
 const buddyTile = r => r.buddy ? `<button class="it pal" data-k="m" data-info="m:0" aria-label="${CHARS[r.buddy.id].name}, ${ROLES[roleOf(r.buddy.id)].name}" title="${CHARS[r.buddy.id].name}">${img(r.buddy.id, 100)}</button>` : '';
-function buddyInfo(r) { const id = r.buddy.id, R = ROLES[roleOf(id)], d = duoKey(r), g = buddyGun(r)[0]; return `${img(id, 130)}<h2>${CHARS[id].name}</h2><p class="ultp">${img(R.ic, 100)}<span><b>${R.name}</b>${R.s}</span></p>${d ? `<p class="ultp">${img(r.char, 100)}<span><b>${DUOS[d].name}</b>${DUOS[d].s}</span></p>` : ''}<p class="ultp">${img(g.id, 100)}<span><b>${WEAPONS[g.id].name}</b>Level ${g.lv}. Grows every 3 waves</span></p>`; }
+function buddyInfo(r) { const id = r.buddy.id, all = Object.values(r.dealt || {}).reduce((a, b) => a + b, r.buddy.d || 0), q = all ? Math.round((r.buddy.d || 0) / all * 100) : 0, R = ROLES[roleOf(id)], d = duoKey(r), g = buddyGun(r)[0]; return `${img(id, 130)}<h2>${CHARS[id].name}</h2><p class="ultp">${img(R.ic, 100)}<span><b>${R.name}</b>${R.s}</span></p>${d ? `<p class="ultp">${img(r.char, 100)}<span><b>${DUOS[d].name}</b>${DUOS[d].s}</span></p>` : ''}<p class="ultp">${img(g.id, 100)}<span><b>${WEAPONS[g.id].name}</b>Level ${g.lv}, up every 3 waves${q ? `<br>${q}% of all damage this run` : ''}</span></p>`; }
 const bestieRow = id => { const b = bestie(id); return b ? `<p class="ultp">${img(b.id, 100)}<span><b>${DUOS[b.k].name}</b>With ${CHARS[b.id].name}: ${DUOS[b.k].s}</span></p>` : ''; };
 ACH.push({ id: 'plus', name: 'Plus One', s: 'Beat a boss with a friend still standing', ic: 'm_plus', need: 1, val: s => s.plus || 0, coin: 60 },
   { id: 'helped', name: 'Not on My Watch', s: 'Help a fallen friend up 10 times', ic: 'timmau', need: 10, val: s => s.helped || 0, coin: 80 },

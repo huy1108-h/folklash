@@ -52,7 +52,8 @@ folklash/
 │   │   ├── zade.js         Cliffhanger
 │   │   ├── dozer.js        Rip Van Wrinkle, Midas Well
 │   │   ├── boulder.js      Sisyphew, Pinocchi-Oh-No
-│   │   └── peak.js         Son of a Peak, Rule of Thumb
+│   │   ├── peak.js         Son of a Peak, Rule of Thumb
+│   │   └── fan.js          Fan Favorite (thằng Bờm) và phú ông xin đổi quạt
 │   │
 │   ├── maps/           MAP, TRÙM VÀ QUÁI RIÊNG CỦA MAP
 │   │   ├── maps.js         Bronze Drum, Frozen Fjord, Cursed Sands, Dragon Crater, Storm Lagoon
@@ -111,7 +112,7 @@ Cột "Tìm chữ" là chữ để tìm (Ctrl+F) trong file đó.
 |---|---|---|
 | Chỉ số, mô tả, tài năng của 15 tướng đầu | `js/play/data.js` | tên tướng |
 | Chỉ số, mô tả, tài năng của 11 tướng sau | file của tướng đó trong `js/heroes/` | `CHARS` |
-| Tuyệt chiêu | `js/play/ult.js`; bốn tướng cuối ở `boulder.js`, `peak.js` | `ULTS` |
+| Tuyệt chiêu | `js/play/ult.js`; năm tướng cuối ở `boulder.js`, `peak.js`, `fan.js` | `ULTS` |
 | Hình tướng | `js/engine/pix.js`, tướng sau ở file riêng | `HERO` |
 | Cảnh quê nhà phía sau | `js/art/scenes.js`, tướng sau ở file riêng | `LANDS` |
 | Câu nói quanh lửa trại | `js/ui/panels.js` | `QUIPS` |

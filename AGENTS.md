@@ -24,7 +24,7 @@ Giữa các ván, xu dùng để mở tướng, map, thú cưng, Campfire. Trong
 
 ### Đang có
 
-26 tướng, 12 map, 36 vũ khí gốc và 18 món hợp thể, 54 món đồ (4 món nguyền rủa, 12 chiến lợi phẩm trùm), 12 kỹ năng, 7 bộ giáp, 12 sticker, 20 bảo vật, 19 người lạ, 8 thú cưng, 80 thành tựu. Chế độ: Danger 1–5, Endless, Daily Tale, Boss Rush, 18 Tall Tales, Practice.
+27 tướng, 12 map, 36 vũ khí gốc và 18 món hợp thể, 54 món đồ (4 món nguyền rủa, 12 chiến lợi phẩm trùm), 12 kỹ năng, 7 bộ giáp, 12 sticker, 20 bảo vật, 19 người lạ, 8 thú cưng, 84 thành tựu. Chế độ: Danger 1–5, Endless, Daily Tale, Boss Rush, 18 Tall Tales, Practice.
 
 ## 2. Đang ở đâu, làm gì tiếp
 
@@ -123,7 +123,7 @@ Mỗi khung hình: `frame()` gọi `turn()` (trong đó có `step(dt)`, mô ph�
 
 ## 8. Thêm nội dung
 
-**Tướng mới.** Lấy `boulder.js` hoặc `peak.js` làm mẫu, vì gần như mọi thứ của hai tướng nằm trong đó:
+**Tướng mới.** Lấy `fan.js` (gọn nhất), `boulder.js` hoặc `peak.js` làm mẫu, vì gần như mọi thứ của tướng nằm trong đó:
 - `buddy.js`: xếp tướng vào một vai trong `ROLES` và cho ít nhất một bạn thân trong `DUOS`. Bài `buddy` sẽ báo nếu thiếu.
 - Trong file của tướng: `CHARS` (thêm **cuối cùng** để giữ thứ tự), `HERO`, `LANDS`, `SKIN`, `STARTERS` (3 vũ khí), `ULTS`, hình mới trong `ART`.
 - `panels.js`: 2 câu trong `QUIPS`. `meta.js`: `HERO_PRICE` và nên có một thành tựu trong `ACH`.

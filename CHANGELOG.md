@@ -342,3 +342,12 @@ Commit `31fd036`: đã push.
 - Ô nhỏ của bạn đồng hành nằm đầu hàng đồ trong shop và lúc tạm dừng, bấm vào để xem. 3 thành tựu: Plus One, Not on My Watch, Better Together.
 - Màn Awards và sổ: đầu trang đứng yên khi cuộn, nút quay lại luôn trong tầm tay. Màn thắng không còn dài quá khung khi giành nhiều chiến lợi phẩm.
 - Đo bằng bot (Danger 3, 12 cặp, mỗi bên 20 ván): không thuê ai 53%, có bạn thân 62%.
+
+## Đợt 104: Fan Favorite, thằng Bờm có cái quạt mo
+
+- **Tướng thứ 27.** Cứ 2,4 giây cái quạt mo thổi bay đám quái gần nhất. Quái văng trúng con khác thì cả hai cùng đau, đạn địch bay ngược lại.
+- **Filthy Richard** (phú ông) ghé trước wave 3, 4, 6, 7 và trước trùm, xin đổi cái quạt đúng thứ tự bài ca dao: ba bò chín trâu, xâu cá mè, bè gỗ lim, con chim đồi mồi, nắm xôi. "No deal" thì quạt to thêm một cỡ (mạnh hơn, rộng hơn, nhanh hơn). Gật đầu thì được của mà quạt nhỏ lại. Riêng nắm xôi thì Bờm cười: vừa được ăn vừa giữ quạt.
+- Tài năng: Blowback (thổi cả phía sau), Hot Air (quạt nhanh hơn), Drive a Hard Bargain (lắc đầu cũng có ngọc). Tuyệt chiêu Gone with the Fan.
+- Bạn thân là chú Cuội: cặp Leaf It to Me, cứ 5 giây bạn thổi quái ra xa giúp mình. Tổng cộng 14 cặp.
+- Thành tựu Not for Sale: lắc đầu tới khi được nắm xôi. Màn chọn tướng xếp lại cho 27 người.
+- Đo bằng bot (Danger 3): luôn lắc đầu thắng khoảng 70%, luôn gật đầu khoảng 74%, hai cách chơi ngang nhau.
