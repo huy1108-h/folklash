@@ -28,7 +28,7 @@ Giữa các ván, xu dùng để mở tướng, map, thú cưng, Campfire. Trong
 
 ## 2. Đang ở đâu, làm gì tiếp
 
-Xong đợt 100 (23/12/2026). Đợt 100 chỉ sửa lỗi, nên game đang ở trạng thái sạch để làm tiếp. Muốn biết phần nào đã lên GitHub thì so `git log origin/main..main`.
+Xong đợt 105 (23/12/2026). Đợt 101–104 thêm mã lưu, chiến lợi phẩm trùm, bạn đồng hành và tướng 27; đợt 105 chỉ soát lỗi và cân bằng, nên game đang ở trạng thái sạch để làm tiếp. Đợt 106–120 chờ chủ dự án gọi mới làm. Muốn biết phần nào đã lên GitHub thì so `git log origin/main..main`.
 
 Việc nên làm trước, theo thứ tự:
 1. **Hỏi chủ dự án chơi thử trên điện thoại thấy sao**, nhất là lỗi tướng và quái biến mất từ khoảng wave 6 (sửa ở đợt 93, chưa có ai xác nhận trên máy thật).

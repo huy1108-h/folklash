@@ -351,3 +351,11 @@ Commit `31fd036`: đã push.
 - Bạn thân là chú Cuội: cặp Leaf It to Me, cứ 5 giây bạn thổi quái ra xa giúp mình. Tổng cộng 14 cặp.
 - Thành tựu Not for Sale: lắc đầu tới khi được nắm xôi. Màn chọn tướng xếp lại cho 27 người.
 - Đo bằng bot (Danger 3): luôn lắc đầu thắng khoảng 70%, luôn gật đầu khoảng 74%, hai cách chơi ngang nhau.
+
+## Đợt 105: soát lỗi và cân bằng đợt 101–104
+
+Không thêm tính năng.
+- **Bạn đồng hành:** cho cả 27 tướng đi làm bạn một lượt. Bắt được Baba Yoga (lồng đèn) đánh mà không được tính công; cặp Spelling Bee cũng vậy. Bảng chi tiết giờ ghi đúng phần trăm sát thương của bạn.
+- **Người mới:** ván đầu đời chưa gặp Sir Plus, để làm quen trước đã.
+- **Cân bằng:** đo cả 27 tướng ở Danger 3. Tăng nhẹ hai tướng: Seoul Survivor (+10 máu, trống đánh 25 thay vì 21; tỉ lệ thắng từ 22% lên 33%, 64 ván mỗi bên), Paid Piper (bỏ −6 máu, chuột cắn 8 thay vì 7; 64 ván mỗi bên chưa thấy khác rõ).
+- **Giao diện:** mã lưu trên điện thoại nằm ngang xếp hai cột, nút Load không còn bị cắt. Nút Main menu ở màn cuối ván hết rớt dòng trên máy 360px.

@@ -62,8 +62,8 @@ const CHARS = {
   dracula: { name: 'Count Snackula', s: 'Always hungry for blood', ic: 'k_vamp', from: 'Transylvania', gun: 'phitieu', perk: 'Midnight Snack', desc: 'Kills have an 18% chance to heal 1 HP. While above 80% HP he deals 25% more damage.', bad: 'Loses 1 HP every 3 seconds while above 30% HP.',
     st: { hp: 8 }, k: { thirst: 3, bite: .18, full: .25 }, tal: [
       ['Big Appetite', 'Heal twice as often', { k: { bite: .18 } }, 'k_vamp'], ['Well Fed', '+35% more damage above 80% HP', { k: { full: .35 } }, 'i_dmg'], ['Bat Form', '+12% speed, +12% attack speed', { st: { spd: .12, as: .12 } }, 'i_as']] },
-  piper: { name: 'Paid Piper', s: 'His rats bite and fetch gems', ic: 'rat', from: 'Germany', gun: 'phao', perk: 'Rat Race', desc: 'Three loyal rats run around biting enemies. Every third rat would rather fetch gems.', bad: '−12% damage and −6 max HP.',
-    st: { dmg: -.12, hp: -6 }, k: { rats: 3, ratDmg: 7, ratSlow: 0 }, tal: [
+  piper: { name: 'Paid Piper', s: 'His rats bite and fetch gems', ic: 'rat', from: 'Germany', gun: 'phao', perk: 'Rat Race', desc: 'Three loyal rats run around biting enemies. Every third rat would rather fetch gems.', bad: '−12% damage.',
+    st: { dmg: -.12 }, k: { rats: 3, ratDmg: 8, ratSlow: 0 }, tal: [
       ['Plus Ones', '3 more rats', { k: { rats: 3 } }, 'rat'], ['Say Cheese', 'Rats bite twice as hard', { k: { ratDmg: 7 } }, 'i_dmg'], ['Earworm', 'Rat bites slow, +12% attack speed', { k: { ratSlow: 1 }, st: { as: .12 } }, 'flute']] },
   baba: { name: 'Baba Yoga', s: 'Throws bubbling brews', ic: 'brew', from: 'Slavic woods', gun: 'den', perk: 'Bubble Trouble', desc: 'Every 3 seconds she throws a brew at the biggest crowd. The puddle hurts, slows and poisons every enemy in it.', bad: '−6% move speed.',
     st: { spd: -.06, hp: 22 }, k: { brew: 3, brewN: 1, brewR: 98, brewDmg: 11, tea: 0 }, tal: [

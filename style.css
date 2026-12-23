@@ -364,3 +364,6 @@ body.pad button:focus{outline:4px solid #fff;outline-offset:3px}#ultBtn.full .pk
 .it.pal{background:#bfeee4;border-color:#2a7a6a}
 /* Filthy Richard xin đổi quạt: dòng cỡ quạt nằm riêng một hàng */
 .tals.rich i{display:block;font-style:normal;color:#a8482a;margin-top:3px}
+/* điện thoại nằm ngang: mã lưu xếp hai cột cho vừa một màn; màn cuối ván trên máy nhỏ bỏ hình ngôi nhà cho nút khỏi rớt dòng */
+@media(max-height:480px) and (min-width:641px){.scode{grid-template-columns:1fr 1fr;gap:6px 16px!important}.scode h2,#codeSee{grid-column:1/-1}.scode label{margin-top:0;grid-row:2}.cprow,.scode #codeTxt{grid-row:3}.cprow{grid-template-columns:1fr 88px}.scode .cgain span{padding:4px 2px}.scode .cgain .ic,.scode .cgain img{width:28px;height:28px}}
+@media(max-width:380px){#end .card .house{display:none}}

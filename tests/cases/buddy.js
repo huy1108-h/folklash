@@ -13,6 +13,8 @@ const L=await p.evaluate(()=>{G.manual=true;G.mute=true;META.st.waves=99;const b
  // đánh, đi theo, giữ khoảng cách
  st('samurai','gorgon');{const e=foe(260,400);run(500);ok(e.hp<400,'khong danh');ok(!W.gym&&W.buddy.id==='gorgon'&&hyp(W.buddy.x,W.buddy.y)<330,'di lac '+hyp(W.buddy.x,W.buddy.y));W.foes=[];W.p.x=500;run(240);ok(hyp(W.buddy.x-W.p.x,W.buddy.y-W.p.y)<230,'khong theo kip');}
  {newRun('samurai','drum');const r=G.run;r.wave=2;r.omens={};r.buddy={id:'gorgon'};r.dealt={};rollOffers(r);syncHp(r);startFight();W.guns=[];W.foes=[];W.marks=[];W.spawnT=1e9;W.p.inv=1e9;foe(200,400);run(400);const s=Object.values(r.dealt).reduce((a,b)=>a+b,0);ok(r.buddy.d>0&&s===0,'sat thuong cua ban tinh rieng '+[r.buddy.d,s]);ok(goodRun(r)?.buddy.d>0&&/100% of all damage/.test(buddyInfo(r)),'phan tram')}
+ // vũng lửa đèn lồng của bạn cũng tính cho bạn
+ {newRun('samurai','drum');const r=G.run;r.wave=2;r.omens={};r.buddy={id:'baba'};r.dealt={};rollOffers(r);syncHp(r);startFight();W.guns=[];W.foes=[];W.marks=[];W.spawnT=1e9;W.p.inv=1e9;const e=foe(200,1e5);run(500,()=>{e.x=200;e.y=0});ok(r.buddy.d>0&&!Object.keys(r.dealt).length,'vung lua cua ban '+[r.buddy.d,Object.keys(r.dealt)])}
  // vai
  st('samurai','piper');{W.p.x=-300;const c=G.run.cash;W.drops.push({id:'ngoc',x:-160,y:0,v:3,vx:0,vy:0,t:1},{id:'timmau',x:-180,y:40,v:3,vx:0,vy:0,t:1});W.s.pick=.01;run(400,()=>{W.p.x=-300;W.p.y=0});ok(G.run.cash>c&&W.drops.length===1,'Gofer '+[G.run.cash-c,W.drops.length])}
  st('samurai','tam');{W.p.hp=20;W.s.regen=0;W.sk={};run(500,()=>{W.p.x=W.p.y=0});ok(W.p.hp>20,'Medic')}
