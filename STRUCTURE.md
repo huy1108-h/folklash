@@ -181,14 +181,16 @@ Cột "Tìm chữ" là chữ để tìm (Ctrl+F) trong file đó.
 | Muốn sửa | File | Tìm chữ |
 |---|---|---|
 | Màu chính của game | `style.css`, mấy dòng đầu | `:root` |
-| Màn hình chính | `js/ui/ui.js` | `drawStart` |
-| Chọn tướng, chọn map | `js/ui/ui.js` | `drawMenu`, `drawMaps` |
+| Màn hình chính, kệ năm chế độ | `js/ui/ui.js` | `drawStart`, `shelfHTML` |
+| Chọn tướng, chọn map | `js/ui/ui.js` | `drawMenu`, `drawMaps`; cảnh map: `mapWide`, `mapThumb` trong `js/maps/maps.js` |
+| Bảy tab của Book | `js/ui/ui.js` | `BOOK` |
+| Bảng Boss Rush | `js/play/modes.js` | `openRushes` |
 | Shop | `js/ui/ui.js` | `drawShop` |
 | Bảng chi tiết khi bấm vào một món | `js/ui/ui.js` | `openInfo` |
 | Thanh máu, đồng hồ lúc đang đánh | `js/ui/ui.js` | `function hud` |
 | Thanh máu trùm, tinh anh | `js/ui/ui.js` | `hudBoss` |
 | Icon hiệu ứng xấu đang dính | `js/ui/ui.js` | `ILLS` |
-| Bảng tạm dừng, màn cuối ván | `js/ui/ui.js` | `drawPause`, `showEnd` |
+| Bảng tạm dừng, màn cuối ván | `js/ui/ui.js` | `drawPause`, `showEnd`, `soonHTML` (sắp mở được gì) |
 | Bảng Settings | `js/ui/panels.js` | `drawSets` |
 | Mã lưu (chép, dán tiến trình) | `js/ui/panels.js`, `js/ui/meta.js` | `openCode`, `saveCode` |
 

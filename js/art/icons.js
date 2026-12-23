@@ -195,4 +195,16 @@ const isHero = id => !!HERO[id.split('@')[0]];
 const TILT = new Set(['katana', 'lao', 'riu', 'tre', 'gay', 'banhmi', 'no', 'bua', 'dan', 'slashlight', 'bamboom', 'monkey', 'zeppelin']);
 const urls = {};
 const iconURL = (id, s = 100) => urls[id + s] ||= (GEARS[id] ? gearIcon(id) : isBeast(id) ? beastIcon(id) : isHero(id) ? heroPix(id) : molded(id, s <= 44 ? 24 : s <= 100 ? 48 : 60, TILT.has(id) ? -.7 : 0)).toDataURL();
-const img = (id, s) => `<img src="${iconURL(id, s)}" alt="">`;
+// Màn có cả trăm hình (Book, Awards) mà vẽ một lượt thì khựng hơn một giây. Nên hình nào chưa vẽ lần nào chỉ được vẽ trong 16ms đầu,
+// phần còn lại để trống rồi hiện dần, hình đang nằm trong khung nhìn được vẽ trước. Cần hình ngay thì gọi thẳng iconURL.
+const LATER = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==#'; let spent = 0, filling = 0;
+function iconSrc(id, s = 100) {
+  if (urls[id + s]) return urls[id + s]; if (spent > 16) { filling ||= setTimeout(fillIcons, 8); return `${LATER}${id}|${s}`; }
+  if (!spent) queueMicrotask(() => { spent = 0; }); const t = performance.now(), u = iconURL(id, s); spent += performance.now() - t + .01; return u;
+}
+function fillIcons() {
+  const L = [...document.querySelectorAll(`img[src^="${LATER}"]`)], t = performance.now(); filling = 0; if (!L.length) return;
+  const near = L.filter(e => { const r = e.getBoundingClientRect(); return r.width && r.bottom > -40 && r.top < innerHeight + 40; });
+  for (const e of [...near, ...L]) { const [id, s] = e.getAttribute('src').slice(LATER.length).split('|'); if (!s) continue; e.src = iconURL(id, +s); if (performance.now() - t > 10) break; } filling = setTimeout(fillIcons, 8);
+}
+const img = (id, s) => `<img src="${iconSrc(id, s)}" alt="">`;

@@ -126,6 +126,8 @@ Mỗi khung hình: `frame()` gọi `turn()` (trong đó có `step(dt)`, mô ph�
 23. Đòn quét theo đường thẳng tính từ chân tướng, còn vũ khí lơ lửng cách đó 46 điểm. Góc `a` trong `stepGun` tính từ vũ khí, nên đòn dài phải tự tính góc lại (xem `lane()` trong `split.js`).
 24. **Đừng làm việc nặng giữa trận.** Hình từ 58px trở lên mà chỉ tuyệt chiêu mới dùng thì ghi vào `pre: [[id, cỡ], …]` của mục đó trong `ULTS` hoặc `DUETS`, kho hình sẽ nặn sẵn. Số sát thương đi qua `sayHit()` (tự cộng dồn), chữ nổi qua `say()`, chữ vẽ trên canvas qua `word()`, bóng và bàn tay qua `stamp()`; đừng gọi `strokeText` mỗi khung. Bật nhiều hạt thì nhân số lượng với `LITE.k`, số này tự giảm khi máy chậm.
 25. **Đừng cho sân đứng im.** Cần nhấn mạnh một đòn thì đặt `W.stop`/`W.slowT` hoặc gọi `freeze()`; `tempo()` biến nó thành chạy rất chậm rồi nhanh dần. Khung hình đứng im nhìn y như bị giật.
+26. **Hình trong giao diện lấy qua `img()` hoặc `ic()`**, đừng ghép `iconURL()` vào chuỗi HTML của màn có nhiều hình. Hai hàm kia vẽ dần (`iconSrc`, `fillIcons` trong `icons.js`), còn `iconURL` vẽ ngay và làm khựng máy yếu. Tranh map trong danh sách thì để `<img data-art="<id map>">` rồi gọi `hangArt()`.
+27. **Màn chính, màn chọn map và màn cuối ván phải vừa một khung hình ở mọi cỡ.** Thêm nút hay thêm dòng vào đó thì chạy bài `home-shelf` và `danger-levels`. Chế độ mới thì thêm một ô `tile` trong `shelfHTML()`, đừng giấu nó vào tab của bảng khác.
 
 ## 8. Thêm nội dung
 

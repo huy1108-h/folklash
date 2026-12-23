@@ -634,3 +634,27 @@ Truyện The Missing Pages kể lại từ phía trùm. Người chơi **điều
 - Hai thành tựu mới: *Both Sides Now* (6 trang) và *Sympathy for the Devil* (The Editor's Cut).
 - Bot thắng 55–100% mỗi trang.
 - `fuzz` và `monkey` giờ chơi thử cả phe trùm. Bài mới: `flipside`.
+
+## Đợt 126: giao diện mới
+
+Không thêm trò mới, chỉ làm cho tìm và bấm dễ hơn. Mọi màn dưới đây nằm gọn trong một khung hình, không phải cuộn.
+
+- **Màn chính** có một kệ năm chế độ: Story, Today, Tall Tales, On Tour, Boss Rush. Mỗi ô là một bức tranh kèm tiến độ. Trước đây ba trong năm chế độ này nằm giấu sau tab của bảng khác.
+- **Chọn map** vẽ lại hẳn: trên là cảnh lớn với tướng của mình đứng trước trùm, kèm tên, luật của map, quái sống ở đó, đã thắng chưa, đã lấy chiến lợi phẩm chưa. Dưới là 12 ô nhỏ, rồi độ khó, rồi Play. Bấm ô thì đổi cảnh, bấm Play mới vào trận.
+- **Boss Rush** có bảng riêng: đủ mặt trùm theo thứ tự, trùm đã qua thì sáng, chọn tướng ngay tại chỗ.
+- **Book**: bảy tab bằng hình, tên và số đã tìm được nằm trên đầu trang.
+- **Cuối ván** có thanh *sắp mở được gì*: tướng hoặc map rẻ nhất còn khoá và còn thiếu bao nhiêu xu. Bấm vào thì tới đúng chỗ đó.
+- Hàng mới trong shop được chia ra như chia bài. Người tắt chuyển động thì không thấy.
+- Cầm ngang điện thoại, thông báo thành tựu ở màn cuối ván không còn che chữ Victory.
+- **Mở màn nhanh hơn.** Book, Awards, Bestiary vẽ cả trăm hình một lượt nên lần đầu mở bị khựng. Giờ hình hiện dần, cái đang nhìn thấy vẽ trước. Đo với máy giả lập chậm bốn lần:
+
+| Màn | Trước | Sau |
+|---|---|---|
+| Chọn map | 830 ms | 125 ms |
+| Bestiary | 740 ms | 75 ms |
+| Awards | 690 ms | 315 ms |
+| Book | 600 ms | 90 ms |
+| Chọn tướng | 320 ms | 115 ms |
+
+- Tay cầm: bấm A lần nữa vào map đang chọn là vào trận.
+- Bỏ được khoảng 12 KB CSS cũ. Bài mới: `home-shelf`; `widths` soi thêm các màn mới.

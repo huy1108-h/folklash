@@ -4,9 +4,9 @@ const SIZES = [[340, 640], [360, 740], [390, 844], [430, 932], [520, 800], [640,
 (async () => {
   const b = await chromium.launch(), bad = {}, errs = [];
   await Promise.all([0, 1, 2, 3].map(async part => {
-    const p = await b.newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto(process.env.GAME_URL); await p.waitForTimeout(400);
+    const p = await b.newPage({ reducedMotion: 'reduce' }); p.on('pageerror', e => errs.push(e.message)); await p.goto(process.env.GAME_URL); await p.waitForTimeout(400);
     const look = () => p.evaluate(() => {
-      const out = [], BOX = 'button,.tx,.offer,.card,.map,.map em,.chip,.stamp,header,.bub', w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), g = document.createRange();
+      const out = [], BOX = 'button,.tx,.offer,.card,.map,.map em,.tile,.spot,.about,.chip,.stamp,header,.bub', w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), g = document.createRange();
       for (let n; n = w.nextNode();) {
         if (!n.data.trim()) continue; const box = n.parentElement.closest(BOX); if (!box || box.closest('#news,.chars,.faces') || !n.parentElement.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
         let skip = 0; for (let e = n.parentElement; e !== box; e = e.parentElement) { const c = getComputedStyle(e); if (c.position === 'absolute' || c.overflowX !== 'visible') skip = 1; } if (skip) continue;
@@ -21,8 +21,8 @@ const SIZES = [[340, 640], [360, 740], [390, 844], [430, 932], [520, 800], [640,
     const on = async (name, f, a) => { await p.evaluate(f, a); for (const [w, h] of SIZES.filter((_, i) => i % 4 === part)) { await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(20); for (const t of await look()) (bad[name + ': ' + t.replace(/ \d+px$/, '')] ||= []).push(`${w}x${h} ${t.match(/\d+px$/)[0]}`); } };
     await p.evaluate(() => { G.mute = true; META.st.earned = 4275; $('news').style.display = 'none'; });
     const ids = await p.evaluate(() => Object.keys(CHARS)); for (const id of ids) await on('hero', id => { chosen = id; openMenu(); }, id);
-    await on('maps', () => openMaps()); await p.evaluate(() => { META.st.earned = 99999; for (const h in CHARS) META.own[h] = 1; for (const m in MAPS) META.maps[m] = 1; META.st.boss = { holy: 3 }; });
-    for (const id of ids.filter((_, i) => i % 9 === 0)) await on('mine', id => { chosen = id; openMenu(); }, id); await on('maps open', () => openMaps()); await on('start', () => openStart());
+    await on('maps', () => openMaps()); for (const id of ['lagoon', 'splash']) await on('map locked', id => { spot = id; drawMaps(); }, id); await p.evaluate(() => { META.st.earned = 99999; for (const h in CHARS) META.own[h] = 1; for (const m in MAPS) META.maps[m] = 1; META.st.boss = { holy: 3 }; });
+    for (const id of ids.filter((_, i) => i % 9 === 0)) await on('mine', id => { chosen = id; openMenu(); }, id); await on('maps open', () => { store.set({ danger: 0 }); META.st.wins = 3; META.st.danger = 5; openMaps(); }); for (const id of ['lagoon', 'court', 'market']) await on('map', id => { spot = id; drawMaps(); }, id); await on('rush', () => { openStart(); openRushes(); }); await p.evaluate(() => { META.st.boss = { holy: 3, jotun: 1, anubis: 1 }; }); await on('rush open', () => { openStart(); openRushes(); }); await on('start', () => openStart());
     for (const f of ['openCamp', 'openPets', 'openFits']) await on(f, f => { $('pets').hidden = true; openMenu(); ({ openCamp, openPets, openFits })[f](); }, f); await p.evaluate(() => { $('pets').hidden = true; });
     for (const t of await p.evaluate(() => { openBook(); return [...document.querySelectorAll('#ach .tabs button')].map((_, i) => i); })) await on('book ' + t, t => { openBook(); document.querySelectorAll('#ach .tabs button')[t].click(); }, t);
     await on('awards', () => openAch());

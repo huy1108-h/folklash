@@ -28,7 +28,7 @@ let taleDay = '';
 const twistRow = id => `<li class="${TWISTS[id].good ? 'pos' : 'neg'}">${img(TWISTS[id].ic, 100)}<span><b>${TWISTS[id].name}</b>${TWISTS[id].s}</span></li>`;
 function openDaily() {
   taleDay = dayKey(); const t = taleOf(taleDay), done = taleDone(taleDay), date = new Date().toLocaleDateString('en', { weekday: 'long', month: 'short', day: 'numeric' });
-  $('daily').innerHTML = `<div class="card day"><button class="x" data-act="undaily" aria-label="Close">${XX}</button>${taleTabs('day')}<p class="date">${date}</p>
+  $('daily').innerHTML = `<div class="card day"><button class="x" data-act="undaily" aria-label="Close">${XX}</button><h2 class="mid">Tale of the Day</h2><p class="date">${date}</p>
     <div class="scene"><img class="view" src="${mapThumb(t.map)}" alt=""><img class="who" src="${iconURL(t.char)}" alt=""></div><p class="cast"><b>${CHARS[t.char].name}</b> at <b>${MAPS[t.map].name}</b></p>
     <ul class="twists">${t.tw.map(twistRow).join('')}</ul>
     <button class="gold go" data-act="tale">${PLAY}Play</button><p class="prize ${done ? 'done' : ''}">${done ? `${ic('i_check')}Won today. New tale tomorrow` : `First win today ${ic('coin', 'coins')}+${DAILY_COIN}`}</p>${RUN.run ? '<p class="warn">Your saved run will be replaced</p>' : ''}</div>`;
@@ -54,7 +54,16 @@ function rushNext() { // hạ xong một trùm, còn trùm nữa
 }
 function rushWon() { const r = G.run.rush; r.t += W.time; r.n = RUSH.length; r.rec = !rushBest() || r.t < rushBest(); peak('rushN', r.n); peak('rush10', 1e5 - r.t); earn(40); }
 const rushPips = n => `<div class="pips rushp" role="img" aria-label="Boss ${Math.min(n + 1, RUSH.length)} of ${RUSH.length}">${RUSH.map((m, i) => `<img class="${i < n ? 'gone' : i === n ? 'now' : ''}" src="${iconURL(MAPS[m].boss, 60)}" alt="">`).join('')}</div>`;
-const rushBtn = () => rushOpen() ? `<button class="rushb" data-act="rush"><span class="six">${RUSH.map(m => img(MAPS[m].boss, 60)).join('')}</span><span><b>Boss Rush</b>${rushBest() ? `Best ${clock(rushBest())}` : META.st.rushN ? `Best ${META.st.rushN}/${RUSH.length}` : `All ${RUSH.length} bosses in a row`}</span></button>` : '';
+// Bảng Boss Rush mở từ màn chính: chọn tướng, xem mười hai trùm đang đợi, bấm là vào
+const crewRow = (attr, me, note) => `<div class="crew" role="group" aria-label="Hero">${Object.keys(CHARS).filter(ownsHero).map(k => { const [t, s] = note(k) || []; return `<button data-${attr}="${k}" class="${k === me ? 'on' : ''}" aria-pressed="${k === me}" aria-label="${CHARS[k].name}${s ? `, ${s}` : ''}">${img(k, 60)}${t ? `<small>${t}</small>` : ''}</button>`; }).join('')}</div>`;
+function crewSpot(at) { const L = $('daily').querySelector('.crew'); if (at !== undefined) L.scrollLeft = at; else L.querySelector('.on')?.scrollIntoView({ block: 'nearest', inline: 'center' }); }
+function openRushes(at) {
+  const me = tourHero(), on = rushOpen(), n = META.st.rushN || 0, met = cnt(META.st.boss);
+  $('daily').innerHTML = `<div class="card tall rush"><button class="x" data-act="undaily" aria-label="Close">${XX}</button><h2 class="mid">Boss Rush</h2><p class="date">All ${RUSH.length} bosses in a row</p>${crewRow('rushas', me, () => 0)}
+    <div class="line12" aria-hidden="true">${RUSH.map((m, i) => `<span class="${rushBest() || i < n ? 'down' : ''}">${img(MAPS[m].boss, 100)}</span>`).join('')}</div>
+    <button class="gold go" data-act="rush" ${on ? '' : 'disabled'}>${on ? `${PLAY}Rush as ${CHARS[me].name}` : `${ic('i_lock')}${met}/3 bosses beaten`}</button><p class="prize">${!on ? 'Beat 3 different bosses first' : rushBest() ? `Best time ${clock(rushBest())}` : n ? `Best run ${n}/${RUSH.length}` : 'No time set yet'}</p>${on && RUN.run ? '<p class="warn">Your saved run will be replaced</p>' : ''}</div>`;
+  veilOn(); crewSpot(at); ($('daily').querySelector(at === undefined ? '.go:not(:disabled)' : '.crew .on') || $('daily').querySelector('.x')).focus({ preventScroll: true });
+}
 
 // Tall Tales: các ván thử thách ngắn dựng sẵn (tướng, vũ khí, map, luật lạ). Thắng truyện này thì mở truyện kế, thắng lần đầu được xu.
 Object.assign(TWISTS, {
@@ -88,9 +97,8 @@ function drawCue() { // vòng dưới chân: sáng là đang đánh được
   if (!G.run.tw || W.over || !(hasTwist('still') || hasTwist('move'))) return; const p = W.p, on = !gunsRest(); cx.strokeStyle = on ? '#8fe06a' : '#ffffff'; cx.globalAlpha = on ? .95 : .4; cx.lineWidth = on ? 6 : 4; cx.setLineDash(on ? [] : [9, 9]); cx.beginPath(); cx.ellipse(p.x, p.y + 26, 36, 14, 0, 0, TAU); cx.stroke(); cx.setLineDash([]); cx.globalAlpha = 1;
 }
 /* ---------- bảng ---------- */
-const taleTabs = on => `<div class="tabs2"><button data-tale="day" class="${on === 'day' ? 'on' : ''}">Today</button><button data-tale="tall" class="${on === 'tall' ? 'on' : ''}">Tall Tales <small>${tallCount()}/${TALL.length}</small></button><button data-tale="tour" class="${on === 'tour' ? 'on' : ''}">Tour</button></div>`;
 function openTall() {
-  $('daily').innerHTML = `<div class="card tall"><button class="x" data-act="undaily" aria-label="Close">${XX}</button>${taleTabs('tall')}<div class="tlist">${TALL.map((t, i) => { const o = tallOpen(i), w = tallWon(i); return `<button data-tall="${i}" class="${w ? 'won' : ''}" ${o ? '' : 'disabled'}><span class="face">${img(t.char, 100)}</span><span class="t"><b>${o ? t.name : '???'}</b>${o ? t.tw.map(k => TWISTS[k].name).join(' + ') : 'Win the tale before it'}</span><span class="g">${w ? ic('i_check', 'Won') : o ? `+${t.coin}${ic('coin', 'coins')}` : ic('i_lock', 'Locked')}</span></button>`; }).join('')}</div></div>`;
+  $('daily').innerHTML = `<div class="card tall"><button class="x" data-act="undaily" aria-label="Close">${XX}</button><h2 class="mid">Tall Tales <small>${tallCount()}/${TALL.length}</small></h2><div class="tlist">${TALL.map((t, i) => { const o = tallOpen(i), w = tallWon(i); return `<button data-tall="${i}" class="${w ? 'won' : ''}" ${o ? '' : 'disabled'}><span class="face">${img(t.char, 100)}</span><span class="t"><b>${o ? t.name : '???'}</b>${o ? t.tw.map(k => TWISTS[k].name).join(' + ') : 'Win the tale before it'}</span><span class="g">${w ? ic('i_check', 'Won') : o ? `+${t.coin}${ic('coin', 'coins')}` : ic('i_lock', 'Locked')}</span></button>`; }).join('')}</div></div>`;
   $('daily').hidden = false; $('start').inert = true; const L = $('daily').querySelectorAll('.tlist button:not(:disabled):not(.won)'); (L[0] || $('daily').querySelector('.x')).focus({ preventScroll: true }); L[0]?.scrollIntoView({ block: 'nearest' });
 }
 function openTallOne(i) {

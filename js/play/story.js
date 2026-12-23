@@ -214,7 +214,6 @@ function tellScene() { const q = sceneTip(G.run); if (q && !G.manual) { news.uns
 
 /* ---------- màn hình ---------- */
 const pageArt = (i, who, on = pageWon(i)) => { const t = STORY[i]; return `<div class="scene ${on ? '' : 'blank'}"><img class="view" src="${mapThumb(t.map)}" alt="">${who ? `<img class="who" src="${iconURL(who)}" alt="">` : ''}</div>`; };
-const storyBtn = () => { const n = pageCount(); return `<button class="cups storyb" data-act="story">${ic('page')}Story${n < PAGES12 ? `<small>${n}/${PAGES12}</small>` : pageWon(THE_END) ? ic('i_check', 'Story finished') : ic('redpen', 'One chapter left')}</button>`; };
 const veilOn = () => { $('daily').hidden = false; $('start').inert = true; };
 function openStory() {
   if (storySide === 'vil' && inOnIt()) return openFlips(); const n = pageCount(); $('daily').innerHTML = `<div class="card tall story"><button class="x" data-act="undaily" aria-label="Close">${XX}</button>${storyTabs('hero')}<h2>The Missing Pages</h2><p class="date">${n ? pageWon(THE_END) ? 'Every story has its page back' : `${n} of ${PAGES12} pages found` : 'Something is erasing the folk tales'}</p><div class="pgs">${STORY.slice(0, PAGES12).map((t, i) => { const o = pageOpen(i), w = pageWon(i); return `<button data-page1="${i}" class="${w ? 'won' : o ? 'next' : ''}" ${o ? '' : 'disabled'} aria-label="Page ${i + 1}: ${o ? t.name : 'locked'}">${pageArt(i)}<b>${i + 1}</b>${w ? ic('i_check', 'Found') : o ? '' : ic('i_lock', 'Locked')}</button>`; }).join('')}${endTile()}</div></div>`;

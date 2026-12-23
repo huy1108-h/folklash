@@ -97,7 +97,7 @@ function pollPad(t) {
     const dir = Math.abs(x) < .5 && Math.abs(y) < .5 ? '' : Math.abs(x) > Math.abs(y) ? x > 0 ? 'ArrowRight' : 'ArrowLeft' : y > 0 ? 'ArrowDown' : 'ArrowUp';
     if (dir && (dir !== PAD.dir || t > PAD.next)) { PAD.next = t + (dir !== PAD.dir ? 330 : 130); if (!padKey(dir) && /Up|Down/.test(dir)) layer()?.scrollBy({ top: dir === 'ArrowDown' ? 150 : -150 }); } PAD.dir = dir;
     const box = layer(), at = document.activeElement, mine = box?.contains(at) && at.tagName === 'BUTTON' && !at.disabled;
-    if (hit(0)) { if (mine && !at.dataset.char) at.click(); else if (box === $('start') || box === $('menu')) padKey('Enter'); else navMove(0, 1); }
+    if (hit(0)) { if (mine && at.dataset.map && at.dataset.map === spot) embark(); else if (mine && !at.dataset.char) at.click(); else if (box === $('start') || box === $('menu')) padKey('Enter'); else navMove(0, 1); }
     else if (hit(1) && box !== $('shop') && box !== $('talent') && box !== $('end') && box !== $('start')) padKey('Escape');
     else if (box === $('menu') && (hit(4) || hit(5))) padKey(hit(4) ? 'ArrowLeft' : 'ArrowRight');
     else if (box === $('shop') && hit(2)) padKey('KeyR'); else if (box === $('shop') && hit(3)) box.querySelector('[data-act=fight]')?.click();
