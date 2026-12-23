@@ -31,12 +31,12 @@ function charge(n) { if (W.ult || W.over) return; if (hasRelic('r_drum')) n *= 1
 const COARSE = () => matchMedia('(pointer:coarse)').matches;
 function castUlt() {
   if (G.phase !== 'fight' || G.paused || W.over || !ultHas()) return false; const u = ULTS[G.run.char], q = W.ult = { t: u.T, tick: 0, n: 0, spd: u.spd || 1, as: u.as || 0, arm: u.arm || 1 };
-  W.juice = 0; W.dareBad = 1; if (W.s.dream) heal(Math.max(1, Math.round(W.s.hp * W.s.dream))); W.cut = .6; tally('ults'); W.punch = 1; jolt(6); ring(W.p.x, W.p.y, 160, '#fff', .35); if (!G.manual) { sfx(180, 900, .28, 'sawtooth', .05); S.crit(); cutIn(u.name); } makeWish(); buddySlam(); if (lively()) { W.stop = .22; W.slowT = .25; } u.on?.(q); return true;
+  W.juice = 0; W.dareBad = 1; if (W.s.dream) heal(Math.max(1, Math.round(W.s.hp * W.s.dream))); W.cut = .6; tally('ults'); buddySlam(); const two = duetGo(); W.punch = 1; jolt(6); ring(W.p.x, W.p.y, 160, '#fff', .35); if (!G.manual) { sfx(180, 900, .28, 'sawtooth', .05); S.crit(); two ? cutIn(two.name, W.buddy.id) : cutIn(u.name); } makeWish(); if (lively()) { W.stop = .22; W.slowT = .25; } u.on?.(q); return true;
 }
 function stepUlt(dt) {
   W.cut = Math.max(0, (W.cut || 0) - dt); const q = W.ult; if (!q) { charge(dt * .35); return autoUlt(); } const u = ULTS[G.run.char]; q.t -= dt; u.step?.(q, dt); if (q.t <= 0) { u.off?.(q); W.ult = null; }
 }
-function cutIn(name) { $('toast').classList.remove('on'); const el = $('cut'); el.innerHTML = `<img src="${iconURL(lookOf(G.run), 220)}" alt=""><b>${name}</b>`; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); }
+function cutIn(name, pal) { $('toast').classList.remove('on'); const el = $('cut'); el.innerHTML = `<img src="${iconURL(lookOf(G.run), 220)}" alt="">${pal ? `<img src="${iconURL(pal, 220)}" alt="">` : ''}<b>${name}</b>`; el.classList.toggle('two', !!pal); el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); }
 // Phần nhìn: nền tối lại lúc tung chiêu, tướng phóng to hay bay lên
 function dimUlt(vw, vh, x, y) { if (!(W.cut > 0)) return; cx.globalAlpha = Math.min(.55, W.cut * 1.6); cx.fillStyle = '#0a0e1c'; cx.fillRect(x - vw, y - vh, vw * 2, vh * 2); cx.globalAlpha = 1; if (calm) return; cx.strokeStyle = '#fff6d8'; cx.lineWidth = 3; cx.beginPath(); for (let i = 0; i < 22; i++) { const a = i / 22 * TAU + W.time, l = 90 + (i * 37 % 60) + (.6 - W.cut) * 260; cx.moveTo(x + Math.cos(a) * l, y + Math.sin(a) * l); cx.lineTo(x + Math.cos(a) * (l + 70), y + Math.sin(a) * (l + 70)); } cx.stroke(); }
 const ultLook = () => { const q = W.ult, u = q && ULTS[G.run.char]; if (!u) return { size: 1, lift: 0, hide: false }; const v = 1 - q.t / u.T; return { size: u.size ? 1 + (u.size - 1) * Math.min(1, Math.min(v * 9, (1 - v) * 9)) : 1, lift: u.lift ? Math.sin(v * Math.PI) * u.lift : 0, hide: G.run.char === 'dracula' }; };

@@ -185,7 +185,7 @@ function openInfo(k) {
   if (t === 'c') { const c = CHARS[v]; h = `${img(v, 130)}<h2>${c.name}</h2><p><b>${c.perk}.</b> ${c.desc}</p><p class="bad">${c.bad}</p><p class="ultp">${img(ULTS[v].ic, 100)}<span><b>${ULTS[v].name}</b>${ULTS[v].s}</span></p>${evoRow(v)}${bestieRow(v)}<div class="tlist">${c.tal.map(q => `<div>${img(q[3], 100)}<span><b>${q[0]}</b>${q[1]}</span></div>`).join('')}</div>`; }
   if (t === 'o') { const o = r.offers[+v]; h = o.gear ? gearInfo(r, o.id, o) : o.gun ? gun(o.id, o.lv, '') : item(o.id); }
   if (t === 'e') { if (!r.gear?.[v]) return closeInfo(); h = gearInfo(r, `${r.gear[v]}_${v}`); }
-  if (t === 'g') { const w = r.weapons[+v]; if (!w) return closeInfo(); h = gun(w.id, w.lv, !$('pause').hidden ? '' : `${partner(w) ? `<button class="gold" data-fuse="${v}">${ic('i_fuse')}Fuse</button>` : ''}<div class="row">${mate(w) ? `<button class="${partner(w) ? '' : 'gold'}" data-merge="${v}">${ic('i_up')}Merge</button>` : ''}<button data-sell="${v}" ${r.weapons.length < 2 ? 'disabled' : ''}>Sell ${ic('ngoc')}${sellPrice(w)}</button>${w.st ? `<button data-peel="${v}">Peel ${ic('st_' + w.st)}</button>` : ''}</div>`, w); }
+  if (t === 'g') { const w = r.weapons[+v]; if (!w) return closeInfo(); h = gun(w.id, w.lv, !$('pause').hidden ? '' : `${partner(w) ? `<button class="gold" data-fuse="${v}">${ic('i_fuse')}Fuse</button>` : ''}<div class="row">${mate(w) ? `<button class="${partner(w) ? '' : 'gold'}" data-merge="${v}">${ic('i_up')}Merge</button>` : ''}<button data-sell="${v}" ${r.weapons.length < 2 ? 'disabled' : ''}>Sell ${ic('ngoc')}${sellPrice(w)}</button>${w.st ? `<button data-peel="${v}">Peel ${ic('st_' + w.st)}</button>` : ''}${r.buddy ? `<button data-give="${v}" ${canGive(r, w) ? '' : 'disabled'} title="${twin(r, w) ? 'Merges with theirs' : fits(r.buddy.id, w.id) ? 'Full power' : '70% power'}">Give ${ic(r.buddy.id)}${twin(r, w) ? ic('i_up') : fits(r.buddy.id, w.id) ? ic('timmau') : ''}</button>` : ''}</div>`, w); }
   if (t === 'w') h = gun(v, 1, u && !gunOpen(chosen, +u) ? `<p class="lockn">${ic('i_lock')}<span>Clear ${START_AT[u]} waves with ${CHARS[chosen].name}: ${heroWaves(chosen)}/${START_AT[u]}</span></p>` : G.phase === 'menu' ? `<button data-gym="${v}">${PLAY}Try it</button>` : '');
   if (t === 'k') { if (!packOpen(r)) return closeInfo(); h = packInfo(r); }
   if (t === 'j') { if (!r.stk?.[v]) return closeInfo(); h = stickInfo(r, +v); }
@@ -281,6 +281,7 @@ function hud() {
   hudDare(); put1('timeTxt', W.boss || W.gym ? '' : String(Math.max(0, Math.ceil(W.t))));
   const [t, f] = perkState(), q = Math.round(f * 40) / 40; put1('perkTxt', t); if (seen.f !== q) { seen.f = q; $('perk').style.background = `conic-gradient(var(--gold) ${q * 360}deg,var(--ink) 0)`; $('perk').classList.toggle('full', q >= 1); }
   const u = Math.floor(W.ult ? 40 * W.ult.t / ULTS[r.char].T : W.juice / ULT_NEED * 40) / 40; if (seen.u !== u) { seen.u = u; $('ultBtn').style.setProperty('--q', u * 360 + 'deg'); $('ultBtn').classList.toggle('full', ultHas()); }
+  const pal = duetReady() ? W.buddy.id : ''; if (seen.pal !== pal) { seen.pal = pal; $('ultPal').hidden = !pal; if (pal) { $('ultPal').src = iconURL(pal, 60); $('ultPal').alt = `${CHARS[pal].name} joins in`; } }
   hudBoss(); hudIlls(); hudEvo();
   if (!$('hint').hidden && (W.moved = (W.moved || 0) + (p.moving ? 1 : 0)) > 25) $('hint').hidden = true;
 }
@@ -327,6 +328,7 @@ document.addEventListener('click', e => {
     if (d.fuse) { const g = fuse(r.weapons[+d.fuse]); drawShop(); return g && openInfo('g:' + r.weapons.indexOf(g)); }
     if (d.act === 'pack') return openPack(); if (d.stk) return takeSticker(d.stk); if (d.put) return stickOn(...d.put.split(',').map(Number)); if (d.peel) return peelOff(+d.peel);
     if (d.strip) { sellPiece(d.strip); closeInfo(); return drawShop(); }
+    if (d.give) { if (giveGun(+d.give)) { closeInfo(); drawShop(); openInfo('m:0'); } return; } if (d.take) { if (takeBack(+d.take)) { drawShop(); hands(r).length ? openInfo('m:0') : closeInfo(); } else toast('Your bag is full'); return; }
     if (d.sell) { r.cash += sellPrice(r.weapons[+d.sell]); soldOff(r, r.weapons[+d.sell]); keepSticker(r.weapons[+d.sell]); r.weapons.splice(+d.sell, 1); S.coin(); closeInfo(); return drawShop(); }
     if (d.dare) return takeDare(+d.dare);
     if (d.buy) { const g = buy(+d.buy); if (g) { drawShop(); return openInfo(typeof g === 'string' ? g : 'g:' + r.weapons.indexOf(g)); } } else if (d.keep) r.offers[+d.keep].lock = !r.offers[+d.keep].lock; else if (d.act === 'patch') patchUp(); else if (d.act === 'reroll') reroll(); else if (d.act === 'fight') return go();

@@ -454,3 +454,12 @@ Không thêm tính năng.
 - Các đòn ném vòng của đợt này tự ném đón đầu quái đang đi tới.
 - Bot cầm sẵn một trong 12 món này ở Torii Story, Danger 3 (48 ván mỗi bên): không chọn kiểu 77%, kiểu thứ nhất 81%, kiểu thứ hai 86%.
 
+## Đợt 114: Hand-Me-Downs và Double Act
+
+- **Hand-Me-Downs.** Đang có bạn đồng hành thì bảng vũ khí trong shop có nút Give. Bạn cầm thêm được hai món, giữ nguyên cấp, sticker và kiểu đánh. Cùng hệ với món tủ của bạn (có trái tim nhỏ) thì đánh đủ sức, khác hệ thì 70%. Trùng món cùng cấp thì ghép luôn.
+- Chạm vào ô của bạn đồng hành để xem và lấy lại. Bạn về nhà hoặc đổi người khác thì đồ trả về túi, túi đầy thì ghép, không ghép được thì bán.
+- **Double Act.** Mỗi wave một lần, tuyệt chiêu của mình kéo bạn vào diễn chung. Nút tuyệt chiêu có hình bạn ở góc là đang sẵn sàng.
+- **14 cặp bạn thân, 14 màn riêng**: Ride or Die (ba con ngựa sắt), Root Canal (rễ cây trói đám đông), Split the Bill (cây rìu bổ đôi sân), Cut to the Chase, Graveyard Shift (quái ngã xuống hoá dơi), Falls Count Anywhere, Gold Rush, Rock and Roll (tảng đá dội khắp sân), Battle of the Bands, Stew Be Continued (cái vạc hút quái), Pulling Strings (giật dây quái lên rồi thả), Daylight Savings (ngưng thời gian, sát thương dồn lại trả một lần), Leaf Blower (lốc lá), Zodiac Attack (đủ mười hai con giáp chạy qua, có con mèo).
+- Không phải bạn thân thì diễn theo vai: Body Double, Second Opinion, Finders Keepers, Show-Off.
+- Thành tựu Take This và Dynamic Duo. Bảng nút của vũ khí khi có bốn nút thì xếp hai hàng cho khỏi tràn chữ.
+

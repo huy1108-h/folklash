@@ -24,11 +24,11 @@ Giữa các ván, xu dùng để mở tướng, map, thú cưng, Campfire. Trong
 
 ### Đang có
 
-27 tướng, 12 map, 36 vũ khí gốc và 18 món hợp thể, 54 món đồ (4 món nguyền rủa, 12 chiến lợi phẩm trùm), 12 kỹ năng, 7 bộ giáp, 12 sticker, 20 bảo vật, 19 người lạ, 8 thú cưng, 8 dạng tiến hoá, 12 vũ khí có hai kiểu đánh ở cấp 4, 88 thành tựu. Chế độ: Danger 1–5, Endless, Daily Tale, Boss Rush, 18 Tall Tales, Practice.
+27 tướng, 12 map, 36 vũ khí gốc và 18 món hợp thể, 54 món đồ (4 món nguyền rủa, 12 chiến lợi phẩm trùm), 12 kỹ năng, 7 bộ giáp, 12 sticker, 20 bảo vật, 19 người lạ, 8 thú cưng, 8 dạng tiến hoá, 24 vũ khí có hai kiểu đánh ở cấp 4, 5 đội quái, 12 màn Encore, 18 tuyệt chiêu đôi, 94 thành tựu. Chế độ: Danger 1–5, Endless, Daily Tale, Boss Rush, 18 Tall Tales, Practice.
 
 ## 2. Đang ở đâu, làm gì tiếp
 
-Xong đợt 110 (23/12/2026). Đợt 106–109 thêm tiến hoá (Plot Twist) và hai kiểu đánh cho vũ khí cấp 4 (Split Decision); đợt 110 chỉ soát lỗi và cân bằng. Đợt 111–120 đã chốt danh sách nhưng **chờ chủ dự án gọi mới làm**, và trong các đợt này không thêm tướng hay map mới:
+Xong đợt 114 (23/12/2026). Chủ dự án đã gọi làm đợt 111–120; làm xong 120 thì **dừng, báo cáo và chờ duyệt mới push**. Trong các đợt này không thêm tướng hay map mới:
 111 Bad Company (quái đi theo đội), 112 Encore (trùm có giai đoạn 3 từ Danger 4), 113 thêm 12 vũ khí vào Split Decision, 114 Hand-Me-Downs (đưa vũ khí cho bạn đồng hành, tuyệt chiêu đôi), 115 soát lỗi, 116 The Missing Pages (truyện 12 chương trên 12 map cũ), 117 The Editor (trùm cuối của truyện), 118 Holiday Spirits (sự kiện theo ngày thật), 119 Home and Away (chế độ riêng: mỗi tướng có map hợp và map kỵ; chế độ chính không đổi), 120 soát tổng.
 
 Muốn biết phần nào đã lên GitHub thì so `git log origin/main..main`.
@@ -161,6 +161,8 @@ Mỗi khung hình: `frame()` gọi `turn()` (trong đó có `step(dt)`, mô ph�
 **Việc ở ngã ba.** Thêm một mục trong `JOBS` (`roads.js`): `start` trả về dữ liệu thuần, `step` gọi `jobDone`/`jobLost`, `pay` trao thưởng. Việc cũng là một điềm (`run.omens[wave]`) nhưng giấu khỏi danh sách, nên lưu ván và shop không cần sửa.
 
 **Màn cuối của trùm (Encore).** Mỗi trùm một mục trong `FINALES` (`finale.js`): `go` dựng màn, `step` chạy, `hot` trả về các vòng tròn chạm vào là đau, `zone` nói chỗ nào đứng là đau, `hush` là lúc trùm không được tung thêm chiêu thường, `low`/`top` vẽ dưới và trên quái. Mọi trạng thái nằm trong `W.fin` và chỉ được là số, chuỗi, mảng (nó được lưu giữa trận). `W.fin.res` làm trùm lì đòn hơn khi người chơi đánh quá nhanh, nhờ vậy màn nào cũng kéo được chừng 10 giây. Map mới bắt buộc phải có màn cuối cho trùm của nó, bài `encore` sẽ nhắc.
+
+**Bạn đồng hành, đồ đưa cho bạn, tuyệt chiêu đôi.** Tất cả ở `buddy.js`. Thêm tướng thì xếp vào một vai trong `ROLES` và một cặp trong `DUOS`, rồi thêm một màn cùng khoá vào `DUETS`: `T` dài bao lâu, `step(q, b, dt)` là phần chính, `on`, `off`, `low` (vẽ dưới chân), `top` (vẽ trên cùng), `hold: 1` nếu màn đó tự điều khiển bạn. `q` nằm ở `W.buddy.show` và được lưu giữa trận, nên chỉ để số và chuỗi, không giữ con quái nào trong đó. Sát thương đi qua `duoHit` để tính cho bạn. Vũ khí của bạn dựng lại từ `buddyGun(run)`, không lưu theo trận.
 
 **Đội quái (Bad Company).** Thêm một mục trong `GANGS` (`gangs.js`), quân số trong `callGang`, máu trong `GANG_HP`, cách phối hợp trong `GANG_STEP`: mỗi bước ghi chỗ cần tới cho từng con bằng `goto`, còn `stepFoe` lo việc đi. Khi nào đội tan thì sửa `gangFall`. Bài `gangs` tự thử đội mới ở mọi map và qua lần lưu giữa trận.
 

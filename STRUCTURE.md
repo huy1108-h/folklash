@@ -45,7 +45,7 @@ folklash/
 │   │   ├── trophy.js       Chiến lợi phẩm của trùm
 │   │   ├── evolve.js       Plot Twist: 8 tướng đầu tiến hoá giữa ván, kèm hình 8 dạng mới
 │   │   ├── split.js        Split Decision: 24 vũ khí cấp 4 chọn 1 trong 2 kiểu đánh, kèm cảnh diễn trên thẻ
-│   │   └── buddy.js        Bạn đồng hành, Sir Plus, cặp bạn thân
+│   │   └── buddy.js        Bạn đồng hành, Sir Plus, cặp bạn thân, vũ khí đưa cho bạn, tuyệt chiêu đôi
 │   │
 │   ├── heroes/         TƯỚNG CÓ LỐI CHƠI RIÊNG
 │   │   ├── spider.js       Spin Doctor
@@ -150,6 +150,8 @@ Cột "Tìm chữ" là chữ để tìm (Ctrl+F) trong file đó.
 | Đồ nguyền rủa | `js/play/past.js` | `CURSED` |
 | Chiến lợi phẩm trùm | `js/play/trophy.js` | `TROPHY` |
 | Bạn đồng hành: vai, cặp bạn thân, giá thuê | `js/play/buddy.js` | `ROLES`, `DUOS`, `hirePrice` |
+| Vũ khí đưa cho bạn đồng hành (Hand-Me-Downs) | `js/play/buddy.js` | `HANDS`, `handMul`, `giveGun` |
+| Tuyệt chiêu đôi (Double Act) | `js/play/buddy.js` | `const DUETS` |
 | Thú cưng, trang phục, Campfire | `js/play/pets.js` | `PETS`, `SKINS`, `CAMP` |
 
 ### Giao diện
