@@ -24,11 +24,11 @@ Giữa các ván, xu dùng để mở tướng, map, thú cưng, Campfire. Trong
 
 ### Đang có
 
-27 tướng, 12 map, 36 vũ khí gốc và 18 món hợp thể, 54 món đồ (4 món nguyền rủa, 12 chiến lợi phẩm trùm), 12 kỹ năng, 7 bộ giáp, 12 sticker, 20 bảo vật, 19 người lạ, 8 thú cưng, 8 dạng tiến hoá, 24 vũ khí có hai kiểu đánh ở cấp 4, 5 đội quái, 12 màn Encore, 18 tuyệt chiêu đôi, 94 thành tựu. Chế độ: Danger 1–5, Endless, Daily Tale, Boss Rush, 18 Tall Tales, Practice.
+27 tướng, 12 map, 36 vũ khí gốc và 18 món hợp thể, 54 món đồ (4 món nguyền rủa, 12 chiến lợi phẩm trùm), 12 kỹ năng, 7 bộ giáp, 12 sticker, 20 bảo vật, 19 người lạ, 8 thú cưng, 8 dạng tiến hoá, 24 vũ khí có hai kiểu đánh ở cấp 4, 5 đội quái, 12 màn Encore, 18 tuyệt chiêu đôi, 96 thành tựu. Chế độ: Danger 1–5, Endless, Daily Tale, Boss Rush, 18 Tall Tales, truyện 12 chương (The Missing Pages), Practice.
 
 ## 2. Đang ở đâu, làm gì tiếp
 
-Xong đợt 114 (23/12/2026). Chủ dự án đã gọi làm đợt 111–120; làm xong 120 thì **dừng, báo cáo và chờ duyệt mới push**. Trong các đợt này không thêm tướng hay map mới:
+Xong đợt 116 (23/12/2026). Chủ dự án đã gọi làm đợt 111–120; làm xong 120 thì **dừng, báo cáo và chờ duyệt mới push**. Trong các đợt này không thêm tướng hay map mới:
 111 Bad Company (quái đi theo đội), 112 Encore (trùm có giai đoạn 3 từ Danger 4), 113 thêm 12 vũ khí vào Split Decision, 114 Hand-Me-Downs (đưa vũ khí cho bạn đồng hành, tuyệt chiêu đôi), 115 soát lỗi, 116 The Missing Pages (truyện 12 chương trên 12 map cũ), 117 The Editor (trùm cuối của truyện), 118 Holiday Spirits (sự kiện theo ngày thật), 119 Home and Away (chế độ riêng: mỗi tướng có map hợp và map kỵ; chế độ chính không đổi), 120 soát tổng.
 
 Muốn biết phần nào đã lên GitHub thì so `git log origin/main..main`.
@@ -157,6 +157,8 @@ Mỗi khung hình: `frame()` gọi `turn()` (trong đó có `step(dt)`, mô ph�
 **Sticker.** Mỗi miếng có một chỉ số cho riêng vũ khí mang nó và một sức mạnh. Thêm một mục cùng tên vào `STICKS` và `STICK_ART`; bản lấp lánh (id thêm `2`, gấp đôi chỉ số) tự sinh ra. Sức mạnh viết trong `stickFire` (lúc ra đòn), `stickHit` (trúng), `stickKill` (hạ gục) hoặc `stickMul` (nhân sát thương). Vũ khí mang sticker ở `w.st`, miếng chưa dán ở `run.stk`, gói đang mở ở `run.pack`. Đòn mang dấu sticker nhờ `op.st`/`op.sd`: vũ khí mới phải truyền `op` (hoặc `{ ...op }`) vào mọi viên đạn, vũng lửa và lần gọi `hurtFoe`, nếu không sticker trên nó sẽ chết; bài `stickers` kiểm cả 54 vũ khí. Sát thương phụ do sticker gây ra luôn là `dot: 1` để không tự gọi lại mình.
 
 **Quest, Tall Tale, luật lạ.** Quest nằm trong `QUESTS` (`events.js`), thêm **cuối hàng**. Tall Tale thêm vào cuối `TALL` (`modes.js`), nhớ sửa số trong thành tựu `tall2`; vũ khí có sticker viết dạng `'katana3+hot2'`. Luật lạ nằm trong `TWISTS`; có `tall: 1` thì không ra trong Daily Tale.
+
+**Chương truyện (The Missing Pages).** Một chương là một dòng trong `STORY` (`story.js`): map, tướng khách, `from` (wave tương đương: 1, 4 hoặc 7 để cảnh thứ hai không rơi vào wave tinh anh), `k`/`d` nhân máu và sát thương quái, `sc` là hai cảnh, chữ trước và sau. Loại cảnh mới là một mục trong `SCENES`, cùng khung `W.job` với việc ở ngã ba (dữ liệu thuần), thêm khoá vào `SCENES_SHAPE` để bản lưu hỏng bị loại, rồi dạy bot làm việc đó trong `tests/bot.js`. Đo bằng `MODE=story node tests/run.js bot <số chương>`. Chỗ nào chỉ dành cho chế độ chính thì hỏi `isTale(run)` (Tall Tales và truyện).
 
 **Việc ở ngã ba.** Thêm một mục trong `JOBS` (`roads.js`): `start` trả về dữ liệu thuần, `step` gọi `jobDone`/`jobLost`, `pay` trao thưởng. Việc cũng là một điềm (`run.omens[wave]`) nhưng giấu khỏi danh sách, nên lưu ván và shop không cần sửa.
 

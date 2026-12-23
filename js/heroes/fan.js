@@ -13,7 +13,7 @@ const TRADES = [
 ];
 const NOPE = ['He walks off counting his buffalo.', 'He will be back. He is always back.', 'He bites his own hat.', 'He asks if the fan is hiring.'];
 const richAt = r => r.rush ? 100 + r.rush.n : r.wave; // Boss Rush thì ghé sau mỗi trùm
-const richDue = r => r.char === 'bom' && !r.gym && !isTall(r) && r.rich !== richAt(r) && (r.rush ? r.rush.n > 0 : [2, 3, 5, 6, 8].includes(r.wave) || r.wave > LAST && (r.wave - LAST) % 5 === 1);
+const richDue = r => r.char === 'bom' && !r.gym && !isTale(r) && r.rich !== richAt(r) && (r.rush ? r.rush.n > 0 : [2, 3, 5, 6, 8].includes(r.wave) || r.wave > LAST && (r.wave - LAST) % 5 === 1);
 function goodFan(r) { if (r.char !== 'bom') { delete r.fan; if (r.pick === 'meet' && r.meet?.id === 'rich') r.pick = 0; return; } const n = q => clamp(Math.floor(+q) || 0, 0, 99), f = r.fan || {}; r.fan = { n: n(f.n), v: n(f.v), no: n(f.no) }; }
 function openRich(r) { // thay chỗ người lạ của wave này
   const f = r.fan ||= { n: 0, v: 0, no: 0 }; r.rich = richAt(r); delete r.meets?.[r.wave]; r.meet = { id: 'rich', q: 0, ord: [1, 2, 3], k: f.v < TRADES.length ? f.v : Math.floor(Math.random() * 4) }; f.v++; r.pick = 'meet'; openMeet();

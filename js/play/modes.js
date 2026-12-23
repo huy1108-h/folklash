@@ -78,8 +78,9 @@ const maxGuns = (r = G.run) => hasTwist('two', r) ? 2 : 6, slotList = r => Array
 const isTall = r => Number.isInteger(r?.tall) && !!TALL[r.tall], tallEnd = r => TALL[r.tall].from + TALL[r.tall].n - 1;
 const gunsRest = () => dareOn('late') && W.time < DARE_LATE || !!G.run.tw && (hasTwist('still') ? W.p.still < .12 : hasTwist('move') ? !W.p.moving : false);
 function potLuck(r) { if (hasTwist('pot', r)) { const L = shuffled(BASE_GUNS); r.weapons = r.weapons.map((w, i) => ({ ...w, id: L[i], lv: Math.min(3, w.lv) })); } }
-function playTall(i) {
-  const t = TALL[i]; if (!t) return; $('daily').hidden = true; $('start').inert = false; newRun(t.char, t.map, 0, { tw: t.tw, tall: i, guns: [] }); const r = G.run; delete r.daily; r.tall = i; r.wave = t.from; r.omens = {}; r.meets = {}; r.cash = t.cash; r.talents = (t.tal || []).slice(); r.skills = { ...t.sk }; r.weapons = t.guns.map(g => { const [k, st] = g.split('+'), w = { id: k.slice(0, -1), lv: +k.slice(-1) }; if (st) w.st = st; return w; }); potLuck(r); r.relics = []; rollOffers(r); syncHp(r); r.hp = r.max; openShop();
+function playTall(i) { if (TALL[i]) stageRun(TALL[i], { tall: i }); }
+function stageRun(t, mark) { // dựng một ván có sẵn đồ: Tall Tales, truyện (story.js)
+  $('daily').hidden = true; $('start').inert = false; newRun(t.char, t.map, 0, { tw: t.tw, guns: [] }); const r = G.run; delete r.daily; Object.assign(r, mark); r.wave = t.from; r.omens = {}; r.meets = {}; r.cash = t.cash; r.talents = (t.tal || []).slice(); r.skills = { ...t.sk }; r.weapons = t.guns.map(g => { const [k, st] = g.split('+'), w = { id: k.slice(0, -1), lv: +k.slice(-1) }; if (st) w.st = st; return w; }); potLuck(r); r.relics = []; rollOffers(r); syncHp(r); r.hp = r.max; openShop();
 }
 function payTall(r) { const i = r.tall, c = TALL[i].coin; if (r.taleWon || tallWon(i)) return 0; r.taleWon = 1; flag('tall', i); tally('earned', c); r.coins += c; return c; }
 const tallPips = r => { const t = TALL[r.tall]; return `<div class="pips" role="img" aria-label="Wave ${r.wave - t.from + 1} of ${t.n}">${Array.from({ length: t.n }, (_, i) => { const w = t.from + i, c = w < r.wave ? 'done' : w === r.wave ? 'now' : ''; return w === LAST ? `<img class="${c}" src="${iconURL(MAPS[r.map].boss, 60)}" alt="">` : `<i class="${c} ${isElite(w) ? 'elite' : ''}"></i>`; }).join('')}</div>`; };

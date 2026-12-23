@@ -26,7 +26,7 @@ function stepArm(e, dt, d) {
 // META.past: { t, char, fit, guns, wave }. Đã hạ thì còn { t }. Hai máy khác nhau thì lấy bản mới hơn (xem mergeMeta).
 const HAUNTS = [2, 4, 5, 7], hauntAt = w => HAUNTS.filter(q => q <= w).pop() ?? 2; // không trùng wave tinh anh hay trùm
 const goodPast = q => !!q && CHARS[q.char] && goodGuns(q.guns) && q.wave >= 0 && isFinite(q.wave);
-const plainRun = r => !r.rush && !r.daily && !r.gym && !isTall(r);
+const plainRun = r => !r.rush && !r.daily && !r.gym && !isTale(r);
 function newerPast(a, b) { return b && typeof b.t === 'number' && isFinite(b.t) && b.t > (a?.t || 0) && (goodPast(b) || !b.char) ? JSON.parse(JSON.stringify(b)) : a; }
 function leaveGhost(r) { // thua ván thường từ wave 2 trở đi thì để lại bóng ma; trả về wave nó sẽ đợi
   if (!plainRun(r) || r.wave < 1 || !goodGuns(r.weapons)) return 0; META.past = { t: Date.now(), char: r.char, fit: skinNow(r.char), guns: r.weapons.map(w => ({ id: w.id, lv: w.lv })), gear: goodGear(r.gear), wave: Math.min(r.wave, 99), ...(evoOn(r) ? { evo: { on: 1 } } : {}) }; return hauntAt(r.wave) + 1;

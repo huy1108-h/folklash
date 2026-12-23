@@ -144,7 +144,7 @@ const DARES = {
 const DARE_LATE = 8, waveSecs = r => CFG.waves[Math.min(r.wave, CFG.waves.length - 1)];
 const dareKills = r => Math.max(15, Math.round(.72 * waveSecs(r) * CFG.spawn(Math.min(r.wave, 7)) * tough(r).crowd / 5) * 5), dareRow = r => 15 + 5 * Math.min(5, Math.ceil(r.wave / 1.6)), dareKilled = () => G.run.kills - (W.kill0 ?? G.run.kills);
 const darePay = r => Math.round((10 + 4.5 * Math.min(r.wave, 12)) * DARES[r.dare.id].pay), dareText = r => { const s = DARES[r.dare.id].s; return typeof s === 'function' ? s(r) : s; };
-const dareOk = r => r.wave > 0 && !isBoss(r.wave) && !omenOf(r) && !r.rush && !r.daily && !isTall(r); // mỗi wave chỉ một chuyện lạ: có điềm thì thôi thách
+const dareOk = r => r.wave > 0 && !isBoss(r.wave) && !omenOf(r) && !r.rush && !r.daily && !isTale(r); // mỗi wave chỉ một chuyện lạ: có điềm thì thôi thách
 function rollDare(r) { if (!dareOk(r)) { delete r.dare; return; } if (r.dare?.w === r.wave) return; const L = Object.keys(DARES).filter(k => k !== r.dare?.id && !(k === 'kills' && kit(r).nap)); r.dare = { id: pick(L), w: r.wave, on: 0 }; }
 const dareLive = () => { const d = G.run?.dare; return d && d.on && d.w === G.run.wave && !W.boss ? DARES[d.id] : null; }, dareOn = id => dareLive() === DARES[id];
 const dareBtn = r => r.dare?.w === r.wave ? `<button class="dare ${r.dare.on ? 'on' : ''}" data-k="dare" data-info="d:0" aria-label="Dare: ${DARES[r.dare.id].name}, ${r.dare.on ? 'taken' : 'not taken'}">${ic(DARES[r.dare.id].ic)}<span><b>${r.dare.on ? 'Dare on' : 'Dare'}</b><i>+${darePay(r)}${ic('ngoc')}</i></span></button>` : '';

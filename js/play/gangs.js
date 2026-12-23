@@ -13,7 +13,7 @@ FOES.vip = { name: 'Very Important Prey', s: 'His guards take every hit for him'
 
 /* ---------- ra sân ---------- */
 const gangMen = g => W.foes.filter(e => e.gang === g.id && !e.dead).sort((a, b) => a.slot - b.slot), gangBusy = e => e.ice > 0 || e.down > 0;
-const gangOk = r => !W.boss && !W.job && !W.gym && !isTall(r) && !omenIs('past') && (!isElite(r.wave) || deep(r.wave) >= 5);
+const gangOk = r => !W.boss && !W.job && !W.gym && !isTale(r) && !omenIs('past') && (!isElite(r.wave) || deep(r.wave) >= 5);
 function rollGang(r) { // đầu trận: wave này có đội nào ghé không, và lúc mấy giây
   if (!gangOk(r)) return; if (hasTwist('mob')) { W.gangAt = 3; return; }
   const w = r.wave, odds = w < 2 ? 0 : (w === 2 ? .35 : .6) + r.danger * .05; if (Math.random() < odds) W.gangAt = rnd(5, 9);

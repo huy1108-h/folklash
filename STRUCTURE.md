@@ -37,6 +37,7 @@ folklash/
 │   │   ├── modes.js        Daily Tale, Boss Rush, Tall Tales, luật lạ
 │   │   ├── finale.js       Màn diễn cuối của trùm từ Danger 4 (Encore)
 │   │   ├── gangs.js        Quái đi theo đội (Bad Company)
+│   │   ├── story.js        The Missing Pages: chế độ truyện, các loại cảnh, quái của truyện, màn hình truyện
 │   │   ├── gym.js          Practice (sân tập)
 │   │   ├── past.js         Bóng ma ván trước, vũ khí đã bán, đồ nguyền rủa
 │   │   ├── roads.js        Ngã ba và bốn việc trên đường
@@ -147,6 +148,8 @@ Cột "Tìm chữ" là chữ để tìm (Ctrl+F) trong file đó.
 | Điềm lạ của wave | `js/play/data.js` | `const OMENS` |
 | Nhiệm vụ nhỏ, lời thách | `js/play/events.js` | `QUESTS`, `DARES` |
 | Tall Tales, luật lạ | `js/play/modes.js` | `TALL`, `TWISTS` |
+| Truyện: chữ, tướng khách, độ khó, đồ phát sẵn từng chương | `js/play/story.js` | `STORY` |
+| Truyện: cách chơi của từng loại cảnh | `js/play/story.js` | `SCENES` |
 | Đồ nguyền rủa | `js/play/past.js` | `CURSED` |
 | Chiến lợi phẩm trùm | `js/play/trophy.js` | `TROPHY` |
 | Bạn đồng hành: vai, cặp bạn thân, giá thuê | `js/play/buddy.js` | `ROLES`, `DUOS`, `hirePrice` |

@@ -459,13 +459,34 @@ Không thêm tính năng.
 - **Hand-Me-Downs.** Đang có bạn đồng hành thì bảng vũ khí trong shop có nút Give. Bạn cầm thêm được hai món, giữ nguyên cấp, sticker và kiểu đánh. Cùng hệ với món tủ của bạn (có trái tim nhỏ) thì đánh đủ sức, khác hệ thì 70%. Trùng món cùng cấp thì ghép luôn.
 - Chạm vào ô của bạn đồng hành để xem và lấy lại. Bạn về nhà hoặc đổi người khác thì đồ trả về túi, túi đầy thì ghép, không ghép được thì bán.
 - **Double Act.** Mỗi wave một lần, tuyệt chiêu của mình kéo bạn vào diễn chung. Nút tuyệt chiêu có hình bạn ở góc là đang sẵn sàng.
-- **14 cặp bạn thân, 14 màn riêng**: Ride or Die (ba con ngựa sắt), Root Canal (rễ cây trói đám đông), Split the Bill (cây rìu bổ đôi sân), Cut to the Chase, Graveyard Shift (quái ngã xuống hoá dơi), Falls Count Anywhere, Gold Rush, Rock and Roll (tảng đá dội khắp sân), Battle of the Bands, Stew Be Continued (cái vạc hút quái), Pulling Strings (giật dây quái lên rồi thả), Daylight Savings (ngưng thời gian, sát thương dồn lại trả một lần), Leaf Blower (lốc lá), Zodiac Attack (đủ mười hai con giáp chạy qua, có con mèo).
-- Không phải bạn thân thì diễn theo vai: Body Double, Second Opinion, Finders Keepers, Show-Off.
+- **14 cặp bạn thân, 14 màn riêng**: Ride or Die (ba con ngựa sắt), Root Canal (rễ cây trói đám đông), Split the Bill (cây rìu bổ đôi sân), Cut to the Chase, Graveyard Shift (quái ngã xuống hoá dơi), Falls Count Anywhere, Golden Opportunity, Rock and Roll (tảng đá dội khắp sân), Battle of the Bands, Stew Be Continued (cái vạc hút quái), Pulling Strings (giật dây quái lên rồi thả), Daylight Savings (ngưng thời gian, sát thương dồn lại trả một lần), Leaf Blower (lốc lá), Zodiac Attack (đủ mười hai con giáp chạy qua, có con mèo).
+- Không phải bạn thân thì diễn theo vai: Body Double, Second Opinion, Fetch Quest, Show-Off.
 - Thành tựu Take This và Dynamic Duo. Bảng nút của vũ khí khi có bốn nút thì xếp hai hàng cho khỏi tràn chữ.
 
 
-**Đợt 115. Soát lỗi và cân bằng đợt 111–114.** Không thêm gì mới.
+## Đợt 115: soát lỗi và cân bằng đợt 111–114
+
+Không thêm gì mới.
 - Lấy 94 ván đang dở (có cả giữa trận) từ bản đợt 110 mở bằng bản mới: ván nào cũng chơi tiếp được.
 - 48 trận trùm Danger 4–5 có đủ thứ cùng lúc (đội quái, bạn đồng hành cầm đồ cấp 4, tuyệt chiêu đôi, Encore), cứ vài giây lưu rồi dựng lại: không lỗi. Bài `mixed-fights` giữ lại việc này.
 - Đo 12 cặp tướng và map, bản cũ so với bản mới: Danger 0 85% → 79%, Danger 1 74% → 81%, Danger 3 60% → 72%, Danger 5 71% → 54%. Danger 5 khó hơn là đúng ý, vì từ Danger 4 trùm có màn Encore.
 - Thời gian vẽ một khung hình lúc đông nhất vẫn như bản cũ (khoảng 9 ms).
+
+## Đợt 116: The Missing Pages (chế độ truyện)
+
+- **Nút Story ở màn hình chính.** Có ai đó đang xoá các truyện cổ. 12 chương ngắn trên 12 map cũ, mỗi chương hai cảnh, chừng vài phút. Xong chương này mới mở chương sau. Trang chưa tìm được thì trắng bệch, tìm được thì tranh tô màu lại.
+- **Mỗi chương một tướng khách mời**, chưa mở khoá cũng chơi được; muốn dùng tướng của mình thì chọn trong hàng hình. Đồ được phát sẵn, không cần cày từ đầu.
+- **Sáu loại cảnh, không có đồng hồ**, làm xong việc mới qua:
+  - *Loose Pages*: bắt những tờ giấy bay trước khi mọt sách ăn mất.
+  - *Spelling Bee*: giẫm lên các chữ cái đúng thứ tự, sai thì chữ đó hoá thành con Typo.
+  - *Fill in the Blank*: đứng cạnh bản phác cho tới khi vẽ xong, rồi nó đánh giúp.
+  - *Whiteout*: dụ quái vào đường quét của cục tẩy khổng lồ.
+  - *Cast Away*: dắt các nhân vật bị lạc về quyển sách giữa sân.
+  - *Book Wyrm*: con sâu sách biết lặn xuống rồi trồi lên dưới chân.
+  - Chương 4, 8, 12 kết thúc bằng trùm của map.
+- **Rough Draft.** Trong truyện có con quái chỉ mới phác thảo: hạ lần đầu thì nó hiện nguyên hình đánh tiếp.
+- Ba quái mới: Typo, Bookworm, Book Wyrm. Thành tựu Turn the Page và By the Book.
+- Ở lì một cảnh quá 70 giây thì quái thôi rơi ngọc, để không cày được.
+- Truyện không tính vào kỷ lục, Passport hay tiến hoá, nên chế độ chính không đổi.
+- Bot chơi tướng khách mời: ba chương đầu 90–100%, giữa truyện 70–95%, bốn chương cuối 65–80%.
+- Đổi tên hai tuyệt chiêu đôi bị trùng với tên khác: Golden Opportunity, Fetch Quest.

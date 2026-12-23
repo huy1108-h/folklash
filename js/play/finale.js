@@ -3,7 +3,7 @@
 // W.fin là màn đang diễn: { k: id trùm, bow: còn cúi chào bao lâu, t: diễn được mấy giây, d: sát thương, ... }, chỉ chứa số nên lưu giữa trận được.
 // Mỗi màn trong FINALES: go (mở màn), step, hush (lúc này trùm không tung thêm chiêu thường), hot (các vòng tròn chạm vào là đau: [x, y, r]), zone (đứng ở đây có đau không), low và top (vẽ dưới chân, vẽ trên đầu).
 const FIN_AT = .25, FIN_BOW = 2.9, FIN_LAST = 12; // màn cuối nên dài chừng này giây
-const finOn = r => (r.danger >= 4 || !!r.gym) && !r.rush && !isTall(r), finIs = k => W.fin?.k === k && !(W.fin.bow > 0) && !W.over;
+const finOn = r => (r.danger >= 4 || !!r.gym) && !r.rush && !isTale(r), finIs = k => W.fin?.k === k && !(W.fin.bow > 0) && !W.over;
 const finBoss = () => W.foes.find(e => e.id === W.fin.k && !e.dead), rimAt = k => Math.sqrt(Math.max(0, R * R - k * k));
 function finCatch(e) { // gọi ngay sau khi trừ máu trùm; trả về true nếu cú đánh này mở màn Encore
   if (e.hp > e.hp0 * FIN_AT || W.fin || W.over || !FINALES[e.id] || !finOn(G.run) || W.foes.some(q => q !== e && q.f.boss && !q.dead)) return false;

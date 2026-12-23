@@ -48,7 +48,7 @@ const jobNow = () => W.omen && !W.boss ? Object.keys(JOBS).find(k => JOBS[k] ===
 
 /* ---------- ngã ba ---------- */
 const forkAt = w => w === 2 || w === 5 || w === 7 || w > LAST && (w - LAST) % 5 === 2;
-const forkDue = r => forkAt(r.wave) && !r.omens?.[r.wave] && r.forked !== r.wave && !r.rush && !isTall(r) && !r.gym;
+const forkDue = r => forkAt(r.wave) && !r.omens?.[r.wave] && r.forked !== r.wave && !r.rush && !isTale(r) && !r.gym;
 const goodRoad = r => Array.isArray(r.road) && r.road.length === 3 && r.road.every(k => k === 'calm' || OMENS[k]);
 function rollRoads(r) { const used = Object.values(r.omens || {}), L = shuffled(Object.keys(OMENS).filter(k => !used.includes(k))), ok = Object.keys(JOBS).filter(k => !(k !== 'duel' && hasTwist('spot', r) || (k === 'cargo' || k === 'nests') && hasTwist('ring', r))), J = shuffled(ok.filter(k => !used.includes(k))); r.road = [L[0] || pick(Object.keys(OMENS)), J[0] || pick(ok), 'calm']; r.pick = 'road'; }
 function toShop() { const r = G.run; if (!forkDue(r)) return openShop(); rollRoads(r); openRoads(); }
@@ -72,15 +72,16 @@ function takeRoad(k) {
 
 /* ---------- trong trận ---------- */
 function startJob() { const k = jobNow(); W.job = k ? { k, ...JOBS[k].start() } : null; if (k) W.wantN = W.shrineN = 9; } // đang có việc thì thôi truy nã và miếu
-function stepJob(dt) { const q = W.job; if (q && !W.over && !q.end) JOBS[q.k].step(q, dt); }
+const jobOf = q => JOBS[q.k] || SCENES[q.k]; // việc ở ngã ba, hoặc việc của một cảnh truyện (story.js)
+function stepJob(dt) { const q = W.job; if (q && !W.over && !q.end) jobOf(q).step(q, dt); }
 const jobHush = () => !!W.job && (W.job.k === 'nests' || W.job.k === 'duel'); // hai việc này tự lo chuyện thả quái
-const jobFall = e => { const q = W.job; if (q && !q.end) JOBS[q.k].fall?.(q, e); };
+const jobFall = e => { const q = W.job; if (q && !q.end) jobOf(q).fall?.(q, e); };
 function jobDone(s, x, y) { const q = W.job; q.end = 1; ring(x, y, 170, '#ffd23f', .5); puff(x, y - 10, '#fff2a8', 18); jolt(6); act(W.p, 'grow', .5); if (!G.manual) { toast(s); S.up(); } }
 function jobLost(s) { W.job.end = -1; if (!G.manual) { toast(s); tone(400, 140, .3, 'square', .04); } }
 function settleJob() { // hết wave: làm xong thì nhận thưởng. Trả về [hình, chữ]
-  const q = W.job; if (!q || q.paid || !(q.end > 0)) return null; q.paid = 1; const got = JOBS[q.k].pay(G.run, q); tally('jobs'); flag('jobk', q.k); if (!G.manual) news.push({ ic: got[0], name: JOBS[q.k].name, s: got[1] }); return got;
+  const q = W.job; if (!q || q.paid || !(q.end > 0)) return null; q.paid = 1; if (SCENES[q.k]) return ['page', SCENES[q.k].won]; const got = JOBS[q.k].pay(G.run, q); tally('jobs'); flag('jobk', q.k); if (!G.manual) news.push({ ic: got[0], name: JOBS[q.k].name, s: got[1] }); return got;
 }
-const jobHud = () => { const q = W?.job; return q ? [JOBS[q.k], q.end || 0, q.end ? '' : JOBS[q.k].show(q), q.k === 'fire' && q.f < 30] : null; };
+const jobHud = () => { const q = W?.job; return q && JOBS[q.k] ? [JOBS[q.k], q.end || 0, q.end ? '' : JOBS[q.k].show(q), q.k === 'fire' && q.f < 30] : null; };
 
 /* ---------- vẽ ---------- */
 const wayTo = (x, y, c = '#ffe9a8') => { // mũi tên quanh chân chỉ về chỗ cần tới
@@ -88,16 +89,16 @@ const wayTo = (x, y, c = '#ffe9a8') => { // mũi tên quanh chân chỉ về ch�
 };
 const jobRing = (x, y, r, on, u, c) => { cx.save(); cx.translate(x, y); cx.scale(1, .8); cx.globalAlpha = on ? .26 : .13; cx.fillStyle = c; cx.beginPath(); cx.arc(0, 0, r, 0, TAU); cx.fill(); cx.globalAlpha = 1; cx.lineWidth = 8; cx.strokeStyle = INK; cx.stroke(); cx.lineWidth = 4; cx.strokeStyle = on ? '#fff3da' : '#d8b98a'; cx.stroke(); if (u > 0) { cx.lineWidth = 9; cx.strokeStyle = c; cx.beginPath(); cx.arc(0, 0, r, -TAU / 4, -TAU / 4 + TAU * u); cx.stroke(); } cx.restore(); };
 function drawJobLow() {
-  const q = W.job; if (!q) return;
+  const q = W.job; if (!q) return; if (SCENES[q.k]) { if (!q.end) SCENES[q.k].low?.(q); return; }
   if (q.k === 'cargo') { // đường mòn chấm chấm và cổng về đích
     for (let i = 0; i <= 26; i++) { const u = i / 26, o = cartAt({ ...q, u }); cx.fillStyle = u <= q.u ? '#ffd23f' : '#fff3da'; cx.strokeStyle = INK; cx.lineWidth = 3; cx.globalAlpha = u <= q.u ? .9 : .6; cx.beginPath(); cx.ellipse(o.x, o.y + 24, 6, 4, 0, 0, TAU); cx.stroke(); cx.fill(); } cx.globalAlpha = 1;
     if (!q.end) { const o = cartAt(q); jobRing(o.x, o.y + 14, JOB_NEAR, q.on, 0, '#ffd23f'); }
   } else if (q.k === 'fire') jobRing(q.x, q.y + 10, FIRE_R, q.on && !q.end, clamp(q.f / 100, 0, 1), q.end < 0 ? '#8a8490' : q.f < 30 && Math.floor(W.time * 5) % 2 ? '#ff4a2c' : '#ff9a1e');
   else if (q.k === 'duel' && !calm) for (let i = 0; i < 2; i++) { const L = 2 * R, x = (W.time * 130 + i * 700) % L - R, y = -170 + i * 330, h = Math.abs(Math.sin(W.time * 3.4 + i)) * 22; if (hyp(x, y) > R - 40) continue; shadow(x, y + 16, 15); put('tumble', 40, x, y - h, { rot: x / 22 }); }
 }
-const jobList = L => { const q = W.job; if (!q) return; if (q.k === 'cargo') { const o = cartAt(q); L.push([o.y + 24, 7, 'cart'], [q.y1 + 30, 7, 'goal']); } else if (q.k === 'fire') L.push([q.y + 16, 7, 'fire']); };
+const jobList = L => { const q = W.job; if (!q) return; if (SCENES[q.k]) { if (!q.end) SCENES[q.k].list?.(q, L); return; } if (q.k === 'cargo') { const o = cartAt(q); L.push([o.y + 24, 7, 'cart'], [q.y1 + 30, 7, 'goal']); } else if (q.k === 'fire') L.push([q.y + 16, 7, 'fire']); };
 function drawJob(what) {
-  const q = W.job, go = q.on && !q.end && !calm;
+  const q = W.job, go = q.on && !q.end && !calm; if (SCENES[q.k]) return SCENES[q.k].draw(q, what);
   if (what === 'goal') { const e = cartAt({ ...q, u: 1 }); shadow(e.x, e.y + 34, 46); put('goal', 116, e.x, e.y - 18); return; }
   if (what === 'cart') {
     const o = cartAt(q), a = cartAt({ ...q, u: Math.min(1, q.u + .02) }), f = a.x >= o.x ? 1 : -1, j = go ? Math.abs(Math.sin(q.roll * 2)) * 2 : 0; if (q.end > 0) { shadow(o.x, o.y + 26, 34); put('cargo', 74, o.x, o.y - 8 - (calm ? 0 : Math.abs(Math.sin(W.time * 6)) * 8), { flip: f }); return; }
@@ -109,7 +110,7 @@ function drawJob(what) {
   for (const [x, s, w] of [[-13, .66, 1.3], [13, .72, 2.1], [0, 1.1, 0]]) { const m = s * (24 + 44 * u); put('hoama', m, q.x + x + Math.sin(t * 7 + w) * 2, q.y + 6 - m * .42, { sy: 1 + Math.sin(t * 13 + w) * .1, rot: Math.sin(t * 6 + w * 2) * .08 }); }
 }
 function drawJobTop() { // chỉ đường khi mục tiêu ở xa
-  const q = W.job, p = W.p; if (!q || q.end) return;
+  const q = W.job, p = W.p; if (!q || q.end) return; if (SCENES[q.k]) return SCENES[q.k].top?.(q);
   if (q.k === 'cargo') { const o = cartAt(q); if (hyp(o.x - p.x, o.y - p.y) > JOB_NEAR) wayTo(o.x, o.y); }
   else if (q.k === 'fire') { if (hyp(q.x - p.x, q.y - p.y) > FIRE_R + 20) wayTo(q.x, q.y, '#ffb01e'); }
   else if (q.k === 'nests') { let b = null, bd = 1e9; for (const e of W.foes) if (e.id === 'nest0' && !e.dead) { const d = hyp(e.x - p.x, e.y - p.y); if (d < bd) { bd = d; b = e; } } if (b && bd > 230) wayTo(b.x, b.y); for (const e of W.foes) if (e.id === 'nest0' && !e.dead && e.hp < e.hp0) { cx.fillStyle = INK; cx.fillRect(e.x - 34, e.y - 58, 68, 10); cx.fillStyle = '#e03a34'; cx.fillRect(e.x - 32, e.y - 56, 64 * clamp(e.hp / e.hp0, 0, 1), 6); } }

@@ -27,7 +27,7 @@ function dealLoot(r) {
   delete r.prize; r.offers[i] = { id, gun: false, lv: 1, price: Math.round(ITEMS[id].price * (1 + .1 * r.wave) * 1.1 ** deep(r.wave)) };
 }
 function lootWon(e) { // gọi trước khi ghi công hạ trùm: lần đầu thì báo món mới
-  const k = TROPHY[e.id]; if (!k || W.gym || G.run.daily) return; if (G.run.endless || !G.run.rush && !isTall(G.run)) G.run.prize = k; if (!lootOpen(e.id)) { (G.run.fresh ||= []).push(k); toast(`New trophy: ${ITEMS[k].name}!`); }
+  const k = TROPHY[e.id]; if (!k || W.gym || G.run.daily) return; if (G.run.endless || !G.run.rush && !isTale(G.run)) G.run.prize = k; if (!lootOpen(e.id)) { (G.run.fresh ||= []).push(k); toast(`New trophy: ${ITEMS[k].name}!`); }
 }
 
 function lootTile(b, c = '') { // hình món của một trùm; chưa hạ trùm đó thì chỉ thấy bóng
