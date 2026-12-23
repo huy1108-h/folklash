@@ -402,3 +402,16 @@ Không thêm tính năng.
 - Swarmhotep: đánh trúng trùm cũng nở ra bọ hung. Trước đó Boss Rush không có quái nhỏ để hạ nên nội tại gần như vô dụng, bot chỉ thắng 13–25%, giờ khoảng 60%.
 - Thẻ chọn kiểu nằm ngay dưới tên vũ khí, máy 360×640 không phải cuộn mới thấy.
 - Xem lại các màn hình trên 5 cỡ máy, chơi loạn 45 giây và bấm loạn 45 giây: không có lỗi. Tốc độ khung hình không đổi.
+
+## Đợt 111: Bad Company, quái đi theo đội
+
+- Từ wave 3 thỉnh thoảng có một đội quái ghé. Mỗi đội phối hợp một kiểu và có một cách phá riêng, phá được thì cả đội tan, đứng ngơ một lúc và rơi ngọc. Lính trong đội là quái của chính map đang chơi.
+  - **Conga Line**: bảy con đội mũ tiệc nối đuôi nhau nhảy vòng quanh bạn, vòng siết dần. Hạ tới khi còn hai con là tan tiệc.
+  - **Hot Potato**: bốn con chuyền nhau củ khoai đang cháy rồi ném vào bạn. Hạ đúng con đang cầm thì nó nổ vào cả đám.
+  - **Barbershop Quartet**: bốn ca sĩ đứng bốn góc, tiếng hát nối thành lồng rồi khép lại. Hạ hay đóng băng một con là lồng hở.
+  - **Wall Street**: ba khiên đi trước, hai tay súng nấp sau. Khiên chỉ đỡ phía trước, vòng ra sau lưng là đánh thẳng được.
+  - **Very Important Prey**: heo nhà giàu có bốn vệ sĩ chịu đòn thay. Bắt được trước khi nó về thì trúng lớn.
+- Mỗi wave thường có tối đa một đội, kiểu chưa gặp trong ván được ưu tiên. Wave trùm, wave tinh anh, wave nhiệm vụ, Boss Rush và Tall Tales không có.
+- Sổ quái có mục Gangs. Practice có thêm đối thủ Gangs, lần lượt đủ năm đội. Luật lạ mới cho Daily Tale: Mob Mentality. Thành tựu Breaking the Band và Gangbuster.
+- Bot chơi 128 ván mỗi bên (Danger 2 và 5, bốn map): có đội thắng 64%, không có đội thắng 63%. Một đội trụ được khoảng 3–8 giây.
+- Bài test `gangs`. Bài test `practice` chạy bốn cỡ máy cùng lúc nên nhanh hơn ba lần.

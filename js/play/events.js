@@ -50,9 +50,10 @@ function wantFall(e) {
   if (!e.want) return; tally('wanted'); earn(3); S.up(); jolt(6); ring(e.x, e.y, 100, '#ffd23f', .4); say(e.x, e.y - 44, 'Bounty!', '#ffd23f', 1); const n = 6, v = (9 + 3 * G.run.wave) / n;
   for (let i = 0; i < n; i++) W.drops.push({ id: 'ngoc', x: e.x, y: e.y, v, vx: Math.cos(i / n * TAU) * 190, vy: Math.sin(i / n * TAU) * 190, t: 0 });
 }
-function drawWanted() {
-  const e = W.foes.find(e => e.want && !e.dead); if (!e) return; const p = W.p, up = calm ? 0 : Math.sin(W.time * 5) * 3, y = e.y - e.f.size * .62 - 24 + up, q = clamp(e.want / WANT_T, 0, 1), late = e.want < 4;
-  cx.save(); cx.lineWidth = 7; cx.strokeStyle = INK; cx.beginPath(); cx.arc(e.x, y, 18, 0, TAU); cx.stroke(); cx.lineWidth = 4; cx.strokeStyle = late ? '#ff5a3c' : '#ffd23f'; cx.beginPath(); cx.arc(e.x, y, 18, -TAU / 4, -TAU / 4 + TAU * q); cx.stroke(); cx.restore(); put('wanted', 32, e.x, y);
+function drawWanted() { const e = W.foes.find(e => e.want && !e.dead); if (e) drawLead(e, clamp(e.want / WANT_T, 0, 1), e.want < 4, 'wanted'); }
+function drawLead(e, q, late, icon) { // con cần đuổi: vòng đồng hồ trên đầu, ở xa thì có mũi tên
+  const p = W.p, up = calm ? 0 : Math.sin(W.time * 5) * 3, y = e.y - e.f.size * .62 - 24 + up;
+  cx.save(); cx.lineWidth = 7; cx.strokeStyle = INK; cx.beginPath(); cx.arc(e.x, y, 18, 0, TAU); cx.stroke(); cx.lineWidth = 4; cx.strokeStyle = late ? '#ff5a3c' : '#ffd23f'; cx.beginPath(); cx.arc(e.x, y, 18, -TAU / 4, -TAU / 4 + TAU * q); cx.stroke(); cx.restore(); put(icon, icon === 'wanted' ? 32 : 24, e.x, y);
   const dx = e.x - p.x, dy = e.y - p.y, d = hyp(dx, dy); if (d < 230) return; // ở xa thì có mũi tên cạnh người chơi
   cx.save(); cx.translate(p.x + dx / d * 74, p.y + dy / d * 74); cx.rotate(Math.atan2(dy, dx)); cx.beginPath(); cx.moveTo(15, 0); cx.lineTo(-9, -12); cx.lineTo(-3, 0); cx.lineTo(-9, 12); cx.closePath(); cx.lineJoin = 'round'; cx.lineWidth = 6; cx.strokeStyle = INK; cx.stroke(); cx.fillStyle = late ? '#ff5a3c' : '#ffd23f'; cx.fill(); cx.restore();
 }

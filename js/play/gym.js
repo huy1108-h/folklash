@@ -7,7 +7,7 @@ BEAST.dummy = { w: 52, h: 64, foot: 61, draw(p, o) { // bù nhìn rơm trên c�
   p.fill('#c89040', C(12, 11, 18, 3, 26, 1, 34, 3, 40, 11, 26, 9)); p.dot('#fff3da', 22, 5, 26, 4, 30, 6);
 } };
 FOES.dummy = { name: 'Straw Dummy', s: 'Takes it like a champ', hp: 22, spd: 0, dmg: 0, r: 22, size: 62, cash: 0 };
-const GYM_FOES = { dummy: ['Dummies', 'dummy', 4], horde: ['Monsters', 'cuongthi', 5], boss: ['Boss', '', LAST] };
+const GYM_FOES = { dummy: ['Dummies', 'dummy', 4], horde: ['Monsters', 'cuongthi', 5], gang: ['Gangs', 'g_boater', 4], boss: ['Boss', '', LAST] };
 let gymHeld = null, gymSet = null; // META thật được cất trong lúc tập; gymSet nhớ đồ đang thử
 const gymOn = () => !!gymHeld;
 function openGym(gun) { // vào sân từ màn chọn tướng, hoặc từ bảng chi tiết của một vũ khí
@@ -18,6 +18,7 @@ function gymGo() {
   const q = gymSet, lv = q.lv; G.run = { gym: 1, char: q.char, map: gymMap(), danger: 0, seed: 0, omens: {}, meets: {}, coins: 0, healed: 0, wave: GYM_FOES[q.foe][2], cash: 0, relics: [], weapons: q.guns.map(id => ({ id, lv, ...(q.stk && { st: q.stk }), ...(q.sp && lv >= SP_LV && SPLIT[id] && { sp: q.sp }) })), items: {}, gear: q.suit ? { hat: q.suit, top: q.suit, boot: q.suit } : {}, talents: q.tal.slice(), deaths: 0, kills: 0, rerolls: 0, offers: [], skills: {}, patches: 0, pet: '', hp: 1, max: 1, ...(q.evo && EVO[q.char] ? { evo: { n: 0, on: 1 } } : {}) };
   G.run.max = G.run.hp = stats(G.run).hp; go(); W.jarT = 1e9; W.wantN = W.shrineN = 9; W.gym = { sum: 0, L: [], t: 0 }; if (!W.boss) W.t = 1e9; $('hint').hidden = true; $('pips').innerHTML = '<div class="dps"><b id="dps">0</b> damage/s</div>';
   if (q.foe === 'dummy') { W.spawnT = 1e9; W.gym.spots = [[130, -20], [165, 60], [200, -80], [-190, 10], [250, 10], [-50, -150]]; W.gym.spots.forEach(gymDummy); }
+  if (q.foe === 'gang') { W.spawnT = 1e9; W.gym.wait = 0; W.gym.k = 0; }
   toast(q.foe === 'boss' ? FOES[bossOf(G.run)].name : 'Practice');
 }
 const gymMap = () => { const m = store.get().map; return MAPS[m] && gymSet.foe === 'boss' ? m : 'drum'; };
@@ -28,6 +29,9 @@ function stepGym(dt) { // chạy đầu mỗi bước
     for (const e of W.foes) if (e.spot !== undefined) { const [x, y] = g.spots[e.spot], k = Math.min(1, dt * 2.2); e.x += (x - e.x) * k; e.y += (y - e.y) * k; }
     g.wait ||= {}; g.spots.forEach((s, i) => { if (W.foes.some(e => e.spot === i && !e.dead)) return; if ((g.wait[i] = (g.wait[i] ?? 1.1) - dt) <= 0) { delete g.wait[i]; gymDummy(s, i); puff(s[0], s[1], '#ffe9b0', 6); } });
   }
+  if (gymSet?.foe === 'gang') { // lần lượt đủ năm đội, đội này tan thì đội kia tới
+    W.spawnT = 1e9; const L = Object.keys(GANGS); if (!W.gangs?.length && !W.marks.length && W.foes.length < 3 && (g.wait -= dt) <= 0) { g.wait = 1.5; callGang(L[g.k++ % L.length]); }
+  }
   if ((g.t -= dt) <= 0) { g.t = .25; g.L.push(g.sum); if (g.L.length > 21) g.L.shift(); if (!G.manual) $('dps').textContent = Math.round(gymDps()); }
 }
 const gymDps = () => { const L = W.gym.L, n = L.length - 1; return n > 0 ? (L[n] - L[0]) / (n * .25) : 0; };
@@ -35,7 +39,7 @@ function leaveGym() { if (!gymHeld) return; META = gymHeld.meta; G.run = gymHeld
 const gymPanel = (msg = '') => {
   const q = gymSet, c = CHARS[q.char], L = [...BASE_GUNS, ...FUSED.filter(k => META.st.fuse?.[k])];
   return `<div class="card gym"><section><h2>${img(meKey({ char: q.char, gear: q.suit ? { hat: q.suit, top: q.suit, boot: q.suit } : {}, evo: { on: q.evo } }), 100)}Practice</h2><div class="slots">${[0, 1, 2, 3, 4, 5].map(i => q.guns[i] ? `<button class="slot lv${q.lv}" data-gdrop="${i}" aria-label="Remove ${WEAPONS[q.guns[i]].name}">${img(q.guns[i], 100)}${stkBadge({ st: q.stk })}${stars(q.lv)}</button>` : '<div class="slot empty"></div>').join('')}</div>
-    <div class="seg" role="group" aria-label="Weapon level">${[1, 2, 3, 4].map(n => `<button data-glv="${n}" aria-pressed="${q.lv === n}" aria-label="Level ${n}">${stars(n)}</button>`).join('')}</div><div class="seg" role="group" aria-label="Opponents">${Object.entries(GYM_FOES).map(([k, f]) => `<button data-gfoe="${k}" aria-pressed="${q.foe === k}">${ic(f[1] || MAPS[MAPS[store.get().map] ? store.get().map : 'drum'].boss)}${f[0]}</button>`).join('')}</div>
+    <div class="seg" role="group" aria-label="Weapon level">${[1, 2, 3, 4].map(n => `<button data-glv="${n}" aria-pressed="${q.lv === n}" aria-label="Level ${n}">${stars(n)}</button>`).join('')}</div><div class="seg opp" role="group" aria-label="Opponents">${Object.entries(GYM_FOES).map(([k, f]) => `<button data-gfoe="${k}" aria-pressed="${q.foe === k}">${ic(f[1] || MAPS[MAPS[store.get().map] ? store.get().map : 'drum'].boss)}${f[0]}</button>`).join('')}</div>
     <div class="seg gtal" role="group" aria-label="Talents">${c.tal.map((t, i) => `<button data-gtal="${i}" aria-pressed="${q.tal.includes(i)}" aria-label="${t[0]}: ${t[1]}" title="${t[0]}">${img(t[3], 60)}</button>`).join('')}${q.lv >= SP_LV && q.guns.some(k => SPLIT[k]) ? `<button data-gsplit="1" class="gsp" aria-pressed="${!!q.sp}" aria-label="Split Decision: style ${q.sp || 'none'}" title="Split Decision">${img('i_split', 100)}${q.sp ? `<b>${q.sp}</b>` : ''}</button>` : ''}${EVO[q.char] ? `<button data-gevo="1" aria-pressed="${!!q.evo}" aria-label="Plot Twist: ${EVO[q.char].name}" title="Plot Twist">${img(EVO[q.char].ic, 100)}</button>` : ''}<button data-gsuit="1" class="gs ${q.suit ? '' : 'none'}" aria-pressed="${!!q.suit}" aria-label="Armor set: ${q.suit ? ARMOR[q.suit].name : 'none'}">${img(`${q.suit || 'metal'}_hat`, 100)}</button><button data-gstk="1" class="gs ${q.stk ? '' : 'none'}" aria-pressed="${!!q.stk}" aria-label="Sticker on every weapon: ${q.stk ? STICKERS[q.stk].name : 'none'}">${img('st_' + (q.stk || 'gold'), 100)}</button></div><p class="gmsg">${msg || `<b>${c.name}</b> ${c.s}`}</p></section>
     <div class="ggrid">${L.map(k => `<button class="slot ${q.guns.includes(k) ? 'on' : ''}" data-gadd="${k}" aria-label="${WEAPONS[k].name}: ${WEAPONS[k].s}">${img(k, 100)}</button>`).join('')}</div><div class="row"><button class="gold" data-act="resume">${PLAY}Go</button><button data-act="menu">Heroes</button></div></div>`;
 };

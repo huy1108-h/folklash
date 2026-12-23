@@ -26,7 +26,7 @@ const PACK = {
 };
 const packKind = f => f.lob ? PACK.lob : f.steal ? PACK.steal : f.hound ? PACK.hound : f.sneak ? PACK.sneak : crewKind(f);
 function packFall(e) { // lúc chết: bánh tách đôi, chim trả lại ngọc
-  crewFall(e); wildFall(e);
+  crewFall(e); wildFall(e); gangFall(e);
   if (!e.pal && e.f.split && !W.over) for (let i = 0; i < e.f.split; i++) { spawnFoe('mochi0', e.x + (i ? 18 : -18), e.y); const q = W.foes[W.foes.length - 1]; q.down = .22; q.kx = (i ? 1 : -1) * 260; q.ky = rnd(-90, 90); }
   if (e.sack) { for (let i = 0; i < e.loot + 1; i++) W.drops.push({ id: 'ngoc', x: e.x, y: e.y, v: i < e.loot ? e.sack / e.loot : 1 + G.run.wave * .1, vx: rnd(-150, 150), vy: rnd(-150, 150), t: 0 }); say(e.x, e.y - 26, 'Got it back!', '#ffe15a', 1); }
 }
@@ -78,7 +78,7 @@ Object.assign(PACK, {
 });
 const crewKind = f => f.roll ? PACK.roll : f.wail ? PACK.wail : f.leap ? PACK.leap : f.egg ? PACK.egg : f.drag ? PACK.drag : PACK[f.mind] || null;
 const crewFall = e => { woodsFall(e); courtFall(e); talesFall(e); if (e.f.wail) W.haz = W.haz.filter(h => h.src !== e.wob); };
-const crewHop = e => e.id === 'knave' ? hopKnave(e) : e.air > 0 ? Math.sin(clamp(1 - e.air / .95, 0, 1) * Math.PI) * 170 : 0;
+const crewHop = e => e.gang ? gangHop(e) : e.id === 'knave' ? hopKnave(e) : e.air > 0 ? Math.sin(clamp(1 - e.air / .95, 0, 1) * Math.PI) * 170 : 0;
 
 /* ---------- hình vẽ ---------- */
 BEAST.wheel = { w: 66, h: 66, foot: 60, draw(p, o) { // bánh xe bò cháy, giữa có mặt ông già quạu

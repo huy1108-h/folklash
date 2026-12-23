@@ -35,6 +35,7 @@ folklash/
 │   │   ├── pets.js         Thú cưng, trang phục, Campfire
 │   │   ├── events.js       Quests, quái truy nã, miếu, bình gốm, lời thách
 │   │   ├── modes.js        Daily Tale, Boss Rush, Tall Tales, luật lạ
+│   │   ├── gangs.js        Quái đi theo đội (Bad Company)
 │   │   ├── gym.js          Practice (sân tập)
 │   │   ├── past.js         Bóng ma ván trước, vũ khí đã bán, đồ nguyền rủa
 │   │   ├── roads.js        Ngã ba và bốn việc trên đường
@@ -135,6 +136,7 @@ Cột "Tìm chữ" là chữ để tìm (Ctrl+F) trong file đó.
 
 | Muốn sửa | File | Tìm chữ |
 |---|---|---|
+| Quái đi theo đội: máu, cách phối hợp, lúc nào ghé | `js/play/gangs.js` | `GANGS`, `GANG_HP`, `rollGang` |
 | Bảo vật | `js/play/folk.js`, `js/play/troupe.js` | `RELICS` |
 | Người lạ giữa wave | `js/play/folk.js`, `js/play/troupe.js` | `MEETS` |
 | Bộ giáp | `js/play/gear.js` | `ARMOR` |

@@ -160,6 +160,8 @@ Mỗi khung hình: `frame()` gọi `turn()` (trong đó có `step(dt)`, mô ph�
 
 **Việc ở ngã ba.** Thêm một mục trong `JOBS` (`roads.js`): `start` trả về dữ liệu thuần, `step` gọi `jobDone`/`jobLost`, `pay` trao thưởng. Việc cũng là một điềm (`run.omens[wave]`) nhưng giấu khỏi danh sách, nên lưu ván và shop không cần sửa.
 
+**Đội quái (Bad Company).** Thêm một mục trong `GANGS` (`gangs.js`), quân số trong `callGang`, máu trong `GANG_HP`, cách phối hợp trong `GANG_STEP`: mỗi bước ghi chỗ cần tới cho từng con bằng `goto`, còn `stepFoe` lo việc đi. Khi nào đội tan thì sửa `gangFall`. Bài `gangs` tự thử đội mới ở mọi map và qua lần lưu giữa trận.
+
 **Quái cầm vũ khí.** Gán `e.guns = armOf([{ id, lv }])` cho một con quái là nó tự đánh bằng món đó (`stepArm` trong `past.js`). Vũ khí mới mặc định thành đạn bắn thẳng; muốn khác thì thêm id vào `FANS`, `LOBS` hoặc `ROUND`.
 
 Hình tướng, quái quay mặt sang phải; vũ khí chĩa sang phải. Hình `ART` nằm trong khung −50..50.

@@ -98,7 +98,7 @@ const bookTop = () => { const t = (k, s, n, all) => `<button data-page="${k}" ar
 function drawFoes() { // sổ quái: con nào chưa hạ thì chỉ thấy bóng và chỗ nó ở
   const home = id => Object.values(MAPS).find(m => m.boss === id || m.foe === id || m.foe2 === id)?.name, card = id => { const n = slain(id), f = FOES[id]; return `<article class="ach foe ${n ? '' : 'dark'}">${img(id, 100)}<div><b>${n ? f.name : '???'}</b><p>${n ? f.s : home(id) || 'Not met yet'}</p></div>${n ? `<em class="${n >= 100 ? 'many' : ''}">×${n}</em>` : ''}</article>`; };
   const part = (s, L) => `<h2>${s}</h2>${L.map(card).join('')}`, B = PAGES.filter(k => FOES[k].boss), C = PAGES.filter(k => FOES[k].champ);
-  $('ach').innerHTML = `${bookTop()}<section class="achs foes">${part('Monsters', PAGES.filter(k => !FOES[k].boss && !FOES[k].champ))}${mutHTML()}${part('Champions', C)}${part('Bosses', B)}</section>`;
+  $('ach').innerHTML = `${bookTop()}<section class="achs foes">${part('Monsters', PAGES.filter(k => !FOES[k].boss && !FOES[k].champ))}${mutHTML()}${gangHTML()}${part('Champions', C)}${part('Bosses', B)}</section>`;
 }
 function drawRelicBook() { const got = META.st.relics || {}; $('ach').innerHTML = `${bookTop()}<section class="achs foes">${Object.entries(RELICS).map(([k, q]) => `<article class="ach foe ${got[k] ? '' : 'dark'}">${img(k, 100)}<div><b>${got[k] ? q.name : '???'}</b><p>${got[k] ? q.s : 'Beat a champion wave to find relics'}</p></div></article>`).join('')}</section>`; }
 function openBook() { G.phase = 'menu'; tab = 'book'; drawAch(); show('ach'); $('ach').scrollTop = 0; }
