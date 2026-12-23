@@ -46,3 +46,71 @@ Object.assign(BEAST, {
     const Y = '#f0b03a', y = o.f % 2 ? 4 : 0; for (const [x, k] of [[24, -1], [44, 1]]) { p.fill(Y, C(x, 54, x + 7, 54, x + 6 + k * (y ? 6 : 2), 70, x + 5, 80 - y, x + 1, 80 - y, x + k * (y ? 6 : 2), 70)); for (const d of [-7, 0, 7]) p.fill(Y, P(x + 1, 78 - y, x + 5, 78 - y, x + 4 + d, 85 - y, x + 1 + d, 85 - y)); }
     p.fill('#a8683a', P(14, 32, 60, 32, 57, 60, 17, 60)); for (const q of [38, 45, 52]) p.row('#7a4526', 17, q, 40); p.fill('#5a2f1c', P(31, 42, 43, 42, 43, 60, 31, 60)); p.dot('#ffd23f', 40, 51, 40, 52); for (const x of [20, 47]) { p.fill('#ffe15a', P(x, 39, x + 7, 39, x + 7, 47, x, 47)); p.row('#7a4526', x, 43, 8); } p.fill('#7a5a8a', C(52, 8, 60, 6, 61, 22, 53, 20)); p.fill('#c8563a', C(4, 36, 20, 18, 37, 5, 54, 18, 70, 36, 37, 31)); for (const [x, q] of [[18, 26], [28, 20], [38, 15], [48, 20], [56, 27], [32, 27], [44, 27]]) p.row('#8f3626', x, q, 7); p.fill('#f0e6d0', E(37, 20, 5, 4.4)); p.dot('#2a1a28', 35, 20, 39, 20, 35, 19, 39, 19); } },
 });
+
+// Trùm còn nửa máu thì gầm lên rồi có thêm một chiêu riêng, cứ ba lượt lại dùng một lần. Chiêu nào cũng báo trước bằng vùng đỏ.
+const WRATH = {
+  kosch: (e, a, d, c) => deathClock(e, a, d, c),
+  holy(e, a, d, c) { for (let i = 0; i < 9; i++) for (let j = 0; j < 5; j++) { const q = a + i * TAU / 9, l = 80 + j * 88; danger(e.x + Math.cos(q) * l, e.y + Math.sin(q) * l, 36 + j * 3, .75 + j * .16, d, { c, by: e.id }); } return 1.2; }, // chín đuôi lửa
+  jotun(e, a, d, c) { const g = Math.atan2(W.p.y - e.y, W.p.x - e.x) + rnd(-.6, .6); [[150, 10], [262, 17], [374, 23]].forEach(([l, n], k) => { for (let i = 0; i < n; i++) { const q = g + (i + .5) * TAU / n + k * 1.1; if (i < 2 || i === n - 1) continue; danger(e.x + Math.cos(q) * l, e.y + Math.sin(q) * l, 50, .9 + k * .42, d * 1.1, { c, by: e.id }); } }); return 1.5; }, // động đất lan ra, mỗi vòng chừa một khe
+  anubis(e, a, d, c) { const p = W.p, o = rnd(-30, 30); for (const m of [0, 1]) for (const k of [-2, -1, 0, 1, 2]) { const s = o + k * 118; danger(...(m ? [p.x + s, p.y - R * 2] : [p.x - R * 2, p.y + s]), 17, .95 + m * .75, d * 1.1, { ray: 1, a: m ? Math.PI / 2 : 0, l: 4 * R, c, by: e.id }); } return 1.6; }, // cán cân: lưới ngang rồi lưới dọc
+  dragon(e, a, d, c) { const p = W.p, x = Math.cos(a), y = Math.sin(a); [-1, 1, 0].forEach((k, j) => { for (let i = -5; i <= 5; i++) { const u = p.x + x * i * 84 - y * k * 112, v = p.y + y * i * 84 + x * k * 112; if (hyp(u, v) < R) danger(u, v, 52, .85 + j * .55 + (i + 5) * .035, d * 1.1, { c, by: e.id }); } }); return 1.6; }, // ba dải lửa
+  tide(e, a, d, c) { const p = W.p, q = rnd(TAU), l = rnd(90, 160), o = { x: p.x + Math.cos(q) * l, y: p.y + Math.sin(q) * l }; keep(o, 110); W.surf = null; W.surfT = Math.max(W.surfT, 4); danger(o.x, o.y, 115, 2.3, d * 1.3, { c, by: e.id, safe: 1 }); return 2.4; }, // ngập cả sân, chỉ trong bong bóng là khô
+  quetz(e) { e.wall = 3; e.wallT = .5; e.wallA = Math.floor(rnd(4)) * Math.PI / 2; return 2.2; }, // ba bức tường lông vũ, mỗi bức có một khe
+  ifrit(e, a, d, c) { const p = W.p, o = rnd(TAU); for (let k = 0; k < 3; k++) for (let i = 0; i < 3; i++) { const q = o + k * TAU / 18 * 1.02 + i * TAU / 6; danger(p.x - Math.cos(q) * 2 * R, p.y - Math.sin(q) * 2 * R, 15, .95 + k * .62, d * 1.1, { ray: 1, a: q, l: 4 * R, c, by: e.id }); } return 2; }, // ba điều ước: ba ngôi sao lửa xoay dần
+};
+function wrathRoar(e) {
+  const B = BOSS[e.id], p = W.p; e.mad = 1; e.n = 0; e.turns = 2; e.t = .9; e.cast = .9; toast(B.say); W.bad = []; for (const r of [120, 260, 420]) ring(e.x, e.y, r, B.c, .35 + r / 900); puff(e.x, e.y, B.c, 34); W.fx.push({ k: 'flash', x: e.x, y: e.y, r: 260, t: .18, T: .18 }); jolt(13); S.big(); W.punch = 1; if (lively()) W.slowT = .5;
+  const dx = p.x - e.x, dy = p.y - e.y, l = hyp(dx, dy) || 1; if (l < 190) { const k = 190 - l; p.x += dx / l * k; p.y += dy / l * k; keep(p, 24); }
+}
+function wrathTurn(e, a) { // đúng lượt thì tung chiêu riêng
+  if (!e.mad || ++e.turns % 3) return false; const B = BOSS[e.id]; e.cast = .9; e.t = WRATH[e.id](e, a, bossDmg(e), B.c); ring(e.x, e.y, 150, B.c, .4); return true;
+}
+function wrathFlow(e, dt) {
+  const B = BOSS[e.id]; if (!e.mad) return; if (!calm && (e.emb = (e.emb || 0) - dt) <= 0) { e.emb = .07; W.fx.push({ k: 'dot', x: e.x + rnd(-e.r, e.r), y: e.y + rnd(-10, e.r), vx: rnd(-20, 20), vy: rnd(-130, -70), r: rnd(3, 7), t: .5, c: Math.random() < .5 ? B.c : '#fff3c4' }); }
+  if (!(e.wall > 0) || (e.wallT -= dt) > 0) return; e.wallT = .85; e.wall--; e.wallA += Math.PI / 2; const c = Math.cos(e.wallA), s = Math.sin(e.wallA), p = W.p, me = -p.x * s + p.y * c, g = clamp(me + rnd(-150, 150), -R * .7, R * .7), m = { id: e.id, dmg: e.dmg };
+  for (let k = -R + 20; k < R; k += 42) if (Math.abs(k - g) > 66) { const l = -Math.sqrt(Math.max(0, (R - 14) ** 2 - k * k)); shoot({ ...m, x: c * l - s * k, y: s * l + c * k }, e.wallA, 205, B.b, bossDmg(e)); }
+}
+function drawSafe(h, q) { // vùng ngập: đỏ hết trừ bong bóng
+  cx.save(); cx.beginPath(); cx.arc(0, 0, R + 10, 0, TAU); cx.arc(h.x, h.y, h.r, 0, TAU, true); cx.globalAlpha = .2 + q * .3; cx.fillStyle = '#e02a2a'; cx.fill(); cx.globalAlpha = .9; cx.lineWidth = 5; cx.strokeStyle = '#dffaff'; cx.beginPath(); cx.arc(h.x, h.y, h.r, 0, TAU); cx.stroke(); cx.globalAlpha = .22; cx.fillStyle = '#8fe8ff'; cx.fill(); cx.globalAlpha = .9; cx.lineWidth = 3; cx.beginPath(); cx.arc(h.x, h.y, h.r * (1 - q), 0, TAU); cx.stroke(); cx.restore();
+}
+function floodHit(h) { const p = W.p; W.fx.push({ k: 'flash', x: 0, y: 0, r: R, t: .2, T: .2 }); for (let i = 0; i < 24; i++) { const a = rnd(TAU), l = rnd(130, R); puff(Math.cos(a) * l, Math.sin(a) * l, '#dffaff', 2); } jolt(9); S.big(); if (hyp(p.x - h.x, p.y - h.y) > h.r + 6) hurtMe(h.dmg, h.by); }
+
+// Phản ứng: hai hiệu ứng xấu gặp nhau trên cùng một con quái thì sinh chuyện. Xem ở sổ Recipes.
+const REACT = {
+  boom: { name: 'Toxic Boom', s: 'Explodes and hurts everyone near', a: 'burn', b: 'poison', ic: 'phao', c: '#9be05a' },
+  wire: { name: 'Live Wire', s: 'Lightning jumps to 4 more', a: 'shock', b: 'bleed', ic: 'wire', c: '#8fdcff' },
+  tar: { name: 'Hot Tar', s: 'The ground catches fire', a: 'burn', b: 'slow', ic: 'tarpit', c: '#ff9a3d' },
+  tea: { name: 'Bitter Tea', s: 'Heals you 1 HP', a: 'poison', b: 'bleed', ic: 'timmau', c: '#ff8fa8' },
+  cling: { name: 'Static Cling', s: 'Drags everyone near into a pile', a: 'shock', b: 'slow', ic: 'clump', c: '#c79bff' },
+  crack: { name: 'Hot Crack', s: 'Loses 12% of max HP', a: 'burn', b: 'stun', ic: 'cracked', c: '#ffd23f' },
+};
+ART.i_react = [['#e8f6ff', 'M-12 -44H12V-14L36 28C42 40 34 46 26 46H-26C-34 46 -42 40 -36 28L-12 -14Z', 7], ['#ff6ab8', 'M-19 8H19L30 28C34 38 30 40 24 40H-24C-30 40 -34 38 -30 28Z', 0], ['#ffd0ea', 'M-12 18A5 5 0 1 1 -12 28A5 5 0 1 1 -12 18ZM8 24A4 4 0 1 1 8 32A4 4 0 1 1 8 24Z', 0], ['#8a6a4a', 'M-18 -46H18V-36H-18Z', 5]];
+ART.wire = [['#8fdcff', 'M-6 -46L-34 -2H-14L-24 24L6 -12H-12L8 -46Z', 5], ['#5fc6ff', 'M24 -34L4 0H18L6 44L42 -8H26L38 -34Z', 5]];
+ART.clump = [['#7a4fc0', 'M0 -44A44 44 0 1 1 -1 -44Z', 7], ['#c79bff', 'M0 -26A26 26 0 1 1 -1 -26Z', 0], ['#fff3da', 'M0 -12A12 12 0 1 1 -1 -12Z', 0], ['#ffe15a', 'M-46 -30L-24 -22L-30 -14ZM46 30L24 22L30 14ZM30 -46L22 -24L14 -30ZM-30 46L-22 24L-14 30Z', 5]];
+ART.cracked = [['#e8a070', 'M-38 -20C-30 -44 30 -44 38 -20C46 10 30 42 0 44C-30 42 -46 10 -38 -20Z', 7], ['#ff5a2e', 'M4 -40L-10 -14L6 -6L-12 18L2 22L-4 42L14 14L0 10L18 -12L2 -18L16 -38Z', 4], ['#ffe15a', 'M4 -28L-2 -16L10 -10L-4 12L8 14L4 26L10 14L2 10L14 -12L4 -18Z', 0]];
+ART.tarpit = [['#3a2a3a', 'M-46 26C-46 8 -20 12 0 10C24 8 46 10 46 28C46 44 20 42 0 44C-24 46 -46 44 -46 26Z', 7], ['#ff7a2e', 'M-22 26C-30 4 -10 -6 -8 -40C10 -28 8 -14 14 -10C18 -14 18 -20 18 -24C32 -8 30 14 20 26C10 34 -14 34 -22 26Z', 7], ['#ffd23f', 'M-8 26C-14 12 0 6 2 -8C12 4 14 18 8 26C4 30 -4 30 -8 26Z', 0], ['#7a5a7a', 'M-36 24C-34 18 -28 18 -26 18C-30 22 -32 24 -36 28Z', 0]];
+const RE_IC = { burn: ['hoama', 'Burn'], poison: ['e_poison', 'Poison'], shock: ['e_shock', 'Shock'], bleed: ['e_bleed', 'Bleed'], slow: ['e_slow', 'Slow'], stun: ['e_stun', 'Stun'] };
+function reacted(e, k) { // lần đầu gặp phản ứng nào thì hiện tên cho biết
+  e.rxT = W.time + 1.1; const first = !META.st.react?.[k]; flag('react', k); if (first || W.time - (W.rxSay || -9) > 6) { W.rxSay = W.time; say(e.x, e.y - e.f.size * .6, REACT[k].name + '!', REACT[k].c, 1); }
+}
+function react(e, q) { // q: hiệu ứng vừa dính
+  if (e.dead) return;
+  if (e.burn > 0 && e.psn >= 2) { // cháy gặp độc: nổ, tiêu hết cả hai
+    const n = e.psn * (e.psnD || 1) * 5 * (1 + W.s.rx); e.psn = 0; e.burn = 0; W.fx.push({ k: 'flash', x: e.x, y: e.y, r: 62, t: .14, T: .14 }); ring(e.x, e.y, 84, '#9be05a', .32); puff(e.x, e.y, '#9be05a', 10); S.boom(); jolt(4); tally('chem'); reacted(e, 'boom');
+    for (const f of W.foes) if (!f.dead && hyp(f.x - e.x, f.y - e.y) < 84 + f.r) hurtFoe(f, n, 0, 0, { dot: 1, c: '#c4f09c', big: 1 }); return;
+  }
+  if (e.rxT > W.time) return;
+  if ((q === 'shock' || q === 'bleed') && e.shk > 0 && e.bld > 0) { // điện gặp máu: sét nhảy sang 4 con gần nhất
+    e.shk = 0; e.bld = 0; reacted(e, 'wire'); const seen = new Set([e]), n = 9 * ultD() * (1 + W.s.rx); let a = e; S.crit(); hurtFoe(e, n, 0, 0, { dot: 1, c: '#c8f0ff' });
+    for (let i = 0; i < 4; i++) { const f = nearest(a.x, a.y, 210, seen); if (!f) break; seen.add(f); W.fx.push({ k: 'zap', pts: [[a.x, a.y - 8], [f.x, f.y - 8]], x: a.x, y: a.y, t: .2, T: .2 }); hurtFoe(f, n, 0, 0, { dot: 1, c: '#c8f0ff' }); a = f; }
+  } else if ((q === 'shock' || q === 'slow') && e.shk > 0 && e.slow > 0 && W.time > (W.clingT || 0)) { // điện gặp chậm: hút cả đám lại
+    W.clingT = W.time + .8; e.shk = 0; reacted(e, 'cling'); ring(e.x, e.y, 150, '#c79bff', .3); for (const f of W.foes) if (f !== e && !f.dead && !f.f.boss) { const x = e.x - f.x, y = e.y - f.y, l = hyp(x, y); if (l < 170 && l > 20) { const v = Math.min(520, l * 4.5) * (f.f.champ ? .3 : 1); f.kx = x / l * v; f.ky = y / l * v; } }
+  } else if ((q === 'burn' || q === 'stun') && e.burn > 0 && e.star && e.ice > 0 && !e.f.boss) { // nóng quá rồi khựng: nứt
+    e.burn = 0; reacted(e, 'crack'); puff(e.x, e.y, '#ffb05a', 7); W.fx.push({ k: 'star', x: e.x, y: e.y, r: e.r * 1.8, a: rnd(TAU), t: .16, T: .16 }); hurtFoe(e, (e.hp0 * (e.f.champ ? .03 : .12) + 6 * ultD()) * (1 + W.s.rx), 0, 0, { dot: 1, c: '#ffd23f', big: 1 });
+  } else if ((q === 'burn' || q === 'slow') && e.burn > 0 && e.slow > 0 && W.zones.length < 40) { reacted(e, 'tar'); e.slow = 0; W.zones.push({ x: e.x, y: e.y + e.r * .4, r: 52, t: 2, tick: .1, dmg: 2.6 * ultD() * (1 + W.s.rx) }); puff(e.x, e.y, '#ff9a3d', 5); }
+  else if ((q === 'poison' || q === 'bleed') && e.psn >= 2 && e.bld >= 2 && W.time > (W.teaT || 0) && W.p.hp < W.s.hp) { W.teaT = W.time + 1.5; e.psn = 0; e.bld = 0; reacted(e, 'tea'); heal(1); ring(e.x, e.y, 40, '#ff8fa8', .25); }
+}
+const fxHave = r => { const s = stats(r), h = new Set(r.weapons.map(w => WEAPONS[w.id].fx?.[0]).filter(Boolean)); for (const q of ['burn', 'poison', 'stun']) if (s[q] > 0) h.add(q); return h; };
+const reactsWith = (q, have) => Object.entries(REACT).filter(([, x]) => x.a === q && have.has(x.b) || x.b === q && have.has(x.a)).map(x => x[0]); // q ráp với những gì đang có thì ra phản ứng nào
+const reactNote = id => { const q = WEAPONS[id].fx?.[0], r = G.run; if (!q) return ''; const L = r ? reactsWith(q, fxHave(r)) : []; return L.map(k => { const x = REACT[k], o = x.a === q ? x.b : x.a; return note(x.ic, x.name, `With your ${RE_IC[o][1]}<span class="lg">: ${x.s[0].toLowerCase() + x.s.slice(1)}</span>`); }).join(''); };
+const reactHTML = () => { const got = META.st.react || {}, cell = k => `<div class="slot" role="img" aria-label="${RE_IC[k][1]}">${img(RE_IC[k][0], 100)}</div>`; return `<h2>Reactions</h2>${Object.entries(REACT).map(([k, q]) => `<article class="ach"><div class="mix">${cell(q.a)}<i>+</i>${cell(q.b)}<i>=</i><div class="slot ${got[k] ? 'lv3' : 'dark'}">${img(q.ic, 100)}</div></div><b>${got[k] ? q.name : '???'}</b><p>${got[k] ? q.s : `${RE_IC[q.a][1]} + ${RE_IC[q.b][1]}`}</p></article>`).join('')}<h2>Fusions</h2>`; };

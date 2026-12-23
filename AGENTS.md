@@ -35,32 +35,37 @@ Game cũng được đặt trên một trang riêng tư ở claude.ai của ch�
 
 ## 4. Cấu trúc
 
-Các file `.js` là `<script>` thường (trừ `fx.js`), dùng chung một không gian tên toàn cục. **Thứ tự trong `index.html` có ý nghĩa.**
+Các file trong `js/` là `<script>` thường (trừ `fx.js`), dùng chung một không gian tên toàn cục. **Thứ tự trong `index.html` có ý nghĩa.**
 
-| Việc | File |
+Mọi thứ của game nằm trong `js/`, đúng sáu thư mục con. **Đừng thêm thư mục, và đừng tạo file mới cho từng món nhỏ**: tìm file cùng loại mà viết tiếp. Chỉ map mới và tướng có lối chơi riêng mới đáng một file.
+
+| Thư mục, file | Trong đó có |
 |---|---|
-| Bộ vẽ pixel, hình tướng (`HERO`) | `pix.js` |
-| Hình quái và trùm (`BEAST`) | `beasts.js` |
-| Hình vũ khí, đồ, biểu tượng (`ART`) | `art.js` |
-| **Kho hình trong trận** (`sprite`, `cache`): cất, giới hạn dung lượng, tự vẽ lại khi hình bị trống | `shelf.js` |
-| **Số liệu**: `CFG`, `CHARS`, `WEAPONS`, `ITEMS`, `SKILLS`, `FOES`, `OMENS`, `DANGER` | `data.js` |
-| Mô phỏng, đánh nhau, âm thanh, vẽ trận, vòng lặp | `game.js` |
-| Vũ khí thêm (`MORE`, `CRAFT`) | `arms.js`, `toys.js`, `craft.js` |
-| Quái thêm và cách nghĩ của chúng (`PACK`) | `pack.js`, `crew.js`, `local.js`, `wild.js` |
-| Cảnh nền từng tướng (`LANDS`) | `scenes.js` |
-| Map (`MAPS`, `BOSS`) | `maps.js`, `sky.js`, `vault.js`, `woods.js`, `market.js`, `torii.js`, `court.js` |
-| Tướng có lối chơi riêng | `spider`, `banyan`, `rewilder`, `charmer`, `seoul`, `zade`, `dozer`, `boulder` (`.js`) |
-| Tuyệt chiêu (`ULTS`), chiêu trùm khi nổi giận (`WRATH`) | `ult.js`, `wrath.js` |
-| Xu, giá tướng, thành tựu, lưu tiến trình, kiểm tra ván lưu | `meta.js` |
-| Chế độ chơi | `daily.js`, `rush.js`, `tall.js`, `tales.js` (luật lạ và Tall Tales thêm), `gym.js` |
-| Người lạ giữa wave | `folk.js`, `guests.js`, `troupe.js` |
-| Bảo vật, thú cưng, trang phục, Campfire | `relics.js`, `pets.js`, `skins.js`, `camp.js`, thêm trong `guests.js`, `troupe.js` |
-| Việc phụ trong ván | `quests.js`, `wanted.js`, `shrine.js`, `jars.js`, `dares.js`, `react.js`, `mutant.js` |
-| Bóng ma ván trước, quái cầm vũ khí đã bán, đồ nguyền rủa | `past.js` |
-| Nhạc, tay cầm, lửa trại và câu nói, Settings, Passport | `music.js`, `pad.js`, `cozy.js`, `sets.js`, `passport.js` |
-| Menu, shop, HUD, điều khiển, `localStorage`, khởi động | `ui.js` |
-| Giao diện | `style.css` |
-| Thư viện hiệu ứng ngoài, giấy phép MIT, đừng sửa và giữ `LICENSE.txt` | `pixelfx/` |
+| `js/engine/` | Máy chạy game |
+| `pix.js` | Bộ vẽ pixel, hình tướng (`HERO`) |
+| `shelf.js` | **Kho hình trong trận** (`sprite`, `cache`): cất, giới hạn dung lượng, tự vẽ lại khi hình bị trống |
+| `game.js` | Mô phỏng, đánh nhau, âm thanh, vẽ trận, vòng lặp |
+| `music.js`, `fx.js` | Nhạc nền; hiệu ứng nền menu (module duy nhất) |
+| `js/art/` | Hình vẽ |
+| `beasts.js`, `icons.js`, `scenes.js` | Quái và trùm (`BEAST`); vũ khí, đồ, biểu tượng (`ART`); cảnh nền từng tướng (`LANDS`) |
+| `js/play/` | Luật chơi và nội dung |
+| `data.js` | **Số liệu**: `CFG`, `CHARS`, `WEAPONS`, `ITEMS`, `SKILLS`, `FOES`, `OMENS`, `DANGER` |
+| `weapons.js` | Vũ khí thêm (`MORE`, `CRAFT`, `W.toys`) |
+| `foes.js` | Quái thêm, cách nghĩ của chúng (`PACK`), biến dị (`MUTS`) |
+| `ult.js` | Tuyệt chiêu (`ULTS`), chiêu trùm lúc nổi giận (`WRATH`), phản ứng (`REACT`) |
+| `folk.js`, `troupe.js` | Người lạ (`MEETS`), bảo vật (`RELICS`) |
+| `pets.js` | Thú cưng, trang phục, Campfire |
+| `events.js` | Quests, Wanted, miếu, bình gốm, Dares |
+| `past.js` | Bóng ma ván trước, quái cầm vũ khí đã bán, đồ nguyền rủa |
+| `modes.js`, `gym.js` | Daily Tale, Boss Rush, Tall Tales, luật lạ (`TWISTS`); Practice |
+| `js/heroes/` | Tướng có lối chơi riêng, mỗi tướng (hoặc cặp) một file |
+| `js/maps/` | `maps.js` (4 map đầu, luật vẽ sân), mỗi map sau một file; `locals.js`: quái địa phương thứ hai |
+| `js/ui/` | Giao diện |
+| `meta.js` | Xu, giá tướng, thành tựu, lưu tiến trình, kiểm tra ván lưu, Passport |
+| `panels.js` | Lửa trại và câu nói, Settings, tay cầm |
+| `ui.js` | Menu, shop, HUD, điều khiển, `localStorage`, khởi động. Nạp cuối cùng |
+| `style.css` | Toàn bộ kiểu dáng |
+| `pixelfx/` | Thư viện hiệu ứng ngoài, giấy phép MIT, đừng sửa và giữ `LICENSE.txt` |
 
 ### Trạng thái chính
 
@@ -75,7 +80,7 @@ Mỗi khung hình: `frame()` gọi `turn()` (trong đó có `step(dt)`, mô ph�
 
 1. **Trùng tên toàn cục là hỏng cả file.** Lệnh này phải không in ra gì:
    ```sh
-   cat *.js | grep -oP "^(const|let|function|class) \K\w+" | sort | uniq -d
+   cat js/*/*.js | grep -oP "^(const|let|function|class) \K\w+" | sort | uniq -d
    ```
 2. `$` được khai báo trong `ui.js`, nạp gần cuối. File nạp trước chỉ được dùng `$` bên trong hàm, không dùng ngay lúc nạp.
 3. **Trạng thái mới trong `W` phải sống sót qua lưu/tiếp tục.** Thêm tên khoá vào `FROZEN` (hoặc `FROZEN_LISTS` nếu là mảng) trong `game.js`. Giá trị phải chuyển được sang JSON: không để hàm, `Set`, hay tham chiếu tới một con quái.
@@ -91,6 +96,7 @@ Mỗi khung hình: `frame()` gọi `turn()` (trong đó có `step(dt)`, mô ph�
 13. `frame()` bắt lỗi từng khung hình nên game không đứng, nhưng mỗi lỗi vẫn hiện một lần ở console và vẫn làm hỏng test.
 14. Màn chọn giữa wave (tài năng, kỹ năng, bảo vật, người lạ) luôn phải có nút Skip: chèn `SKIP` vào trong `.passes`, `skipPick()` lo phần còn lại.
 15. `rush.js` lấy danh sách map ngay lúc nạp, nên map nạp sau nó phải tự nối thêm vào `RUSH`, `RUSH_HP` và `RUSH_DMG`; xem `market.js`, `torii.js`, `court.js`. Ba mảng phải dài bằng nhau.
+16. Sổ quái (`PAGES`) được lập ở đầu `ui.js`, lúc mọi map đã nạp. Đừng lập sớm hơn, quái của map nạp sau sẽ bị sót.
 
 ## 6. Thêm nội dung
 
@@ -101,13 +107,13 @@ Mỗi khung hình: `frame()` gọi `turn()` (trong đó có `step(dt)`, mô ph�
 - `ui.js`: dòng trạng thái nội tại trong `perkState()`.
 - `style.css`: số cột của `.chars` và `.faces`. Nạp file mới trong `index.html`.
 
-**Vũ khí mới.** Lấy `craft.js` làm mẫu: `ART`, `WEAPONS`, `POSE`, `FIRE`, `MORE[id]`; thêm id vào hàng `case` dài trong `stepGun()` (`game.js`). Món để lại trên sân thì vào `W.toys` và có hàm trong `CRAFT`. Hợp thể khai báo `fuse: ['a', 'b']`; mỗi vũ khí gốc chỉ thuộc một công thức.
+**Vũ khí mới.** Viết tiếp vào `weapons.js`, lấy phần cuối file (Reel Deal trở đi) làm mẫu: `ART`, `WEAPONS`, `POSE`, `FIRE`, `MORE[id]`; thêm id vào hàng `case` dài trong `stepGun()` (`game.js`). Món để lại trên sân thì vào `W.toys` và có hàm trong `CRAFT`. Hợp thể khai báo `fuse: ['a', 'b']`; mỗi vũ khí gốc chỉ thuộc một công thức.
 
 **Map mới.** Lấy `torii.js` hoặc `court.js` làm mẫu: `MAPS`, `BOSS`, `BEAST`, `FOES`, `LANDS`, và nhạc trong `music.js`.
 
 **Bảo vật, thú cưng, người lạ.** Lấy `troupe.js` làm mẫu, đủ cả ba. Hình người lạ (`m_…`) nằm trong `HERO`, hình thú cưng (`pet_…`) nằm trong `BEAST`. Biến đếm trong trận của bảo vật thì thêm khoá vào `FROZEN`.
 
-**Đồ, kỹ năng.** Thường chỉ cần thêm một dòng trong `data.js` và hình trong `art.js`. Đồ có `curse: 1` là đồ nguyền rủa: chỉ vào shop qua `dealCurse()`, không bao giờ được tặng (`freeItem`).
+**Đồ, kỹ năng.** Thường chỉ cần thêm một dòng trong `data.js` và hình trong `icons.js`. Đồ có `curse: 1` là đồ nguyền rủa: chỉ vào shop qua `dealCurse()`, không bao giờ được tặng (`freeItem`).
 
 **Quái cầm vũ khí.** Gán `e.guns = armOf([{ id, lv }])` cho một con quái là nó tự đánh bằng món đó (`stepArm` trong `past.js`). Vũ khí mới mặc định thành đạn bắn thẳng; muốn khác thì thêm id vào `FANS`, `LOBS` hoặc `ROUND`.
 

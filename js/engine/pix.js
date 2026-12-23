@@ -1,5 +1,5 @@
 // Bộ vẽ pixel: tô khối, đổ bóng, viền. Tám anh hùng được vẽ bằng nó, còn quái, vũ khí và đồ thì
-// lấy hình trong art.js rồi "đúc" lại thành pixel (xem cuối file).
+// lấy hình trong icons.js rồi "đúc" lại thành pixel (xem cuối file).
 const LINE = [26, 14, 30];
 const h2r = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255]; };
 const pack = ([r, g, b]) => (255 << 24 | b << 16 | g << 8 | r) >>> 0;
@@ -29,7 +29,7 @@ function mask(s, x0, y0, w, h) {
   return { m, w };
 }
 
-let TINT = null; const repaint = c => TINT ? TINT(c) : c; // trang phục: đổi màu ngay lúc vẽ, xem skins.js
+let TINT = null; const repaint = c => TINT ? TINT(c) : c; // trang phục: đổi màu ngay lúc vẽ, xem pets.js
 const CPU = { willReadFrequently: true }; // canvas nằm ở bộ nhớ thường, card đồ hoạ có sập cũng không mất
 class Pix {
   constructor(w, h) { this.w = w; this.h = h; this.c = new Uint32Array(w * h); this.dx = this.dy = 0; }
@@ -214,7 +214,7 @@ function heroPix(key) {
   TINT = tintOf(id, +wear); p.dx = 3; HERO[id](p, o); TINT = null; p.dx = p.dy = 0; p.c.fill(0, 61 * HW); return heroCache[key] = p.rim().canvas();
 }
 
-/* ---------- đúc hình vector trong art.js thành pixel ---------- */
+/* ---------- đúc hình vector trong icons.js thành pixel ---------- */
 // Mỗi điểm lấy màu chiếm nhiều nhất trong ô (không trộn màu nên nét sắc), rồi thêm mép sáng và mép tối
 function mold(n, draw) {
   const K = 4, c = document.createElement('canvas'); c.width = c.height = n * K; const x = c.getContext('2d', { willReadFrequently: true }); x.scale(n * K / 124, n * K / 124); x.translate(62, 62); draw(x);
