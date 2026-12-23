@@ -25,7 +25,7 @@ Object.assign(MEETS, {
   reaper: { name: 'Off-Duty Reaper', say: 'Relax, I am on vacation. Mostly.', o: r => [
     { ic: 'i_skull', b: 'Hold his scythe', s: '+16% damage, −30% HP', go: () => { boon(r, { dmg: .16 }); hurtRun(r, .3); return 'Cold. Very cold. Great balance, though.'; } },
     { ic: 'bupbe', b: 'Skip the queue', s: r.items.bupbe ? 'You already have a spare life' : `${ITEMS.bupbe.name}, but −12 max HP`, ok: !r.items.bupbe && r.max > 30, go: () => { r.items.bupbe = 1; boon(r, { hp: -12 }); return { t: 'He crosses your name out. In pencil.', ic: 'bupbe' }; } },
-    { ic: 'i_regen', b: 'Share his coconut', s: '+45% HP', ok: r.hp < r.max, go: () => { r.hp = Math.min(r.max, r.hp + Math.round(r.max * .45)); r.healed = 1; return 'It tastes like summer and regret.'; } }] },
+    { ic: 'i_regen', b: 'Share his coconut', s: '+45% HP', ok: canHeal(r), go: () => { mend(r, .45); r.healed = 1; return 'It tastes like summer and regret.'; } }] },
 });
 
 /* ---------- bảo vật ---------- */

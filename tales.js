@@ -30,7 +30,7 @@ function stepTales(dt) {
   if (hasTwist('ring') && hyp(p.x, p.y) > ringR()) hurtMe(5 + G.run.wave * 1.2, ['tw_ring', 'Shrinking Stage']);
   if (hasTwist('spot')) { const on = lit(); if (on && !W.star1 && !quiet('spot', 2)) say(p.x, p.y - 58, 'Showtime!', '#fff2a0', 1); W.star1 = on; }
 }
-const talesFall = e => { if (hasTwist('hungry') && !W.over && !e.pal && W.p.hp < W.s.hp) W.p.hp = Math.min(W.s.hp, W.p.hp + 1); };
+const talesFall = e => { if (hasTwist('hungry') && !W.over && !e.pal && W.p.hp < W.s.hp && !W.s.dry) W.p.hp = Math.min(W.s.hp, W.p.hp + 1); };
 function drawTales() {
   if (!G.run.tw) return;
   if (hasTwist('spot')) { const q = spotAt(), on = lit(); cx.fillStyle = '#fff2a0'; cx.globalAlpha = on ? .42 : .26; cx.beginPath(); cx.arc(q.x, q.y, q.r, 0, TAU); cx.fill(); cx.globalAlpha = .3; cx.fillStyle = '#ffffff'; cx.beginPath(); cx.arc(q.x, q.y, q.r * .72, 0, TAU); cx.fill(); cx.globalAlpha = 1; cx.strokeStyle = on ? '#ffd23f' : '#fff8d8'; cx.lineWidth = on ? 7 : 4; cx.beginPath(); cx.arc(q.x, q.y, q.r, 0, TAU); cx.stroke(); }

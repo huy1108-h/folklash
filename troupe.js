@@ -75,5 +75,5 @@ Object.assign(MEETS, {
   cthu: { name: 'Cthulhu, Middle Manager', say: 'Let us circle back to your sanity.', o: r => { const w = lowGun(r), up = w && w.lv < 3; return [
     { ic: w ? w.id : 'bua', b: 'Stay for the meeting', s: up ? `${WEAPONS[w.id].name} to level ${w.lv + 1}, −25% HP` : 'Nothing left to upgrade', ok: !!up, go: () => { w.lv++; hurtRun(r, .25); S.up(); return { t: `Four hours. ${WEAPONS[w.id].name}, level ${w.lv}!`, ic: w.id }; } },
     { ic: 'i_dmg', b: 'Sign the contract', s: '+18% damage, −8% attack speed', go: () => { boon(r, { dmg: .18, as: -.08 }); return 'You did not read page six. Nobody reads page six.'; } },
-    { ic: 'i_regen', b: 'Take a donut', s: '+40% HP', ok: r.hp < r.max, go: () => { r.hp = Math.min(r.max, r.hp + Math.round(r.max * .4)); r.healed = 1; return 'It whispers. It is delicious.'; } }]; } },
+    { ic: 'i_regen', b: 'Take a donut', s: '+40% HP', ok: canHeal(r), go: () => { mend(r, .4); r.healed = 1; return 'It whispers. It is delicious.'; } }]; } },
 });

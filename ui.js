@@ -117,7 +117,7 @@ const refreshMeta = () => { if (!$('start').hidden) drawStart(); else if (!$('me
 function newRun(char, map = G.run?.map || 'drum', danger = Math.min(dangerMax(), store.get().danger || 0), tale = null, rush = null) {
   wakeAudio(); if (!tale) store.set(rush ? { char } : { char, map }); tally('runs');
   G.run = { char, map, danger, seed: Math.floor(Math.random() * 3), omens: drawOmens(), meets: drawMeets(), coins: 0, healed: 0, wave: 0, cash: startGems() + (tale ? 0 : campLv('gem') * 8), relics: [], weapons: [{ id: tale ? CHARS[char].gun : startGun(char), lv: 1 }], items: {}, talents: [], deaths: 0, kills: 0, rerolls: 0, offers: [], skills: {}, patches: 0, ...(rush ? { rush } : {}), pet: tale ? '' : petNow(), ...(tale ? { daily: tale.day, tw: tale.tw } : {}) };
-  if (hasTwist('payday')) G.run.cash += 50; if (hasTwist('armed')) G.run.weapons.push(...tale.guns.map(id => ({ id, lv: 1 }))); if (!rush) go();
+  if (!tale) bookGhost(G.run); if (hasTwist('payday')) G.run.cash += 50; if (hasTwist('armed')) G.run.weapons.push(...tale.guns.map(id => ({ id, lv: 1 }))); if (!rush) go();
 }
 
 /* ---------- luật shop ---------- */
@@ -125,12 +125,13 @@ function rollOffers(run) {
   const w = run.wave, luck = stats(run).luck, old = run.offers || [], ids = new Set(old.filter(o => o.lock && !o.sold).map(o => o.id)); let guns = 0;
   run.offers = [0, 1, 2, 3].map(i => {
     if (old[i]?.lock && !old[i].sold) return old[i];
-    const gun = i < (w < 3 ? 2 : 1) || (Math.random() < .35 && guns < 3); let pool = (gun ? BASE_GUNS : Object.keys(ITEMS)).filter(k => !ids.has(k) && !((run.items[k] || 0) >= (ITEMS[k]?.max || 99)));
+    const gun = i < (w < 3 ? 2 : 1) || (Math.random() < .35 && guns < 3); let pool = (gun ? BASE_GUNS : Object.keys(ITEMS)).filter(k => !ITEMS[k]?.curse && !ids.has(k) && !((run.items[k] || 0) >= (ITEMS[k]?.max || 99)));
     // Ưu tiên món đang cầm để dễ ghép, thỉnh thoảng cho món hợp thể được với nó
     const mine = gun ? pool.filter(k => run.weapons.some(q => q.id === k)) : []; const duo = gun ? pool.filter(k => run.weapons.some(q => fusionOf(q.id, k))) : [], z = Math.random(); if (mine.length && z < .5) pool = mine; else if (duo.length && z > .78) pool = duo;
     const id = pick(pool); ids.add(id); if (gun) guns++; const q = Math.random(), up = (w - 1) * .09 + luck * .07, lv = !gun ? 1 : q < up * .35 && w > 3 ? 3 : q < up ? 2 : 1;
     return { id, gun, lv, price: Math.round((gun ? WEAPONS : ITEMS)[id].price * (1 + .1 * w) * 1.1 ** deep(w) * CFG.lvPrice[lv - 1]) };
   });
+  if (!run.daily) dealCurse(run);
 }
 const rerollCost = () => { const n = G.run.rerolls - stats(G.run).free; return n < 0 ? 0 : 3 + G.run.wave + n * 3; };
 // Món hợp thể lên cấp bằng cách ăn thêm một trong hai món gốc cùng cấp
@@ -141,8 +142,8 @@ const fusesNow = o => o.gun && o.lv >= 2 && G.run.weapons.some(w => w.lv >= 2 &&
 const canHold = o => !o.gun || G.run.weapons.length < maxGuns() || G.run.weapons.some(w => grows(w, o)) || fusesNow(o);
 const sellPrice = w => Math.round(WEAPONS[w.id].price * CFG.lvPrice[w.lv - 1] * .45);
 function buy(i) {
-  const r = G.run, o = r.offers[i]; if (!o || o.sold || !canHold(o) || r.cash < o.price) return; r.cash -= o.price; S.buy(); o.sold = true; o.lock = false;
-  if (!o.gun) r.items[o.id] = (r.items[o.id] || 0) + 1; else if (r.weapons.length < maxGuns(r)) r.weapons.push({ id: o.id, lv: o.lv }); else if (!r.weapons.some(w => grows(w, o))) { const g = { id: o.id, lv: o.lv }; r.weapons.push(g); return fuse(g); } else { const w = r.weapons.find(w => grows(w, o)); if (++w.lv === 3) { S.up(); toast('Ultimate!'); } }
+  const r = G.run, o = r.offers[i]; if (!o || o.sold || !canHold(o) || r.cash < priceOf(r, o) || tooWeak(r, o)) return; r.cash -= priceOf(r, o); S.buy(); o.sold = true; o.lock = false;
+  if (!o.gun) r.items[o.id] = (r.items[o.id] || 0) + 1; afterBuy(r, o); if (!o.gun) return; else if (r.weapons.length < maxGuns(r)) r.weapons.push({ id: o.id, lv: o.lv }); else if (!r.weapons.some(w => grows(w, o))) { const g = { id: o.id, lv: o.lv }; r.weapons.push(g); return fuse(g); } else { const w = r.weapons.find(w => grows(w, o)); if (++w.lv === 3) { S.up(); toast('Ultimate!'); } }
 }
 function reroll() { const r = G.run, c = rerollCost(); if (r.cash < c) return; r.cash -= c; r.rerolls++; rollOffers(r); S.buy(); }
 function merge(w) { const r = G.run, m = mate(w); if (!m) return; w.lv++; r.weapons.splice(r.weapons.indexOf(m), 1); fresh = w.lv; if (w.lv === 3) S.up(); else S.buy(); }
@@ -160,13 +161,13 @@ function drawShop() {
   syncHp(G.run); noteShop(G.run); const r = G.run, s = stats(r), n = setCount(r), rc = rerollCost(), pp = patchCost(), last = isBoss(r.wave), key = document.activeElement?.dataset?.k;
   const om = omenOf(r), foe = last ? bossOf(r) : isElite(r.wave) ? champOf(r) : '';
   const have = fxHave(r), line = [['hp', s.hp], ['dmg', num(s.dmg - 1, '%')], ['as', num(s.as - 1, '%')], ['crit', Math.round(s.crit * 100) + '%'], ['armor', s.armor], ['range', num(s.range - 1, '%')], ['spd', num(s.spd - 1, '%')], ['regen', String(Math.round(s.regen * 100) / 100)]];
-  $('shop').innerHTML = `<header class="top">${pipsHTML(r.wave)}${lifeHTML(`<button class="patch" data-k="hp" data-act="patch" aria-label="Heal ${pc(CFG.patch)}, ${pp} gems" ${r.hp >= r.max || r.cash < pp ? 'disabled' : ''}>+${pc(CFG.patch)}${ic('ngoc')}${pp}</button>`)}<span class="purse">${ic('ngoc', 'Gems')}${r.cash}</span>${homeBtn()}</header>
+  $('shop').innerHTML = `<header class="top">${pipsHTML(r.wave)}${lifeHTML(`<button class="patch" data-k="hp" data-act="patch" aria-label="Heal ${pc(CFG.patch)}, ${pp} gems" ${!canHeal(r) || r.cash < pp ? 'disabled' : ''}>+${pc(CFG.patch)}${ic('ngoc')}${pp}</button>`)}<span class="purse">${ic('ngoc', 'Gems')}${r.cash}</span>${homeBtn()}</header>
   <section class="offers">${r.offers.map((o, i) => { const d = (o.gun ? WEAPONS : ITEMS)[o.id], full = !canHold(o), up = o.gun && !o.sold && r.weapons.some(q => grows(q, o)), mix = o.gun && !o.sold && !up && r.weapons.some(q => fusionOf(q.id, o.id)), rx = o.gun && !o.sold && !up && !mix && d.fx && reactsWith(d.fx[0], have)[0];
-    return `<article class="offer lv${o.lv} ${o.sold ? 'sold' : ''}">
+    return `<article class="offer lv${o.lv} ${o.sold ? 'sold' : ''} ${d.curse ? 'curse' : o.heir ? 'heir' : ''}">
       <button class="face" data-k="f${i}" data-info="o:${i}" aria-label="Details: ${d.name}">${img(o.id, 100)}${o.gun ? setBadge(d.set) + stars(o.lv) : ''}${up ? `<span class="upb">${ic('i_up', 'Can merge')}</span>` : mix ? `<span class="upb">${ic('i_fuse', 'Can fuse')}</span>` : rx ? `<span class="upb rx">${ic('i_react', `Reaction: ${REACT[rx].name}`)}</span>` : ''}<h3>${d.name}</h3>
         ${d.s ? `<p>${d.s}</p>` : ''}<span class="chips">${o.gun ? gunChips(o.id, o.lv) + fxChip(o.id) : chips(d.st)}</span></button>
       <button class="lock" data-k="k${i}" data-keep="${i}" aria-label="Keep ${d.name}" aria-pressed="${!!o.lock}" ${o.sold ? 'disabled' : ''}>${ic(o.lock ? 'i_lock' : 'i_open')}</button>
-      <button class="gold buy" data-k="b${i}" data-buy="${i}" aria-label="Buy ${d.name}, ${o.price} gems" ${o.sold || full || r.cash < o.price ? 'disabled' : ''}>${o.sold ? ic('i_check', 'Bought') : full ? 'Full' : ic('ngoc') + o.price}<kbd>${i + 1}</kbd></button></article>`; }).join('')}</section>
+      <button class="gold buy" data-k="b${i}" data-buy="${i}" aria-label="Buy ${d.name}, ${priceOf(r, o)} gems" ${o.sold || full || r.cash < priceOf(r, o) || tooWeak(r, o) ? 'disabled' : ''}>${o.sold ? ic('i_check', 'Bought') : full ? 'Full' : !o.price ? 'Free' : ic('ngoc') + priceOf(r, o) + (r.items.c_card ? `<small>${ic('timmau', 'HP')}${CARD_HP}</small>` : '')}<kbd>${i + 1}</kbd></button></article>`; }).join('')}</section>
   <section class="bag"><div class="slots">${slotList(r).map(i => { const g = r.weapons[i]; return g ? `<button class="slot lv${g.lv}" data-k="s${i}" data-info="g:${i}" aria-label="${WEAPONS[g.id].name} level ${g.lv}">${img(g.id, 100)}${stars(g.lv)}${partner(g) ? `<span class="upb">${ic('i_fuse', 'Can fuse')}</span>` : mate(g) ? `<span class="upb">${ic('i_up', 'Can merge')}</span>` : ''}</button>` : '<div class="slot empty"></div>'; }).join('')}</div>
     <div class="sets">${Object.keys(SETS).map(q => { const m = Math.min(6, n[q] || 0); return `<button class="set ${setTier(m) ? 'on' : ''}" data-k="t${q}" data-info="t:${q}" aria-label="${SETS[q].name} set, ${m} equipped">${setBadge(q)}<span class="dots">${[1, 2, 3, 4, 5, 6].map(j => `<i class="${j <= m ? 'f' : ''} ${j % 2 ? '' : 'm'}"></i>`).join('')}</span></button>`; }).join('')}</div>
     <div class="items">${r.talents.map(t => `<button class="it tal" data-k="l${t}" data-info="l:${t}" aria-label="${CHARS[r.char].tal[t][0]}">${img(CHARS[r.char].tal[t][3], 100)}</button>`).join('')}${relicTiles(r)}${Object.entries(r.skills).map(([id, q]) => `<button class="it sk" data-k="p${id}" data-info="p:${id}" aria-label="${SKILLS[id].name} level ${q}">${img(SKILLS[id].ic, 100)}${q > 1 ? `<b>${q}</b>` : ''}</button>`).join('')}${Object.entries(r.items).map(([id, q]) => `<button class="it" data-k="i${id}" data-info="i:${id}" aria-label="${ITEMS[id].name}">${img(id, 100)}${q > 1 ? `<b>${q}</b>` : ''}</button>`).join('')}</div>
@@ -204,7 +205,7 @@ function closeInfo() { if (!info) return; info = null; $('info').hidden = true; 
 /* ---------- máu giữa hai trận ---------- */
 const lifeHTML = more => { const r = G.run; return `<div class="life"><span class="hpbar" role="img" aria-label="${r.hp} of ${r.max} HP"><i style="transform:scaleX(${r.hp / r.max})"></i><b>${r.hp}/${r.max}</b></span>${more}</div>`; };
 const patchCost = () => CFG.patchPrice(G.run.wave, G.run.patches || 0);
-function patchUp() { const r = G.run, c = patchCost(); if (r.cash < c || r.hp >= r.max) return; r.cash -= c; r.patches = (r.patches || 0) + 1; r.healed = 1; mend(r, CFG.patch); S.lute(); }
+function patchUp() { const r = G.run, c = patchCost(); if (r.cash < c || !canHeal(r)) return; r.cash -= c; r.patches = (r.patches || 0) + 1; r.healed = 1; mend(r, CFG.patch); S.lute(); }
 
 /* ---------- tài năng riêng và kỹ năng chung ---------- */
 function rollSkills(run) { // 3 kỹ năng khác nhau, chưa đầy cấp; đang yếu máu thì chắc chắn có một món hồi phục
@@ -215,7 +216,7 @@ function openTalent() {
   const r = G.run, c = CHARS[r.char], skill = r.pick === 'skill'; G.phase = 'talent'; $('toast').classList.remove('on'); syncHp(r);
   const cards = skill ? r.choices.map((k, i) => { const q = SKILLS[k], n = r.skills[k] || 0; return `<button data-skill="${k}" class="${q.kind}">${img(q.ic, 130)}<b>${q.name}</b><span>${q.t(q.v[n])}</span><em>${n ? 'Level ' + (n + 1) : 'New'}</em><kbd>${i + 1}</kbd></button>`; })
     : c.tal.map((t, i) => r.talents.includes(i) ? '' : `<button data-tal="${i}">${img(t[3], 130)}<b>${t[0]}</b><span>${t[1]}</span></button>`);
-  const rest = Math.min(r.max - r.hp, Math.round(r.max * CFG.rest));
+  const rest = canHeal(r) ? Math.min(r.max - r.hp, Math.round(r.max * CFG.rest)) : 0;
   $('talent').innerHTML = `${homeBtn()}<div class="tal-wrap">${img(r.char, 200)}<h2>${skill ? 'Choose a skill' : `Choose ${c.name}'s talent`}</h2>${lifeHTML('')}<div class="tals">${cards.join('')}</div>${skill ? `<button class="rest" data-act="rest" ${rest > 0 ? '' : 'disabled'}>${ic('timmau')}Rest instead: +${rest} HP</button>` : ''}</div>`;
   show('talent'); $('talent').scrollTop = 0; keepSave();
 }
@@ -267,10 +268,10 @@ function openLeave() { const u = under(); if (!u) return; closeInfo(); drawPause
 function closeLeave() { const u = under(); if (!u) return; $('pause').hidden = true; u.inert = false; u.querySelector('.homeb')?.focus({ preventScroll: true }); }
 const quitTo = f => () => { saveMeta(); f(); };
 function showEnd(kind) {
-  const r = G.run, win = kind === 'won'; G.phase = 'end'; save = null; setRun(null); const boss = isBoss(r.wave) ? bossOf(r) : ''; const up = win && r.danger + 1 > dangerMax() && r.danger + 1 < DANGER.length && !!dangerMax(); if (win && isTall(r)) earn(10); else if (win) { tally('wins'); flag('hero', r.char); if (r.danger >= 3 && !META.st.gold?.[r.char]) { flag('gold', r.char); news.push({ ic: r.char, name: 'Golden', s: `New outfit for ${CHARS[r.char].name}` }); } peak('dwin', r.danger); peak('danger', Math.min(DANGER.length - 1, r.danger + 1)); if (!r.healed) peak('iron', 1); earn(40); } const mark = win ? stampWin(r) : 0, gift = win ? isTall(r) ? payTall(r) : payTale(r) : 0; saveMeta(); checkAch();
-  const by = win || !r.by ? 0 : Array.isArray(r.by) ? r.by : FOES[r.by] ? [r.by, (/^(Anubis)$/.test(FOES[r.by].name) ? '' : FOES[r.by].boss ? 'the ' : /^[AEIOU]/.test(FOES[r.by].name) ? 'an ' : 'a ') + FOES[r.by].name] : 0;
+  const r = G.run, win = kind === 'won'; G.phase = 'end'; save = null; setRun(null); const boss = isBoss(r.wave) ? bossOf(r) : ''; const up = win && r.danger + 1 > dangerMax() && r.danger + 1 < DANGER.length && !!dangerMax(); if (win && isTall(r)) earn(10); else if (win) { tally('wins'); flag('hero', r.char); if (r.danger >= 3 && !META.st.gold?.[r.char]) { flag('gold', r.char); news.push({ ic: r.char, name: 'Golden', s: `New outfit for ${CHARS[r.char].name}` }); } peak('dwin', r.danger); peak('danger', Math.min(DANGER.length - 1, r.danger + 1)); if (!r.healed) peak('iron', 1); if (cursed(r).length) peak('cursewin', 1); earn(40); } const haunt = kind === 'lost' ? leaveGhost(r) : 0; const mark = win ? stampWin(r) : 0, gift = win ? isTall(r) ? payTall(r) : payTale(r) : 0; saveMeta(); checkAch();
+  const by = win || !r.by ? 0 : r.by === 'past0' ? ['past0', 'your own ghost'] : Array.isArray(r.by) ? r.by : FOES[r.by] ? [r.by, (/^(Anubis)$/.test(FOES[r.by].name) ? '' : FOES[r.by].boss ? 'the ' : /^[AEIOU]/.test(FOES[r.by].name) ? 'an ' : 'a ') + FOES[r.by].name] : 0;
   $('end').innerHTML = `<div class="card ${win ? 'win' : ''}">${img(win ? r.char : by ? by[0] : boss || MAPS[r.map].foe || 'cuongthi', 130)}<h2>${win ? 'Victory!' : r.rush ? `${r.rush.n}/${RUSH.length} bosses` : r.endless ? `Wave ${r.wave + 1}` : 'Defeated!'}</h2>${by ? `<p class="byw">by ${by[1]}</p>` : ''}${r.endless ? `<p class="note best">${ic('cup')}<span>Best: wave <b>${Math.max(r.wave, META.st.deep || 0) + (r.wave >= (META.st.deep || 0) ? 1 : 0)}</b></span></p>` : pipsHTML(r.wave)}${skulls(r.danger)}<p class="haul">${ic('coin', 'Coins')}+${r.coins}<span>${ic('i_dmg', 'Monsters defeated')}${r.kills}</span></p><div class="slots">${r.weapons.map(g => `<div class="slot lv${g.lv}">${img(g.id, 100)}${stars(g.lv)}${share(r, g)}</div>`).join('')}</div>${questRow()}
-    <div class="ups">${mark ? `<p class="up on">${ic('stamp')}<span>New stamp: +${mark} coins</span></p>` : ''}${gift ? `<p class="up on">${ic('cal')}<span>${isTall(r) ? TALL[r.tall].name : 'Daily Tale won'}: +${gift} coins</span></p>` : ''}${up ? `<p class="up on">${ic('i_skull')}<span>Danger ${r.danger + 1} unlocked</span></p>` : ''}${win && r.rush ? `<p class="up on">${ic('i_as')}<span>${clock(r.rush.t)}${r.rush.rec ? ' New record!' : ''}</span></p>` : ''}</div>${win && isTall(r) ? `<button class="gold" data-act="${r.tall < TALL.length - 1 ? 'nextt' : 'talls'}">${PLAY}${r.tall < TALL.length - 1 ? 'Next tale' : 'All tales'}</button>` : win && !r.rush ? `<button class="gold" data-act="deep">${PLAY}Keep going</button>` : `<button class="gold" data-act="again">${PLAY}Play again</button>`}<div class="row">${isTall(r) ? '<button data-act="talls">Tall Tales</button>' : `<button data-act="menu">${win ? 'New run' : 'Hero & map'}</button>`}<button data-act="home">${HOME}Main menu</button></div></div>`; show('end'); $('end').querySelector('button').focus();
+    <div class="ups">${haunt ? `<p class="up boo">${ic(r.char)}<span>Your ghost waits at wave ${haunt}</span></p>` : ''}${mark ? `<p class="up on">${ic('stamp')}<span>New stamp: +${mark} coins</span></p>` : ''}${gift ? `<p class="up on">${ic('cal')}<span>${isTall(r) ? TALL[r.tall].name : 'Daily Tale won'}: +${gift} coins</span></p>` : ''}${up ? `<p class="up on">${ic('i_skull')}<span>Danger ${r.danger + 1} unlocked</span></p>` : ''}${win && r.rush ? `<p class="up on">${ic('i_as')}<span>${clock(r.rush.t)}${r.rush.rec ? ' New record!' : ''}</span></p>` : ''}</div>${win && isTall(r) ? `<button class="gold" data-act="${r.tall < TALL.length - 1 ? 'nextt' : 'talls'}">${PLAY}${r.tall < TALL.length - 1 ? 'Next tale' : 'All tales'}</button>` : win && !r.rush ? `<button class="gold" data-act="deep">${PLAY}Keep going</button>` : `<button class="gold" data-act="again">${PLAY}Play again</button>`}<div class="row">${isTall(r) ? '<button data-act="talls">Tall Tales</button>' : `<button data-act="menu">${win ? 'New run' : 'Hero & map'}</button>`}<button data-act="home">${HOME}Main menu</button></div></div>`; show('end'); $('end').querySelector('button').focus();
 }
 
 /* ---------- sự kiện ---------- */
@@ -288,7 +289,7 @@ document.addEventListener('click', e => {
   if (G.phase === 'shop' && d.act !== 'leave' && $('pause').hidden) {
     if (d.merge) { const w = r.weapons[+d.merge]; merge(w); drawShop(); return openInfo('g:' + r.weapons.indexOf(w)); }
     if (d.fuse) { const g = fuse(r.weapons[+d.fuse]); drawShop(); return g && openInfo('g:' + r.weapons.indexOf(g)); }
-    if (d.sell) { r.cash += sellPrice(r.weapons[+d.sell]); r.weapons.splice(+d.sell, 1); S.coin(); closeInfo(); return drawShop(); }
+    if (d.sell) { r.cash += sellPrice(r.weapons[+d.sell]); soldOff(r, r.weapons[+d.sell]); r.weapons.splice(+d.sell, 1); S.coin(); closeInfo(); return drawShop(); }
     if (d.dare) return takeDare(+d.dare);
     if (d.buy) { const g = buy(+d.buy); if (g) { drawShop(); return openInfo('g:' + r.weapons.indexOf(g)); } } else if (d.keep) r.offers[+d.keep].lock = !r.offers[+d.keep].lock; else if (d.act === 'patch') patchUp(); else if (d.act === 'reroll') reroll(); else if (d.act === 'fight') return go();
     return drawShop();

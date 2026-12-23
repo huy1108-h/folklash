@@ -8,7 +8,7 @@ Roguelike trên trình duyệt kiểu Brotato: nhân vật đi lại, vũ khí t
 
 Một ván thường có 8 wave (`CFG.waves`): tinh anh ở wave 4 và 7, trùm ở wave 8. Trong code, `run.wave` đếm từ 0, nên trùm thường là `run.wave === 8`, còn `LAST === 8` là số wave trước trùm.
 
-Đang có: 24 tướng, 11 map, 36 vũ khí gốc và 18 món hợp thể, 38 món đồ, 20 bảo vật, 8 thú cưng. Chế độ: Danger 1–5, Endless, Daily Tale, Boss Rush, 15 Tall Tales, Practice.
+Đang có: 24 tướng, 11 map, 36 vũ khí gốc và 18 món hợp thể, 42 món đồ (4 món nguyền rủa), 20 bảo vật, 8 thú cưng. Chế độ: Danger 1–5, Endless, Daily Tale, Boss Rush, 15 Tall Tales, Practice.
 
 ## 2. Ý muốn của chủ dự án
 
@@ -55,6 +55,7 @@ Các file `.js` là `<script>` thường (trừ `fx.js`), dùng chung một khô
 | Người lạ giữa wave | `folk.js`, `guests.js`, `troupe.js` |
 | Bảo vật, thú cưng, trang phục, Campfire | `relics.js`, `pets.js`, `skins.js`, `camp.js`, thêm trong `guests.js`, `troupe.js` |
 | Việc phụ trong ván | `quests.js`, `wanted.js`, `shrine.js`, `jars.js`, `dares.js`, `react.js`, `mutant.js` |
+| Bóng ma ván trước, quái cầm vũ khí đã bán, đồ nguyền rủa | `past.js` |
 | Nhạc, tay cầm, lửa trại và câu nói, Settings, Passport | `music.js`, `pad.js`, `cozy.js`, `sets.js`, `passport.js` |
 | Menu, shop, HUD, điều khiển, `localStorage`, khởi động | `ui.js` |
 | Giao diện | `style.css` |
@@ -83,7 +84,9 @@ Mỗi khung hình: `frame()` gọi `step(dt)` (mô phỏng), `draw()`, rồi `hu
 7. Trình duyệt có thể không mở được âm thanh. Dùng `tone()`, `noise()`, `sfx()` có sẵn, đừng gọi thẳng `ac`.
 8. `G.manual = true` tắt vòng lặp tự chạy, tiếng và việc lưu ván. Chỉ dùng khi test.
 9. Tôn trọng `calm` (người chơi tắt chuyển động) khi thêm rung hay chớp.
-10. `rush.js` lấy danh sách map ngay lúc nạp, nên map nạp sau nó phải tự nối thêm vào `RUSH`, `RUSH_HP` và `RUSH_DMG`; xem `market.js`, `torii.js`, `court.js`. Ba mảng phải dài bằng nhau.
+10. **Hồi máu phải đi qua `heal(n)` (trong trận) hoặc `mend(run, q)` (ngoài trận)**, và nút hồi máu hỏi `canHeal(run)`. Cộng thẳng vào `hp` là Heavy Crown mất tác dụng.
+11. `META.past` (bóng ma đang đợi) là ngoại lệ của luật gộp hai máy: bản có `t` mới hơn thắng, xem `newerPast()`.
+12. `rush.js` lấy danh sách map ngay lúc nạp, nên map nạp sau nó phải tự nối thêm vào `RUSH`, `RUSH_HP` và `RUSH_DMG`; xem `market.js`, `torii.js`, `court.js`. Ba mảng phải dài bằng nhau.
 
 ## 6. Thêm nội dung
 
@@ -100,7 +103,9 @@ Mỗi khung hình: `frame()` gọi `step(dt)` (mô phỏng), `draw()`, rồi `hu
 
 **Bảo vật, thú cưng, người lạ.** Lấy `troupe.js` làm mẫu, đủ cả ba. Hình người lạ (`m_…`) nằm trong `HERO`, hình thú cưng (`pet_…`) nằm trong `BEAST`. Biến đếm trong trận của bảo vật thì thêm khoá vào `FROZEN`.
 
-**Đồ, kỹ năng.** Thường chỉ cần thêm một dòng trong `data.js` và hình trong `art.js`.
+**Đồ, kỹ năng.** Thường chỉ cần thêm một dòng trong `data.js` và hình trong `art.js`. Đồ có `curse: 1` là đồ nguyền rủa: chỉ vào shop qua `dealCurse()`, không bao giờ được tặng (`freeItem`).
+
+**Quái cầm vũ khí.** Gán `e.guns = armOf([{ id, lv }])` cho một con quái là nó tự đánh bằng món đó (`stepArm` trong `past.js`). Vũ khí mới mặc định thành đạn bắn thẳng; muốn khác thì thêm id vào `FANS`, `LOBS` hoặc `ROUND`.
 
 Hình tướng, quái quay mặt sang phải; vũ khí chĩa sang phải. Hình `ART` nằm trong khung −50..50.
 

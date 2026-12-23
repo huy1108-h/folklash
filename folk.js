@@ -56,7 +56,7 @@ const BOONS = new Set(['hp', 'dmg', 'as', 'armor', 'spd', 'crit', 'cash', 'range
 const boon = (r, o) => { r.boon ||= {}; for (const k in o) r.boon[k] = Math.round(((r.boon[k] || 0) + o[k]) * 1000) / 1000; syncHp(r); };
 const loot = r => Math.round((12 + 6 * r.wave) * 1.1 ** deep(r.wave)), hurtRun = (r, q) => { const a = r.hp; r.hp = Math.max(1, r.hp - Math.round(r.max * q)); return a - r.hp; };
 const lowGun = r => [...r.weapons].filter(w => w.lv < 4).sort((a, b) => a.lv - b.lv)[0];
-const freeItem = r => { const id = pick(Object.keys(ITEMS).filter(k => (r.items[k] || 0) < (ITEMS[k].max || 99))); r.items[id] = (r.items[id] || 0) + 1; syncHp(r); return id; };
+const freeItem = r => { const id = pick(Object.keys(ITEMS).filter(k => !ITEMS[k].curse && (r.items[k] || 0) < (ITEMS[k].max || 99))); r.items[id] = (r.items[id] || 0) + 1; syncHp(r); return id; };
 // ic: hình, b: tên, s: được gì mất gì, ok: chọn được không, go: làm và trả về câu kết quả
 const MEETS = {
   genie: { name: 'Overtime Genie', say: 'One wish. Read the fine print.', o: r => { const g = Math.round(loot(r) * 1.6); return [
@@ -66,7 +66,7 @@ const MEETS = {
   sphinx: { name: 'Riddle Sphinx', say: r => RIDDLES[r.meet.q][0], tip: 'Right: a free item. Wrong: −20% HP', o: r => r.meet.ord.map(i => ({ b: RIDDLES[r.meet.q][i], s: '', go: () => { if (i !== 1) return `Wrong! −${hurtRun(r, .2)} HP`; const id = freeItem(r); tally('riddle'); return { t: `Correct! ${ITEMS[id].name}`, ic: id }; } })) },
   carp: { name: 'Wishful Carp', say: 'Let me go and I will remember you.', o: r => [
     { ic: 'cobonla', b: 'Let it go', s: '+6% crit chance, +10% gems', go: () => { boon(r, { crit: .06, cash: .1 }); return 'It winks and swims off.'; } },
-    { ic: 'pho', b: 'Make soup', s: 'Full HP and +6 max HP', go: () => { boon(r, { hp: 6 }); r.hp = r.max; r.healed = 1; return 'Delicious. A bit judgmental.'; } }] },
+    { ic: 'pho', b: 'Make soup', s: 'Full HP and +6 max HP', go: () => { boon(r, { hp: 6 }); mend(r, 1); r.healed = 1; return 'Delicious. A bit judgmental.'; } }] },
   smith: { name: 'Hammer Time', say: 'You break it, I bill it.', o: r => { const w = lowGun(r), c = Math.round(loot(r) * .6), up = w && w.lv < 3; return [
     { ic: w ? w.id : 'bua', b: 'Sharpen', s: up ? `${WEAPONS[w.id].name} to level ${w.lv + 1}, −${c} gems` : 'Nothing left to sharpen', ok: !!up && r.cash >= c, go: () => { r.cash -= c; w.lv++; S.up(); return { t: `${WEAPONS[w.id].name}, level ${w.lv}!`, ic: w.id }; } },
     { ic: 'i_fuse', b: 'Mystery forge', s: w ? `${WEAPONS[w.id].name} becomes a random weapon, 1 level higher` : 'Needs a weapon below level 4', ok: !!w, go: () => { const id = pick(BASE_GUNS.filter(k => k !== w.id)); w.id = id; w.lv++; S.up(); return { t: `${WEAPONS[id].name}, level ${w.lv}!`, ic: id }; } },
@@ -82,7 +82,7 @@ const MEETS = {
     { ic: 'i_regen', b: 'A slow nap', s: '+0.3 HP per second', go: () => { boon(r, { regen: .3 }); return 'You wake up wiser and damp.'; } }]; } },
   tao: { name: 'Kitchen Auditor', say: 'Heaven wants a report. How do we word this?', o: r => { const c = Math.round(loot(r) * 1.3); return [
     { ic: 'banhquy', b: 'Sugar-coat it', s: `−${c} gems, 2 random items`, ok: r.cash >= c, go: () => { r.cash -= c; const a = freeItem(r), b = freeItem(r); return { t: `${ITEMS[a].name} and ${ITEMS[b].name}`, ic: a }; } },
-    { ic: 'i_regen', b: 'Give him honey', s: '+40% HP', ok: r.hp < r.max, go: () => { r.hp = Math.min(r.max, r.hp + Math.round(r.max * .4)); r.healed = 1; return 'His lips are sealed. Literally.'; } },
+    { ic: 'i_regen', b: 'Give him honey', s: '+40% HP', ok: canHeal(r), go: () => { mend(r, .4); r.healed = 1; return 'His lips are sealed. Literally.'; } },
     { ic: 'coin', b: 'Come clean', s: '+18% gems from now on', go: () => { boon(r, { cash: .18 }); return 'Heaven loves an honest hero.'; } }]; } },
   tooth: { name: 'Tooth Fairy, LLC', say: 'We are expanding our business.', o: r => { const g = Math.round(loot(r) * 1.9), has = Object.keys(r.items).filter(k => r.items[k] > 0 && k !== 'bupbe').sort()[0]; return [
     { ic: 'ngoc', b: 'Sell a tooth', s: `+${g} gems, −9 max HP`, ok: r.max > 25, go: () => { r.cash += g; boon(r, { hp: -9 }); return 'You smile a little less.'; } },
@@ -90,11 +90,11 @@ const MEETS = {
     { ic: 'i_regen', b: 'Floss', s: '+0.2 HP per second', go: () => { boon(r, { regen: .2 }); return 'She is genuinely proud of you.'; } }]; } },
   yeti: { name: 'Abominable Barista', say: 'Name for the cup? I will spell it wrong.', o: r => [
     { ic: 'cafe', b: 'Triple espresso', s: '+18% attack speed, −8 max HP', ok: r.max > 25, go: () => { boon(r, { as: .18, hp: -8 }); return 'You can hear colors.'; } },
-    { ic: 'timmau', b: 'Hot cocoa', s: '+50% HP, +5 max HP', go: () => { boon(r, { hp: 5 }); r.hp = Math.min(r.max, r.hp + Math.round(r.max * .5)); r.healed = 1; return 'Extra marshmallows. No charge.'; } },
+    { ic: 'timmau', b: 'Hot cocoa', s: '+50% HP, +5 max HP', go: () => { boon(r, { hp: 5 }); mend(r, .5); r.healed = 1; return 'Extra marshmallows. No charge.'; } },
     { ic: 'p_ice', b: 'Just ice', s: '+2 armor', go: () => { boon(r, { armor: 2 }); return 'He nods with respect.'; } }] },
   sand: { name: 'Sandman, Interrupted', say: 'I have not slept in four hundred years.', o: r => { const L = r.relics ? Object.keys(RELICS).filter(k => !r.relics.includes(k)) : [], ok = L.length > 0 && r.relics.length < 6; return [
     { ic: 'r_star', b: 'Dream big', s: 'A random relic, but a Blood Moon next wave', ok, go: () => { const k = pick(L); r.relics.push(k); flag('relics', k); (r.omens ||= {})[r.wave] = 'moon'; syncHp(r); S.up(); return { t: `${RELICS[k].name}. Sleep well.`, ic: k }; } },
-    { ic: 'i_regen', b: 'Take a nap', s: '+60% HP', ok: r.hp < r.max, go: () => { r.hp = Math.min(r.max, r.hp + Math.round(r.max * .6)); r.healed = 1; return 'You snore. He takes notes.'; } },
+    { ic: 'i_regen', b: 'Take a nap', s: '+60% HP', ok: canHeal(r), go: () => { mend(r, .6); r.healed = 1; return 'You snore. He takes notes.'; } },
     { ic: 'hia', b: 'Stay awake', s: '+8% move speed, +5% attack speed', go: () => { boon(r, { spd: .08, as: .05 }); return 'He looks jealous, not angry.'; } }]; } },
   dealer: { name: 'Crossroads Dealer', say: 'Sign here, here and here.', o: r => [
     { ic: 'i_dmg', b: 'Sell some blood', s: '+25% damage, −14 max HP', ok: r.max > 30, go: () => { boon(r, { dmg: .25, hp: -14 }); return 'Pleasure doing business.'; } },
