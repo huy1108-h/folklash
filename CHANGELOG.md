@@ -318,3 +318,11 @@ Commit `31fd036`: đã push.
 - Tinh anh và bóng ma ván trước cũng có thanh. Nhiều con cùng lúc thì mỗi con một thanh, tối đa ba.
 - Icon nhỏ ở góc trái, dưới máu của mình, hiện khi đang dính hiệu ứng xấu và tắt sau khi hết dính 0,7 giây. Trỏ chuột (điện thoại thì chạm) vào icon mới hiện chữ giải thích. Có 11 loại: Grabbed, Pulled in, Swept, Robbed, Knocked, Slowed, Slippery, Get inside, Keep moving, Starving, Reversed.
 - Bài test `boss-bar`: 12 trùm, mọi tinh anh, từng hiệu ứng, và 10 cỡ màn hình không đè lên nhau.
+
+## Đợt 101–105 (23/12, từ 08:40)
+
+**Đợt 101. Mã lưu.** Settings (mở từ màn hình chính) có mục Save code: chép tiến trình thành một đoạn chữ rồi dán qua máy khác, kể cả ván đang đánh dở.
+- Dán vào thì cho xem trước xu, tướng, map, thành tựu sẽ thành bao nhiêu, bấm Load mới gộp. Gộp là lấy bản tốt hơn của hai máy nên không mất gì.
+- Máy đang có ván riêng thì ván trong mã không tự đè lên, phải tự bật.
+- Chép thiếu hay mã bị sửa thì báo hỏng. Mã của người lạ chỉ được mang số và chữ thường, không chèn được gì vào trang.
+- Mã đầy đủ kèm một ván giữa trận dài khoảng 3.800 ký tự. Bài test `save-code`.

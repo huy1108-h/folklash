@@ -32,8 +32,7 @@ Xong đợt 100 (23/12/2026). Đợt 100 chỉ sửa lỗi, nên game đang ở 
 
 Việc nên làm trước, theo thứ tự:
 1. **Hỏi chủ dự án chơi thử trên điện thoại thấy sao**, nhất là lỗi tướng và quái biến mất từ khoảng wave 6 (sửa ở đợt 93, chưa có ai xác nhận trên máy thật).
-2. **Mã lưu**: chép tiến trình thành một đoạn mã để dán qua máy khác. Đây là ý đã nói với chủ dự án, chưa được chốt.
-3. Ý tưởng để dành: tướng, trang phục, vũ khí, luật Tall Tales mới; một mạch truyện nối các Tall Tales. Đừng tự thêm map hay chế độ mới khi các map hiện có chưa được người thật chơi thử.
+2. Ý tưởng để dành: tướng, trang phục, vũ khí, luật Tall Tales mới; một mạch truyện nối các Tall Tales. Đừng tự thêm map hay chế độ mới khi các map hiện có chưa được người thật chơi thử.
 
 Chủ dự án từng hỏi về database. Câu trả lời lúc đó: chưa cần. Trang claude.ai đã có kho nhỏ cho từng tài khoản; chỉ cần database riêng khi đưa game lên mạng cho nhiều người chơi.
 

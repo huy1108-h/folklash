@@ -329,7 +329,7 @@ document.addEventListener('click', e => {
     if (d.buy) { const g = buy(+d.buy); if (g) { drawShop(); return openInfo(typeof g === 'string' ? g : 'g:' + r.weapons.indexOf(g)); } } else if (d.keep) r.offers[+d.keep].lock = !r.offers[+d.keep].lock; else if (d.act === 'patch') patchUp(); else if (d.act === 'reroll') reroll(); else if (d.act === 'fight') return go();
     return drawShop();
   }
-  ({ gym: () => openGym(), continue: continueRun, deep: goEndless, start: pickHero, ach: openAch, book: openBook, rush: () => newRush(chosen), nextt: () => { openStart(); $('daily').hidden = false; $('start').inert = true; openTallOne(r.tall + 1); }, talls: () => { openStart(); openTall(); }, again: () => isTall(r) ? playTall(r.tall) : r.rush ? newRush(r.char) : r.daily ? playTale(r.daily) : newRun(r.char), daily: openDaily, pets: openPets, fits: openFits, camp: openCamp, unpets: closePets, undaily: closeDaily, tale: () => playTale(), menu: quitTo(openMenu), home: quitTo(openStart), leave: openLeave, resume: () => under() ? closeLeave() : pauseGame(false), sets: openSets, unsets: closeSets, mute: () => { cycle('mute', 'soft'); redraw(d.act); }, music: () => { cycle('quietMusic', 'softMusic'); redraw(d.act); } })[d.act]?.();
+  ({ gym: () => openGym(), continue: continueRun, deep: goEndless, start: pickHero, ach: openAch, book: openBook, rush: () => newRush(chosen), nextt: () => { openStart(); $('daily').hidden = false; $('start').inert = true; openTallOne(r.tall + 1); }, talls: () => { openStart(); openTall(); }, again: () => isTall(r) ? playTall(r.tall) : r.rush ? newRush(r.char) : r.daily ? playTale(r.daily) : newRun(r.char), daily: openDaily, pets: openPets, fits: openFits, camp: openCamp, unpets: closePets, undaily: closeDaily, tale: () => playTale(), menu: quitTo(openMenu), home: quitTo(openStart), leave: openLeave, resume: () => under() ? closeLeave() : pauseGame(false), sets: openSets, unsets: closeSets, tosets: () => { drawSets(); $('sets').querySelector('[data-set=code]').focus({ preventScroll: true }); }, cpcode: copyCode, ldcode: takeCode, cprun: flipRun, mute: () => { cycle('mute', 'soft'); redraw(d.act); }, music: () => { cycle('quietMusic', 'softMusic'); redraw(d.act); } })[d.act]?.();
 });
 // Phím ở shop và màn chọn kỹ năng: số để mua hoặc chọn, R đổi hàng, Enter vào trận
 function runKeys(e) {
@@ -338,6 +338,7 @@ function runKeys(e) {
   if (!b) return false; b.click(); return true;
 }
 addEventListener('keydown', e => {
+  if (e.target.tagName === 'TEXTAREA' && e.code !== 'Escape') return; // đang gõ hay dán chữ
   if (info && e.code === 'Escape') return closeInfo(); if (menuKeys(e) || runKeys(e)) return e.preventDefault(); if (e.code === 'Escape' && !e.repeat && under()) return $('pause').hidden ? openLeave() : closeLeave(); const arrow = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.code]; if (arrow && (G.phase !== 'fight' || G.paused)) { if (navMove(...arrow)) e.preventDefault(); return; } if (G.phase !== 'fight') return; if ((e.code === 'KeyP' || e.code === 'Escape') && !e.repeat) return pauseGame(!G.paused);
   if (!G.paused) { if (e.code === 'Space' && !e.repeat) castUlt(); input.keys.add(e.code); if (/^(Arrow|Space)/.test(e.code)) e.preventDefault(); }
 });

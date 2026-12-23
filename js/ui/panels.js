@@ -45,14 +45,32 @@ const OPTS = [
 const setHand = () => document.body.classList.toggle('lefty', !!G.lefty);
 let setsBack = null;
 function drawSets() {
-  const L = document.getElementById('sets'); L.innerHTML = `<div class="card"><button class="x" data-act="unsets" aria-label="Close">✕</button><h2>Settings</h2><div class="opts">${OPTS.map(q => { const v = q.lv ? level(...q.lv) : q.on() ? 2 : 0; return `<button data-set="${q.id}" aria-pressed="${v > 0}"><span><b>${q.name}</b>${q.s}</span>${q.lv ? `<i class="bars b${v}"><u></u><u></u></i>` : `<i class="tog ${v ? 'on' : ''}"></i>`}</button>`; }).join('')}${canFull() ? `<button data-set="full"><span><b>Full screen</b>Hide the browser</span>${FULL}</button>` : ''}</div></div>`;
+  const L = document.getElementById('sets'); L.innerHTML = `<div class="card"><button class="x" data-act="unsets" aria-label="Close">✕</button><h2>Settings</h2><div class="opts">${OPTS.map(q => { const v = q.lv ? level(...q.lv) : q.on() ? 2 : 0; return `<button data-set="${q.id}" aria-pressed="${v > 0}"><span><b>${q.name}</b>${q.s}</span>${q.lv ? `<i class="bars b${v}"><u></u><u></u></i>` : `<i class="tog ${v ? 'on' : ''}"></i>`}</button>`; }).join('')}${canFull() ? `<button data-set="full"><span><b>Full screen</b>Hide the browser</span>${FULL}</button>` : ''}${setsBack?.id === 'start' ? `<button data-set="code"><span><b>Save code</b>Take your progress to another device</span>${ic('stamp')}</button>` : ''}</div></div>`;
 }
 function openSets() { const u = document.getElementById(document.getElementById('pause').hidden ? 'start' : 'pause'); setsBack = u; drawSets(); u.inert = true; const L = document.getElementById('sets'); L.hidden = false; L.querySelector('[data-set]').focus({ preventScroll: true }); }
 function closeSets() { const L = document.getElementById('sets'); if (L.hidden) return; L.hidden = true; if (setsBack) { setsBack.inert = false; if (setsBack.id === 'pause') drawPause(); else drawStart(); setsBack.querySelector('[data-act=sets]')?.focus({ preventScroll: true }); } setsBack = null; }
 function takeSet(id) {
-  const flip = k => { G[k] = !G[k]; store.set({ [k]: G[k] }); }; if (id === 'mute') cycle('mute', 'soft'); if (id === 'music') cycle('quietMusic', 'softMusic'); if (id === 'still') flip('still'); if (id === 'nums') flip('noNum'); if (id === 'auto') flip('autoUlt'); if (id === 'lefty') { flip('lefty'); setHand(); } if (id === 'full') return goFull();
+  const flip = k => { G[k] = !G[k]; store.set({ [k]: G[k] }); }; if (id === 'mute') cycle('mute', 'soft'); if (id === 'music') cycle('quietMusic', 'softMusic'); if (id === 'still') flip('still'); if (id === 'nums') flip('noNum'); if (id === 'auto') flip('autoUlt'); if (id === 'lefty') { flip('lefty'); setHand(); } if (id === 'full') return goFull(); if (id === 'code') { S.buy(); return openCode(); }
   S.buy(); drawSets(); document.getElementById('sets').querySelector(`[data-set=${id}]`).focus({ preventScroll: true });
 }
+// Mã lưu: chép đoạn chữ ở máy này, dán ở máy kia. Dán vào thì cho xem trước được gì, bấm Load mới gộp.
+let codeIn = null, codeRun = false, codeSeq = 0;
+function openCode() {
+  codeIn = null; $('sets').innerHTML = `<div class="card scode"><button class="x" data-act="tosets" aria-label="Back">✕</button><h2>Save code</h2><label for="codeOut">1. Copy it here</label><div class="cprow"><textarea id="codeOut" rows="2" readonly spellcheck="false">...</textarea><button class="gold" data-act="cpcode">Copy</button></div>
+    <label for="codeTxt">2. Paste it on the other device</label><textarea id="codeTxt" rows="2" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="FL1..."></textarea><div id="codeSee" role="status"></div></div>`;
+  saveCode().then(s => { const o = $('codeOut'); if (o) o.value = s; }); $('codeTxt').addEventListener('input', seeCode); $('codeOut').addEventListener('focus', e => e.target.select()); $('sets').querySelector('[data-act=cpcode]').focus({ preventScroll: true });
+}
+async function copyCode() {
+  const o = $('codeOut'), b = $('sets').querySelector('[data-act=cpcode]'); if (o.value.length < 9) return; let ok = false; try { await navigator.clipboard.writeText(o.value); ok = true; } catch { o.focus(); o.select(); try { ok = document.execCommand('copy'); } catch { } }
+  b.textContent = ok ? 'Copied!' : 'Hold to copy'; if (!ok) { o.focus(); o.select(); } S.buy(); setTimeout(() => { if (b.isConnected) b.textContent = 'Copy'; }, 2000);
+}
+async function seeCode() {
+  const t = $('codeTxt').value, n = ++codeSeq, c = t.trim() ? await readCode(t) : 0; if (n !== codeSeq || !$('codeSee')) return; codeIn = c; codeRun = !!c?.r && !RUN.run; if (!c) { $('codeSee').innerHTML = c === null ? '<p class="cbad">This code is broken. Copy all of it, from FL to the end.</p>' : ''; return; }
+  const a = metaSum(), b = tryMerge(c.m), same = a.every((q, i) => q[2] === b[i][2]); $('codeSee').innerHTML = `<div class="cgain">${b.map(([i, w, v], k) => `<span class="${v > a[k][2] ? 'up' : ''}" role="img" aria-label="${w}: ${a[k][2]} to ${v}">${ic(i)}<b>${v !== a[k][2] ? `<s>${a[k][2]}</s>` : ''}${v}</b></span>`).join('')}</div>${c.r ? `<button data-act="cprun" aria-pressed="${codeRun}"><span><b>${CHARS[c.r.char].name}, ${waveName(c.r)}</b>${RUN.run ? 'Replaces your run on this device' : 'Bring this run too'}</span><i class="tog ${codeRun ? 'on' : ''}"></i></button>` : ''}<button class="gold" data-act="ldcode">${same && !c.r ? 'Load anyway' : 'Load'}</button>`; $('codeSee').lastChild.scrollIntoView({ block: 'nearest' });
+}
+function flipRun() { codeRun = !codeRun; const b = $('sets').querySelector('[data-act=cprun]'); b.setAttribute('aria-pressed', codeRun); b.querySelector('.tog').classList.toggle('on', codeRun); S.buy(); }
+function takeCode() { if (!codeIn) return; loadCode(codeIn, codeRun); codeIn = null; S.coin(); S.up(); closeSets(); toast('Progress loaded!'); }
+
 const autoUlt = () => { if (G.autoUlt && !dareOn('noult') && ultHas() && !W.over && W.time > 1 && (W.boss || foesIn(320).length >= 5)) castUlt(); };
 
 // Tay cầm và phím mũi tên. Menu: đi qua các nút theo hướng. Trận: cần trái để chạy, A tung tuyệt chiêu, Start tạm dừng.

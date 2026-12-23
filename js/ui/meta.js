@@ -154,6 +154,27 @@ async function openCloud() { // không có kho thì vẫn chơi bình thường 
 const checkSeen = () => { for (const a of ACH) if (META.got[a.id]) META.seen[a.id] = 1; };
 function loadMeta() { const s = store.get(); mergeMeta(s.meta); for (const h in s.won || {}) if (CHARS[h]) { flag('hero', h); flag('boss', 'holy'); } checkSeen(); takeRun(s.run); }
 
+/* ---------- mã lưu: chép tiến trình qua máy khác bằng một đoạn chữ ---------- */
+// FL1 là bản nén, FL0 không nén (trình duyệt cũ). Năm ký tự cuối để kiểm: chép thiếu là biết ngay.
+const zip = async (u, how) => new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(how)).arrayBuffer());
+const codeSum = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0).toString(36).padStart(7, '0').slice(-5); };
+async function saveCode() {
+  let u = new TextEncoder().encode(JSON.stringify(RUN.run ? { m: META, r: RUN } : { m: META })), v = 0; try { u = await zip(u, new CompressionStream('deflate-raw')); v = 1; } catch { }
+  let b = ''; for (let i = 0; i < u.length; i += 4096) b += String.fromCharCode(...u.subarray(i, i + 4096)); const s = `FL${v}.${btoa(b).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}`; return s + '.' + codeSum(s);
+}
+// Mã có thể do người lạ gửi: chỉ nhận số, đúng/sai và chữ thường, không nhận khoá lạ của JavaScript hay ký tự HTML.
+function tidy(v, n = 0) {
+  if (v === null || typeof v === 'boolean' || typeof v === 'number' && isFinite(v)) return v; if (n > 14) throw 0; const ok = s => { if (s.length > 80 || /[<>&"`\\]/.test(s)) throw 0; return s; };
+  if (typeof v === 'string') return ok(v); if (Array.isArray(v)) return v.map(q => tidy(q, n + 1)); if (typeof v !== 'object') throw 0; const o = {}; for (const k of Object.keys(v)) if (!/^(__proto__|constructor|prototype)$/.test(k)) o[ok(k)] = tidy(v[k], n + 1); return o;
+}
+async function readCode(text) { // {m, r} nếu mã lành, null nếu hỏng
+  const q = /FL([01])\.([\w-]+)\.([0-9a-z]{5})/.exec(text.slice(0, 6e5).replace(/\s+/g, '')); if (!q || codeSum(`FL${q[1]}.${q[2]}`) !== q[3]) return null;
+  try { let u = Uint8Array.from(atob(q[2].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)); if (q[1] === '1') u = await zip(u, new DecompressionStream('deflate-raw')); const o = tidy(JSON.parse(new TextDecoder().decode(u))); return o?.m && typeof o.m === 'object' ? { m: o.m, r: goodRun(o.r?.run) } : null; } catch { return null; }
+}
+const metaSum = () => [['coin', 'Coins', coins()], ['giong', 'Heroes', Object.keys(CHARS).filter(ownsHero).length], ['stamp', 'Maps', Object.keys(MAPS).filter(mapOpen).length], ['cup', 'Awards', ACH.filter(achDone).length]];
+function tryMerge(m) { const was = META; META = JSON.parse(JSON.stringify(was)); try { mergeMeta(m); return metaSum(); } finally { META = was; } } // xem trước, chưa đổi gì
+function loadCode(c, withRun) { mergeMeta(c.m); checkSeen(); saveMeta(); if (withRun && c.r) { RUN = { t: Date.now(), run: c.r }; store.set({ run: RUN }); runCell.later(); } }
+
 // Passport (nằm trong Book): mỗi map một con tem, thắng Danger càng cao thì càng nhiều đầu lâu; mỗi tướng thắng được thì hiện hình. Đóng thêm dấu mới thì có xu.
 const stampOf = id => Math.max(META.st.stamp?.[id] || 0, META.st.boss?.[MAPS[id].boss] ? 1 : 0), stampCount = () => Object.keys(MAPS).filter(stampOf).length, stampPay = (a, b) => { let n = 0; for (let i = a; i < b; i++) n += 25 + 15 * i; return n; };
 function stampWin(r) { // gọi khi thắng một ván thường: trả về số xu của các dấu mới

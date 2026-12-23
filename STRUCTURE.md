@@ -66,7 +66,7 @@ folklash/
 │   └── ui/             GIAO DIỆN
 │       ├── ui.js           Menu, shop, bảng chi tiết, tạm dừng, cuối ván, phím bấm
 │       ├── meta.js         Xu, giá tướng, thành tựu, Passport, lưu tiến trình
-│       └── panels.js       Settings, câu nói của tướng, tay cầm
+│       └── panels.js       Settings, mã lưu, câu nói của tướng, tay cầm
 │
 ├── pixelfx/            Thư viện hiệu ứng của người khác (giấy phép MIT). Đừng sửa
 │
@@ -153,12 +153,13 @@ Cột "Tìm chữ" là chữ để tìm (Ctrl+F) trong file đó.
 | Icon hiệu ứng xấu đang dính | `js/ui/ui.js` | `ILLS` |
 | Bảng tạm dừng, màn cuối ván | `js/ui/ui.js` | `drawPause`, `showEnd` |
 | Bảng Settings | `js/ui/panels.js` | `drawSets` |
+| Mã lưu (chép, dán tiến trình) | `js/ui/panels.js`, `js/ui/meta.js` | `openCode`, `saveCode` |
 
 ## 3. Tiến trình chơi được lưu ở đâu
 
 - **Trong trình duyệt** của máy đang chơi, dưới tên `tuxu` (tên cũ của game). Đổi tên này là mất tiến trình.
 - **Trên trang claude.ai** thì có thêm một bản trong kho riêng của người chơi, nên mở ở máy khác vẫn còn.
-- Chạy ở chỗ khác (máy của bạn, GitHub Pages…) thì chỉ có bản trong trình duyệt, không tự sang máy khác.
+- Chạy ở chỗ khác (máy của bạn, GitHub Pages…) thì chỉ có bản trong trình duyệt, không tự sang máy khác. Muốn mang qua thì vào Settings, mục Save code, chép đoạn mã rồi dán ở máy kia.
 - Code phần này: `js/ui/meta.js`, tìm chữ `vault`.
 
 ## 4. Sửa xong thì thử thế nào
