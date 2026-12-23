@@ -8,7 +8,7 @@ Roguelike trên trình duyệt kiểu Brotato: nhân vật đi lại, vũ khí t
 
 Một ván thường có 8 wave (`CFG.waves`) rồi tới trùm: ngã ba trước wave 3, 6, 8, tinh anh ở wave 4 và 7. Trong code, `run.wave` đếm từ 0, nên trùm thường là `run.wave === 8`, còn `LAST === 8` là số wave trước trùm.
 
-Đang có: 24 tướng, 12 map, 36 vũ khí gốc và 18 món hợp thể, 42 món đồ (4 món nguyền rủa), 7 bộ giáp (mỗi bộ mũ, áo, giày), 12 sticker dán vũ khí, 20 bảo vật, 8 thú cưng. Chế độ: Danger 1–5, Endless, Daily Tale, Boss Rush, 15 Tall Tales, Practice.
+Đang có: 26 tướng, 12 map, 36 vũ khí gốc và 18 món hợp thể, 42 món đồ (4 món nguyền rủa), 7 bộ giáp (mỗi bộ mũ, áo, giày), 12 sticker dán vũ khí, 20 bảo vật, 8 thú cưng. Chế độ: Danger 1–5, Endless, Daily Tale, Boss Rush, 18 Tall Tales, Practice.
 
 ## 2. Ý muốn của chủ dự án
 
@@ -103,12 +103,14 @@ Mỗi khung hình: `frame()` gọi `turn()` (trong đó có `step(dt)`, mô ph�
 
 ## 6. Thêm nội dung
 
-**Tướng mới.** Lấy `boulder.js` làm mẫu, vì gần như mọi thứ của hai tướng nằm trong đó:
+**Tướng mới.** Lấy `boulder.js` hoặc `peak.js` làm mẫu, vì gần như mọi thứ của hai tướng nằm trong đó:
 - Trong file của tướng: `CHARS` (thêm **cuối cùng** để giữ thứ tự), `HERO`, `LANDS`, `SKIN`, `STARTERS` (3 vũ khí), `ULTS`, hình mới trong `ART`.
 - `panels.js`: 2 câu trong `QUIPS`. `meta.js`: `HERO_PRICE` và nên có một thành tựu trong `ACH`.
 - `game.js`: gọi hàm `step…` cạnh `if (k.rock) stepRock(dt)`, gọi hàm vẽ trong `draw()`, thêm khoá vào `FROZEN`.
 - `ui.js`: dòng trạng thái nội tại trong `perkState()`.
 - `style.css`: số cột của `.chars` và `.faces`. Nạp file mới trong `index.html`.
+- Dữ liệu riêng của tuyệt chiêu nằm trong `W.ult`; đừng đặt tên `L` cho mảng khác loại, vì Sisyphew vẽ đá từ `W.ult.L`.
+- Con quái Rule of Thumb đang cưỡi (`W.ride.e`) đã rời `W.foes`; `freezeFight` tự trả nó về sân khi lưu.
 
 **Vũ khí mới.** Viết tiếp vào `weapons.js`, lấy phần cuối file (Reel Deal trở đi) làm mẫu: `ART`, `WEAPONS`, `POSE`, `FIRE`, `MORE[id]`; thêm id vào hàng `case` dài trong `stepGun()` (`game.js`). Món để lại trên sân thì vào `W.toys` và có hàm trong `CRAFT`. Hợp thể khai báo `fuse: ['a', 'b']`; mỗi vũ khí gốc chỉ thuộc một công thức.
 
@@ -121,6 +123,8 @@ Mỗi khung hình: `frame()` gọi `turn()` (trong đó có `step(dt)`, mô ph�
 **Bộ giáp.** Thêm một mục cùng tên vào `SUIT_ART` (ba hàm vẽ `hat`, `top`, `boot`, theo khung của tướng trong `pix.js`, đừng che mắt) và `ARMOR` (tên, chỉ số ba món, `two` cho hai món, `s`/`pow` cho ba món), rồi viết chiêu trong `stepGear`/`gearKill`. `run.gear` chỉ ghi tên bộ cho từng ô. Món bày trong shop có `gear: 1`; tra món bất kỳ trên kệ bằng `goods(o)`. Hình tướng đang mặc đồ: `dress(gait(...))` trong trận, `meKey(run)` ngoài giao diện.
 
 **Sticker.** Mỗi miếng có một chỉ số cho riêng vũ khí mang nó và một sức mạnh. Thêm một mục cùng tên vào `STICKS` và `STICK_ART`; bản lấp lánh (id thêm `2`, gấp đôi chỉ số) tự sinh ra. Sức mạnh viết trong `stickFire` (lúc ra đòn), `stickHit` (trúng), `stickKill` (hạ gục) hoặc `stickMul` (nhân sát thương). Vũ khí mang sticker ở `w.st`, miếng chưa dán ở `run.stk`, gói đang mở ở `run.pack`. Đòn mang dấu sticker nhờ `op.st`/`op.sd`: vũ khí mới phải truyền `op` (hoặc `{ ...op }`) vào mọi viên đạn, vũng lửa và lần gọi `hurtFoe`, nếu không sticker trên nó sẽ chết; bài `stickers` kiểm cả 54 vũ khí. Sát thương phụ do sticker gây ra luôn là `dot: 1` để không tự gọi lại mình.
+
+**Quest, Tall Tale, luật lạ.** Quest nằm trong `QUESTS` (`events.js`), thêm **cuối hàng**. Tall Tale thêm vào cuối `TALL` (`modes.js`), nhớ sửa số trong thành tựu `tall2`; vũ khí có sticker viết dạng `'katana3+hot2'`. Luật lạ nằm trong `TWISTS`; có `tall: 1` thì không ra trong Daily Tale.
 
 **Việc ở ngã ba.** Thêm một mục trong `JOBS` (`roads.js`): `start` trả về dữ liệu thuần, `step` gọi `jobDone`/`jobLost`, `pay` trao thưởng. Việc cũng là một điềm (`run.omens[wave]`) nhưng giấu khỏi danh sách, nên lưu ván và shop không cần sửa.
 
@@ -140,12 +144,12 @@ node tests/run.js fuzz 60            # chơi ngẫu nhiên 60 giây, bắt lỗi
 node tests/run.js monkey 60          # bấm loạn mọi nút trên 4 cỡ màn hình, bắt lỗi, kẹt màn hình, chữ tràn nút
 PICS=1 node tests/run.js map-court   # chụp thêm ảnh soi hình, bài nào có hỗ trợ
 node tests/run.js bot giong 10 drum 0   # bot đánh 10 ván, in tỉ lệ thắng (tướng, số ván, map, Danger)
-MODE=rush node tests/run.js bot giong 10       # bot chạy Boss Rush; MODE=endless thì chơi tiếp sau khi thắng, MODE=tall thì thay tên tướng bằng số thứ tự truyện (0–14)
+MODE=rush node tests/run.js bot giong 10       # bot chạy Boss Rush; MODE=endless thì chơi tiếp sau khi thắng, MODE=tall thì thay tên tướng bằng số thứ tự truyện (0–17)
 ```
 
 - `HỎNG` là lỗi thật. `chập chờn` là sai lúc chạy chung nhưng chạy riêng thì qua, thường do máy bận.
 - Mỗi bài trong `tests/cases/` là một file độc lập; sai thì in `SAI` kèm dữ liệu. Ảnh chụp màn hình rơi vào `tests/out/` (không commit).
-- Thêm nội dung mới thì thêm một bài. Lấy `heroes-sisy-pino.js` làm mẫu.
+- Thêm nội dung mới thì thêm một bài. Lấy `heroes-son-thumb.js` làm mẫu.
 - Bot chơi vụng hơn người, nên chỉ dùng số của nó để so trước với sau, ít nhất 10 ván mỗi lần. Ở Danger 0, mức đang nhắm là khoảng 50–90% tuỳ map.
 
 Sửa giao diện thì xem lại ở 1280×720, 390×844, 360×640 và 844×390. Nút trên điện thoại nên rộng từ 44px. Sửa số liệu thì nhớ là đổi một vũ khí ảnh hưởng tới mọi tướng.
@@ -155,4 +159,4 @@ Sửa giao diện thì xem lại ở 1280×720, 390×844, 360×640 và 844×390.
 - Chủ dự án chơi thử trên điện thoại thật. Lỗi mất hình ở đợt 93 chỉ tái hiện được bằng cách xoá kho hình, chưa thấy tận mắt trên máy thật. Tay cầm thật thì chưa thử.
 - Nhạc và tiếng chưa được chỉnh theo tai người nghe.
 - Độ khó được đo bằng bot, chưa phải bằng người chơi. Khó nhất là Storm Lagoon, Torii Story, Checkmate Court và Splash Hit.
-- Ý tưởng còn để dành: tướng, trang phục, vũ khí và luật Tall Tales mới; đo lại Danger, Boss Rush và Endless với hai tướng mới nhất.
+- Ý tưởng còn để dành: mã lưu (chép tiến trình qua máy khác bằng một đoạn mã); tướng, trang phục, vũ khí và luật Tall Tales mới.

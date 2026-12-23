@@ -1,8 +1,8 @@
 // Quests: ba nhiệm vụ nhỏ luôn có sẵn. Xong cái nào thì xu tự vào, cái mới thế chỗ ngay.
 // Mỗi hàng nhớ số thứ tự n và mốc lúc bắt đầu, cả hai chỉ tăng nên gộp hai máy (lấy số lớn hơn) vẫn đúng.
 const QUESTS = [
-  [['kills', 150, 25, 'i_dmg', n => `Defeat ${n} monsters`], ['jars', 8, 25, 'jar', n => `Break ${n} clay jars`], ['kills', 250, 35, 'i_dmg', n => `Defeat ${n} monsters`], ['toads', 1, 40, 'toad', () => 'Catch a Golden Toad'], ['kills', 400, 50, 'i_dmg', n => `Defeat ${n} monsters`], ['jars', 15, 40, 'jar', n => `Break ${n} clay jars`]],
-  [['ults', 3, 25, 'i_as', n => `Use your ultimate ${n} times`], ['minos', 1, 30, 'nhannguu', () => 'Defeat a champion'], ['waves', 10, 35, 'hia', n => `Clear ${n} waves`], ['fused', 1, 40, 'i_fuse', () => 'Fuse 2 weapons'], ['minos', 3, 50, 'cerb', n => `Defeat ${n} champions`], ['wins', 1, 60, 'cup', () => 'Win a run'], ['ults', 8, 40, 'i_as', n => `Use your ultimate ${n} times`]],
+  [['kills', 150, 25, 'i_dmg', n => `Defeat ${n} monsters`], ['jars', 8, 25, 'jar', n => `Break ${n} clay jars`], ['kills', 250, 35, 'i_dmg', n => `Defeat ${n} monsters`], ['toads', 1, 40, 'toad', () => 'Catch a Golden Toad'], ['kills', 400, 50, 'i_dmg', n => `Defeat ${n} monsters`], ['jars', 15, 40, 'jar', n => `Break ${n} clay jars`], ['stuck', 3, 30, 'i_pack', n => `Stick ${n} stickers on weapons`]],
+  [['ults', 3, 25, 'i_as', n => `Use your ultimate ${n} times`], ['minos', 1, 30, 'nhannguu', () => 'Defeat a champion'], ['waves', 10, 35, 'hia', n => `Clear ${n} waves`], ['fused', 1, 40, 'i_fuse', () => 'Fuse 2 weapons'], ['minos', 3, 50, 'cerb', n => `Defeat ${n} champions`], ['wins', 1, 60, 'cup', () => 'Win a run'], ['ults', 8, 40, 'i_as', n => `Use your ultimate ${n} times`], ['jobs', 2, 40, 'cargo', n => `Finish ${n} jobs on the road`]],
 ];
 const questN = i => META.st.qn?.[i] || 0;
 const ownedHeroes = () => Object.keys(CHARS).filter(ownsHero);
@@ -14,7 +14,7 @@ function questOf(i) {
 }
 function openQuests() { // hàng nào chưa có mốc thì đặt mốc từ bây giờ
   const st = META.st; st.qb ||= {}; st.qh ||= {}; st.qn ||= {}; let neu = 0;
-  for (let i = 0; i < 3; i++) { const key = i + '_' + questN(i); if (st.qb[key]) continue; if (i === 2) { const L = ownedHeroes().sort((a, b) => heroWaves(a) - heroWaves(b)).slice(0, 5), last = st.qh['2_' + (questN(2) - 1)], ids = Object.keys(CHARS), F = L.filter(h => ids.indexOf(h) + 1 !== last); st.qh[key] = ids.indexOf(pick(F.length ? F : L)) + 1; st.qb[key] = heroWaves(ids[st.qh[key] - 1]) + 1; } else st.qb[key] = (st[QUESTS[i][questN(i) % QUESTS[i].length][0]] || 0) + 1; neu = 1; }
+  for (let i = 0; i < 3; i++) { const key = i + '_' + questN(i); if (st.qb[key] && (i === 2 || st.qb[key] <= (st[QUESTS[i][questN(i) % QUESTS[i].length][0]] || 0) + 1)) continue; if (i === 2) { const L = ownedHeroes().sort((a, b) => heroWaves(a) - heroWaves(b)).slice(0, 5), last = st.qh['2_' + (questN(2) - 1)], ids = Object.keys(CHARS), F = L.filter(h => ids.indexOf(h) + 1 !== last); st.qh[key] = ids.indexOf(pick(F.length ? F : L)) + 1; st.qb[key] = heroWaves(ids[st.qh[key] - 1]) + 1; } else st.qb[key] = (st[QUESTS[i][questN(i) % QUESTS[i].length][0]] || 0) + 1; neu = 1; }
   return neu;
 }
 function checkQuests() {

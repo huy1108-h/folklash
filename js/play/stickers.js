@@ -39,6 +39,7 @@ function stickOn(j, i) {
 }
 const keepSticker = w => { if (w?.st) { (G.run.stk ||= []).push(w.st); delete w.st; } };
 function passSticker(to, ...from) { for (const w of from) if (w.st) { if (to.st) keepSticker(w); else { to.st = w.st; delete w.st; } } } // ghép hai món: món còn lại giữ một miếng, miếng dư về tay
+function labelAll(r) { if (!hasTwist('label', r)) return; const L = shuffled(Object.keys(STICKS)); r.weapons.forEach((w, i) => { if (!w.st) flag('stk', w.st = L[i % L.length]); }); } // luật Label Maker: đầu wave dán cho món nào còn trống
 function peelOff(i) { const r = G.run, w = r.weapons[i]; if (!w?.st) return; keepSticker(w); if (!quiet('slap', .1)) noise(3200, 5200, .16, .16, 1.4); drawShop(); openInfo('j:' + (r.stk.length - 1)); }
 function goodSticks(r) { // ván lưu: miếng dán lạ thì bỏ
   const ok = k => Object.hasOwn(STICKERS, k || ''), L = Array.isArray(r.stk) ? r.stk.filter(ok).slice(0, 40) : []; for (const w of r.weapons) if (w.st && !ok(w.st)) delete w.st; if (L.length) r.stk = L; else delete r.stk;

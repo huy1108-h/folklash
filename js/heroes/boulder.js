@@ -22,7 +22,7 @@ function stepRock(dt) {
   rockHit(q, r, q.back ? k.backMul : 1); if (k.shield) for (const b of W.bad) if (hyp(b.x - q.x, b.y - q.y) < r + 8) { b.t = 0; puff(b.x, b.y, '#d8d0c8', 3); }
 }
 const drawStone = (q, r) => { shadow(q.x, q.y + r * .8, r * .95); put('rock', r * 2.5, q.x, q.y - 4, { rot: q.a }); };
-function drawRocks() { if (W.k.rock && W.rock) { const q = W.rock; if (!W.over && !q.back && hyp(q.vx, q.vy) < 130) { cx.globalAlpha = .5; cx.strokeStyle = '#ffd23f'; cx.lineWidth = 3; cx.beginPath(); cx.ellipse(q.x, q.y + W.k.rockR * .8, W.k.rockR + 6, W.k.rockR * .45, 0, 0, TAU); cx.stroke(); cx.globalAlpha = 1; } drawStone(q, W.k.rockR); } for (const q of W.ult?.L || []) drawStone(q, q.r); }
+function drawRocks() { if (W.k.rock && W.rock) { const q = W.rock; if (!W.over && !q.back && hyp(q.vx, q.vy) < 130) { cx.globalAlpha = .5; cx.strokeStyle = '#ffd23f'; cx.lineWidth = 3; cx.beginPath(); cx.ellipse(q.x, q.y + W.k.rockR * .8, W.k.rockR + 6, W.k.rockR * .45, 0, 0, TAU); cx.stroke(); cx.globalAlpha = 1; } drawStone(q, W.k.rockR); } if (W.k.rock) for (const q of W.ult?.L || []) drawStone(q, q.r); }
 /* Cái mũi */
 const LIES = ['I never miss!', 'I am so tall!', 'I eat vegetables!', 'I did my homework!', 'I like this map!', 'That did not hurt!', 'I am a real boy!'], NOSE0 = 34;
 function noseSnap() { const k = W.k, p = W.p; if (!k.nose || !W.nose || W.over) return; const was = W.nose; W.nose = Math.max(NOSE0, k.nose * k.noseKeep); W.noseFull = 0; if (was > W.nose + 25) { const a = W.noseA || 0; for (let i = 0; i < 4; i++) puff(p.x + Math.cos(a) * was * i / 4, p.y - 12 + Math.sin(a) * was * i / 4, '#e0a868', 3); if (!G.manual) tone(700, 180, .12, 'square', .05); } }

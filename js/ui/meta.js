@@ -1,7 +1,7 @@
 // Tiến trình giữ qua các ván: xu, tướng đã mua, map đã mở, thành tựu.
 // Lưu ngay trong trình duyệt, và lưu thêm vào kho riêng của người chơi (db) nên đổi máy vẫn còn.
 // Số xu không lưu thẳng mà tính ra: kiếm được + quà thành tựu − đã tiêu. Nhờ vậy gộp hai máy không bị sai.
-const HERO_PRICE = { lucha: 120, robin: 200, gorgon: 300, dracula: 400, piper: 250, baba: 350, anansi: 300, cuoi: 300, curu: 350, charm: 400, seoul: 400, zade: 450, rip: 450, midas: 500, pino: 400, sisy: 450 };
+const HERO_PRICE = { lucha: 120, robin: 200, gorgon: 300, dracula: 400, piper: 250, baba: 350, anansi: 300, cuoi: 300, curu: 350, charm: 400, seoul: 400, zade: 450, rip: 450, midas: 500, pino: 400, sisy: 450, son: 450, thumb: 500 };
 let META = { st: {}, own: {}, maps: {}, got: {}, seen: {} };
 // Mỗi thành tựu: cần đạt need, val lấy số hiện có. coin là quà xu, gem là ngọc có sẵn khi vào ván mới.
 const cnt = o => Object.keys(o || {}).length;
@@ -55,12 +55,14 @@ const ACH = [
   { id: 'naps', name: 'Beauty Sleep', s: 'Finish 40 full naps as Rip Van Wrinkle', ic: 'pillow', need: 40, val: s => s.naps, coin: 60 },
   { id: 'rolls', name: 'Again, Again!', s: 'Kick the boulder 200 times as Sisyphew', ic: 'rock', need: 200, val: s => s.rolls, coin: 60 },
   { id: 'lies', name: 'Nothing but the Truth', s: 'Reach the longest nose 30 times as Pinocchi-Oh-No', ic: 'longnose', need: 30, val: s => s.lies, coin: 60 },
+  { id: 'slides', name: 'Landslide Victory', s: 'Drop 40 hills of 5 steps or more as Son of a Peak', ic: 'peak', need: 40, val: s => s.slides, coin: 60 },
+  { id: 'rides', name: 'Not My First Rodeo', s: 'Ride 100 monsters as Rule of Thumb', ic: 'hopboot', need: 100, val: s => s.rides, coin: 60 },
   { id: 'gilds', name: 'All That Glitters', s: 'Turn 200 enemies to gold as Midas Well', ic: 'goldhand', need: 200, val: s => s.gilds, coin: 60 },
   { id: 'charm', name: 'Fan Service', s: 'Charm 100 monsters as Hiss Majesty', ic: 'swoon', need: 100, val: s => s.charm, coin: 60 },
   { id: 'rush', name: 'Back to Back to Back', s: 'Win a Boss Rush', ic: 'crown', need: 1, val: s => s.rush || s.rush8 || s.rush10 ? 1 : 0, coin: 300, gem: 10 },
   { id: 'zoo', name: 'Monsterpedia', s: 'Defeat every kind of monster', ic: 'book', need: PAGES_N, val: () => PAGES.filter(slain).length, coin: 200, gem: 10 },
   { id: 'tall', name: 'Tall Order', s: 'Win 10 Tall Tales', ic: 'book', need: 10, val: s => cnt(s.tall), coin: 200, gem: 10 },
-  { id: 'tall2', name: 'Tallest Order', s: 'Win all 15 Tall Tales', ic: 'tw_mirror', need: 15, val: s => cnt(s.tall), coin: 300, gem: 10 },
+  { id: 'tall2', name: 'Tallest Order', s: 'Win all 18 Tall Tales', ic: 'tw_mirror', need: 18, val: s => cnt(s.tall), coin: 300, gem: 10 },
   { id: 'daily', name: 'Regular Guest', s: 'Win 3 Daily Tales', ic: 'cal', need: 3, val: s => cnt(s.daily), coin: 80, gem: 5 },
   { id: 'camp', name: 'Happy Camper', s: 'Upgrade everything at the campfire', ic: 'hoama', need: 18, val: () => campSum(), coin: 150, gem: 10 },
   { id: 'friend', name: 'New Friend', s: 'Unlock a new hero', ic: 'timmau', need: 1, val: () => Object.keys(META.own).filter(k => HERO_PRICE[k]).length, coin: 30 },

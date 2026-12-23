@@ -79,7 +79,7 @@ const isTall = r => Number.isInteger(r?.tall) && !!TALL[r.tall], tallEnd = r => 
 const gunsRest = () => dareOn('late') && W.time < DARE_LATE || !!G.run.tw && (hasTwist('still') ? W.p.still < .12 : hasTwist('move') ? !W.p.moving : false);
 function potLuck(r) { if (hasTwist('pot', r)) { const L = shuffled(BASE_GUNS); r.weapons = r.weapons.map((w, i) => ({ ...w, id: L[i], lv: Math.min(3, w.lv) })); } }
 function playTall(i) {
-  const t = TALL[i]; if (!t) return; $('daily').hidden = true; $('start').inert = false; newRun(t.char, t.map, 0, { tw: t.tw, tall: i, guns: [] }); const r = G.run; delete r.daily; r.tall = i; r.wave = t.from; r.omens = {}; r.meets = {}; r.cash = t.cash; r.talents = (t.tal || []).slice(); r.skills = { ...t.sk }; r.weapons = t.guns.map(g => ({ id: g.slice(0, -1), lv: +g.slice(-1) })); potLuck(r); r.relics = []; rollOffers(r); syncHp(r); r.hp = r.max; openShop();
+  const t = TALL[i]; if (!t) return; $('daily').hidden = true; $('start').inert = false; newRun(t.char, t.map, 0, { tw: t.tw, tall: i, guns: [] }); const r = G.run; delete r.daily; r.tall = i; r.wave = t.from; r.omens = {}; r.meets = {}; r.cash = t.cash; r.talents = (t.tal || []).slice(); r.skills = { ...t.sk }; r.weapons = t.guns.map(g => { const [k, st] = g.split('+'), w = { id: k.slice(0, -1), lv: +k.slice(-1) }; if (st) w.st = st; return w; }); potLuck(r); r.relics = []; rollOffers(r); syncHp(r); r.hp = r.max; openShop();
 }
 function payTall(r) { const i = r.tall, c = TALL[i].coin; if (r.taleWon || tallWon(i)) return 0; r.taleWon = 1; flag('tall', i); tally('earned', c); r.coins += c; return c; }
 const tallPips = r => { const t = TALL[r.tall]; return `<div class="pips" role="img" aria-label="Wave ${r.wave - t.from + 1} of ${t.n}">${Array.from({ length: t.n }, (_, i) => { const w = t.from + i, c = w < r.wave ? 'done' : w === r.wave ? 'now' : ''; return w === LAST ? `<img class="${c}" src="${iconURL(MAPS[r.map].boss, 60)}" alt="">` : `<i class="${c} ${isElite(w) ? 'elite' : ''}"></i>`; }).join('')}</div>`; };
@@ -105,6 +105,7 @@ Object.assign(TWISTS, {
   hungry: { name: 'Hungry Ghosts', s: 'You lose 1 HP every 2 seconds. Kills give 1 back', ic: 'tw_bowl' },
   ring: { name: 'Shrinking Stage', s: 'The safe ring closes in. Stay inside', ic: 'tw_ring' },
   mirror: { name: 'Mirror World', s: 'Your controls are reversed', ic: 'tw_mirror', tall: 1 },
+  label: { name: 'Label Maker', s: 'Every wave sticks a sticker on every bare weapon', ic: 'i_pack', good: 1 },
 });
 Object.assign(ART, {
   tw_spot: [['#fff2a0', 'M-10 -30L14 -36L44 34Q8 52 -36 40Z', 0], ['#ffffff', 'M-4 -26L10 -30L26 32Q6 42 -16 36Z', 0], ['#4a4468', 'M-22 -48L14 -52L20 -26L-14 -20Z', 6], ['#ffd23f', 'M-14 -22L20 -28L22 -20L-12 -14Z', 4], ['#ffc94d', 'M4 10L9 22L22 23L12 31L16 44L4 37L-8 44L-4 31L-14 23L-1 22Z', 4]],
@@ -119,6 +120,10 @@ TALL.push(
   { name: 'The Show Must Go On', char: 'pino', map: 'vault', from: 4, n: 3, guns: ['phitieu2', 'cards2', 'bumer2', 'katana2'], tw: ['spot', 'glass'], cash: 60, tal: [0], coin: 160 },
   { name: 'Uphill Both Ways', char: 'sisy', map: 'fjord', from: 4, n: 3, guns: ['bua3', 'riu2', 'bola2', 'no2'], tw: ['ring', 'rush'], cash: 50, tal: [0], coin: 180 },
   { name: 'Off With Everyone’s Head', char: 'midas', map: 'court', from: 8, n: 1, guns: ['chakram4', 'dan3', 'cards3', 'dieu3', 'katana3'], tw: ['ring', 'glass'], cash: 320, tal: [0, 1], sk: { bolt: 2, guard: 3, stone: 1 }, coin: 250 },
+  // đợt 99: tướng đợt 99, sticker (viết sau dấu +) và map múa rối
+  { name: 'Get Off Your High Horse', char: 'thumb', map: 'court', from: 3, n: 3, guns: ['banhmi3', 'lao2', 'snip2'], tw: ['big', 'bouncy'], cash: 50, tal: [1], coin: 170 },
+  { name: 'Come Hell or High Water', char: 'son', map: 'lagoon', from: 4, n: 3, guns: ['riu3', 'bua2', 'lao2', 'den2'], tw: ['rush', 'hungry'], cash: 60, tal: [0], coin: 200 },
+  { name: 'No Strings Attached', char: 'pino', map: 'splash', from: 8, n: 1, guns: ['phitieu3+gold2', 'cards3+bogo2', 'bumer3+kick2', 'katana3+hot2', 'dieu3+zap2'], tw: ['label', 'glass'], cash: 320, tal: [0, 1], sk: { bolt: 2, guard: 3, vamp: 2 }, coin: 280 },
 );
 /* ---------- luật trong trận ---------- */
 const spotAt = (t = W.time) => ({ x: Math.sin(t * .31) * R * .5, y: Math.sin(t * .23 + 1.3) * R * .46, r: 165 }), lit = () => { if (!hasTwist('spot')) return false; const q = spotAt(); return hyp(W.p.x - q.x, W.p.y - q.y) < q.r; };
