@@ -29,7 +29,7 @@ const goodPast = q => !!q && CHARS[q.char] && goodGuns(q.guns) && q.wave >= 0 &&
 const plainRun = r => !r.rush && !r.daily && !r.gym && !isTall(r);
 function newerPast(a, b) { return b && typeof b.t === 'number' && isFinite(b.t) && b.t > (a?.t || 0) && (goodPast(b) || !b.char) ? JSON.parse(JSON.stringify(b)) : a; }
 function leaveGhost(r) { // thua ván thường từ wave 2 trở đi thì để lại bóng ma; trả về wave nó sẽ đợi
-  if (!plainRun(r) || r.wave < 1 || !goodGuns(r.weapons)) return 0; META.past = { t: Date.now(), char: r.char, fit: skinNow(r.char), guns: r.weapons.map(w => ({ id: w.id, lv: w.lv })), wave: Math.min(r.wave, 99) }; return hauntAt(r.wave) + 1;
+  if (!plainRun(r) || r.wave < 1 || !goodGuns(r.weapons)) return 0; META.past = { t: Date.now(), char: r.char, fit: skinNow(r.char), guns: r.weapons.map(w => ({ id: w.id, lv: w.lv })), gear: goodGear(r.gear), wave: Math.min(r.wave, 99) }; return hauntAt(r.wave) + 1;
 }
 function bookGhost(r) { // đầu ván: hẹn trước wave gặp
   if (!plainRun(r) || !goodPast(META.past)) return; r.haunt = JSON.parse(JSON.stringify(META.past)); r.haunt.at = hauntAt(r.haunt.wave); (r.omens ||= {})[r.haunt.at] = 'past';
@@ -60,7 +60,7 @@ function dealHeir(r) { // món thừa kế nằm sẵn trong shop kế, miễn p
   const h = r.heir; if (!h) return; delete r.heir; const i = Math.max(0, r.offers.findIndex(o => !o.lock)); r.offers[i] = { id: h.id, gun: true, lv: h.lv, price: 0, lock: true, heir: 1 };
 }
 function drawPast(e) {
-  const t = W.time + e.wob, id = gait(e.hero, { moving: 1 }, t), y = e.y - (calm ? 0 : 5 + Math.sin(t * 3) * 4), hot = e.flash > 0, o = { flip: e.face, rot: e.roll > 0 ? (e.side || 1) * (1 - e.roll / .3) * TAU : 0 }, f = e.f.size;
+  const t = W.time + e.wob, id = dress(gait(e.hero, { moving: 1 }, t), W.hauntWear), y = e.y - (calm ? 0 : 5 + Math.sin(t * 3) * 4), hot = e.flash > 0, o = { flip: e.face, rot: e.roll > 0 ? (e.side || 1) * (1 - e.roll / .3) * TAU : 0 }, f = e.f.size;
   shadow(e.x, e.y + 28, 23); cx.globalAlpha = .34; cx.fillStyle = e.mad ? '#ff9ad0' : '#cbbcff'; cx.fill(auraAt(e.x, y, 40, W.time * (calm ? 0 : .5))); cx.globalAlpha = 1; if (!calm) for (let i = 1; i < 4; i++) put(id, f, e.x - Math.sin(t * 2 + i) * 5 * i, y + i * 3, { ...o, white: '#8a72e8', a: .16 - i * .03 });
   put(id, f, e.x, y, { ...o, a: .9 }); put(id, f, e.x, y, { ...o, white: hot ? 1 : e.ice > 0 ? '#c8f0ff' : e.mad ? '#d86ac0' : '#9a86f0', a: hot ? .8 : .36 });
   if (!(e.ice > 0)) drawGuns(e, e.guns || [], .85); cx.fillStyle = INK; cx.fillRect(e.x - 42, e.y - 74, 84, 10); cx.fillStyle = '#a98cff'; cx.fillRect(e.x - 40, e.y - 72, 80 * clamp(e.hp / e.hp0, 0, 1), 6);
@@ -95,14 +95,14 @@ Object.assign(ITEMS, {
 });
 const CURSED = Object.keys(ITEMS).filter(k => ITEMS[k].curse), CARD_HP = 4;
 const cursed = r => CURSED.filter(k => r.items[k]), canHeal = r => r.hp < r.max && !r.items.c_crown;
-const priceOf = (r, o) => r.items.c_card ? Math.ceil(o.price * .5) : o.price, tooWeak = (r, o) => !!r.items.c_card && o.price > 0 && r.hp <= CARD_HP;
+const netPrice = (r, o) => o.gear ? Math.max(1, o.price - gearWorth(r)(GEARS[o.id].slot)) : o.price, priceOf = (r, o) => Math.ceil(netPrice(r, o) * (r.items.c_card ? .5 : 1)), tooWeak = (r, o) => !!r.items.c_card && o.price > 0 && r.hp <= CARD_HP;
 function dealCurse(r) { // thỉnh thoảng một món nguyền rủa chen vào ô đồ cuối
-  if (r.wave < 2 || Math.random() > .2) return; const L = CURSED.filter(k => !r.items[k] && !r.offers.some(o => o.id === k)); let i = -1; r.offers.forEach((o, j) => { if (!o.gun && !o.lock) i = j; }); if (!L.length || i < 0 || r.offers.some(o => ITEMS[o.id]?.curse)) return;
+  if (r.wave < 2 || Math.random() > .2) return; const L = CURSED.filter(k => !r.items[k] && !r.offers.some(o => o.id === k)); let i = -1; r.offers.forEach((o, j) => { if (!o.gun && !o.gear && !o.lock) i = j; }); if (!L.length || i < 0 || r.offers.some(o => ITEMS[o.id]?.curse)) return;
   const id = pick(L); r.offers[i] = { id, gun: false, lv: 1, price: Math.round(ITEMS[id].price * (1 + .1 * r.wave) * 1.1 ** deep(r.wave)) };
 }
 function afterBuy(r, o) { // trả giá: thẻ quỷ trừ máu, chân khỉ cho thêm một món rồi lấy máu tối đa
   if (r.items.c_card && o.price > 0 && o.id !== 'c_card') r.hp = Math.max(1, r.hp - CARD_HP);
-  if (!o.gun && r.items.c_paw && !ITEMS[o.id].curse && r.items[o.id] < (ITEMS[o.id].max || 99)) { r.items[o.id]++; r.boon ||= {}; r.boon.hp = (r.boon.hp || 0) - 4; syncHp(r); toast('A finger curls. ×2!'); }
+  if (!o.gun && !o.gear && r.items.c_paw && !ITEMS[o.id].curse && r.items[o.id] < (ITEMS[o.id].max || 99)) { r.items[o.id]++; r.boon ||= {}; r.boon.hp = (r.boon.hp || 0) - 4; syncHp(r); toast('A finger curls. ×2!'); }
 }
 function stepCurse(dt) { // giày đỏ: đứng yên thì mất máu, không tự giết mình
   const p = W.p; if (!W.s.itch || W.over || p.still < .35 || W.nap > 0) { W.itchT = .33; return; } if ((W.itchT = (W.itchT ?? .33) - dt) > 0) return; W.itchT = .33; if (p.hp > 1) { p.hp = Math.max(1, p.hp - 1); say(p.x, p.y - 44, '−1', '#ff6a5a'); puff(p.x, p.y + 26, '#e8315a', 2); }

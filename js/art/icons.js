@@ -192,5 +192,5 @@ const molded = (id, n, rot = 0) => molds[id + n + '|' + rot] ||= mold(n, x => { 
 const isHero = id => !!HERO[id.split('@')[0]];
 const TILT = new Set(['katana', 'lao', 'riu', 'tre', 'gay', 'banhmi', 'no', 'bua', 'dan', 'slashlight', 'bamboom', 'monkey', 'zeppelin']);
 const urls = {};
-const iconURL = (id, s = 100) => urls[id + s] ||= (isBeast(id) ? beastIcon(id) : isHero(id) ? heroPix(id) : molded(id, s <= 44 ? 24 : s <= 100 ? 48 : 60, TILT.has(id) ? -.7 : 0)).toDataURL();
+const iconURL = (id, s = 100) => urls[id + s] ||= (GEARS[id] ? gearIcon(id) : isBeast(id) ? beastIcon(id) : isHero(id) ? heroPix(id) : molded(id, s <= 44 ? 24 : s <= 100 ? 48 : 60, TILT.has(id) ? -.7 : 0)).toDataURL();
 const img = (id, s) => `<img src="${iconURL(id, s)}" alt="">`;

@@ -1,0 +1,173 @@
+// Giáp: ba ô mũ, áo, giày. Mỗi bộ (ARMOR) có đúng ba món; mặc hai món cùng bộ thì thêm chỉ số, đủ ba món thì có chiêu của bộ.
+// run.gear = { hat: 'metal', top: 'bear', boot: 'paper' }: mỗi ô chỉ ghi tên bộ. Mã một món là bộ + '_' + ô, ví dụ 'metal_hat'.
+// Hình vẽ theo khung của tướng (xem pix.js) nên mặc vào là thấy trên người, và biểu tượng cắt ra từ đúng hình đó.
+const GEAR_SLOTS = ['hat', 'top', 'boot'];
+const feet = (o, fn) => { const s = o.step, L = s == null ? [0, 0] : [[-3, 0], [0, -2], [3, 0], [0, 0]][s], Q = s == null ? [0, 0] : [[3, 0], [0, 0], [-3, 0], [0, -2]][s]; for (const [x, [i, j]] of [[34, Q], [23, L]]) fn(x + i, j); };
+const shoe = (p, x, j, c, up = 0) => p.fill(c, C(x - 1.5, 54 + j - up, x + 7, 54 + j - up, x + 10.5, 58.5 + j, x + 9.5, 61 + j, x - 1.5, 61 + j));
+const SUIT_ART = {
+  metal: { // giáp sắt Thánh Gióng: mũ chụp, giáp ngực, ống chân sắt
+    hat(p) { const A = '#66728a', B = '#94a2b8'; p.fill('#d8322a', C(30, 5, 24, 2, 17, 3, 12, 8, 19, 8, 27, 9)); p.fill(A, C(15, 24, 16, 12, 24, 4, 41, 4, 49, 12, 50, 24, 43, 21, 32, 19, 22, 21)); p.fill(B, C(29, 4, 36, 4, 37, 20, 28, 20)); p.fill(A, C(13, 21, 20, 22, 21, 31, 18, 36, 13, 31)); p.fill(A, C(46, 22, 52, 21, 52, 31, 48, 36, 45, 31)); p.fill(B, P(14, 19, 51, 19, 51, 23, 14, 23)); p.dot('#eef4ff', 18, 20, 24, 20, 40, 20, 46, 20, 21, 10, 22, 9, 23, 8); p.fill('#f7c64a', E(32.5, 21, 3)); },
+    top(p) { const A = '#66728a', B = '#94a2b8'; p.fill(A, C(24, 37, 41, 37, 44, 46, 40, 54, 25, 54, 21, 46)); p.fill(B, C(28, 38, 38, 38, 36, 48, 30, 48)); p.dot('#eef4ff', 30, 40, 31, 40, 30, 41, 26, 44, 40, 44); p.fill('#d8322a', P(22, 49, 43, 49, 43, 53, 22, 53)); p.fill('#f7c64a', E(32.5, 51, 3, 2.6)); p.fill(B, C(14, 41, 16, 36, 22, 35, 27, 39, 24, 43, 17, 44)); p.fill(B, C(39, 39, 44, 35, 49, 37, 50, 42, 45, 43)); p.dot('#eef4ff', 18, 38, 19, 37, 44, 38, 45, 37); },
+    boot(p, x, j) { p.fill('#94a2b8', P(x - 1, 49 + j, x + 7.5, 49 + j, x + 7.5, 56 + j, x - 1, 56 + j)); p.dot('#eef4ff', x + 2, 51 + j, x + 2, 52 + j); shoe(p, x, j, '#66728a'); p.row('#eef4ff', x + 3, 57 + j, 3); } },
+  shell: { // mai rùa vàng Kim Quy
+    hat(p) { const G = '#3f9a62', L = '#7ad08a', Y = '#f2dc8a'; p.fill(G, C(14, 23, 16, 11, 25, 3, 40, 3, 49, 11, 51, 23, 32, 20)); for (const [x, y, a, b] of [[32.5, 9, 5.5, 4.4], [22, 14, 4, 4], [43, 14, 4, 4], [32.5, 17, 4.6, 2.6]]) p.fill(L, E(x, y, a, b), { line: 0 }); p.dot('#c8f4b8', 30, 7, 31, 6, 21, 12, 42, 12); p.fill(Y, C(12, 22, 32, 17, 53, 22, 53, 26, 32, 21, 12, 26)); p.row('#c8a84a', 22, 21, 2, 2).row('#c8a84a', 41, 21, 2, 2); },
+    top(p) { const G = '#3f9a62', Y = '#f2dc8a', K = '#c8a84a'; p.fill(G, C(16, 38, 22, 34, 26, 40, 25, 53, 18, 52, 14, 45)); p.fill(G, C(41, 36, 47, 37, 50, 45, 46, 52, 40, 53)); p.fill(Y, C(25, 37, 40, 37, 43, 46, 39, 55, 26, 55, 22, 46)); p.row(K, 32, 38, 1, 16).row(K, 24, 43, 18).row(K, 25, 49, 16); p.dot('#fff8d8', 27, 39, 28, 39, 35, 39, 26, 45, 35, 45); },
+    boot(p, x, j) { p.fill('#7ad08a', E(x + 3, 52 + j, 4.6, 3)); shoe(p, x, j, '#3f9a62'); p.row('#f2dc8a', x - 1, 60 + j, 10); p.dot('#f2dc8a', x + 7, 57 + j, x + 8, 58 + j); } },
+  air: { // mũ và giày có cánh của Hermes
+    hat(p) { const W0 = '#ffffff', B = '#bcd8f0', Y = '#f7c64a'; for (const m of [-1, 1]) { const X = q => 32.5 + m * q; p.fill(W0, C(X(14), 20, X(26), 19, X(32), 11, X(26), 12, X(30), 4, X(22), 8, X(22), 1, X(15), 9)); p.dot(B, Math.round(X(20)), 14, Math.round(X(22)), 13, Math.round(X(24)), 14, Math.round(X(19)), 9, Math.round(X(21)), 8); } p.fill('#4f8fd0', C(17, 22, 19, 11, 27, 6, 38, 6, 46, 11, 48, 22, 32, 19)); p.dot('#a8d4ff', 24, 11, 25, 10, 26, 9, 27, 9); p.fill(Y, C(13, 21, 32, 16, 52, 21, 51, 25, 32, 20, 14, 25)); p.fill('#fff2a8', E(32.5, 18, 2.2)); },
+    top(p) { const T = '#fbf7ee', Y = '#f7c64a'; p.fill(T, C(24, 37, 41, 37, 44, 48, 45, 57, 20, 57, 21, 48)); for (const x of [25, 30, 35, 40]) p.row('#d0d4e4', x, 49, 1, 7); p.fill('#4f8fd0', C(22, 37, 30, 36, 45, 50, 43, 56, 38, 53, 25, 43)); p.dot('#a8d4ff', 27, 39, 31, 42, 35, 46); p.row(Y, 21, 56, 24, 1); p.fill(Y, E(25, 39, 3)); },
+    boot(p, x, j) { p.fill('#ffffff', C(x, 57 + j, x - 5, 56 + j, x - 9, 50 + j, x - 5, 51 + j, x - 5, 47 + j, x + 1, 52 + j)); shoe(p, x, j, '#f7c64a'); p.row('#fff2a8', x + 1, 56 + j, 4); } },
+  paper: { // giấy gấp kẻ vằn hổ
+    hat(p) { const O = '#ff9a2e', L = '#ffc46a', K = '#4a2a1a'; p.fill(L, P(13, 20, 32, 0, 33, 20)); p.fill(O, P(32, 0, 52, 20, 32, 20)); p.fill('#fff3da', P(9, 18, 32, 21, 56, 18, 51, 25, 32, 24, 14, 25)); p.row(K, 22, 13, 4).row(K, 20, 16, 5).row(K, 26, 9, 3).row(K, 39, 13, 4).row(K, 40, 16, 5).row(K, 36, 9, 3); p.dot('#d8c8a8', 20, 22, 26, 23, 38, 23, 44, 22); },
+    top(p) { const O = '#ff9a2e', L = '#ffc46a', K = '#4a2a1a'; p.fill(L, P(22, 36, 32.5, 45, 32.5, 56, 23, 54, 19, 46)); p.fill(O, P(43, 36, 32.5, 45, 32.5, 56, 42, 54, 46, 46)); p.fill('#fff3da', P(24, 36, 41, 36, 32.5, 45)); p.row(K, 21, 46, 5).row(K, 23, 50, 5).row(K, 40, 46, 5).row(K, 38, 50, 5); p.fill(L, P(13, 42, 20, 34, 27, 40, 19, 45)); p.fill(O, P(38, 40, 45, 34, 52, 42, 46, 45)); },
+    boot(p, x, j) { p.fill('#ffc46a', P(x - 2, 52 + j, x + 7, 52 + j, x + 5, 58 + j, x - 2, 58 + j)); p.fill('#ff9a2e', P(x - 2, 56 + j, x + 5, 55 + j, x + 12, 60 + j, x + 11, 61.5 + j, x - 2, 61.5 + j)); p.row('#4a2a1a', x + 1, 58 + j, 3); } },
+  bear: { // chiến binh khoác da gấu Bắc Âu
+    hat(p) { const B = '#80543a', L = '#b98a64', K = '#2a1c1c'; for (const x of [18, 47]) { p.fill(B, E(x, 7, 5.6)); p.fill(L, E(x, 7.6, 2.8), { line: 0 }); } p.fill(B, C(12, 34, 13, 14, 23, 5, 42, 5, 52, 14, 53, 34, 47, 33, 46, 23, 32, 20, 19, 23, 18, 33)); p.fill(L, C(24, 14, 32.5, 9, 41, 14, 40, 20, 32.5, 21, 25, 20)); p.fill(K, E(32.5, 12, 3.4, 2.2)); p.row(K, 23, 11, 2, 3).row(K, 41, 11, 2, 3); p.dot('#ffffff', 23, 11, 41, 11, 31, 11); for (const x of [26, 30, 34, 38]) p.row('#ffffff', x, 20, 2, 2); },
+    top(p) { const B = '#80543a', L = '#b98a64'; p.fill(B, C(22, 37, 43, 37, 45, 50, 42, 55, 39, 52, 36, 57, 32, 53, 28, 57, 25, 52, 22, 55, 19, 50)); p.dot('#5a3826', 27, 47, 28, 48, 36, 47, 37, 48, 31, 50, 32, 51); p.fill(L, C(13, 41, 19, 34, 32, 37, 46, 34, 51, 41, 46, 45, 40, 42, 32, 46, 25, 42, 18, 45)); for (const [x, y] of [[25, 45], [29, 47], [35, 47], [39, 45]]) p.fill('#fff8e8', P(x - 1.6, y, x + 1.6, y, x, y + 4)); },
+    boot(p, x, j) { p.fill('#b98a64', C(x - 2.5, 50 + j, x + 8.5, 50 + j, x + 8, 54 + j, x - 2, 54 + j)); shoe(p, x, j, '#80543a'); p.dot('#ffffff', x + 6, 60 + j, x + 8, 60 + j, x + 9, 59 + j); } },
+  gold: { // khăn nemes và vòng cổ Ai Cập
+    hat(p) { const Y = '#ffcf4a', B = '#2f62b8'; p.fill(Y, C(19, 13, 17, 24, 10, 42, 19, 44, 21, 33, 20, 23)); p.fill(Y, C(46, 13, 48, 24, 55, 42, 46, 44, 44, 33, 45, 23)); p.fill(Y, C(16, 23, 17, 11, 26, 4, 39, 4, 48, 11, 49, 23, 32, 19)); for (let i = 0; i < 6; i++) { p.row(B, 13 - (i > 3 ? 1 : 0) + (i < 2 ? 2 : 0), 28 + i * 3, 6, 1).row(B, 46 + (i > 3 ? 1 : 0), 28 + i * 3, 6, 1); } for (const [x, a, b] of [[21, 9, 11], [26, 6, 13], [38, 6, 13], [43, 9, 11]]) p.row(B, x, a, 2, b); p.fill('#fff2a8', C(15, 21, 32, 16, 50, 21, 49, 25, 32, 20, 16, 25)); p.fill('#3fb88a', C(30, 18, 29, 9, 32.5, 6, 36, 9, 35, 18)); p.dot('#e8323a', 31, 10, 34, 10); },
+    top(p) { const Y = '#ffcf4a', B = '#2f62b8', R = '#d8423a', W0 = '#f6ecd4'; p.fill(W0, C(24, 40, 41, 40, 43, 48, 41, 56, 24, 56, 22, 48)); p.row('#cbb88c', 23, 49, 19).row('#cbb88c', 24, 52, 17).row('#cbb88c', 23, 46, 19); p.fill(Y, C(15, 39, 22, 35, 43, 35, 50, 39, 44, 46, 32.5, 50, 21, 46)); for (let i = 0; i < 9; i++) p.row(i % 2 ? B : R, 19 + i * 3, 40 + [0, 1, 2, 3, 3, 3, 2, 1, 0][i], 2, 2); p.fill('#3fb88a', E(32.5, 39, 2.6, 2)); },
+    boot(p, x, j) { p.fill('#ffcf4a', P(x - 1, 50 + j, x + 7, 50 + j, x + 7, 53 + j, x - 1, 53 + j)); p.fill('#ffcf4a', C(x - 1.5, 58 + j, x + 9, 57.5 + j, x + 11, 59.5 + j, x + 9, 61.5 + j, x - 1.5, 61.5 + j)); p.fill('#2f62b8', P(x + 2, 54 + j, x + 5, 54 + j, x + 6, 58 + j, x + 2, 58 + j)); } },
+  clay: { // lính đất nung nhà Tần
+    hat(p) { const A = '#c0704a', B = '#8e4a30', L = '#e0a078'; p.fill(A, C(33, 8, 33, 2, 39, 0, 44, 3, 43, 9)); p.fill(A, C(16, 25, 16, 13, 25, 6, 40, 6, 49, 13, 49, 25, 44, 21, 32, 19, 21, 21)); for (const x of [21, 26, 31, 36, 41]) p.row(B, x, 10 + Math.abs(x - 31) / 3 | 0, 1, 7); p.fill(B, P(16, 18, 49, 18, 49, 22, 16, 22)); p.fill(B, P(33, 7, 44, 7, 44, 10, 33, 10)); p.dot(L, 24, 9, 25, 8, 36, 2, 37, 2, 18, 19, 30, 19); p.dot('#5a2a1c', 45, 13, 44, 14, 45, 15, 46, 16, 45, 17); },
+    top(p) { const A = '#c0704a', B = '#8e4a30', L = '#e0a078'; p.fill(A, C(23, 37, 42, 37, 45, 49, 43, 57, 22, 57, 20, 49)); for (const y of [42, 46, 50, 54]) p.row(B, 21, y, 23); for (const x of [26, 32, 38]) p.row(B, x, 38, 1, 19); for (const y of [44, 48, 52]) for (const x of [24, 29, 35, 41]) p.dot(L, x, y); p.fill(B, C(23, 36, 42, 36, 40, 42, 32.5, 44, 25, 42)); p.fill(A, C(13, 43, 16, 36, 23, 36, 25, 44, 18, 47)); p.fill(A, C(41, 42, 44, 36, 50, 38, 51, 45, 45, 46)); p.dot(L, 17, 39, 18, 38, 45, 39, 46, 38); },
+    boot(p, x, j) { p.fill('#8e4a30', P(x - 1, 50 + j, x + 7.5, 50 + j, x + 7.5, 55 + j, x - 1, 55 + j)); shoe(p, x, j, '#c0704a'); p.dot('#5a2a1c', x + 3, 57 + j, x + 4, 58 + j, x + 3, 59 + j); } },
+};
+function wearGear(p, o, key) { // vẽ đồ lên người, gọi trong heroPix sau khi vẽ xong tướng
+  const [hat, top, boot] = key.split(','); p.dy = 0; if (boot) feet(o, (x, j) => SUIT_ART[boot].boot(p, x, j)); p.dy = o.b;
+  if (top) SUIT_ART[top].top(p); if (!hat) return;
+  const H = E(32.5, 27, 14.5, 13.5); for (let y = -2; y < 26; y++) for (let x = y < 23 ? -3 : 54; x < HW - 3; x++) if (!H.in(x + .5, y + .5)) p.set(x, y, 0); // cất mũ cũ đi rồi mới đội mũ mới
+  SUIT_ART[hat].hat(p);
+}
+
+/* ---------- bảy bộ ---------- */
+// two: chỉ số thêm khi đủ hai món, s và pow: chiêu khi đủ ba món (câu ngắn và câu đầy đủ), c: màu của bộ
+const ARMOR = {
+  metal: { name: 'Heavy Metal', c: '#94a2b8', two: { dmg: .1 }, s: 'Breathe fire', pow: 'Every 4 seconds you breathe fire over the nearest monsters.', hat: ['Headbanger', { dmg: .05, armor: 1 }], top: ['Full Plate', { armor: 2, hp: 4 }], boot: ['Iron Horseshoes', { dmg: .05, armor: 1 }] },
+  shell: { name: 'Shell Shock', c: '#5fc27a', two: { armor: 1 }, s: 'Block a hit, then burst', pow: 'Every 12 seconds the shell is ready to block a hit. When it does, it bursts and knocks everyone back.', hat: ['Shell-met', { hp: 3, armor: 1 }], top: ['Turtleneck', { armor: 1, regen: .1 }], boot: ['Slow and Steadies', { hp: 4, armor: 1 }] },
+  air: { name: 'Air Hermes', c: '#6fb0ea', two: { spd: .08 }, s: 'Running throws wind blades', pow: 'Every 1.3 seconds of running throws a blade of wind that cuts through everyone in line.', hat: ['Frequent Flyer', { spd: .05, range: .06 }], top: ['Toga Party', { as: .07, spd: .04 }], boot: ['Sole Survivors', { spd: .08, as: .04 }] },
+  paper: { name: 'Paper Tiger', c: '#ff9a2e', two: { crit: .08 }, s: 'Kills fold into hunting cranes', pow: '4 in 10 monsters you beat fold into a paper crane that hunts the next one.', hat: ['Fold-ora', { crit: .05, range: .04 }], top: ['Paper Jacket', { as: .06, crit: .04 }], boot: ['Paper Trail', { critD: .2, spd: .03 }] },
+  bear: { name: 'Bear With Me', c: '#b98a64', two: { as: .1 }, s: '15 kills: go berserk', pow: 'Every 15 kills you go berserk for 5 seconds: attack 60% faster, and kills may heal you.', hat: ['Bearet', { as: .06, hp: 4 }], top: ['Fur Real', { hp: 12 }], boot: ['Bear Feet', { as: .06, spd: .04 }] },
+  gold: { name: 'Pharaoh Enough', c: '#ffcf4a', two: { cash: .12 }, s: '20 gems drop a pyramid', pow: 'Every 20 gems you pick up drop a pyramid on the biggest crowd. Against a boss, one falls every 8 seconds.', hat: ['Nile Style', { cash: .08, crit: .04 }], top: ['That\'s a Wrap', { hp: 6, cash: .06 }], boot: ['Sand-als', { pick: .3, spd: .05 }] },
+  clay: { name: 'Feat of Clay', c: '#d8825a', two: { hp: 6 }, s: 'A clay twin fights beside you', pow: 'A clay twin marches with you and swings copies of your weapons for 20% damage.', hat: ['Top Knot', { hp: 3, dmg: .04 }], top: ['Kiln It', { hp: 5, armor: 1 }], boot: ['Feet First', { hp: 4, as: .04 }] },
+};
+const GEARS = {}; for (const s in ARMOR) for (const k of GEAR_SLOTS) GEARS[`${s}_${k}`] = { suit: s, slot: k, name: ARMOR[s][k][0], st: ARMOR[s][k][1], price: 21 };
+const goods = o => (o.gear ? GEARS : o.gun ? WEAPONS : ITEMS)[o.id];
+const SOLD = .45, gearWorth = r => q => r.gear?.[q] ? Math.round(GEARS[`${r.gear[q]}_${q}`].price * SOLD) : 0; // tháo ra bán lại được từng này
+const suitCount = (gear, s) => GEAR_SLOTS.filter(k => gear?.[k] === s).length, topSuit = gear => Object.keys(ARMOR).find(s => suitCount(gear, s) > 1) || '', fullSuit = gear => Object.keys(ARMOR).find(s => suitCount(gear, s) > 2) || '';
+function gearAdd(run, add) { // cộng chỉ số của từng món, rồi phần thưởng hai món
+  for (const k of GEAR_SLOTS) if (run.gear?.[k]) add(GEARS[`${run.gear[k]}_${k}`].st); const s = topSuit(run.gear); if (s) add(ARMOR[s].two);
+}
+function goodGear(g) { const o = {}; for (const k of GEAR_SLOTS) if (Object.hasOwn(ARMOR, g?.[k] || '')) o[k] = g[k]; return o; }
+// Khoá hình của tướng đang mặc đồ, ví dụ '@0@metal,,bear'. Không mặc gì thì trống.
+const wearKey = (char, gear, fit = skinNow(char)) => gear && GEAR_SLOTS.some(k => gear[k]) ? `@${fit}@${GEAR_SLOTS.map(k => gear[k] || '').join(',')}` : '';
+const dress = (key, wear = W.wear) => wear ? key + (key.includes('@') ? '' : '@') + wear : key;
+const meKey = (r, gear = r.gear) => dress(r.char, wearKey(r.char, gear));
+const CLAY = c => { const [, s, l] = toHsl(h2r(c)); return fromHsl(15 + l * 10, .34 + s * .12, .1 + l * .62); }; // người đất: mọi màu thành đất nung
+function gearIcon(id) { // cắt sát hình rồi đặt giữa ô vuông
+  const { suit, slot } = GEARS[id], p = new Pix(HW, HH), d = SUIT_ART[suit][slot]; p.dx = 3; p.dy = slot === 'hat' ? 1 : 0; if (slot === 'boot') feet({}, (x, j) => d(p, x, j)); else d(p); p.dx = p.dy = 0;
+  let a = HW, b = HH, c = 0, e = 0; for (let y = 0; y < HH; y++) for (let x = 0; x < HW; x++) if (p.get(x, y)) { a = Math.min(a, x - 1); b = Math.min(b, y - 1); c = Math.max(c, x + 2); e = Math.max(e, y + 2); }
+  const n = Math.max(c - a, e - b), o = document.createElement('canvas'); o.width = o.height = n; o.getContext('2d').drawImage(p.rim().canvas(), Math.round((n - c + a) / 2) - a, Math.round((n - e + b) / 2) - b); return o;
+}
+
+/* ---------- mua và mặc ---------- */
+function rollPiece(r, not = []) { // hay ra món còn thiếu của bộ đang mặc dở, không ra món đang mặc
+  const all = Object.keys(GEARS).filter(id => r.gear?.[GEARS[id].slot] !== GEARS[id].suit && !not.includes(id)), full = fullSuit(r.gear), best = Math.max(0, ...Object.keys(ARMOR).map(s => suitCount(r.gear, s))), on = all.filter(id => suitCount(r.gear, GEARS[id].suit) === best);
+  return pick(best && !full && on.length && Math.random() < .65 ? on : all);
+}
+function dealGear(r) { // mỗi lần bày hàng có nhiều nhất một món giáp, thay chỗ một món đồ
+  if (r.wave < 1 || r.offers.some(o => o.gear) || Math.random() > (fullSuit(r.gear) ? .25 : .7)) return; const i = r.offers.findIndex(o => !o.gun && !o.lock); if (i < 0) return;
+  const id = rollPiece(r); r.offers[i] = { id, gear: 1, gun: false, lv: 1, price: Math.round(GEARS[id].price * (1 + .1 * r.wave) * 1.1 ** deep(r.wave)) };
+}
+function wearPiece(r, id) { // mặc vào, món cũ ở ô đó coi như đã bán; trả về ô vừa mặc nếu vừa đủ bộ
+  const { suit, slot } = GEARS[id], had = fullSuit(r.gear); (r.gear ||= {})[slot] = suit; flag('gear', id); syncHp(r); if (fullSuit(r.gear) !== suit || had === suit) return '';
+  flag('suits', suit); fresh = 'suit'; S.up(); S.big(); return 'e:' + slot;
+}
+function sellPiece(slot) { const r = G.run, n = gearWorth(r)(slot); if (!n) return; r.cash += n; delete r.gear[slot]; syncHp(r); S.coin(); }
+
+/* ---------- giao diện ---------- */
+const SLOT_NAME = { hat: 'Hat', top: 'Armor', boot: 'Boots' };
+const suitDots = n => `<span class="sdots" role="img" aria-label="${n} of 3 pieces">${[1, 2, 3].map(i => `<i class="${i <= n ? 'f' : ''}"></i>`).join('')}</span>`;
+const gearTiles = r => GEAR_SLOTS.some(k => r.gear?.[k]) ? GEAR_SLOTS.map(k => { const s = r.gear[k]; return s ? `<button class="it gear" style="--sc:${ARMOR[s].c}" data-k="e${k}" data-info="e:${k}" aria-label="${GEARS[`${s}_${k}`].name}">${img(`${s}_${k}`, 100)}${suitCount(r.gear, s) > 1 ? suitDots(suitCount(r.gear, s)) : ''}</button>` : `<span class="it gear none" role="img" aria-label="No ${SLOT_NAME[k].toLowerCase()} yet">${img(`metal_${k}`, 100)}</span>`; }).join('') : '';
+function offerGear(r, o) { // phần riêng của một món giáp trên kệ: đang có mấy món cùng bộ, và nó thay món nào
+  const { suit, slot } = GEARS[o.id], old = r.gear?.[slot], n = suitCount({ ...r.gear, [slot]: suit }, suit); return { old: old ? `${old}_${slot}` : '', line: `<span class="suitl" style="--sc:${ARMOR[suit].c}"><em>${ARMOR[suit].name}</em>${suitDots(n)}</span>` };
+}
+function gearInfo(r, id, o) { // o: món đang bày bán; không có o là món đang mặc
+  const { suit, slot, name, st } = GEARS[id], q = ARMOR[suit], g = { ...r.gear, [slot]: suit }, n = suitCount(g, suit), old = o && !o.sold && r.gear?.[slot];
+  return `<div class="ia"><div class="fit">${img(meKey(r, g), 130)}${img(id, 100)}</div><h2>${name}</h2><div class="chips">${chips(st)}</div><p class="suitl" style="--sc:${q.c}">${q.name}${suitDots(n)}</p></div><div class="ib"><ul class="tier"><li class="${n === 2 || n === 3 ? 'on' : ''}"><b>2 pieces</b><span class="chips">${chips(q.two)}</span></li><li class="pw ${n === 3 ? 'on' : ''}"><b>3 pieces</b><span>${q.pow}</span></li></ul>${old ? `<p class="note">${ic(`${old}_${slot}`)}<span><b>Replaces ${GEARS[`${old}_${slot}`].name}.</b> Its value is already off the price.</span></p>` : ''}${!o && G.phase === 'shop' && $('pause').hidden ? `<div class="row"><button data-strip="${slot}">Sell ${ic('ngoc')}${gearWorth(r)(slot)}</button></div>` : ''}</div>`;
+}
+function drawWardrobe() { // trang Armor trong Book: món nào từng mặc thì sáng
+  const got = META.st.gear || {}, done = META.st.suits || {}, who = CHARS[store.get().char] ? store.get().char : 'giong';
+  $('ach').innerHTML = `${bookTop()}<section class="achs suits">${Object.entries(ARMOR).map(([s, q]) => { const g = {}; for (const k of GEAR_SLOTS) if (got[`${s}_${k}`]) g[k] = s; const n = cnt(g); return `<article class="ach suit ${n ? '' : 'dark'}" style="--sc:${q.c}">${img(meKey({ char: who, gear: g }), 200)}<div><b>${q.name}${done[s] ? ic('i_check', 'Completed') : ''}</b><div class="pcs">${GEAR_SLOTS.map(k => `<span class="${g[k] ? '' : 'dark'}">${img(`${s}_${k}`, 100)}<small>${g[k] ? q[k][0] : '???'}</small></span>`).join('')}</div></div><p><u>2</u><span class="chips">${chips(q.two)}</span></p><p><u>3</u>${q.s}</p></article>`; }).join('')}</section>`;
+}
+
+/* ---------- chiêu của bộ, trong trận ---------- */
+// Chỉ một bộ đủ ba món được một lúc, nên ba biến đếm dùng chung: gearT (giây), gearN (đếm), gearOn (đang bật).
+const BREATH = 235, SHELL_CD = 12, RUN_CD = 1.3, BEAR_N = 15, GEMS_N = 20;
+function suitUp(run) { W.wear = wearKey(run.char, run.gear); W.suit = fullSuit(run.gear); const h = run.haunt; W.hauntWear = h ? wearKey(h.char, goodGear(h.gear), h.fit || 0) : ''; } // bóng ma cũng mặc đồ của ván trước
+function stepGear(dt) {
+  const s = W.suit, p = W.p; if (!s || W.over) return;
+  if (s === 'metal') {
+    const b = W.breath; if (b) {
+      b.t -= dt; if ((b.n -= dt) <= 0) { b.n += .14; const c = Math.cos(b.a), q = Math.sin(b.a); for (const e of foesIn(BREATH)) { const dx = e.x - p.x, dy = e.y - p.y, l = hyp(dx, dy) || 1; if ((dx * c + dy * q) / l < .8 && l > e.r + 30) continue; hurtFoe(e, 8 * ultD(), dx / l * 50, dy / l * 50, { dot: 1, c: '#ffb04a' }); if (!e.dead) afflict(e, 'burn', 8 * ultD()); } }
+      if (b.t <= 0) W.breath = null;
+    } else if ((W.gearT = (W.gearT ?? 1.5) - dt) <= 0) { const e = nearest(p.x, p.y, BREATH - 30); if (!e) W.gearT = .15; else { W.gearT = 4; W.breath = { a: Math.atan2(e.y - p.y, e.x - p.x), t: .7, T: .7, n: 0 }; p.face = Math.sign(e.x - p.x) || p.face; if (!quiet('breath', .3)) { noise(300, 1400, .6, .4, .7); tone(90, 60, .5, 'sawtooth', .06); } } }
+  } else if (s === 'shell') {
+    if (!W.gearOn && (W.gearT = (W.gearT ?? 2) - dt) <= 0) { W.gearOn = 1; ring(p.x, p.y, 60, '#7ad08a', .3); if (!quiet('shell', .3)) tone(420, 640, .14, 'triangle', .06); }
+  } else if (s === 'air') {
+    if (p.moving && (W.gearT = (W.gearT || 0) + dt) >= RUN_CD) { const e = nearest(p.x, p.y, 460); if (!e) W.gearT = RUN_CD; else { W.gearT = 0; const a = Math.atan2(e.y - p.y, e.x - p.x); shot({ id: 'gust', x: p.x, y: p.y, vx: Math.cos(a) * 520, vy: Math.sin(a) * 520, rot: a, t: 1, dmg: 24 * ultD(), size: 74, r: 34, pierce: 99, kb: .5 }); if (!quiet('gust', .2)) noise(900, 2600, .28, .2, 2); } }
+  } else if (s === 'bear') {
+    if (W.gearOn > 0 && (W.gearOn -= dt) <= 0) W.gearOn = 0;
+  } else if (s === 'gold') {
+    if (W.boss) W.gearN = (W.gearN || 0) + dt * GEMS_N / 8;
+    while ((W.gearN || 0) >= GEMS_N) { let b = null, n = 0; for (const e of foesIn(560)) { const q = foesIn(120, e.x, e.y).length + (e.f.boss ? 4 : 0); if (q > n) { n = q; b = e; } } if (!b) { W.gearN = GEMS_N; break; } W.gearN -= GEMS_N; (W.pyras ||= []).push({ x: b.x, y: b.y, t: .7 }); }
+    for (const q of W.pyras || []) { const was = q.t; q.t -= dt; if (was > 0 && q.t <= 0) { for (const e of foesIn(130, q.x, q.y)) { const l = hyp(e.x - q.x, e.y - q.y) || 1; hurtFoe(e, 62 * ultD(), (e.x - q.x) / l * 260, (e.y - q.y) / l * 260, { big: 1 }); if (!e.dead) afflict(e, 'shock'); } ring(q.x, q.y, 130, '#ffcf4a', .35); puff(q.x, q.y + 20, '#e8cf9a', 14); jolt(7); S.boom(); } }
+    if (W.pyras) W.pyras = W.pyras.filter(q => q.t > -.7);
+  } else if (s === 'clay' && !W.clones.some(c => c.clay)) { const c = { clay: 1, x: p.x - p.face * 70, y: p.y + 10, t: 1e9, face: p.face, a: 0, guns: makeGuns(G.run), mul: .2 }; W.clones.push(c); puff(c.x, c.y, '#d8825a', 12); }
+}
+function gearKill(e) {
+  if (W.over) return; if (W.suit === 'paper' && Math.random() < .4 && W.shots.length < 110) shot({ id: 'crane', x: e.x, y: e.y, vx: rnd(-150, 150), vy: -190, v: 400, home: 1, t: 3, dmg: 24 * ultD(), size: 38, r: 16 });
+  if (W.suit !== 'bear') return; if (W.gearOn > 0) { if (Math.random() < .35) heal(1); return; }
+  if ((W.gearN = (W.gearN || 0) + 1) >= BEAR_N) { W.gearN = 0; W.gearOn = 5; const p = W.p; say(p.x, p.y - 62, 'Roar!', '#ffb06a', 1); ring(p.x, p.y, 170, '#ffb06a', .45); jolt(7); if (!quiet('roar', .5)) { tone(150, 60, .6, 'sawtooth', .12); noise(260, 120, .55, .4, .8); } for (const q of foesIn(150)) { const l = hyp(q.x - p.x, q.y - p.y) || 1; if (!q.f.boss) { q.kx += (q.x - p.x) / l * 420; q.ky += (q.y - p.y) / l * 420; } } }
+}
+function shellBlock() { // chặn đòn, mai bung ra
+  if (W.suit !== 'shell' || !W.gearOn) return false; const p = W.p; W.gearOn = 0; W.gearT = SHELL_CD; p.inv = .7; ring(p.x, p.y, 150, '#7ad08a', .35); puff(p.x, p.y, '#5fc27a', 16); puff(p.x, p.y, '#f2dc8a', 8); say(p.x, p.y - 44, 'Shell yeah!', '#a8f0b0', 1); S.crit(); jolt(6);
+  for (const e of foesIn(150)) shove(e, 26, 460); return true;
+}
+const gearGem = v => { if (W.suit === 'gold') W.gearN = (W.gearN || 0) + v; }, bearAs = () => W.suit === 'bear' && W.gearOn > 0 ? .6 : 0;
+Object.assign(ART, {
+  gust: [['#dff2ff', 'M-20 -44Q40 -34 42 0Q40 34 -20 44Q12 22 12 0Q12 -22 -20 -44Z', 7], ['#ffffff', 'M2 -32Q32 -22 33 0Q32 22 2 32Q22 16 22 0Q22 -16 2 -32Z', 0], [N, 'M-38 -22H-8M-46 0H-4M-38 22H-8', 6, '#a8d4f4']],
+  crane: [['#fff3da', 'M-6 6L-30 -38L14 -8Z', 6], ['#ffc46a', 'M-12 4L18 -40L22 -2Z', 6], ['#ff9a2e', 'M-46 12L-14 -4L22 0L10 26Z', 6], ['#fff3da', 'M16 0L38 -26L46 -18L42 -16L24 14Z', 5], [N, 'M-18 6L4 14M-2 -18L8 -10', 4, '#c87a2a']],
+  pyra: [['#f0cf7a', 'M0 -44L46 34H-46Z', 3], ['#c89a4a', 'M0 -44L46 34H12Z', 0], [N, 'M-32 14H18M-20 -8H12M-10 -24H6M-14 14V32M2 -6V12M24 16V32', 2.5, '#8a642a'], ['#ffe15a', 'M0 -46L10 -26H-10Z', 2]],
+});
+function drawGearLow() { // dưới chân: chỗ kim tự tháp sắp rơi, vòng cuồng nộ, vạch gió
+  const p = W.p, s = W.suit; if (!s || W.lost) return;
+  if (s === 'gold') for (const q of W.pyras || []) if (q.t > 0) { cx.globalAlpha = .4; cx.fillStyle = '#5a3a10'; cx.beginPath(); cx.ellipse(q.x, q.y + 16, 96 * (1 - q.t), 46 * (1 - q.t), 0, 0, TAU); cx.fill(); cx.globalAlpha = 1; }
+  if (s === 'bear') { cx.globalAlpha = .85; cx.lineWidth = 4; cx.strokeStyle = '#4a240f55'; cx.beginPath(); cx.ellipse(p.x, p.y + 28, 32, 11, 0, 0, TAU); cx.stroke(); const f = W.gearOn > 0 ? W.gearOn / 5 : (W.gearN || 0) / BEAR_N; if (f > 0) { cx.strokeStyle = W.gearOn > 0 ? '#ff7a3a' : '#e8b088'; cx.beginPath(); cx.ellipse(p.x, p.y + 28, 32, 11, 0, -Math.PI / 2, -Math.PI / 2 + f * TAU); cx.stroke(); } cx.globalAlpha = 1; if (W.gearOn > 0) { cx.globalAlpha = .4; cx.fillStyle = '#ff8a3a'; cx.fill(auraAt(p.x, p.y, 40, calm ? 0 : W.time)); cx.globalAlpha = 1; } }
+  if (s === 'air' && p.moving && !calm) { const f = clamp((W.gearT || 0) / RUN_CD, 0, 1); cx.strokeStyle = '#ffffff'; cx.lineWidth = 3; for (let i = 0; i < 3; i++) { const u = (W.time * 2.4 + i / 3) % 1, x = p.x - p.face * (18 + u * 40), y = p.y - 8 + i * 13; cx.globalAlpha = f * (1 - u) * .8; cx.beginPath(); cx.moveTo(x, y); cx.lineTo(x - p.face * 20, y); cx.stroke(); } cx.globalAlpha = 1; }
+}
+function drawGearTop() {
+  const p = W.p, s = W.suit; if (!s || W.lost) return; const T = calm ? 0 : W.time;
+  if (s === 'shell' && W.gearOn) for (let i = 0; i < 6; i++) { const a = T * 1.1 + i * TAU / 6, x = p.x + Math.cos(a) * 44, y = p.y + 2 + Math.sin(a) * 36; cx.globalAlpha = Math.sin(a) < -.2 ? .55 : .95; cx.fillStyle = '#5fc27a'; cx.strokeStyle = INK; cx.lineWidth = 2.5; cx.beginPath(); for (let j = 0; j < 6; j++) { const b = j * TAU / 6 + Math.PI / 6; cx.lineTo(x + Math.cos(b) * 9, y + Math.sin(b) * 9); } cx.closePath(); cx.fill(); cx.stroke(); cx.fillStyle = '#c8f4b8'; cx.fillRect(x - 4, y - 5, 4, 3); cx.globalAlpha = 1; }
+  if (s === 'metal' && W.breath) {
+    const b = W.breath, q = 1 - b.t / b.T, L = BREATH * Math.min(1, q * 3.2), f = Math.min(1, b.t / b.T * 4); cx.save(); cx.translate(p.x + Math.cos(b.a) * 12, p.y - 2 + Math.sin(b.a) * 12); cx.rotate(b.a);
+    for (const [c, m, w, al] of [['#ff4a1a', 1, 1, .75], ['#ff9a2e', .84, .7, .9], ['#fff2a8', .6, .36, .95]]) { cx.globalAlpha = al * f; cx.fillStyle = c; cx.beginPath(); cx.moveTo(0, -5 * w); for (const d of [-1, 1]) for (let i = 1; i <= 6; i++) { const u = d < 0 ? i / 6 : 1 - (i - 1) / 6, l = L * m * u; cx.lineTo(l, d * w * (5 + l * .42) * (1 + Math.sin(T * 34 + i * 2.3 + d) * .13)); } cx.lineTo(0, 5 * w); cx.closePath(); cx.fill(); }
+    cx.restore(); cx.globalAlpha = 1; if (!calm) for (let i = 0; i < 4; i++) { const u = (T * 2.6 + i / 4) % 1, l = u * L * 1.05, y = Math.sin(i * 5 + T * 6) * l * .3; put('hoama', 20 + u * 16, p.x + Math.cos(b.a) * l - Math.sin(b.a) * y, p.y + Math.sin(b.a) * l + Math.cos(b.a) * y, { a: (1 - u) * f }); }
+  }
+  if (s === 'gold') for (const q of W.pyras || []) { const u = Math.max(0, q.t) / .7; put('pyra', 150, q.x, q.y - 24 - u * u * 620, { a: q.t < -.4 ? (q.t + .7) / .3 : 1, sy: q.t <= 0 && q.t > -.12 && !calm ? .82 : 1 }); }
+}
+
+/* ---------- người lạ: thợ may của hoàng đế ---------- */
+HERO.m_tailor = (p, o) => { // thước dây quàng cổ, gối kim trên đầu, tay cầm cái móc áo trống không
+  const K = '#f0c8a4', V = '#6a3a7a', G1 = '#f7c64a'; legs(p, o, '#3a3048', '#241a2c'); p.dy = o.b; arm(p, 44, 42, '#f6f2ff', K); p.fill('#f6f2ff', C(24, 37, 41, 37, 44, 48, 42, 56, 23, 56, 21, 48)); p.fill(V, C(23, 38, 30, 38, 32, 47, 31, 57, 22, 57, 20, 48)); p.fill(V, C(35, 38, 42, 38, 45, 48, 43, 57, 34, 57, 33, 47)); p.dot(G1, 29, 48, 29, 52, 36, 48, 36, 52);
+  p.fill(K, E(32.5, 27, 13.5, 12.5), { soft: 1 }); p.fill('#4a3a5a', C(19, 24, 18, 15, 25, 9, 40, 9, 47, 15, 46, 24, 42, 17, 32, 15, 23, 18)); face(p, o, { eye: '#4a3a7a', brow: '#4a3a5a', lips: 0, brows: 1 }); p.row('#4a3a5a', 30, 34, 4).row('#4a3a5a', 36, 34, 4); p.dot('#4a3a5a', 29, 33, 40, 33); p.row('#a03a34', 33, 37, 4);
+  p.fill('#d8423a', C(24, 10, 25, 3, 32.5, 0, 40, 3, 41, 10, 32.5, 12)); for (const [x, y, c] of [[27, 1, '#8fd8ff'], [32, -2, '#ffe15a'], [37, 0, '#a8f0b0']]) { p.row('#e8ecf8', x, y, 1, 5); p.dot(c, x, y, x + 1, y); }
+  p.fill(G1, C(23, 37, 27, 36, 29, 41, 28, 54, 24, 54, 25, 43)); p.fill(G1, C(42, 37, 38, 36, 36, 41, 37, 50, 41, 50, 40, 43)); for (const y of [42, 45, 48, 51]) p.row('#7a5a1a', 25, y, 2); for (const y of [42, 45, 48]) p.row('#7a5a1a', 38, y, 2);
+  p.fill('#a86a3a', P(2, 38, 10, 32, 18, 38, 16, 40, 10, 35, 4, 40)); p.row('#c8ccd8', 9, 27, 3, 2).row('#c8ccd8', 11, 28, 2, 5); arm(p, 20, 43, '#f6f2ff', K);
+};
+MEETS.tailor = { name: 'The Emperor\'s Tailor', say: 'Only a fool can\'t see it. You see it, right?', o: r => { const c = Math.round(loot(r) * .7), g = Math.round(loot(r) * .5); return [
+  { ic: 'metal_top', b: 'Get measured', s: `−${c} gems, 1 armor piece`, ok: r.cash >= c, go: () => { r.cash -= c; const id = rollPiece(r); wearPiece(r, id); fresh = 0; return { t: `${GEARS[id].name}. It fits! Mostly.`, ic: id }; } },
+  { ic: 'hia', b: 'Wear the invisible robe', s: '+12% speed, +6% crit, −2 armor', go: () => { boon(r, { spd: .12, crit: .06, armor: -2 }); return 'Everyone is staring. Must be the cut.'; } },
+  { ic: 'ngoc', b: 'Point and laugh', s: `+${g} gems`, go: () => { r.cash += g; S.coin(); return `The crowd tips you for honesty. +${g} gems`; } }]; } };
+ACH.push({ id: 'suit', name: 'Suited Up', s: 'Wear a full armor set', ic: 'metal_top', need: 1, val: s => cnt(s.suits), coin: 40 }, { id: 'suitw', name: 'Dressed to Win', s: 'Win a run in a full armor set', ic: 'gold_hat', need: 1, val: s => s.suitwin || 0, coin: 60 }, { id: 'suits', name: 'Fashion Week', s: 'Complete all 7 armor sets', ic: 'paper_hat', need: 7, val: s => cnt(s.suits), coin: 150 });

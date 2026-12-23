@@ -47,7 +47,7 @@ function checkShelf() {
 }
 // Vẽ trước trong lúc rảnh: dáng của tướng, rồi con quái nào vừa có dấu X báo sắp ra
 function warmShelf() {
-  if (G.phase !== 'fight' || !W) return; if (SHELF.fight !== W) { SHELF.fight = W; SHELF.seen.clear(); SHELF.soon = []; for (const h of [G.run.char, G.run.haunt?.char]) if (h) for (const m of ['', '@w0', '@w1', '@w2', '@w3', '@i1', '@b']) SHELF.soon.push([h + m, 68]); }
+  if (G.phase !== 'fight' || !W) return; if (SHELF.fight !== W) { SHELF.fight = W; SHELF.seen.clear(); SHELF.soon = []; for (const [h, g] of [[G.run.char, W.wear], [G.run.haunt?.char, W.hauntWear]]) if (h) for (const m of ['', '@w0', '@w1', '@w2', '@w3', '@i1', '@b']) SHELF.soon.push([dress(h + m, g), 68]); }
   for (const { id } of W.marks) if (!SHELF.seen.has(id)) { SHELF.seen.add(id); if (isBeast(id)) for (const a of ['', 'a']) for (let i = 0; i < 4; i++) SHELF.soon.push([`${id}@${i}${a}`, FOES[id].size]); }
   const t0 = performance.now(); while (SHELF.soon.length && performance.now() - t0 < 2.5) sprite(...SHELF.soon.shift());
 }

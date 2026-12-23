@@ -8,7 +8,7 @@ Roguelike trên trình duyệt kiểu Brotato: nhân vật đi lại, vũ khí t
 
 Một ván thường có 8 wave (`CFG.waves`) rồi tới trùm: ngã ba trước wave 3, 6, 8, tinh anh ở wave 4 và 7. Trong code, `run.wave` đếm từ 0, nên trùm thường là `run.wave === 8`, còn `LAST === 8` là số wave trước trùm.
 
-Đang có: 24 tướng, 11 map, 36 vũ khí gốc và 18 món hợp thể, 42 món đồ (4 món nguyền rủa), 20 bảo vật, 8 thú cưng. Chế độ: Danger 1–5, Endless, Daily Tale, Boss Rush, 15 Tall Tales, Practice.
+Đang có: 24 tướng, 11 map, 36 vũ khí gốc và 18 món hợp thể, 42 món đồ (4 món nguyền rủa), 7 bộ giáp (mỗi bộ mũ, áo, giày), 20 bảo vật, 8 thú cưng. Chế độ: Danger 1–5, Endless, Daily Tale, Boss Rush, 15 Tall Tales, Practice.
 
 ## 2. Ý muốn của chủ dự án
 
@@ -58,6 +58,7 @@ Mọi thứ của game nằm trong `js/`, đúng sáu thư mục con. **Đừng 
 | `events.js` | Quests, Wanted, miếu, bình gốm, Dares |
 | `past.js` | Bóng ma ván trước, quái cầm vũ khí đã bán, đồ nguyền rủa |
 | `roads.js` | Ngã ba trước wave 3, 6, 8 (Crossroads) và bốn việc trên đường (`JOBS`, `W.job`) |
+| `gear.js` | Giáp: hình (`SUIT_ART`), số liệu và tên (`ARMOR`), mua, mặc, chiêu của bộ |
 | `modes.js`, `gym.js` | Daily Tale, Boss Rush, Tall Tales, luật lạ (`TWISTS`); Practice |
 | `js/heroes/` | Tướng có lối chơi riêng, mỗi tướng (hoặc cặp) một file |
 | `js/maps/` | `maps.js` (4 map đầu, luật vẽ sân), mỗi map sau một file; `locals.js`: quái địa phương thứ hai |
@@ -87,7 +88,7 @@ Mỗi khung hình: `frame()` gọi `turn()` (trong đó có `step(dt)`, mô ph�
 3. **Trạng thái mới trong `W` phải sống sót qua lưu/tiếp tục.** Thêm tên khoá vào `FROZEN` (hoặc `FROZEN_LISTS` nếu là mảng) trong `game.js`. Giá trị phải chuyển được sang JSON: không để hàm, `Set`, hay tham chiếu tới một con quái.
 4. **Thêm trường vào `G.run`** thì xem `goodRun()` trong `meta.js`: ván lưu cũ thiếu trường đó vẫn phải mở được.
 5. `META` gộp từ hai máy bằng cách lấy số lớn hơn, nên bộ đếm chỉ được tăng. Xu không lưu thẳng mà tính ra ở `coins()`.
-6. Mọi `ic` phải có hình trong `ART` hoặc `BEAST`. Biểu tượng máu là `timmau`, tốc độ là `hia` (không có `i_hp`, `i_spd`).
+6. Mọi `ic` phải có hình trong `ART` hoặc `BEAST` (món giáp như `metal_hat` thì `GEARS` tự vẽ). Biểu tượng máu là `timmau`, tốc độ là `hia` (không có `i_hp`, `i_spd`).
 7. Trình duyệt có thể không mở được âm thanh. Dùng `tone()`, `noise()`, `sfx()` có sẵn, đừng gọi thẳng `ac`.
 8. `G.manual = true` tắt vòng lặp tự chạy, tiếng và việc lưu ván. Chỉ dùng khi test.
 9. Tôn trọng `calm` (người chơi tắt chuyển động) khi thêm rung hay chớp.
@@ -115,6 +116,8 @@ Mỗi khung hình: `frame()` gọi `turn()` (trong đó có `step(dt)`, mô ph�
 **Bảo vật, thú cưng, người lạ.** Lấy `troupe.js` làm mẫu, đủ cả ba. Hình người lạ (`m_…`) nằm trong `HERO`, hình thú cưng (`pet_…`) nằm trong `BEAST`. Biến đếm trong trận của bảo vật thì thêm khoá vào `FROZEN`.
 
 **Đồ, kỹ năng.** Thường chỉ cần thêm một dòng trong `data.js` và hình trong `icons.js`. Đồ có `curse: 1` là đồ nguyền rủa: chỉ vào shop qua `dealCurse()`, không bao giờ được tặng (`freeItem`).
+
+**Bộ giáp.** Thêm một mục cùng tên vào `SUIT_ART` (ba hàm vẽ `hat`, `top`, `boot`, theo khung của tướng trong `pix.js`, đừng che mắt) và `ARMOR` (tên, chỉ số ba món, `two` cho hai món, `s`/`pow` cho ba món), rồi viết chiêu trong `stepGear`/`gearKill`. `run.gear` chỉ ghi tên bộ cho từng ô. Món bày trong shop có `gear: 1`; tra món bất kỳ trên kệ bằng `goods(o)`. Hình tướng đang mặc đồ: `dress(gait(...))` trong trận, `meKey(run)` ngoài giao diện.
 
 **Việc ở ngã ba.** Thêm một mục trong `JOBS` (`roads.js`): `start` trả về dữ liệu thuần, `step` gọi `jobDone`/`jobLost`, `pay` trao thưởng. Việc cũng là một điềm (`run.omens[wave]`) nhưng giấu khỏi danh sách, nên lưu ván và shop không cần sửa.
 

@@ -15,7 +15,7 @@ function drawHist() { // dấu chân lửa chỉ đường về, và cái bóng 
   if (!W.k.undo) return; const p = W.p, L = W.hist || [], g = W.ghost;
   if (g) { const u = g.t / .45; cx.strokeStyle = '#ffb03a'; cx.lineCap = 'round'; for (const [w, a] of [[26, .25], [10, .7]]) { cx.lineWidth = w * u; cx.globalAlpha = a * u; cx.beginPath(); g.L.forEach((q, i) => i ? cx.lineTo(q.x, q.y + 6) : cx.moveTo(q.x, q.y + 6)); cx.stroke(); } cx.globalAlpha = 1; }
   if (!undoReady()) return; let px = null; for (let i = L.length - 2; i > 1; i -= 2) { const a = L[i], b = L[i + 1], dx = b.x - a.x, dy = b.y - a.y; if (hyp(dx, dy) < 3) continue; const q = Math.atan2(dy, dx), s = i % 4 ? 6 : -6; cx.globalAlpha = .25 + .5 * i / L.length; cx.fillStyle = '#ff9a3d'; cx.beginPath(); cx.ellipse(a.x - Math.sin(q) * s, a.y + 26 + Math.cos(q) * s, 7, 4, q, 0, TAU); cx.fill(); cx.beginPath(); cx.arc(a.x - Math.sin(q) * s - Math.cos(q) * 8, a.y + 26 + Math.cos(q) * s - Math.sin(q) * 8, 2.6, 0, TAU); cx.fill(); } cx.globalAlpha = 1;
-  const h = L[0]; if (h && hyp(h.x - p.x, h.y - p.y) > 46) put(G.run.char, 60, h.x, h.y, { a: .3, flip: p.face });
+  const h = L[0]; if (h && hyp(h.x - p.x, h.y - p.y) > 46) put(dress(G.run.char), 60, h.x, h.y, { a: .3, flip: p.face });
 }
 Object.assign(ART, { undo: [[N, 'M-26 22A32 32 0 1 0 -28 -14', 17, INK], [N, 'M-26 22A32 32 0 1 0 -28 -14', 9, '#ff9a3d'], ['#ffd23f', 'M-46 -30L-14 -26L-36 4Z', 6]] });
 Object.assign(CHARS, { curu: { name: 'Rewilder', s: 'Rewinds time when hit', ic: 'undo', from: 'Brazil', gun: 'lao', perk: 'Backward Feet', desc: 'When something hits him, he rewinds 2.5 seconds: old spot, old HP. The jump burns everyone at both ends. Ready again after 9 seconds.', bad: '−14 max HP.',

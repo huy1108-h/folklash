@@ -208,10 +208,10 @@ const HERO = {
   },
 };
 const heroCache = {};
-// key: 'id', 'id@i1' (thở ra), 'id@b' (chớp mắt), 'id@w0'..'id@w3' (bước đi)
+// key: 'id', 'id@i1' (thở ra), 'id@b' (chớp mắt), 'id@w0'..'id@w3' (bước đi); thêm '@trang phục' và '@mũ,áo,giày' (gear.js)
 function heroPix(key) {
-  if (heroCache[key]) return heroCache[key]; const [id, m = '', wear = skinNow(id)] = key.split('@'), p = new Pix(HW, HH), o = { b: m === 'i1' || m === 'w0' || m === 'w2' ? 1 : 0, blink: m === 'b', step: m[0] === 'w' ? +m[1] : null };
-  TINT = tintOf(id, +wear); p.dx = 3; HERO[id](p, o); TINT = null; p.dx = p.dy = 0; p.c.fill(0, 61 * HW); return heroCache[key] = p.rim().canvas();
+  if (heroCache[key]) return heroCache[key]; const [id, m = '', wear = skinNow(id), gear] = key.split('@'), p = new Pix(HW, HH), o = { b: m === 'i1' || m === 'w0' || m === 'w2' ? 1 : 0, blink: m === 'b', step: m[0] === 'w' ? +m[1] : null };
+  TINT = wear === 'c' ? CLAY : tintOf(id, +wear); p.dx = 3; HERO[id](p, o); if (wear !== 'c') TINT = null; if (gear) wearGear(p, o, gear); TINT = null; p.dx = p.dy = 0; p.c.fill(0, 61 * HW); return heroCache[key] = p.rim().canvas();
 }
 
 /* ---------- đúc hình vector trong icons.js thành pixel ---------- */
