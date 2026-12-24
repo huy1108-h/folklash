@@ -703,3 +703,11 @@ Giờ chiêu này có ba khúc, dài khoảng một giây rưỡi: tan ra tại 
 Lúc tan và lúc hiện vẫn đánh trúng trùm được, chỉ lúc đang chạy thì không. Chỗ hiện ra luôn nằm trong màn hình, không sát người chơi, và né hai góc dưới vì ở đó có nút tuyệt chiêu. Màn Encore cũng dùng cách chọn chỗ này. Máy bật giảm chuyển động thì trùm chỉ mờ đi rồi hiện lại.
 
 Bài mới: `teleport` kiểm không có cú nhảy nào, chỗ hiện ra ở bảy cỡ màn hình, thoát ra vào lại giữa chừng, bị đóng băng, bị hạ, và Encore cắt ngang.
+
+## Đợt 129: Nhìn là biết tướng nào có nghề tay trái
+
+Chủ dự án thấy ở màn chọn tướng chỉ mỗi Robbin' Hood có nút Night job. Không phải lỗi: tám tướng có nghề, nhưng nút chỉ hiện ở tướng đã mở, mà bảy tướng kia đang khóa.
+
+- Tướng chưa mở cũng hiện nút **Night job**, nền tối và có ổ khóa. Bấm vào đọc được nghề đó chơi ra sao, và dòng cuối nói phải mở tướng trước, nghề giá bao nhiêu Hush Money.
+- Chưa tìm ra bí mật nào thì vẫn chưa thấy nút, như cũ.
+- Sửa: điện thoại nằm ngang màn hình thấp (cao 360), tên vũ khí của Paid Piper dài nên rớt xuống dòng, đẩy tên tướng chui dưới tiêu đề.

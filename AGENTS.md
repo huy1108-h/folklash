@@ -28,7 +28,7 @@ Giữa các ván, xu dùng để mở tướng, map, thú cưng, Campfire. Trong
 
 ## 2. Đang ở đâu, làm gì tiếp
 
-Xong đợt 128 (24/12/2026). Đợt 121–127 đã được duyệt và lên GitHub: ra chiêu mượt hơn (121), thành tựu bí mật và Hush Money (122), nghề tay trái (123), cánh cửa giấu trên 12 map (124), truyện kể từ phía trùm (125), giao diện mới (126), cân bằng (127). Đợt 128 sửa hoạt ảnh trùm dịch chuyển theo phản hồi của chủ dự án. **Bây giờ dừng, đợi chủ dự án chơi thử và duyệt.** Chỉ push khi được duyệt.
+Xong đợt 129 (24/12/2026). Đợt 121–129 đã được duyệt và lên GitHub: ra chiêu mượt hơn (121), thành tựu bí mật và Hush Money (122), nghề tay trái (123), cánh cửa giấu trên 12 map (124), truyện kể từ phía trùm (125), giao diện mới (126), cân bằng (127). Đợt 128 sửa hoạt ảnh trùm dịch chuyển, đợt 129 cho tướng đang khóa cũng hiện nút Night job, cả hai theo phản hồi của chủ dự án. **Bây giờ dừng, đợi chủ dự án gọi đợt mới.** Mỗi đợt mới chỉ push khi được duyệt.
 
 Muốn biết phần nào đã lên GitHub thì so `git log origin/main..main`.
 
