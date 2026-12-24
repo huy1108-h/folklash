@@ -20,7 +20,7 @@ function kit(run) { // thông số nội tại sau khi cộng tài năng
 function stats(run) {
   const s = { hp: CFG.baseHp, dmg: 1, as: 1, armor: 0, spd: 1, pick: 1, crit: .05, cash: 1, range: 1, regen: 0, leech: 0, burn: 0, low: 0, luck: 0, poison: 0, stun: 0, critD: 0, puff: 0, pig: 0, eye: 0, free: 0, lone: 0, stink: 0, potter: 0, bead: 0, star: 0, cookie: 0, rest: 0, rx: 0, happy: 0, slowmo: 0, lunch: 0, domino: 0, lixi: 0, dream: 0, trot: 0, dough: 0, shove: 0, dry: 0, itch: 0, paw: 0, tab: 0 }, c = who(run), k = kit(run);
   const add = (o, n = 1) => { for (const q in o) s[q] += o[q] * n; };
-  add(c.st); campAdd(run, add); add(run.boon || {}); for (const t of run.talents) add(c.tal[t][2].st || {}); for (const id in run.items) add(ITEMS[id].st, run.items[id]); for (const id of run.relics || []) add(RELICS[id].st || {}); gearAdd(run, add); evoAdd(run, add); buddyStat(run, s);
+  add(c.st); campAdd(run, add); add(run.boon || {}); for (const t of run.talents) add(c.tal[t][2].st || {}); for (const id in run.items) add(ITEMS[id].st, run.items[id]); for (const id of run.relics || []) add(RELICS[id].st || {}); gearAdd(run, add); evoAdd(run, add); pinAdd(run, add); buddyStat(run, s);
   const n = setCount(run); for (const q in n) { const t = setTier(n[q]); if (t) s[SETS[q].stat] += SETS[q].v[t - 1]; }
   if (k.grow) { s.dmg += k.grow * run.wave; s.hp += k.growHp * run.wave; }
   if (k.revenge) s.dmg += k.revenge * run.deaths;
@@ -110,18 +110,18 @@ const tough = run => { const d = run.danger || 0, n = deep(run.wave), q = run.ru
 const makeGuns = run => run.weapons.map((w, i) => ({ ...w, i, t: rnd(.2, .8), a: 0, swing: 0, away: 0 }));
 function startFight() {
   labelAll(G.run); const run = G.run, boss = isBoss(run.wave), s = stats(run), sk = {}; syncHp(run); for (const id in run.skills) sk[id] = SKILLS[id].v[run.skills[id] - 1];
-  W = { boss, omen: omenOf(run), sk, guardT: sk.guard ? 2 : 0, boltT: 2, fren: 0, frenT: 0, t: boss ? 0 : waveTime(run.wave), time: 0, s, k: kit(run), foes: [], marks: [], shots: [], bad: [], drops: [], fx: [], txt: [], zones: [], haz: [], terra: [], lavaT: 3, surfT: 5, surf: null, clones: [], hits: 0, gold: 0, thirstT: 0, spawnT: .3, shake: 0, stop: 0, slowT: 0, kx: 0, ky: 0, punch: 0, hurtT: 0, over: 0, got: 0, shotN: 0, perkT: 3, trailT: 0,
+  W = { boss, omen: omenOf(run), sk, guardT: sk.guard ? 2 : 0, boltT: 2, fren: 0, frenT: 0, t: boss ? 0 : waveTime(run.wave), time: 0, s, k: kit(run), pin: pinKit(run), foes: [], marks: [], shots: [], bad: [], drops: [], fx: [], txt: [], zones: [], haz: [], terra: [], lavaT: 3, surfT: 5, surf: null, clones: [], hits: 0, gold: 0, thirstT: 0, spawnT: .3, shake: 0, stop: 0, slowT: 0, kx: 0, ky: 0, punch: 0, hurtT: 0, over: 0, got: 0, shotN: 0, perkT: 3, trailT: 0,
     p: { x: 0, y: boss ? 240 : 0, hp: run.hp, inv: 0, face: 1, walk: 0, still: 0, iai: 0, reg: 0 }, guns: makeGuns(run) };
   suitUp(run); if (run.room) return roomScene(); W.eye = s.eye; W.stinkT = .5; if (run.vil) { W.lavaT = W.surfT = 1e9; W.vil = newVil(); } else makeTerra(); W.bossHp = 0; if (boss) bossMaps(run).forEach((m, i, L) => { spawnFoe(L.length > 1 ? MAPS[m].boss : bossOf(run), L.length > 1 ? i * 300 - 150 : 0, -200); const e = W.foes[i]; e.hp = e.hp0 = CFG.bossHp * (plain(run) ? 1.3 : 1) * mapOf(run, m).bhp * tough(run).hp * .9 ** deep(run.wave) * (L.length > 1 ? i ? .45 : .8 : 1); e.dmg *= .95 ** deep(run.wave); e.t += i * 1.1; W.bossHp += e.hp; partyHat(e); });
   // Wave 4 có một Nhân ngưu, wave 7 có hai.
   if (isElite(run.wave)) for (let i = 0, n = (run.wave === 3 ? 1 : 2 + Math.floor(deep(run.wave) / 5)) * (run.danger >= 4 ? 2 : 1); i < n; i++) mark(champOf(run, i), 2 + 7 * i);
   if (omenIs('toads')) for (let i = 0; i < 4; i++) mark('toad', 2.5 + i * 6);
   startJob(); if (isStory(run)) W.job = startScene(); if (!run.vil) rollGang(run); startHol(run); startCrowd(run); if (W.k.grow && run.wave) act(W.p, 'grow', .7);
-  W.juice = run.juice || 0; G.phase = 'fight'; G.paused = false;
+  W.juice = Math.min(ULT_NEED, (run.juice || 0) + ULT_NEED * W.pin.juice); G.phase = 'fight'; G.paused = false;
 }
 // Đóng băng trận đang đánh để lưu lại, và dựng lại y như cũ: máu, giờ, quái, đạn địch, đồ rơi, thời gian hồi chiêu.
 // Vũ khí đang bay của mình thì bỏ, nên thoát ra vào lại không bao giờ có lợi.
-const FROZEN = ['t', 'time', 'hits', 'gold', 'thirstT', 'spawnT', 'got', 'shotN', 'perkT', 'trailT', 'guardT', 'boltT', 'fren', 'frenT', 'lavaT', 'bossHp', 'rage', 'juice', 'winded', 'starT', 'eye', 'surfT', 'surf', 'wantN', 'wantAt', 'combo', 'boatGot', 'gateCd', 'lanes', 'laneT', 'gold1', 'goldT', 'promo', 'wax', 'late', 'troy', 'troyed', 'pastN', 'soldN', 'itchT', 'hungT', 'rainT', 'chap', 'chapN', 'nap', 'napCd', 'gilt', 'rock', 'nose', 'noseA', 'noseFull', 'kill0', 'dareTop', 'dareBad', 'dareEnd', 'shrine', 'shrineN', 'shrineAt', 'job', 'gearT', 'gearN', 'gearOn', 'show', 'showT', 'showN', 'wyrm', 'drape', 'crack', 'stinky', 'zaps', 'wells', 'hill', 'hillT', 'rideCd', 'tro', 'buddy', 'iron', 'ironN', 'odin', 'odinN', 'bugN', 'gangs', 'gangAt', 'gangN', 'fin', 'ed', 'hol', 'crowd', 'sec', 'moon', 'rit', 'door', 'room', 'vil'], FROZEN_LISTS = ['marks', 'bad', 'drops', 'zones', 'haz', 'terra'];
+const FROZEN = ['t', 'time', 'hits', 'gold', 'thirstT', 'spawnT', 'got', 'shotN', 'perkT', 'trailT', 'guardT', 'boltT', 'fren', 'frenT', 'lavaT', 'bossHp', 'rage', 'juice', 'winded', 'starT', 'eye', 'surfT', 'surf', 'wantN', 'wantAt', 'combo', 'boatGot', 'gateCd', 'lanes', 'laneT', 'gold1', 'goldT', 'promo', 'wax', 'late', 'troy', 'troyed', 'pastN', 'soldN', 'itchT', 'hungT', 'rainT', 'chap', 'chapN', 'nap', 'napCd', 'gilt', 'rock', 'nose', 'noseA', 'noseFull', 'kill0', 'dareTop', 'dareBad', 'dareEnd', 'shrine', 'shrineN', 'shrineAt', 'job', 'gearT', 'gearN', 'gearOn', 'show', 'showT', 'showN', 'wyrm', 'drape', 'crack', 'stinky', 'zaps', 'wells', 'hill', 'hillT', 'rideCd', 'tro', 'buddy', 'iron', 'ironN', 'odin', 'odinN', 'bugN', 'gangs', 'gangAt', 'gangN', 'fin', 'ed', 'hol', 'crowd', 'sec', 'moon', 'rit', 'door', 'room', 'vil', 'near', 'idle', 'road', 'smack'], FROZEN_LISTS = ['marks', 'bad', 'drops', 'zones', 'haz', 'terra'];
 function freezeFight() {
   const o = { p: W.p, foes: [...W.foes.filter(e => !e.dead), ...(W.ride ? [{ ...W.ride.e, x: W.p.x + 90, y: W.p.y }] : [])].map(({ f, ...e }) => e) }; for (const k of [...FROZEN, ...FROZEN_LISTS]) if (W[k] !== undefined) o[k] = W[k]; if (o.buddy) o.buddy = { ...o.buddy, guns: undefined };
   return JSON.parse(JSON.stringify(o, (k, v) => typeof v === 'number' ? Math.round(v * 1000) / 1000 : v));
@@ -165,7 +165,7 @@ function hurtFoe(e, d, kx = 0, ky = 0, o = {}) {
   if (e.dead || e.down > 0 || e.f.boss && (W.fin?.bow > 0 || edSafe())) return;
   if (e.guard > 0 && !o.dot) { e.flash = .06; sparks(e.x, e.y - 6, Math.atan2(e.y - W.p.y, e.x - W.p.x) + Math.PI, 3, '#ffe0b0'); if (!quiet('clink', .05)) { tone(1900, 1500, .06, 'square', .02); noise(3200, 1800, .05, .1, 3); } if (--e.guard <= 0) { e.id = 'terra0'; e.f = foeKind('terra0'); puff(e.x, e.y, '#d0885a', 12); say(e.x, e.y - 34, 'Crack!', '#ffd0a0'); } return; }
   if (e.bub > 0 && !o.dot) return popBub(e); if (e.f.vip) { const q = vipGuard(e); if (q) return hurtFoe(q, d, kx * .4, ky * .4, o); } if (e.shield > 0 && !o.dot && shieldBlock(e, d, kx, ky)) return;
-  if (e.id === 'kosch' && eggUp()) d *= .25; if (W.fin && e.f.boss) d *= W.fin.res; if (e === W.mark) d *= 1.25; d *= goldMul(e) * icarMul() * (lit() ? 2 : 1) * lampMul(e); const k = W.k, w = WEAPONS[o.w], set = w?.set, boss = e.f.boss, sure = !o.dot && W.p.iai > 0;
+  if (e.id === 'kosch' && eggUp()) d *= .25; if (W.fin && e.f.boss) d *= W.fin.res; if (e.f.boss || e.f.champ) d *= W.pin.boss; if (e === W.mark) d *= 1.25; d *= goldMul(e) * icarMul() * (lit() ? 2 : 1) * lampMul(e); const k = W.k, w = WEAPONS[o.w], set = w?.set, boss = e.f.boss, sure = !o.dot && W.p.iai > 0;
   const crit = !o.dot && (sure || pickBone(e) || Math.random() < W.s.crit + (o.crit || 0));
   if (crit) d *= (sure ? k.iai : set === 'ban' ? 2.75 : 2) + W.s.critD; if (e.ice > 0 && k.song) d *= 1.5; else if (e.sung > W.time) d *= 1.25; if (e.shk > 0) d *= 1.2; if (e.paint > W.time) d *= 1.12;
   if (!o.dot) {
@@ -175,7 +175,7 @@ function hurtFoe(e, d, kx = 0, ky = 0, o = {}) {
     if (crit) { S.crit(); if (sure) freeze(.07, .3); jolt(sure ? 6 : 3); critFx(e, set, d, hx, hy, ha, sure); if (e.dead) return; } // chảy máu có thể giết ngay trong đòn, đừng giết thêm lần nữa
     const m = boss ? 0 : 1 / (1 + e.r / 30) * (e.f.champ ? .2 : 1) * (hasTwist('bouncy') ? 2.6 : 1) * (1 + W.s.shove); e.kx += kx * m; e.ky += ky * m;
   }
-  if (o.pal) buddyDealt(Math.min(d, Math.max(0, e.hp))); else if (o.w) { const q = G.run.dealt ||= {}; q[o.w] = (q[o.w] || 0) + Math.min(d, Math.max(0, e.hp)); } if (W.gym) W.gym.sum += Math.min(d, Math.max(0, e.hp)); e.hp -= d; weigh(e); if (e.f.boss && finCatch(e)) return;
+  if (!o.dot && !o.pal && d > (W.smack || 0)) W.smack = d; if (o.pal) buddyDealt(Math.min(d, Math.max(0, e.hp))); else if (o.w) { const q = G.run.dealt ||= {}; q[o.w] = (q[o.w] || 0) + Math.min(d, Math.max(0, e.hp)); } if (W.gym) W.gym.sum += Math.min(d, Math.max(0, e.hp)); e.hp -= d; weigh(e); if (e.f.boss && finCatch(e)) return;
   if (boss) { charge(d / W.bossHp * ULT_NEED * 2); W.sum = (W.sum || 0) + d; if (crit) W.sumC = 1; if (W.time - (W.sumT || 0) > .3) { say(e.x, e.y - 90, Math.round(W.sum), W.sumC ? '#ffd23f' : '#fff', 1); W.sum = W.sumC = 0; W.sumT = W.time; } }
   else sayHit(e, d, o.c || (crit ? '#ffd23f' : '#fff'), crit || o.big);
   if (W.sk.vamp && !o.dot && W.time - (W.vampT || -1) > .35 && Math.random() < W.sk.vamp) { W.vampT = W.time; heal(1); }
@@ -207,13 +207,13 @@ function afflict(e, q, d = 0) {
 function killFoe(e, o = {}) {
   const run = G.run; if (e.dead || inkIn(e)) return;
   if (e.f.again && !e.rose) { e.rose = 1; e.down = 1.2; e.hp = e.hp0 * .45; e.burn = e.psn = e.bld = e.shk = 0; e.ice = 0; puff(e.x, e.y, '#e6d9b4', 8); S.kill(); if (e.f.dip) encore(e); return; } // xác ướp ngã xuống rồi dậy lại
-  e.dead = true; charge(e.f.champ ? 8 : e.f.elite ? 3 : 1); run.kills++; if (W.s.lixi && run.kills % 30 === 0) { say(e.x, e.y - 40, 'Red Envelope!', '#ff8a6e', 1); for (let i = 0; i < W.s.lixi; i++) W.drops.push({ id: 'ngoc', x: e.x, y: e.y, v: 1, vx: rnd(-170, 170), vy: rnd(-170, 170), t: 0 }); } feedTrees(e); buddyKill(e); evoKill(e, o); tourKill(e); streak(e); tally('kills'); if (!run.vil) countFoe(e.id); S.kill(); if (e.f.champ && !run.vil) tally('minos'); if (e.id === 'toad') { tally('toads'); S.up(); say(e.x, e.y - 40, 'Caught!', '#ffe15a', 1); }
+  e.dead = true; charge(e.f.champ ? 8 : e.f.elite ? 3 : 1); run.kills++; if (W.s.lixi && run.kills % 30 === 0) { say(e.x, e.y - 40, 'Red Envelope!', '#ff8a6e', 1); for (let i = 0; i < W.s.lixi; i++) W.drops.push({ id: 'ngoc', x: e.x, y: e.y, v: 1, vx: rnd(-170, 170), vy: rnd(-170, 170), t: 0 }); } feedTrees(e); buddyKill(e); evoKill(e, o); tourKill(e); streak(e); tally('kills'); if (!run.vil) countFoe(e.id); badgeKill(e, o); S.kill(); if (e.f.champ && !run.vil) tally('minos'); if (e.id === 'toad') { tally('toads'); S.up(); say(e.x, e.y - 40, 'Caught!', '#ffe15a', 1); }
   if (e.id === 'imp' && !e.pal) danger(e.x, e.y, 62, .6, e.dmg * 1.3, { foe: 1, by: 'imp' });
   if (e.stone && e.ice > 0 && W.k.shard) { puff(e.x, e.y, '#c8c4d0', 14); ring(e.x, e.y, 96, '#e8e4f0', .3); for (const q of W.foes) if (q !== e && !q.dead && hyp(q.x - e.x, q.y - e.y) < 96 + q.r) hurtFoe(q, W.k.shard * W.s.dmg * (1 + .3 * run.wave), 0, 0, { dot: 1, c: '#e8e4f0' }); }
   goldFall(e); ghostUp(e); moonKill(e, o); gearKill(e); lootKill(e); if (o.st) stickKill(e, o); if (hasRelic('r_pop') && !W.over && Math.random() < .22) boom(e.x, e.y, 84, 26 * ultD(), { dot: 1, c: '#ffd0a0' });
-  if (W.k.bite && Math.random() < W.k.bite) heal(1);
+  if (W.k.bite && Math.random() < W.k.bite) { heal(1); tally('bites'); }
   if (run.vil) vilFall(e, o); else if (W.fx.length < 260) W.fx.push({ k: 'corpse', id: e.hero || e.id, size: e.f.size, x: e.x, y: e.y, vx: (e.hx || 0) * (e.f.boss ? 60 : 330), vy: (e.hy || 0) * (e.f.boss ? 60 : 330), flip: e.face, vr: (e.hx < 0 ? -1 : 1) * (e.f.boss ? 1 : 7), t: e.f.boss ? 1.5 : .34, T: e.f.boss ? 1.5 : .34 });
-  if (e.f.boss) { finBow(e); lootWon(e); evoBoss(); flag('boss', e.id); if (W.foes.some(q => q !== e && q.f.boss && !q.dead)) { puff(e.x, e.y, BOSS[e.id].c, 60); jolt(14); S.big(); toast('One down!'); return; } if (W.lost) { W.lost = false; photo(); } W.over = 1.9; W.won = true; secretBoss(); buddyWin(); W.bad = []; puff(e.x, e.y, BOSS[e.id].c, 60); puff(e.x, e.y, '#fff8ea', 40); W.shake = 14; W.punch = 1; if (lively()) { W.stop = .16; W.slowT = 1.1; } S.big(); S.win(); for (const q of W.foes) if (q !== e && !q.dead) { q.dead = true; puff(q.x, q.y, '#fff3da', 5); } return; }
+  if (e.f.boss) { finBow(e); lootWon(e); evoBoss(); flag('boss', e.id); badgeBoss(e); if (W.foes.some(q => q !== e && q.f.boss && !q.dead)) { puff(e.x, e.y, BOSS[e.id].c, 60); jolt(14); S.big(); toast('One down!'); return; } if (W.lost) { W.lost = false; photo(); } W.over = 1.9; W.won = true; secretBoss(); buddyWin(); W.bad = []; puff(e.x, e.y, BOSS[e.id].c, 60); puff(e.x, e.y, '#fff8ea', 40); W.shake = 14; W.punch = 1; if (lively()) { W.stop = .16; W.slowT = 1.1; } S.big(); S.win(); for (const q of W.foes) if (q !== e && !q.dead) { q.dead = true; puff(q.x, q.y, '#fff3da', 5); } return; }
   puff(e.x, e.y, FOECOL[e.id], e.f.elite ? 18 : 6); if (e.f.elite) { ring(e.x, e.y, 110, '#ffd23f', .35); jolt(9); S.big(); W.punch = .7; freeze(.09, 0); }
   if (!W.boss && !sceneLate() && !(hasTwist('rush') && !e.f.elite && Math.random() < .5)) for (let v = e.f.cash; v > 0; v -= 5) W.drops.push({ id: 'ngoc', x: e.x, y: e.y, v: Math.min(5, v), vx: rnd(-160, 160) * (e.f.elite ? 1 : .4), vy: rnd(-160, 160) * (e.f.elite ? 1 : .4), t: 0 });
   if (W.sk.frenzy) { W.fren = Math.min(10, W.fren + 1); W.frenT = 4; }
@@ -223,15 +223,15 @@ function killFoe(e, o = {}) {
   if (W.k.swarm && Math.random() < W.k.swarm) hatch(e);
 }
 // Mình và trùm gục cùng lúc: tính thắng, còn 1 máu
-function photo() { W.p.hp = 1; G.run.by = 0; toast('Photo finish!'); ring(W.p.x, W.p.y, 200, '#ffd23f', .6); act(W.p, 'rise', .8); }
+function photo() { W.p.hp = 1; if (plainish(G.run)) peak('photo', 1); G.run.by = 0; toast('Photo finish!'); ring(W.p.x, W.p.y, 200, '#ffd23f', .6); act(W.p, 'rise', .8); }
 // by: ai gây ra (id quái), hoặc [hình, tên] nếu là địa hình
 function hurtMe(d, by) {
   const p = W.p, k = W.k, run = G.run; if (p.inv > 0 || W.over || W.odin > 0 || rideBlock()) return;
-  if (p.guard) { p.guard = 0; W.guardT = W.sk.guard; p.inv = .5; ring(p.x, p.y, 74, '#8fd8ff', .3); sparks(p.x, p.y, rnd(TAU), 8, '#d8f4ff'); say(p.x, p.y - 44, 'Block', '#8fd8ff', 1); S.crit(); return; }
-  if (shellBlock()) return;
-  if (W.eye > 0) { W.eye--; p.inv = .7; ring(p.x, p.y, 80, '#5fa8ff', .35); say(p.x, p.y - 44, 'Not today', '#8fc4ff', 1); S.crit(); return; }
-  if (W.sk.dodge && Math.random() < W.sk.dodge) { p.inv = .4; puff(p.x, p.y + 20, '#d8fff0', 6); say(p.x, p.y - 44, 'Dodge', '#d8fff0', 1); return; }
-  if (k.calm && p.still > .2) d *= .5; if (dareOn('bare')) d *= 1.6; let ar = W.s.armor; if (k.wall && p.hp < W.s.hp / 2) ar += k.wall; if (k.ramArm && p.ramT >= k.ram) ar += k.ramArm;
+  if (p.guard) { tally('dodged'); p.guard = 0; W.guardT = W.sk.guard; p.inv = .5; ring(p.x, p.y, 74, '#8fd8ff', .3); sparks(p.x, p.y, rnd(TAU), 8, '#d8f4ff'); say(p.x, p.y - 44, 'Block', '#8fd8ff', 1); S.crit(); return; }
+  if (shellBlock()) return tally('dodged');
+  if (W.eye > 0) { tally('dodged'); W.eye--; p.inv = .7; ring(p.x, p.y, 80, '#5fa8ff', .35); say(p.x, p.y - 44, 'Not today', '#8fc4ff', 1); S.crit(); return; }
+  if (W.sk.dodge && Math.random() < W.sk.dodge) { tally('dodged'); p.inv = .4; puff(p.x, p.y + 20, '#d8fff0', 6); say(p.x, p.y - 44, 'Dodge', '#d8fff0', 1); return; }
+  if (k.calm && p.still > .2) d *= .5; if (dareOn('bare')) d *= 1.6; if (!W.hits) d *= W.pin.soft; let ar = W.s.armor; if (k.wall && p.hp < W.s.hp / 2) ar += k.wall; if (k.ramArm && p.ramT >= k.ram) ar += k.ramArm;
   d = Math.max(1, Math.round(ar >= 0 ? d / (1 + ar * .09) : d * (1 - ar * .09)) * (W.ult?.arm || 1)); if (hasRelic('r_aegis')) d = Math.min(d, Math.max(1, Math.round(W.s.hp * .12))); d = eggSoak(d); if (W.gym) d = Math.min(d, p.hp - 1); if (takeHit(d) || run.vil && vilTake()) return; p.hp -= d; if (p.hp <= 0) run.by = by || 0; p.inv = .5; W.hits++; crackUp(); W.shake = 9; W.hurtT = .4; p.pop = .2; S.hurt(); freeze(.06, .2); say(p.x, p.y - 40, '−' + d, '#ff5a4d', 1); gorgonLook(); plotHole(); wakeUp(1); noseSnap(); coldHug();
   if (W.s.puff) { ring(p.x, p.y, 150, '#ffb84d', .3); puff(p.x, p.y, '#ffe9b0', 10); S.boom(); for (const e of W.foes) { const q = hyp(e.x - p.x, e.y - p.y) || 1; if (!e.dead && q < 150 + e.r) hurtFoe(e, 30 * W.s.puff * W.s.dmg * (1 + .3 * run.wave), (e.x - p.x) / q * 420, (e.y - p.y) / q * 420); } }
   if (W.sk.thorn) { ring(p.x, p.y, 140, '#8fd05f', .3); for (const e of W.foes) { const q = hyp(e.x - p.x, e.y - p.y) || 1; if (!e.dead && q < 140 + e.r) hurtFoe(e, W.sk.thorn * W.s.dmg * (1 + .12 * run.wave), (e.x - p.x) / q * 300, (e.y - p.y) / q * 300); } }
@@ -240,7 +240,7 @@ function hurtMe(d, by) {
   if (p.hp > 0) return; if (W.won) return photo(); if (evoSave()) return;
   const reborn = k.lives && run.deaths < k.lives;
   if (reborn || run.items.bupbe) {
-    if (reborn) run.deaths++; else delete run.items.bupbe; act(p, 'rise', 1.1);
+    if (reborn) { run.deaths++; tally('reborn'); } else delete run.items.bupbe; act(p, 'rise', 1.1);
     W.s = stats(run); p.hp = Math.round(W.s.hp * (reborn ? k.back : .5)); p.inv = 1.8; W.bad = []; toast(reborn ? 'Reborn!' : 'Saved by the Nesting Doll!'); ring(p.x, p.y, 260, '#ffd23f', .5);
     for (const e of W.foes) { const q = hyp(e.x - p.x, e.y - p.y) || 1; if (q < 280) { if (reborn && k.blast) hurtFoe(e, 90 * W.s.dmg, 0, 0, {}); if (!e.f.boss) { e.kx += (e.x - p.x) / q * 600; e.ky += (e.y - p.y) / q * 600; } } }
     if (reborn) evoTick('tam');
@@ -301,7 +301,7 @@ const SKIN = { giong: '#f2b98a', tam: '#f7cba4', thachsanh: '#d99260', samurai: 
 const gunPos = (g, o) => { const n = o.guns ? o.guns.length : W.guns.length, a = g.i / Math.max(1, n) * TAU - (n > 2 ? Math.PI / 2 : 0); return [o.x + Math.cos(a) * 46, o.y - 4 + Math.sin(a) * 38]; };
 function nearest(x, y, r, skip) { let b = null, bd = r; for (const e of W.foes) { if (e.dead || e.pup || skip?.has(e)) continue; if (e.down > 0) continue; const d = hyp(e.x - x, e.y - y) - e.r; if (d < bd) { bd = d; b = e; } } return b; }
 const shot = o => { const s = { r: 14, pierce: 0, hit: new Set(), kb: .15, o: {}, size: 30, ...o }; if (!s.lob && !s.home) s.pierce += W.k.pierce || 0; W.shots.push(s); return s; };
-const hatch = e => { if (W.shots.length < 120) { bug(e.x, e.y, W.k.swarmDmg * W.s.dmg * (1 + .16 * G.run.wave), 0); evoSwarm(); } }; // Swarmhotep: hạ quái hoặc đánh trúng trùm thì nở ra bọ hung
+const hatch = e => { if (W.shots.length < 120) { tally('scarabs'); bug(e.x, e.y, W.k.swarmDmg * W.s.dmg * (1 + .16 * G.run.wave), 0); evoSwarm(); } }; // Swarmhotep: hạ quái hoặc đánh trúng trùm thì nở ra bọ hung
 const bug = (x, y, dmg, bang) => shot({ id: 'bohung', x, y, vx: rnd(-90, 90), vy: rnd(-90, 90), v: 330, home: 1, t: 3.2, dmg, size: 28, r: 13, bang });
 const area = () => Math.min(1.8, W.s.range);
 
@@ -312,7 +312,7 @@ function stepGun(g, dt, o, mul = 1) {
   const w = WEAPONS[g.id], [x, y] = gunPos(g, o), T = stickSt(g), rg = w.range * W.s.range * (1 + (T.range || 0)) * reachOf(g), up = g.lv >= 3, sp = splitOf(g); g.swing = Math.max(0, g.swing - dt); g.away = Math.max(0, g.away - dt); g.kick = Math.max(0, (g.kick || 0) - dt * 7); g.t -= dt;
   const e = nearest(o.x, o.y, rg); if (!e) return; const a = Math.atan2(e.y - y, e.x - x); if (!g.swing) g.a = a;
   if (g.t > 0 || gunsRest()) return; g.t = w.cd * CFG.lvCd[g.lv - 1] / (1 + (T.as || 0)) / Math.max(.3, W.s.as * (W.late ? 2 : 1) + (W.ult?.as || 0) + (W.hot > 0 ? .7 : 0) + bearAs() + lootAs() + (W.combo || 0) * (W.k.comboAs || 0) + (W.time < 10 ? W.s.happy : 0) + (W.k.rage || 0) * wounded() + W.fren * (W.sk.frenzy || 0)) * rnd(.94, 1.06); if (hasRelic('r_echo') && !g.echo && Math.random() < .22) { g.t = .09; g.echo = 1; } else g.echo = 0;
-  if (W.p.still >= (W.k.still || 99) && W.p.iai <= 0 && o !== W.buddy) { W.p.iai = .5; W.p.still = 0; ring(W.p.x, W.p.y, 70, '#fff', .25); act(W.p, 'iai', .3); W.fx.push({ k: 'slit', x: W.p.x + Math.cos(a) * 90, y: W.p.y + Math.sin(a) * 90, a, r: 190, c: '#fff', t: .24, T: .24 }); if (W.k.cut) evoCut(a); }
+  if (W.p.still >= (W.k.still || 99) && W.p.iai <= 0 && o !== W.buddy) { tally('iaido'); W.p.iai = .5; W.p.still = 0; ring(W.p.x, W.p.y, 70, '#fff', .25); act(W.p, 'iai', .3); W.fx.push({ k: 'slit', x: W.p.x + Math.cos(a) * 90, y: W.p.y + Math.sin(a) * 90, a, r: 190, c: '#fff', t: .24, T: .24 }); if (W.k.cut) evoCut(a); }
   const k = W.k; let d = dmgOf(g, mul); const ca = Math.cos(a), sa = Math.sin(a), op = { crit: (w.crit || 0) + (T.crit || 0), w: g.id }, mine = o === W.p; if (o === W.buddy) op.pal = 1; else if (o !== W.p && !o.clay) op.cl = 1; if (mine) fireSound(g.id); g.kick = 1; strike(o, g.id, a);
   if (mine && !w.melee && (w.set === 'ban' || g.id === 'riu')) kick(a + Math.PI, g.id === 'sung' ? 2.6 : 1.6);
   if (k.six && !w.melee && ++W.shotN % k.six === 0) { d *= k.sixMul; g.hot = op.hot = 1; if (k.fan6) evoSix(o, d, op, e); say(x, y - 16, 'Bang!', '#ffd23f', 1); act(o, 'spin', .32); } else g.hot = 0; if (T) stickFire(g, o, d, op);
@@ -380,16 +380,16 @@ function stepPerk(dt) {
   if (W.s.rest && !p.moving && !k.noRegen) p.reg += W.s.rest * dt; stepSkills(dt);
   if (W.s.stink && (W.stinkT -= dt) <= 0) { W.stinkT = .8; const r = 80 + 25 * W.s.stink; for (const e of W.foes) if (!e.dead && hyp(e.x - p.x, e.y - p.y) < r + e.r) afflict(e, 'poison', 14 * W.s.dmg * (1 + .3 * G.run.wave)); }
   if (k.trail && p.moving && (W.trailT -= dt) <= 0) { W.trailT = .22; W.zones.push({ x: p.x, y: p.y + 14, r: k.mount ? 44 : 34, t: k.mount ? 2.4 : 1.8, tick: 0, dmg: 5 * k.trail * W.s.dmg * (1 + .3 * G.run.wave) }); }
-  if (k.song && W.perkT <= 0) { W.perkT = k.song; S.lute(); act(p, 'song', .9); for (const j of [-1, 0, 1]) W.txt.push({ x: p.x + j * 30, y: p.y - 48 - (j ? 0 : 12), s: '♪', c: '#ffd23f', t: .9, T: .9, big: 1 }); ring(p.x, p.y, k.songR, '#ffd23f', .5); if (k.songHeal) heal(k.songHeal); for (const e of W.foes) if (e.f.boss) { e.sung = W.time + 3; say(e.x, e.y - e.r - 20, '♪', '#ffd23f', 1); } else if (hyp(e.x - p.x, e.y - p.y) < k.songR + e.r) e.ice = Math.max(e.ice, k.songT * (e.f.champ ? .4 : 1)); }
-  if (k.clone && W.perkT <= 0) { W.perkT = k.clone; act(p, 'spin', .36); for (let i = 0; i < k.cloneN; i++) { const a = rnd(TAU), c = { x: p.x + Math.cos(a) * 90, y: p.y + Math.sin(a) * 90, t: k.cloneT, face: 1, a }; c.guns = makeGuns(G.run); keep(c, 30); puff(c.x, c.y, '#fff', 10); W.clones.push(c); } }
+  if (k.song && W.perkT <= 0) { W.perkT = k.song; S.lute(); act(p, 'song', .9); for (const j of [-1, 0, 1]) W.txt.push({ x: p.x + j * 30, y: p.y - 48 - (j ? 0 : 12), s: '♪', c: '#ffd23f', t: .9, T: .9, big: 1 }); ring(p.x, p.y, k.songR, '#ffd23f', .5); if (k.songHeal) heal(k.songHeal); for (const e of W.foes) if (e.f.boss) { e.sung = W.time + 3; say(e.x, e.y - e.r - 20, '♪', '#ffd23f', 1); } else if (hyp(e.x - p.x, e.y - p.y) < k.songR + e.r) { e.ice = Math.max(e.ice, k.songT * (e.f.champ ? .4 : 1)); tally('chilled'); } }
+  if (k.clone && W.perkT <= 0) { W.perkT = k.clone; tally('cloned', k.cloneN); act(p, 'spin', .36); for (let i = 0; i < k.cloneN; i++) { const a = rnd(TAU), c = { x: p.x + Math.cos(a) * 90, y: p.y + Math.sin(a) * 90, t: k.cloneT, face: 1, a }; c.guns = makeGuns(G.run); keep(c, 30); puff(c.x, c.y, '#fff', 10); W.clones.push(c); } }
   if (k.gaze && W.perkT <= 0) { // biến 3 con gần nhất thành đá
     W.perkT = k.gaze; act(p, 'rise', .4); S.crit(); ring(p.x, p.y, 200, '#8fdc6a', .4); const L = W.foes.filter(e => !e.dead && !e.f.boss && !(e.down > 0)).sort((a, b) => hyp(a.x - p.x, a.y - p.y) - hyp(b.x - p.x, b.y - p.y)).slice(0, k.gazeN), B = W.foes.find(e => e.f.boss && !e.dead); if (B) { puff(B.x, B.y - 30, '#c8c4d0', 14); hurtFoe(B, k.shard * 20 * W.s.dmg * (1 + .3 * G.run.wave), 0, 0, { dot: 1, c: '#e8e4f0' }); } // trùm không hoá đá, chỉ nứt ra
-    for (const e of L) { e.ice = k.gazeT * (e.f.elite ? .5 : 1); e.stone = 1; e.star = 0; e.st = 0; W.fx.push({ k: 'zap', pts: [[p.x + p.face * 8, p.y - 14], [e.x, e.y]], x: p.x, y: p.y, t: .16, T: .16 }); puff(e.x, e.y, '#c8c4d0', 6); }
+    if (L.length) tally('stoned', L.length); for (const e of L) { e.ice = k.gazeT * (e.f.elite ? .5 : 1); e.stone = 1; e.star = 0; e.st = 0; W.fx.push({ k: 'zap', pts: [[p.x + p.face * 8, p.y - 14], [e.x, e.y]], x: p.x, y: p.y, t: .16, T: .16 }); puff(e.x, e.y, '#c8c4d0', 6); }
   }
   if (k.ram) { // chạy lấy đà rồi húc
     p.ramT = p.moving ? Math.min(k.ram + .2, (p.ramT || 0) + dt) : Math.max(0, (p.ramT || 0) - dt * 3);
     if (p.ramT >= k.ram) { if ((W.dustT = (W.dustT || 0) - dt) <= 0) { W.dustT = .06; W.fx.push({ k: 'dot', x: p.x - p.face * 10, y: p.y + 26, vx: rnd(-30, 30), vy: rnd(-40, 0), r: rnd(3, 6), t: .3, c: '#fff3da' }); }
-      for (const e of W.foes) if (!e.dead && !(e.ramT > W.time) && hyp(e.x - p.x, e.y - p.y) < e.r + 30) { e.ramT = W.time + .5; const a = Math.atan2(e.y - p.y, e.x - p.x), big = e.f.elite || e.f.boss; hurtFoe(e, k.ramDmg * W.s.dmg * (1 + .3 * G.run.wave), Math.cos(a) * 620, Math.sin(a) * 620, { big: 1 }); jolt(4); S.crit(); if (big) { p.ramT = 0; break; } } }
+      for (const e of W.foes) if (!e.dead && !(e.ramT > W.time) && hyp(e.x - p.x, e.y - p.y) < e.r + 30) { e.ramT = W.time + .5; tally('rammed'); const a = Math.atan2(e.y - p.y, e.x - p.x), big = e.f.elite || e.f.boss; hurtFoe(e, k.ramDmg * W.s.dmg * (1 + .3 * G.run.wave), Math.cos(a) * 620, Math.sin(a) * 620, { big: 1 }); jolt(4); S.crit(); if (big) { p.ramT = 0; break; } } }
   }
   if (G.run.vil) stepVil(dt); if (k.silk) stepThread(dt); if (k.tree) stepTrees(dt); if (k.undo) stepHist(dt); if (k.beat || W.pads?.length) stepBeat(dt); if (k.charm || W.pals?.length) stepPals(dt); if (k.story) stepStory(dt); if (k.nap) stepNap(dt); if (k.touch) stepGold(dt); if (k.rock) stepRock(dt); if (k.fan) stepFan(dt); if (k.nose) stepNose(dt); if (k.hill) stepHill(dt); if (k.ride) stepRide(dt); if (k.moon) stepMoon(dt); stepEvo(dt); stepSplit(dt); if (W.ghost && (W.ghost.t -= dt) <= 0) W.ghost = null; stepWebs(dt); stepJars(dt); if (k.rats) stepRats(dt); stepPet(dt); stepUlt(dt); stepSkin(dt); stepRelics(dt); stepWanted(dt); stepShrine(dt); stepToys(dt); stepDare();
   if (k.brew) {
@@ -398,7 +398,7 @@ function stepPerk(dt) {
       const L = W.foes.filter(e => !e.dead && !(e.down > 0) && hyp(e.x - p.x, e.y - p.y) < 480), seen = []; W.perkT = L.length ? k.brew : .3;
       for (let i = 0; i < k.brewN && L.length; i++) { let b = null, bn = -1; for (const e of L) { if (seen.some(q => hyp(q.x - e.x, q.y - e.y) < k.brewR * 1.5)) continue; const n = (e.f.boss ? 9 : e.f.elite ? 4 : 0) + L.filter(q => hyp(q.x - e.x, q.y - e.y) < k.brewR).length; if (n > bn) { bn = n; b = e; } }
         b ||= L[0]; seen.push(b); const T = clamp(hyp(b.x - p.x, b.y - p.y) / 480, .25, .8); shot({ id: 'brew', brew: 1, x: p.x, y: p.y, vx: (b.x - p.x) / T, vy: (b.y - p.y) / T, t: T, T, lob: 1, size: 34, spin: 7, dmg: k.brewDmg * W.s.dmg * (1 + .3 * G.run.wave) }); }
-      if (L.length) { act(p, 'iai', .2); fireSound('phao'); } }
+      if (L.length) { tally('brews', seen.length); act(p, 'iai', .2); fireSound('phao'); } }
   }
   if (k.thirst && !W.over && (W.thirstT += dt) >= k.thirst) { W.thirstT = 0; if (p.hp > W.s.hp * .3) p.hp--; }
   for (const c of W.clones) { c.t -= dt; tickPose(c, dt); const e = c.clay && hyp(c.x - p.x, c.y - p.y) > 300 ? p : nearest(c.x, c.y, 900) || (c.clay ? p : 0); if (e) { const dx = e.x - c.x, dy = e.y - c.y, l = hyp(dx, dy) || 1; c.face = Math.sign(dx) || 1; if (l > 95) { c.x += dx / l * 190 * dt; c.y += dy / l * 190 * dt; } } for (const g of c.guns) stepGun(g, dt, c, c.mul || .5); if (c.t <= 0) { puff(c.x, c.y, '#fff', 8); evoStaff(c); } }
@@ -414,7 +414,7 @@ function stepRats(dt) {
     const t = i % 3 === 2 ? gem() || foe() : foe() || gem(); let x = p.x + Math.cos(r.w + W.time * .8) * 58, y = p.y + 14 + Math.sin(r.w + W.time * .8) * 40, stop = 6;
     if (t) { taken.add(t); x = t.x; y = t.y; stop = t.f ? t.r + 8 : 10; } const dx = x - r.x, dy = y - r.y, l = hyp(dx, dy) || 1, v = Math.min(l > 900 ? 2000 : 340, l * 7); r.run = l > stop;
     if (r.run) { r.x += dx / l * v * dt; r.y += dy / l * v * dt; } if (Math.abs(dx) > 4) r.face = Math.sign(dx);
-    if (t && l < stop + 14) { if (!t.f) t.pull = true; else if (r.cd <= 0) { r.cd = .7; r.hop = .16; hurtFoe(t, k.ratDmg * W.s.dmg * (1 + .3 * G.run.wave), dx / l * 60, dy / l * 60); if (k.ratSlow) afflict(t, 'slow'); } } r.hop = Math.max(0, (r.hop || 0) - dt);
+    if (t && l < stop + 14) { if (!t.f) { t.pull = true; if (t.id === 'ngoc') tally('fetched'); } else if (r.cd <= 0) { r.cd = .7; r.hop = .16; hurtFoe(t, k.ratDmg * W.s.dmg * (1 + .3 * G.run.wave), dx / l * 60, dy / l * 60); if (k.ratSlow) afflict(t, 'slow'); } } r.hop = Math.max(0, (r.hop || 0) - dt);
   });
 }
 
@@ -458,7 +458,7 @@ function stepFoe(e, dt) {
     const low = e.hp < e.hp0 * .5; if (low) v *= 1.15; if (low && !e.mad) wrathRoar(e); wrathFlow(e, dt); if (e.id === 'kosch') eggFlow(e); if (e.id === 'editor' && editFlow(e, dt)) v = 0; crocFlow(e, dt); if (e.dazed > 0) { e.dazed -= dt; v *= .15; } if (e.t <= 0 && !wrathTurn(e, Math.atan2(dy, dx))) { bossTurn(e, Math.atan2(dy, dx), low); if (W.fin) e.t += 1.9; }
   }
   if (W.ult?.back && !f.boss) { mx = -ux; my = -uy; v = Math.max(120, f.spd * 1.3); }
-  e.x += mx * v * dt; e.y += my * v * dt; keep(e, e.r); if ((at === p ? d : hyp(p.x - e.x, p.y - e.y)) < e.r + bodyR() && !f.prize && !f.egg && !f.vip && !f.still && !(e.air > 0) && !(W.k.ram && p.ramT >= W.k.ram && !f.elite && !f.boss) && !bumped(e) && !trample(e) && !touchGold(e) && !tooHigh(e) && !hopOn(e)) hurtMe(e.dmg * (e.st === 2 ? 1.4 : 1) * (f.boss && W.fin ? .6 : 1), e.id);
+  e.x += mx * v * dt; e.y += my * v * dt; keep(e, e.r); const gap = (at === p ? d : hyp(p.x - e.x, p.y - e.y)) - e.r - bodyR(); if (gap < ARM && !f.prize && !f.egg && !f.still) W.near = 1; if (gap < 0 && !f.prize && !f.egg && !f.vip && !f.still && !(e.air > 0) && !(W.k.ram && p.ramT >= W.k.ram && !f.elite && !f.boss) && !bumped(e) && !trample(e) && !touchGold(e) && !tooHigh(e) && !hopOn(e)) hurtMe(e.dmg * (e.st === 2 ? 1.4 : 1) * (f.boss && W.fin ? .6 : 1), e.id);
 }
 
 /* ---------- một bước mô phỏng ---------- */
@@ -473,6 +473,7 @@ function step(dt) {
   if (hasTwist('mirror')) { ix = -ix; iy = -iy; } const m = hyp(ix, iy); if (m > 1) { ix /= m; iy /= m; }
   const soil = finIs('jotun') ? 'ice' : W.terra.length && inTerra(p) ? MAPS[run.map].terra : '', sp = 230 * W.s.spd * (W.ult?.spd || 1) * (W.hot > 0 ? 1.2 : 1) * moonPace() * footing() * (soil === 'mud' ? .55 : soil === 'ice' ? 1.12 : 1), gl = soil === 'ice' ? 1 - Math.exp(-2.6 * dt) : 1;
   p.vx = (p.vx || 0) + (ix * sp - (p.vx || 0)) * gl; p.vy = (p.vy || 0) + (iy * sp - (p.vy || 0)) * gl; p.x += p.vx * dt; p.y += p.vy * dt; keep(p, 24); p.moving = m > .1; p.still = p.moving ? 0 : p.still + dt; p.trot = p.moving ? (p.trot || 0) + dt : 0; if (p.moving) p.walk += dt * 13; if (Math.abs(ix) > .1) p.face = Math.sign(ix); p.inv = Math.max(0, p.inv - dt); if (W.room) return stepRoom(dt);
+  if (p.moving) W.road = (W.road || 0) + hyp(p.vx, p.vy) * dt; else if (p.still > 1 && W.time > 3) W.idle = 1;
 
   const w = Math.min(run.wave, 7), pool = ['cuongthi', 'cuongthi', 'matroi']; if (w >= 1) pool.push('duyeu'); if (w >= 2) pool.push('bingo'); if (w >= 4) pool.push('matroi', 'bingo', 'terra', 'dokk'); if (w >= 2) pool.push('mochi');  if (w >= 2 && Math.random() < .5) pool.push('banshee'); if (w >= 3 && Math.random() < .6) pool.push('wheel'); if (w >= 1 && Math.random() < .3 && !W.foes.some(e => e.f.steal)) pool.push('magpie'); if (w >= 3 && Math.random() < .4) pool.push('tho'); if (w >= 2 && Math.random() < .06 + .02 * w) pool.push('chantinh', 'chantinh'); const own = MAPS[run.map].foe; if (own) pool.push(own, own, ...(w >= 2 ? [own] : [])); const own2 = MAPS[run.map].foe2; if (own2 && w >= 2) pool.push(own2, ...(w >= 5 ? [own2] : []));
   if (run.vil) pool.splice(0, 99, ...folkPool()); if (omenIs('wisps')) pool.splice(0, 99, 'matroi'); else if (omenIs('ogres')) pool.splice(0, 99, 'chantinh');
@@ -532,20 +533,20 @@ function step(dt) {
   if (W.boss && W.k.gold && !W.over && (W.pickT = (W.pickT ?? 1) - dt) <= 0) { W.pickT = .8; const e = W.foes.find(e => e.f.boss && !e.dead); if (e) { const a = Math.atan2(p.y - e.y, p.x - e.x), l = Math.min(700, hyp(p.x - e.x, p.y - e.y) * 3.2); W.drops.push({ id: 'ngoc', x: e.x, y: e.y, v: 1.25, vx: Math.cos(a) * l, vy: Math.sin(a) * l, t: 0 }); } }
   if (!W.boss && !W.over && !isStory(run)) { const o = Math.ceil(W.t); W.t -= dt; const n = Math.ceil(W.t); if (n !== o && n <= 5 && n > 0) sfx(600, 600, .07, 'square', .04); if (W.t <= 0) endWave(); }
 }
-function collect(q, k = 1) { if (q.id === 'timmau') { if (k === 1 && !(W.k.noHeart === 1)) heal(q.v); if (!W.k.noHeart) return; q = { id: 'ngoc', v: 4 + G.run.wave * .5 }; } if (k === 1) gearGem(q.v); const v = q.v * W.s.cash * k * (W.omen?.gem || 1); S.coin(); G.run.cash += v; W.got += v; if (k === 1 && hasRelic('r_hoard')) { const p = W.p, e = nearest(p.x, p.y, 420); if (e) { W.fx.push({ k: 'zap', pts: [[p.x, p.y - 20], [e.x, e.y]], x: p.x, y: p.y, t: .16, T: .16 }); hurtFoe(e, 15 * ultD(), 0, 0, { dot: 1, c: '#8ff0d0' }); } }
-  if (W.k.gold && k === 1) { W.gold += q.v; while (W.gold >= W.k.gold) { W.gold -= W.k.gold; const p = W.p, e = nearest(p.x, p.y, 700); if (!e) break; const a = Math.atan2(e.y - p.y, e.x - p.x); shot({ id: 'ten', x: p.x, y: p.y, vx: Math.cos(a) * 760, vy: Math.sin(a) * 760, rot: a, t: 1, dmg: W.k.goldDmg * W.s.dmg * (1 + .3 * G.run.wave), size: 50, r: 16, pierce: 99, hi: 1 }); act(p, 'iai', .2); } } }
+function collect(q, k = 1) { if (q.id === 'timmau') { if (k === 1) G.run.hearts = (G.run.hearts || 0) + 1; if (k === 1 && !(W.k.noHeart === 1)) heal(q.v); if (!W.k.noHeart) return; q = { id: 'ngoc', v: 4 + G.run.wave * .5 }; } if (k === 1) gearGem(q.v); const v = q.v * W.s.cash * k * (W.omen?.gem || 1); S.coin(); G.run.cash += v; W.got += v; if (k === 1 && hasRelic('r_hoard')) { const p = W.p, e = nearest(p.x, p.y, 420); if (e) { W.fx.push({ k: 'zap', pts: [[p.x, p.y - 20], [e.x, e.y]], x: p.x, y: p.y, t: .16, T: .16 }); hurtFoe(e, 15 * ultD(), 0, 0, { dot: 1, c: '#8ff0d0' }); } }
+  if (W.k.gold && k === 1) { W.gold += q.v; while (W.gold >= W.k.gold) { W.gold -= W.k.gold; const p = W.p, e = nearest(p.x, p.y, 700); if (!e) break; tally('arrows'); const a = Math.atan2(e.y - p.y, e.x - p.x); shot({ id: 'ten', x: p.x, y: p.y, vx: Math.cos(a) * 760, vy: Math.sin(a) * 760, rot: a, t: 1, dmg: W.k.goldDmg * W.s.dmg * (1 + .3 * G.run.wave), size: 50, r: 16, pierce: 99, hi: 1 }); act(p, 'iai', .2); } } }
 function endWave() {
   for (const q of W.drops) collect(q, .5); W.drops = []; W.bad = []; W.shots = []; W.toys = []; W.marks = []; W.zones = []; W.haz = []; for (const e of W.foes) { e.dead = true; if (G.run.vil && e.f.folk) fleeAway(e); else puff(e.x, e.y, '#fff3da', 3); } W.over = 1.1; secretWave(); const won = settleDare(), job = settleJob(); toast(job ? job[1] + '!' : won ? `Dare won! +${won} gems` : 'Wave clear!'); S.win();
 }
 function finishFight() {
-  if (W.gym) return gymGo();
+  if (W.gym) return gymGo(); badgeRest();
   G.run.juice = W.juice; if (W.lost) return showEnd('lost'); if (W.won && G.run.rush) { if (G.run.rush.n < RUSH.length - 1) return rushNext(); rushWon(); } if (W.won && !G.run.endless) return showEnd('won'); if (isTall(G.run) && G.run.wave >= tallEnd(G.run) || isStory(G.run) && storyLast(G.run)) return showEnd('won');
   if (W.won) { earn(40); G.run.cash += 60; } else earn(4 + (isElite(G.run.wave) ? 5 : 0)); if (G.run.endless && (G.run.wave + 1) % 5 === 0) { const c = 10 + G.run.wave; earn(c); toast(`Wave ${G.run.wave + 1}! +${c} coins`); } nextWave();
 }
 function goEndless() { G.run.endless = true; G.run.cash += 60; nextWave(); }
 function nextWave() {
-  tally('waves'); if (!G.run.vil) countWave(G.run.char); if (!isTale(G.run) && !isTour(G.run)) peak('best', G.run.wave + 1); if (!W.hits && G.run.wave >= 2) peak('clean', 1); if (W.p.hp <= 5 && !hasTwist('paper')) peak('thread', 1); if (G.run.wave >= LAST) peak('deep', G.run.wave + 1); saveMeta(); checkAch();
-  const run = G.run; if (W.s.pig) { const n = Math.min(20 * run.items.heo, Math.floor(run.cash * W.s.pig)); run.cash += n; run.pig = n; } if (hasRelic('r_goose')) run.cash += 45; for (let i = 0; i < W.s.cookie; i++) openCookie(run); if (W.s.dough) { run.boon ||= {}; run.boon.hp = (run.boon.hp || 0) + W.s.dough; } buddyHome(run); run.hp = Math.max(1, Math.ceil(W.p.hp)); run.max = W.s.hp; run.wave++; if (run.wave > LAST && !isBoss(run.wave) && !isElite(run.wave) && !forkAt(run.wave) && Math.random() < .6) (run.omens ||= {})[run.wave] = pick(Object.keys(OMENS)); if (run.wave > LAST && !isBoss(run.wave) && Math.random() < .3) (run.meets ||= {})[run.wave] = pick(Object.keys(MEETS)); run.cash = Math.floor(run.cash); run.rerolls = 0; run.bought = 0; run.patches = 0; potLuck(run); syncHp(run); if (W.sk.medic) mend(run, W.sk.medic); if (run.vil) vilRest(run); rollOffers(run); dealHeir(run);
+  tally('waves'); if (!G.run.vil) countWave(G.run.char); badgeWave(G.run); if (!isTale(G.run) && !isTour(G.run)) peak('best', G.run.wave + 1); if (!W.hits && G.run.wave >= 2) peak('clean', 1); if (W.p.hp <= 5 && !hasTwist('paper')) peak('thread', 1); if (G.run.wave >= LAST) peak('deep', G.run.wave + 1); saveMeta(); checkAch();
+  const run = G.run; if (W.s.pig) { const n = Math.min(20 * run.items.heo, Math.floor(run.cash * W.s.pig)); run.cash += n; run.pig = n; } if (hasRelic('r_goose')) run.cash += 45; for (let i = 0; i < W.s.cookie; i++) openCookie(run); if (W.s.dough) { run.boon ||= {}; run.boon.hp = (run.boon.hp || 0) + W.s.dough; } buddyHome(run); run.hp = Math.max(1, Math.ceil(W.p.hp)); run.max = W.s.hp; run.wave++; if (run.wave > LAST && !isBoss(run.wave) && !isElite(run.wave) && !forkAt(run.wave) && Math.random() < .6) (run.omens ||= {})[run.wave] = pick(Object.keys(OMENS)); if (run.wave > LAST && !isBoss(run.wave) && Math.random() < .3) (run.meets ||= {})[run.wave] = pick(Object.keys(MEETS)); run.cash = Math.floor(run.cash); run.rerolls = 0; run.bought = 0; run.patches = 0; run.spent = 0; potLuck(run); syncHp(run); if (W.sk.medic) mend(run, W.sk.medic); pinMend(run); if (run.vil) vilRest(run); rollOffers(run); dealHeir(run);
   run.pick = run.vil || CFG.talentAt.includes(run.wave) || run.wave > LAST && run.talents.length < 3 ? 'talent' : 'skill'; if (run.pick === 'skill') { rollSkills(run); if (!run.choices.length) run.pick = 0; } if (run.pick) openTalent(); else moveOn();
 }
 

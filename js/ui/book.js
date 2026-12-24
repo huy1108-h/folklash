@@ -1,0 +1,229 @@
+// Awards (tủ huy hiệu, bảng ghim) và Book (trang bìa, 11 trang, sổ quái có cấp, quà trọn bộ).
+// Luật huy hiệu và bộ đếm nằm ở js/play/badges.js. Vài trang cũ vẫn vẽ ở file của nó: Armor (gear.js), Stickers (stickers.js), Passport (events.js), Secrets (secrets.js).
+// Nguyên tắc: trên màn chỉ có hình nhỏ, bấm vào mới hiện chữ.
+let tab = 'ach', page = 'top';
+const BOOK = {
+  hero: ['Heroes', 'giong', () => [Object.keys(CHARS).filter(heroWaves).length, Object.keys(CHARS).length]], gun: ['Weapons', 'katana', () => [gunsSeen().length, Object.keys(WEAPONS).length]], item: ['Items', 'pho', () => [Object.keys(META.st.it || {}).filter(k => ITEMS[k]).length, Object.keys(ITEMS).length]],
+  foe: ['Monsters', 'cuongthi', () => [PAGES.filter(slain).length, PAGES.length]], npc: ['Strangers', 'm_genie', () => [Object.keys(META.st.met || {}).filter(k => MEETS[k]).length, Object.keys(MEETS).length]],
+  mix: ['Recipes', 'i_fuse', () => [cnt(META.st.fuse) + cnt(META.st.react), FUSED.length + Object.keys(REACT).length]], rel: ['Relics', 'r_goose', () => [cnt(META.st.relics), Object.keys(RELICS).length]], suit: ['Armor', 'metal_hat', () => [cnt(META.st.gear), Object.keys(GEARS).length]], stk: ['Stickers', 'st_hot', () => [cnt(META.st.stk), Object.keys(STICKS).length]],
+  rec: ['Passport', 'stamp', () => [stampCount(), Object.keys(MAPS).length]], sec: ['Secrets', 'i_secret', () => [secretCount(), Object.keys(SECRETS).length]],
+};
+const pageRate = k => { const [n, all] = BOOK[k][2](); return Math.min(1, n / all); }, pageName = k => k === 'sec' ? secretTab() : BOOK[k][0];
+
+/* ---------- quà của từng trang: nửa trang được xu, trọn trang được một món không mua được ---------- */
+const GIFTS = { mix: 'skin', foe: 'zombie', rel: 'skin', suit: 'skin', stk: 'skin', rec: 'skin', sec: 'skin', hero: 'skin', gun: 'skin', item: 'bag', npc: 'skin' }, PAGE_COIN = 60; // chữ skin là trang phục, còn lại là tên thú cưng
+const giftLv = k => { const r = pageRate(k); return r >= 1 ? 2 : r >= .5 ? 1 : 0; }, giftGot = k => META.got['p_' + k] || 0, giftDue = k => giftLv(k) > giftGot(k), giftsDue = () => Object.keys(BOOK).filter(giftDue).length;
+const pagePay = () => Object.keys(BOOK).filter(giftGot).length * PAGE_COIN;
+const giftSkin = k => SKINS.findIndex(q => q.gift === k), giftName = k => GIFTS[k] === 'skin' ? SKINS[giftSkin(k)].name : PETS[GIFTS[k]].name;
+const giftPic = (k, s) => GIFTS[k] === 'skin' ? `<img src="${skinURL(nightKey(chosen), giftSkin(k))}" alt="">` : img('pet_' + GIFTS[k], s);
+function claimGift(k) { const n = giftLv(k); if (n <= giftGot(k)) return 0; META.got['p_' + k] = n; saveMeta(); checkAch(); return n; }
+function useGift(k) { // mặc hoặc dắt theo ngay
+  if (giftGot(k) < 2) return; if (GIFTS[k] !== 'skin') store.set({ pet: GIFTS[k] }); else if (ownsHero(chosen)) { store.set({ skin: { ...store.get().skin, [chosen]: giftSkin(k) } }); skinChanged(chosen); }
+}
+const giftUsed = k => GIFTS[k] === 'skin' ? skinNow(chosen) === giftSkin(k) : petNow() === GIFTS[k];
+function bookNews() { // vừa đủ nửa trang, trọn trang, hay vừa hiểu thêm một con quái: báo gọn, nhiều con thì gộp một dòng
+  const up = (k, n) => { if (n <= (META.seen[k] || 0)) return 0; META.seen[k] = n; return n; }, L = PAGES.map(k => [k, up('x_' + k, foeLv(k))]).filter(q => q[1]);
+  if (L.length === 1) news.push({ ic: L[0][0], name: FOES[L[0][0]].name, s: ['', 'You found its weakness', 'You know its story now', 'Its card turned gold'][L[0][1]] }); else if (L.length) news.push({ ic: 'b_lens', name: 'Field notes', s: `Something new about ${L.length} monsters` });
+  for (const k in BOOK) { const n = up('p_' + k, giftLv(k)); if (n) news.push({ ic: BOOK[k][1], name: `${pageName(k)}: ${n > 1 ? 'complete' : 'halfway'}`, s: n > 1 ? 'A gift is waiting in the Book' : 'Coins are waiting in the Book' }); }
+}
+const bookSeen = () => { for (const k of PAGES) META.seen['x_' + k] = Math.max(META.seen['x_' + k] || 0, foeLv(k)); for (const k in BOOK) META.seen['p_' + k] = Math.max(META.seen['p_' + k] || 0, giftLv(k)); };
+
+/* ---------- tủ huy hiệu ---------- */
+const medal = (a, m, s = 60, more = '') => `<span class="med m${m}">${img(a.ic, s)}${more}</span>`;
+const pipsOf = a => { const g = gotTier(a), n = achTier(a); return a.T.length > 1 ? `<i class="bpip">${a.T.map((_, i) => `<u class="${i < g ? 'got' : i < n ? 'now' : ''}"></u>`).join('')}</i>` : ''; };
+function badgeTile(a) {
+  const n = achTier(a), m = metalOf(a, n), due = n > gotTier(a), t = a.T[Math.min(n, a.T.length - 1)], v = n < a.T.length ? tierVal(a, n) / t.need : 0, pin = pinList().includes(a.id);
+  return `<button class="bdg ${n ? '' : 'off'} ${due ? 'due' : ''}" data-info="a:${a.id}" data-k="a${a.id}" title="${a.name}" aria-label="${a.name}: ${m ? METALS[m] : 'not earned yet'}${due ? ', a reward is waiting' : ''}${pin ? ', pinned' : ''}">${medal(a, m, 60)}${v > 0 && v < 1 ? `<s><i style="width:${v * 100}%"></i></s>` : ''}${pipsOf(a)}${pin ? ic('b_pin') : ''}</button>`;
+}
+const pinSlots = () => { const L = pinList(); return Array.from({ length: PIN_MAX }, (_, i) => L[i] ? medal(achOf[L[i]], gotMetal(achOf[L[i]]), 60) : '<span class="med hole"></span>').join(''); };
+function openAch() { G.phase = 'menu'; tab = 'ach'; for (const a of ACH) META.seen[a.id] = Math.max(META.seen[a.id] || 0, achTier(a)); news = []; $('news').classList.remove('on'); drawAch(); show('ach'); $('ach').scrollTop = 0; }
+function drawAch() {
+  if (tab === 'book') return drawBook(); const due = ACH.filter(a => achTier(a) > gotTier(a)), tot = [0, 0, 0, 0]; for (const a of ACH) tot[metalOf(a, achTier(a))]++;
+  $('ach').innerHTML = `<header>${backBtn('home', 'Back to start menu')}<h1>Awards <small>${ACH.length - tot[0]}/${ACH.length}</small></h1>${purse()}</header><section class="bcase"><div class="mtot">${[3, 2, 1].map(m => `<span title="${METALS[m]} badges" role="img" aria-label="${tot[m]} ${METALS[m]}"><i class="m${m}"></i>${tot[m]}</span>`).join('')}</div>${due.length ? `<button class="gold" data-claim="*">Claim ${ic('coin', 'Coins')}${due.reduce((s, a) => s + tierPay(a, gotTier(a), achTier(a)), 0)}</button>` : ''}<button class="pinrow" data-act="pins" aria-label="Pins, ${pinList().length} of ${PIN_MAX}">${pinSlots()}<b>Pins</b></button></section>${questCards()}${Object.values(SHELVES).map(([name, , L]) => `<h2 class="bh">${name} <small>${L.filter(achDone).length}/${L.length}</small></h2><section class="shelfb">${L.map(badgeTile).join('')}</section>`).join('')}`;
+}
+const tierLine = a => { const p = POWERS[a.pw], g = gotMetal(a), all = a.T.length > 1 ? [1, 2, 3].slice(0, a.T.length) : [metalOf(a, 1)]; return p.s(all.map(m => `<b class="${m === g ? 'on' : ''}">${p.v[m - 1]}</b>`).join(' / ')); };
+function badgeInfo(id) { // mở từ tủ huy hiệu, từ trang bìa Book, hoặc từ lúc tạm dừng (khi đó chỉ xem)
+  const a = achOf[id], n = achTier(a), g = gotTier(a), m = metalOf(a, n), due = n > g, menu = G.phase === 'menu', L = pinList(), on = L.includes(id), same = L.some(k => achOf[k].pw === a.pw), full = L.length >= PIN_MAX && !same; let r = 0; // bậc nào đạt trước thì nhận trước, không cần theo thứ tự
+  return `<div class="binfo">${medal(a, m, 130)}<h2>${a.name}</h2><div class="trs">${a.T.map((t, i) => { const v = tierVal(a, i), ok = v >= t.need, paid = ok && r++ < g; return `<div class="${ok ? 'ok' : ''}"><i class="m${metalOf(a, i + 1)}"></i><span>${t.s}${!ok && t.need > 1 ? `<span class="bar"><i style="width:${v / t.need * 100}%"></i><q>${v.toLocaleString('en-US')}/${t.need.toLocaleString('en-US')}</q></span>` : ''}</span><em>${paid ? ic('i_check', 'Claimed') : `${ic('coin', 'Coins')}${t.coin}${t.gem ? `<u>${ic('ngoc', 'Gems at the start of every run')}+${t.gem}</u>` : ''}`}</em></div>`; }).join('')}</div>
+    <p class="note pw">${ic('b_pin')}<span>${tierLine(a)}</span>${ic(POWERS[a.pw].ic)}</p>${!menu ? '' : `<div class="do">${due ? `<button class="gold" data-claim="${id}">Claim ${ic('coin', 'Coins')}${tierPay(a, g, n)}</button>` : ''}${g ? on ? `<button data-pin="${id}">Unpin</button>` : full ? `<p>Pins full. Swap with:</p><div class="row">${L.map(k => `<button class="swp" data-pin="${id}" data-out="${k}" aria-label="Swap with ${achOf[k].name}">${medal(achOf[k], gotMetal(achOf[k]), 60)}</button>`).join('')}</div>` : `<button class="${due ? '' : 'gold'}" data-pin="${id}">${ic('b_pin')}Pin it</button>` : due ? '' : '<p>Earn it, then pin it on your hero</p>'}</div>`}</div>`;
+}
+
+/* ---------- bảng ghim: dùng chung khung với Pets, Outfits, Camp ---------- */
+const pinBtn = () => `<button class="petb pinb ${pinList().length ? '' : 'none'}" data-act="pins" aria-label="Pins, ${pinList().length} of ${PIN_MAX}">${pinList().length ? `<span class="minis">${pinList().map(k => medal(achOf[k], gotMetal(achOf[k]), 60)).join('')}</span>` : img('b_pin', 100)}Pins</button>`;
+function drawPinBoard() {
+  const L = pinList(), best = {}; for (const a of ACH) { const m = gotMetal(a); if (m && (!best[a.pw] || m > gotMetal(best[a.pw]))) best[a.pw] = a; } for (const k of L) best[achOf[k].pw] = achOf[k];
+  $('pets').innerHTML = `<div class="card pins"><button class="x" data-act="unpets" aria-label="Close">${XX}</button><h2>Pins</h2><div class="pslots">${Array.from({ length: PIN_MAX }, (_, i) => L[i] ? `<button data-pin="${L[i]}" aria-label="Unpin ${achOf[L[i]].name}">${medal(achOf[L[i]], gotMetal(achOf[L[i]]), 100)}</button>` : '<span class="med hole"></span>').join('')}</div>${Object.keys(best).length ? `<div class="petl">${Object.keys(POWERS).filter(k => best[k]).map(k => { const a = best[k], on = L.includes(a.id), m = gotMetal(a); return `<button data-pin="${a.id}" aria-pressed="${on}" class="${!on && L.length >= PIN_MAX ? 'poor' : ''}">${medal(a, m, 60)}<span><b>${powText(a, m)}</b>${a.name}</span>${on ? ic('i_check', 'Pinned') : ''}</button>`; }).join('')}</div>` : '<p>Claim a badge in Awards, then pin it here for a small boost.</p>'}<p class="fine">${L.length >= PIN_MAX ? 'Take one off to swap. ' : ''}Better badges, better pins. Off in Daily and Tall Tales</p></div>`;
+}
+function takePin(d) { // bấm trong bảng ghim, hoặc nút trong bảng chi tiết của một huy hiệu
+  if (!setPin(d.pin, d.out)) { S.hurt?.(); $('pets').querySelector('.pslots')?.animate?.([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], 180); return; } S.buy();
+  if (!$('pets').hidden) { const t = $('pets').querySelector('.petl')?.scrollTop; drawPinBoard(); if (t) $('pets').querySelector('.petl').scrollTop = t; return ($('pets').querySelector(`.petl [data-pin=${d.pin}]`) || $('pets').querySelector('.x')).focus({ preventScroll: true }); } if (!$('ach').hidden) drawAch(); if (info) openInfo('a:' + d.pin);
+}
+const pinTiles = r => (r.pins || []).map(([k, m]) => `<button class="it pn" data-k="a${k}" data-info="a:${k}" aria-label="${achOf[k].name}: ${powText(achOf[k], m)}">${medal(achOf[k], m, 60)}</button>`).join('');
+
+/* ---------- Book: đầu trang, trang bìa ---------- */
+const giftRow = k => { const r = pageRate(k), g = giftGot(k), n = giftLv(k), b = (i, at, pic, tip) => `<button class="${g >= i ? 'got' : n >= i ? 'due' : ''}" style="left:${at}%" data-k="f${k}${i}" ${n > g && n >= i ? `data-gift="${k}"` : `data-info="f:${k}:${i}"`} aria-label="${tip}">${pic}</button>`; return `<div class="gift"><span class="bar"><i style="width:${r * 100}%"></i></span>${b(1, 50, ic('coin'), `Half the page: ${PAGE_COIN} coins`)}${b(2, 100, giftPic(k, 60), `The whole page: ${giftName(k)}`)}</div>`; };
+const bookTop = () => { const [n, all] = BOOK[page][2](); return `<header>${backBtn('cover', 'Back to the cover')}<h1>${pageName(page)} <small>${n}/${all}</small></h1>${purse()}</header><nav class="tabs" aria-label="Book">${Object.keys(BOOK).map(k => `<button data-page="${k}" class="${giftDue(k) ? 'due' : ''}" aria-pressed="${page === k}" aria-label="${pageName(k)}" title="${pageName(k)}">${img(BOOK[k][1], 60)}</button>`).join('')}</nav>${giftRow(page)}`; };
+const nearest3 = () => ACH.map(a => { const n = achTier(a), t = a.T[n]; return t && t.need > 1 ? { a, n, t, v: tierVal(a, n) } : 0; }).filter(q => q && q.v > 0).sort((a, b) => b.v / b.t.need - a.v / a.t.need).slice(0, 3);
+function drawCover() {
+  const K = Object.keys(BOOK), pct = Math.floor(K.reduce((s, k) => s + pageRate(k), 0) / K.length * 100), L = nearest3();
+  $('ach').innerHTML = `<header>${backBtn('home', 'Back to start menu')}<h1>Book <small>${pct}%</small></h1>${purse()}</header><section class="bcover">${L.length ? `<h2>Almost there</h2><div class="nearby">${L.map(({ a, n, t, v }) => `<button data-info="a:${a.id}" data-k="a${a.id}">${medal(a, metalOf(a, n), 60)}<span><b>${a.name}</b><span class="bar"><i style="width:${v / t.need * 100}%"></i><q>${v.toLocaleString('en-US')}/${t.need.toLocaleString('en-US')}</q></span></span></button>`).join('')}</div>` : ''}
+    <h2>Pages <small>${K.filter(k => pageRate(k) >= 1).length}/${K.length}</small></h2><div class="bpages">${K.map(k => { const [n, all] = BOOK[k][2](), r = pageRate(k); return `<button data-page="${k}" class="${r >= 1 ? 'full' : ''} ${giftDue(k) ? 'due' : ''}">${img(BOOK[k][1], 100)}<b>${pageName(k)}</b><small>${n}/${all}</small><s><i style="width:${r * 100}%"></i></s></button>`; }).join('')}</div></section>`;
+}
+function openBook() { G.phase = 'menu'; tab = 'book'; $('news').classList.remove('on'); drawAch(); show('ach'); $('ach').scrollTop = 0; turnPage(); }
+const turnPage = () => { const b = $('ach').querySelector('.tabs [aria-pressed=true]') || $('ach').querySelector('.bpages button') || $('ach').querySelector('.back'), n = b.parentElement; if (n.className === 'tabs') n.scrollLeft = b.offsetLeft - n.clientWidth / 2 + b.offsetWidth / 2; b.focus({ preventScroll: true }); }; // hàng trang vuốt ngang: trang đang mở nằm giữa
+function toCover() { const was = page; page = 'top'; drawAch(); $('ach').scrollTop = 0; $('ach').querySelector(`[data-page=${was}]`)?.focus({ preventScroll: true }); }
+const PAGE_DRAW = { top: () => drawCover(), hero: () => drawHeroes(), gun: () => drawGunPage(), item: () => drawItems(), npc: () => drawNpcs(), foe: () => drawFoes(), rel: () => drawRelicBook(), suit: () => drawWardrobe(), stk: () => drawAlbum(), rec: () => drawRecords(), sec: () => drawSecrets(), mix: () => drawMix() };
+const drawBook = () => { (PAGE_DRAW[page] || PAGE_DRAW.top)(); const n = $('ach').querySelector('.tabs'), b = n?.querySelector('[aria-pressed=true]'); if (b) n.scrollLeft = b.offsetLeft - n.clientWidth / 2 + b.offsetWidth / 2; };
+
+/* ---------- các trang dạng ô nhỏ ---------- */
+const tile = (key, pic, on, tip, more = '', c = '') => `<button class="tl ${on ? '' : 'dark'} ${c}" data-k="${key}" data-info="${key}" title="${tip}" aria-label="${tip}">${pic}${more}</button>`, tiles = (h, L) => `${h ? `<h2 class="bh">${h}</h2>` : ''}<section class="tiles">${L.join('')}</section>`;
+const rows = L => `<div class="logs">${L.filter(q => q[2] || q[2] === 0).map(([i, t, v]) => `<span>${ic(i)}${t}<b>${typeof v === 'number' ? v.toLocaleString('en-US') : v}</b></span>`).join('')}</div>`;
+function drawMix() { // sổ công thức: món hợp thể nào chưa làm ra thì chỉ thấy bóng
+  const got = META.st.fuse || {}, cell = (k, c = '') => `<button class="slot ${c}" data-info="w:${k}" data-k="w${k}" aria-label="${WEAPONS[k].name}">${img(k, 100)}${setBadge(WEAPONS[k].set)}</button>`;
+  $('ach').innerHTML = `${bookTop()}<section class="achs book">${reactHTML()}${FUSED.map(f => { const [a, b] = WEAPONS[f].fuse, on = got[f]; return `<article class="ach"><div class="mix">${cell(a)}<i>+</i>${cell(b)}<i>=</i>${on ? cell(f, 'lv3') : `<div class="slot dark" role="img" aria-label="Not discovered yet">${img(f, 100)}</div>`}</div><b>${on ? WEAPONS[f].name : '???'}</b><p>${on ? WEAPONS[f].s : `${WEAPONS[a].name} + ${WEAPONS[b].name}`}</p></article>`; }).join('')}</section>`;
+}
+function drawRelicBook() { const got = META.st.relics || {}; $('ach').innerHTML = `${bookTop()}<section class="achs foes">${Object.entries(RELICS).map(([k, q]) => `<article class="ach foe ${got[k] ? '' : 'dark'}">${img(k, 100)}<div><b>${got[k] ? q.name : '???'}</b><p>${got[k] ? q.s : 'Beat a champion wave to find relics'}</p></div></article>`).join('')}</section>`; }
+function drawHeroes() { const won = META.st.hero || {}, gold = META.st.gold || {}; $('ach').innerHTML = `${bookTop()}${tiles('', Object.keys(CHARS).map(h => tile('h:' + h, img(h, 100), heroWaves(h), CHARS[h].name, won[h] ? `<i>${ic(gold[h] ? 'cup' : 'i_check', 'Won')}</i>` : '', gold[h] ? 'lv3' : '')))}`; }
+function drawGunPage() {
+  const got = new Set(gunsSeen()), lv = META.st.gl || {}, one = k => WEAPONS[k].fuse && !got.has(k) ? `<div class="tl dark" role="img" aria-label="Not discovered yet">${img(k, 100)}</div>` : tile('w:' + k, img(k, 100), got.has(k), WEAPONS[k].name, lv[k] ? stars(lv[k]) : '', lv[k] >= 4 ? 'lv3' : '');
+  $('ach').innerHTML = `${bookTop()}${Object.keys(SETS).map(s => tiles(SETS[s].name, BASE_GUNS.filter(k => WEAPONS[k].set === s).map(one))).join('')}${tiles('Fusions', FUSED.map(one))}`;
+}
+function drawItems() {
+  const got = META.st.it || {}, K = Object.keys(ITEMS), part = (h, f) => tiles(h, K.filter(f).map(k => tile((got[k] ? 'i:' : 'u:') + k, img(k, 100), got[k], got[k] ? ITEMS[k].name : '???', got[k] > 1 ? `<small>×${got[k]}</small>` : '')));
+  $('ach').innerHTML = `${bookTop()}${part('', k => !ITEMS[k].curse && !ITEMS[k].boss)}${part('Trophies', k => ITEMS[k].boss)}${part('Cursed', k => ITEMS[k].curse)}`;
+}
+const shyInfo = k => { const q = ITEMS[k], b = Object.keys(TROPHY).find(f => TROPHY[f] === k); return `<span class="tl dark big">${img(k, 130)}</span><h2>???</h2><p>${q.curse ? 'Something in the shop looks cursed' : b && !slain(b) ? 'A boss is holding on to this one' : 'Buy it once to fill this in'}</p>`; };
+function drawNpcs() { const got = META.st.met || {}; $('ach').innerHTML = `${bookTop()}${tiles('', Object.keys(MEETS).map(k => tile('s:' + k, img('m_' + k, 100), got[k], got[k] ? MEETS[k].name : '???')))}`; }
+const npcInfo = k => { const on = META.st.met?.[k], q = MEETS[k]; return on ? `${img('m_' + k, 130)}<h2>${q.name}</h2><p class="quote">“${typeof q.say === 'string' ? q.say : 'Answer me this.'}”</p><p>${WHO[k]}</p>` : `<span class="tl dark big">${img('m_' + k, 130)}</span><h2>???</h2><p>Strangers stop by between waves</p>`; };
+function drawFoes() { // con nào chưa hạ thì chỉ thấy bóng; viền đồng, bạc, vàng theo cấp hiểu biết
+  const card = k => { const n = slain(k); return tile('x:' + k, img(k, 100), n, n ? FOES[k].name : '???', n ? `<small>×${n > 9999 ? Math.floor(n / 1000) + 'k' : n}</small>` : '', foeLv(k) ? 'lv' + foeLv(k) : ''); }, part = (h, f) => tiles(h, PAGES.filter(f).map(card));
+  $('ach').innerHTML = `${bookTop()}${part('Monsters', k => !FOES[k].boss && !FOES[k].champ && !FOES[k].tale)}${part('Champions', k => FOES[k].champ && !FOES[k].tale)}${part('Bosses', k => FOES[k].boss && !FOES[k].tale)}${part('From the Missing Pages', k => FOES[k].tale)}<section class="achs foes">${mutHTML()}${gangHTML()}</section>`;
+}
+function foeInfo(k) {
+  const n = slain(k), f = FOES[k], home = Object.values(MAPS).find(m => m.boss === k || m.foe === k || m.foe2 === k)?.name || (f.tale || k === 'wyrm' || k === 'editor' ? 'The Missing Pages' : ''); if (!n) return `<span class="tl dark big">${img(k, 130)}</span><h2>???</h2><p>${home || 'Not met yet'}</p>`;
+  const lv = foeLv(k), st = foeSteps(k), next = st[lv], line = (i, t) => `<div class="${lv > i ? 'ok' : ''}"><i class="m${i + 1}"></i><span>${lv > i ? t : `${ic('i_lock')}Defeat ${st[i].toLocaleString('en-US')}`}</span></div>`;
+  return `<div class="binfo"><span class="tl big lv${lv}">${img(k, 130)}</span><h2>${f.name}</h2><p>${f.s}</p>${rows([['i_dmg', 'Defeated', n], ['stamp', 'Lives in', home]])}${next ? `<span class="bar"><i style="width:${n / next * 100}%"></i><q>${n.toLocaleString('en-US')}/${next.toLocaleString('en-US')}</q></span>` : ''}<div class="trs">${line(0, LORE[k][0])}${line(1, LORE[k][1])}${line(2, 'Gold card')}</div>${META.st.enc?.[k] ? `<p class="note">${ic('f_rose')}<span><b>Encore.</b> ${FINALES[k].name}</span></p>` : ''}</div>`;
+}
+function heroInfo(h) {
+  const c = CHARS[h], w = heroWaves(h), q = META.st.hs?.[h] || {}, gold = META.st.gold?.[h], won = Math.max(q.w || 0, META.st.hero?.[h] ? 1 : 0), fuse = [EVO[h] && ['Plot Twist', EVO[h].name, EVO[h].ic], NIGHTS[h] && nightShown(h) && ['Night job', NIGHTS[h].job, 'hush']].filter(Boolean);
+  return `<div class="binfo"><span class="tl big ${w ? '' : 'dark'} ${gold ? 'lv3' : ''}">${img(h, 130)}</span><h2>${c.name}</h2><p>${c.from}</p>${w ? `<p class="quote">${LEGENDS[h]}</p>` : `<p class="note">${ic('i_lock')}<span>Clear a wave with this hero to read the legend</span></p>`}${rows([['hia', 'Waves cleared', w], ['i_dmg', 'Defeated', q.k], ['k_wind', 'Best wave', q.b], ['cup', 'Wins', won || 0], ['i_skull', 'Best Danger', q.d > 1 ? q.d - 1 : gold ? 3 : undefined], ...fuse.map(([t, v, i]) => [i, t, v])])}${ownsHero(h) ? `<button data-act="pickme" data-h="${h}">${PLAY}Play</button>` : ''}</div>`;
+}
+const gunLog = k => { const n = META.st.gk?.[k], lv = META.st.gl?.[k]; return n || lv ? rows([['i_dmg', 'Defeated', n || 0], ['i_up', 'Best level', lv || 1]]) : ''; };
+const itemLog = k => { const n = META.st.it?.[k]; return G.phase === 'menu' && n ? rows([['i_check', 'Times used', n]]) : ''; };
+function giftInfo(k, i) { // i = 1: xu nửa trang, 2: quà trọn trang
+  const g = giftGot(k), [n, all] = BOOK[k][2](), skin = GIFTS[k] === 'skin'; if (+i === 1) return `${img('coin', 130)}<h2>${PAGE_COIN} coins</h2><p>${g ? 'Already in your purse' : `Fill in half of this page: ${n}/${Math.ceil(all / 2)}`}</p>`;
+  return `<div class="gpic ${g > 1 ? '' : 'wait'}">${giftPic(k, 200)}</div><h2>${giftName(k)}</h2><p>${skin ? 'An outfit for every hero' : PETS[GIFTS[k]].s}</p>${g > 1 ? giftUsed(k) ? `<p class="note">${ic('i_check')}<span>${skin ? `${CHARS[chosen].name} is wearing it` : 'Coming along on your next run'}</span></p>` : skin && !ownsHero(chosen) ? '<p>Find it under Outfits</p>' : `<button class="gold" data-act="usegift" data-gk="${k}">${skin ? `Wear it as ${CHARS[chosen].name}` : 'Take it along'}</button>` : `<p class="note">${ic('i_lock')}<span>Finish this page: ${n}/${all}</span></p>`}`;
+}
+// Mọi nút của Awards và Book, gọi từ chỗ xử lý bấm chung trong ui.js. Trả về true nếu đã xử lý.
+function bookTap(d) {
+  if (d.claim) {
+    if (!(d.claim === '*' ? ACH.filter(a => claim(a.id)).length : claim(d.claim))) return true; S.coin(); S.buy(); checkAch(); drawAch(); if (info) openInfo(info); else ($('ach').querySelector('[data-claim]') || $('ach').querySelector('.back')).focus({ preventScroll: true }); return true;
+  }
+  if (d.pin) { takePin(d); return true; }
+  if (d.page) { page = d.page; S.buy(); drawAch(); $('ach').scrollTop = 0; turnPage(); return true; }
+  if (d.gift) { const n = claimGift(d.gift); if (n) { S.coin(); S.up(); const t = $('ach').scrollTop; drawAch(); $('ach').scrollTop = t; openInfo(`f:${d.gift}:${n}`); } return true; }
+  if (d.act === 'usegift') { useGift(d.gk); S.up(); drawAch(); openInfo(`f:${d.gk}:2`); return true; }
+  if (d.act === 'pickme') { closeInfo(); openMenu(); chosen = d.h; drawMenu(); setStage('pick', chosen); $('menu').querySelector('.go').focus({ preventScroll: true }); return true; }
+  return false;
+}
+
+/* ---------- chữ trong sổ ---------- */
+// Quái: [điểm yếu, chuyện]. Điểm yếu phải đúng với cách nó đánh trong trận; sửa quái thì sửa câu này.
+const LORE = {
+  cuongthi: ['It only moves in hops. Step past it while it lands.', 'Real jiangshi are stiff as a board. This one stretches every morning.'],
+  matroi: ['No brakes and no health. Any wide swing clears a whole swarm.', 'Wisps lead travelers into swamps. This one is lost too, and too proud to ask.'],
+  duyeu: ['One slow shot every three seconds. Rush it and it backs away.', 'Leave an umbrella alone for 100 years and it wakes up. It still remembers the train.'],
+  bingo: ['Step back before the last hit. The sparks fly out in every direction.', 'Stingy Jack tricked the devil and got a turnip lamp for it. The pumpkin was an upgrade.'],
+  wolf: ['It stands still for half a second, then leaps. Step sideways, not back.', 'Fenrir’s third cousin. Brings it up at every party.'],
+  mummy: ['It gets up once with half its health. Save something for the second round.', 'Wrapped in a mile of linen. Cannot find the end.'],
+  imp: ['The blast comes half a second late and hurts monsters too. Pop it in a crowd.', 'Took one anger class. Blew it.'],
+  kappa: ['It spits two drops with a gap between them. Stay far and you fit through.', 'Bow to a kappa and it bows back, spilling the water on its head. Manners are its weakness.'],
+  alebrije: ['It circles first. Once it stops, it dives in a straight line.', 'Pedro Linares met them in a fever dream in 1936 and built them out of paper.'],
+  chantinh: ['Slow and wide. Walk around him and never let him corner you.', 'Used to eat one villager a year. Now on a diet: heroes only.'],
+  nhannguu: ['He stops to aim, then runs straight. One step aside and he tires himself out.', 'Grew up in a maze. Still cannot give directions.'],
+  rider: ['Every charge ends in a ring of pumpkins. Dodge far, then look for the gap.', 'Lost his head in the war. Keeps spares from the grocery store.'],
+  golem: ['He stands still to punch. The cracks run straight at you, so walk sideways.', 'Carved from one block of jade. Priceless. Please break him gently.'],
+  tho: ['He heals everyone near him. Take him out first.', 'Lives on the moon and pounds medicine. Or rice cakes, depending on who you ask.'],
+  terra: ['The shield stops three hits of any size. Burn and poison go right through.', 'One of 8,000 buried with the First Emperor. Nobody told them the shift was over.'],
+  toad: ['It follows the edge for 15 seconds, then leaves. Cut across the middle.', 'In Vietnam the toad is Heaven’s uncle. That explains the money.'],
+  mochi: ['It pops into two small ones. Keep swinging after the first pop.', 'The Moon Rabbit was pounding it. It escaped.'],
+  magpie: ['It takes three gems and runs. Catch it and it pays back one extra.', 'Once a year magpies build a bridge so two lovers can meet. This one charges a toll.'],
+  dokk: ['It throws at where you are going. Turn around and the club hits nothing.', 'Loves wrestling, buckwheat jelly and picking fights after both.'],
+  cerb: ['He holds still for three volleys. Hit him then, because next he runs.', 'His name may have meant “Spot”. Three heads, and all of them come when called.'],
+  wheel: ['It winds up, then rolls straight for two seconds. Let it pass, then hit it.', 'An oxcart wheel with a face. Nobody remembers the cart.'],
+  banshee: ['She needs a second to scream. Step back, or finish her and it never comes.', 'Her wail means someone will die. She says it is karaoke.'],
+  moai: ['It lands where you are heading, then the ground cracks around it. Turn back.', 'Easter Island says the statues walked into place. Nobody mentioned jumping.'],
+  lion: ['The firecracker needs a second and hurts monsters too. Walk away from it.', 'Two dancers in one suit. The back half wants a raise.'],
+  snow: ['Lead it to the edge. It smashes into the wall and sits there dizzy.', 'Built with one carrot, two rocks and no plan to stop.'],
+  scat: ['Hit it and it jumps to your other side. It can only do that twice.', 'It was in the box and it was not. Mostly it was behind you.'],
+  jarman: ['It waits until you come close. Hit the jar from far away.', 'Forty thieves hid in jars to rob Ali Baba. One never got the signal.'],
+  puffy: ['Its spores hurt everyone. Pop it right next to its friends.', 'Not angry. Just damp.'],
+  mada: ['She drags one step at a time. Run far enough and the hair snaps.', 'Drowned spirits pull someone in to take their place. She would settle for conditioner.'],
+  tanuki: ['The steam needs a second and burns monsters too. Step out and let it cook.', 'A tanuki once became a tea kettle to repay a friend. Then someone lit the stove.'],
+  pawn: ['After 13 seconds it becomes a knight. Until then it only strikes diagonally.', 'Read half a book about ambition.'],
+  knave: ['It marks its landing spot a second early. Just do not be there.', 'Works nights. Of course he does.'],
+  stick: ['It gets up once, somewhere else. Count two falls before you relax.', 'A water puppet with no strings attached. There is a pole, though.'],
+  croak: ['It comes up where you are heading. Turn when it dives.', 'Ordered as a sandwich. Took it personally.'],
+  sala: ['Its trail catches fire a second later and burns monsters too.', 'People thought salamanders were born in fire. This one only rents.'],
+  crab: ['It slides sideways, but the pinch goes straight. Step aside when it stops.', 'Cannot walk forward. Calls it a lifestyle.'],
+  pinata: ['Six slow candies fly out, then two gems are yours. Hit it from far away.', 'Smiles at every party. Remembers every stick.'],
+  carpet: ['It aims for half a second before it swoops. One step aside is enough.', 'Used to fly princes around. Not one tip.'],
+  stump: ['The roots come in a line. Walk across the line, not along it.', 'Has been talking since the last ice age. No time for questions.'],
+  bait: ['A gem lying all alone is bait. Keep your distance or hit it first.', 'Deep-sea fish. Shallow personality.'],
+  neck: ['The bite is one long line after a short pause. Step out of it.', 'Normal all day. At night the neck goes for a walk without her.'],
+  vip: ['The guards near him take his hits. Clear them first.', 'Famous for being guarded. Nobody knows what he does.'],
+  typo: ['Always in a hurry, always in a crowd. One wide swing clears a line.', 'Was meant to be “hero”. Came out “hreo”.'],
+  nibble: ['It eats loose pages. Squash it and they fall out.', 'Finished 300 novels. Only liked the glue.'],
+  wyrm: ['It dives and comes up right below you. Keep walking until it does.', 'Guards a library card that expired in 1412.'],
+  holy: ['In its rage nine spokes of fire spin out. Stand between two of them.', 'Legend says a flood buried its den and left West Lake in Hanoi. It wants the deposit back.'],
+  jotun: ['Every ring he sends out has a gap. Find it before you run.', 'Thor’s favorite target. Has kept every appointment since.'],
+  anubis: ['The light falls in rows, then in columns. Find a gap, then move.', 'Weighs hearts against a feather. Has never once cleaned the scale.'],
+  dragon: ['The fire takes both sides first, then the middle. Cross over in between.', 'Sleeps on gold and complains about its back.'],
+  quetz: ['Every wall of feathers has a hole. Go through it, not around.', 'Gave people corn and the calendar. Deadlines were his idea too.'],
+  tide: ['When he floods the field, get inside the bubble.', 'Lost a bride to the mountain once. Sends a flood about it every year.'],
+  ifrit: ['His coins roll in rows. When he goes up in smoke, start moving.', 'Spent 300 years in a bottle planning gifts, then another 100 planning this.'],
+  kosch: ['While the egg walks, he barely feels a thing. Step on the egg.', 'His death is in a needle, in an egg, in a duck, in a hare, in a chest. No backup.'],
+  croc: ['His death roll is five bites, always ahead of you. Turn back after each one.', 'A hermit of the Mekong Delta kept him on a chain. It broke on a stormy night.'],
+  gasha: ['The closing ribs leave one way out, toward the middle.', 'Made from the bones of people who starved. Not big boned. Many boned.'],
+  queen: ['One color of tile blows up, then the other. Cross over after the first.', 'Shouted “Off with their heads!” all day. In the book nobody ever lost one.'],
+  teu: ['The cage of poles always has a door. Look for it right away.', 'Opens every water puppet show with a joke. The same one for 900 years.'],
+  editor: ['When he crosses out a weapon, pick it up off the floor.', 'Cut his own life story down to one word: “No.”'],
+};
+// Tướng: chuyện gốc, viết ngắn và đúng tích
+const LEGENDS = {
+  giong: 'A three-year-old who had never said a word asked for an iron horse, ate all the rice in the village and grew into a giant overnight.',
+  tam: 'Her stepfamily got rid of her four times. She came back as a bird, a tree, a loom and a golden fruit.',
+  thachsanh: 'His lute talked a whole army out of a war. Then one tiny pot of rice fed all of them.',
+  samurai: 'In iaido you draw, cut and put the sword away in one breath. Most of the art is the waiting.',
+  viking: 'Berserkers wore bear skins, chewed on their shields and felt nothing until the next morning.',
+  caoboi: 'Careful gunslingers loaded five rounds and left one chamber empty. He heard “five” and got offended.',
+  xacuop: 'Egyptians wrapped a scarab in with the dead for luck. Someone packed him the whole colony.',
+  ngokhong: 'He plucks a hair, blows on it, and there is another Monkey King. Barbers hate him.',
+  lucha: 'El Santo wore his silver mask for more than forty years and was buried in it.',
+  robin: 'People have sung about him for over 600 years. Not once did a ballad mention a refund.',
+  gorgon: 'Perseus could only beat her by watching a polished shield. Hence the no-mirror policy.',
+  dracula: 'He sailed to England in 1897 with fifty boxes of dirt. Customs had questions.',
+  piper: 'In 1284 the town of Hamelin refused to pay him for the rats. He sent a different kind of bill.',
+  baba: 'Her hut walks on chicken legs. She flies in a mortar and steers with the pestle.',
+  anansi: 'He tricked a python, a leopard and a nest of hornets, and won every story in the world from the sky god.',
+  cuoi: 'His healing banyan pulled itself up and floated to the moon. He held on to the roots and went along.',
+  curu: 'Curupira’s feet point backward. Hunters who follow the tracks walk the wrong way for days.',
+  charm: 'Cobras hardly hear the music. They follow the swaying pipe, waiting for one mistake.',
+  seoul: 'In a pungmul band you drum, dance and spin the ribbon on your hat. All at once, uphill.',
+  zade: 'She stopped every story at the best part. After a thousand and one nights the king forgot to be angry.',
+  rip: 'He lay down for a nap and slept for twenty years. He missed the American Revolution.',
+  midas: 'The golden touch also worked on his lunch. He washed the wish off in a river.',
+  sisy: 'He cheated death twice. The gods gave him a hill, a boulder and all the time in the world.',
+  pino: 'In the 1883 book he flattens the talking cricket with a hammer. In chapter four.',
+  son: 'Every year the water rises for his bride. Every year he lifts his mountain a little higher.',
+  thumb: 'The smallest of seven brothers walked off with an ogre’s seven-league boots and became the king’s mailman.',
+  bom: 'A rich man offered three cows, nine buffaloes, a pond of fish and a raft of timber for his fan. He said yes to a ball of sticky rice.',
+};
+const WHO = {
+  genie: 'In the oldest version Aladdin’s genie had no three-wish limit. That came with the union.', sphinx: 'She asked travelers at Thebes one riddle for years. The answer was “a person”.', carp: 'Vietnamese kitchens set a carp free every year so the Kitchen God has a ride to heaven.',
+  smith: 'Smith gods limp in Greek and Norse tales alike. He blames the anvil.', lepre: 'Leprechauns are shoemakers. The gold is a side business.', norn: 'One of three sisters who water the World Tree and settle everyone’s fate before lunch.',
+  turtle: 'The Golden Turtle once took a magic sword back from a king in the middle of Hanoi. He still lends.', tao: 'A week before Lunar New Year he flies to heaven and reports on the whole family.', tooth: 'In Spain and France a mouse does this job. There may be a merger.',
+  yeti: 'Climbers photographed his footprints in 1951. He was only going out for milk.', sand: 'He sprinkles sand so children fall asleep. Nobody does it for him.', dealer: 'They say Robert Johnson met him at a crossroads and came back playing the blues.',
+  dia: 'The Earth God sits on the floor of Vietnamese shops. Black coffee keeps him in a good mood.', lotto: 'Walks more miles a day than any hero in this game.', reaper: 'The scythe is for wheat. It is a long story.',
+  hare: 'Lost to a tortoise about 2,600 years ago. Still asking for the replay.', pan: 'It was a jar, not a box. A translator mixed it up 500 years ago.', cthu: 'Sleeps in a sunken city and dreams. The dreams have an agenda.', tailor: 'Sold an emperor a suit made of nothing. One child gave it a bad review.',
+};

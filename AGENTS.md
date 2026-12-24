@@ -24,11 +24,11 @@ Giữa các ván, xu dùng để mở tướng, map, thú cưng, Campfire. Trong
 
 ### Đang có
 
-27 tướng, 12 map, 36 vũ khí gốc và 18 món hợp thể, 55 món đồ (4 món nguyền rủa, 13 chiến lợi phẩm trùm), 12 kỹ năng, 7 bộ giáp, 12 sticker, 20 bảo vật, 19 người lạ, 8 thú cưng, 8 dạng tiến hoá, 24 vũ khí có hai kiểu đánh ở cấp 4, 5 đội quái, 12 màn Encore, 18 tuyệt chiêu đôi, 8 dịp lễ (mỗi dịp một trò và một cái mũ), 107 thành tựu, 20 thành tựu bí mật và 12 cánh cửa giấu (trả bằng Hush Money), 8 nghề tay trái (mua bằng Hush Money). Chế độ: Danger 1–5, Endless, Daily Tale, Boss Rush, 18 Tall Tales, truyện 12 chương và chương kết (The Missing Pages), 13 trang kể lại từ phía trùm (The Other Side, mua bằng Hush Money), Home and Away (lưu diễn năm chặng, mỗi tướng có 4 map hợp và 4 map kỵ), Practice.
+27 tướng, 12 map, 36 vũ khí gốc và 18 món hợp thể, 55 món đồ (4 món nguyền rủa, 13 chiến lợi phẩm trùm), 12 kỹ năng, 7 bộ giáp, 12 sticker, 20 bảo vật, 19 người lạ, 8 thú cưng mua bằng xu và 2 con là quà của Book, 13 trang phục (9 bộ là quà của Book), 8 dạng tiến hoá, 24 vũ khí có hai kiểu đánh ở cấp 4, 5 đội quái, 12 màn Encore, 18 tuyệt chiêu đôi, 8 dịp lễ (mỗi dịp một trò và một cái mũ), 153 huy hiệu (99 cái có ba bậc đồng, bạc, vàng), ghim được ba cái lên tướng, Book 11 trang, 20 thành tựu bí mật và 12 cánh cửa giấu (trả bằng Hush Money), 8 nghề tay trái (mua bằng Hush Money). Chế độ: Danger 1–5, Endless, Daily Tale, Boss Rush, 18 Tall Tales, truyện 12 chương và chương kết (The Missing Pages), 13 trang kể lại từ phía trùm (The Other Side, mua bằng Hush Money), Home and Away (lưu diễn năm chặng, mỗi tướng có 4 map hợp và 4 map kỵ), Practice.
 
 ## 2. Đang ở đâu, làm gì tiếp
 
-Xong đợt 129 (24/12/2026). Đợt 121–129 đã được duyệt và lên GitHub: ra chiêu mượt hơn (121), thành tựu bí mật và Hush Money (122), nghề tay trái (123), cánh cửa giấu trên 12 map (124), truyện kể từ phía trùm (125), giao diện mới (126), cân bằng (127). Đợt 128 sửa hoạt ảnh trùm dịch chuyển, đợt 129 cho tướng đang khóa cũng hiện nút Night job, cả hai theo phản hồi của chủ dự án. **Bây giờ dừng, đợi chủ dự án gọi đợt mới.** Mỗi đợt mới chỉ push khi được duyệt.
+Xong đợt 130 (24/12/2026): Awards thành tủ huy hiệu, ghim huy hiệu, Book có bìa, thêm bốn trang, sổ quái có cấp, quà trọn trang. Đợt 121–130 đã được duyệt và lên GitHub: ra chiêu mượt hơn (121), thành tựu bí mật và Hush Money (122), nghề tay trái (123), cánh cửa giấu trên 12 map (124), truyện kể từ phía trùm (125), giao diện mới (126), cân bằng (127). Đợt 128 sửa hoạt ảnh trùm dịch chuyển, đợt 129 cho tướng đang khóa cũng hiện nút Night job, cả hai theo phản hồi của chủ dự án. **Bây giờ dừng, đợi chủ dự án gọi đợt mới.** Mỗi đợt mới chỉ push khi được duyệt.
 
 Muốn biết phần nào đã lên GitHub thì so `git log origin/main..main`.
 
@@ -131,6 +131,9 @@ Mỗi khung hình: `frame()` gọi `turn()` (trong đó có `step(dt)`, mô ph�
 28. **Độ khó của ván thường đi theo đường dốc `SWELL`** (`game.js`): phần khó thêm của map và Danger chỉ tính một nửa ở wave 1, đủ ở wave 5, hơn mức gốc ở wave 6–8, về mức gốc ở trận trùm. Chế độ có thang riêng (Boss Rush, Tall Tales, truyện, Home and Away) thì không, vì chúng hỏi `plain(run)`. Thêm chế độ mới thì quyết định nó thuộc bên nào.
 29. **Trùm không bao giờ đổi chỗ trong một khung hình.** Muốn dịch chuyển thì gọi `teleport(e, sát thương)` (`maps.js`) và thêm một mục vào `TELE` với ba hàm vẽ `out`, `go`, `in`. Chọn chỗ hiện ra bằng `landing()`: điện thoại cầm ngang chỉ thấy khoảng 263 đơn vị theo chiều dọc, chọn bừa quanh người chơi là rơi ra ngoài màn hình.
 
+30. **Mọi thành tựu phải có chỗ trên kệ.** Thêm vào `ACH` thì thêm id và tên sức mạnh vào `SHELVES` (`badges.js`), không thì nó không hiện ở đâu cả; bài `round-130` sẽ báo. `META.got[id]` là số bậc đã nhận (1–3), không phải đúng/sai. Muốn biết đạt mấy bậc thì hỏi `achTier(a)`, đã nhận mấy bậc thì `gotTier(a)`.
+31. **Ghim chép vào `run.pins` lúc bắt đầu ván.** Trong trận đọc `pinV(run, '<sức mạnh>')`, đừng đọc `store`. Ghim tắt ở Daily, Tall Tales, truyện, Practice và khi đóng vai trùm. Sức mạnh cố ý nhỏ: chủ dự án không muốn chế độ chính bị lệch, nên thêm sức mạnh mới thì đo lại bằng bot.
+
 ## 8. Thêm nội dung
 
 **Tướng mới.** Lấy `fan.js` (gọn nhất), `boulder.js` hoặc `peak.js` làm mẫu, vì gần như mọi thứ của tướng nằm trong đó:
@@ -156,6 +159,10 @@ Mỗi khung hình: `frame()` gọi `turn()` (trong đó có `step(dt)`, mô ph�
 **Tiến hoá (Plot Twist).** Chỉ tám tướng có sẵn từ đầu mới có (chủ dự án chốt ngày 23/12/2026), đừng thêm cho tướng mua bằng xu. Mỗi dạng là một mục trong `EVO` (`evolve.js`) và hình `HERO['<id>+']`. Tiến độ là `run.evo.n`, tăng qua `evoTick()`; `run.evo.on` là đã tiến hoá. Sức mạnh bật bằng cờ trong `kit()`.
 
 **Kiểu đánh (Split Decision).** Thêm một mục cùng id vũ khí vào `SPLIT` (`split.js`) gồm đúng hai kiểu: `go(c)` ra đòn, `demo(u)` trả về danh sách hình cho khung diễn. Luôn truyền `op` vào sát thương để sticker còn chạy. Đạn của `shot()` nhận thêm ba hàm `tick`, `on`, `fin`; đạn không lưu vào ván nên để hàm được. Đòn ném vòng dùng `toss()` để đón đầu quái đang đi; thứ nằm dưới đất đặt `low: 1`, thứ bay cao đặt `air: 1`. Khung diễn có thêm `'~'` dây điện, `'-'` tia sáng, `'='` dây thừng, `'|'` sét từ trời. Nhớ `e.sp` là hệ số nhân tốc độ, `0` được hiểu là 1. Thêm vũ khí thì sửa số 24 trong bài `split-decision` và đo bằng cách so với vũ khí chưa chọn kiểu.
+
+**Huy hiệu.** Thêm một mục vào `ACH.push(...)` trong `badges.js` (`id`, `name`, `s`, `ic`, `need`, `val`, `coin`), bậc bạc và vàng vào `RANKS`, rồi xếp vào `SHELVES`. Bộ đếm dùng `tally` (cộng dồn), `peak` (kỷ lục), `flag` (đã làm được), tất cả chỉ tăng. Tên không được trùng với món nào trong game.
+
+**Trang Book.** Một trang là một mục trong `BOOK` (tên, hình, hàm đếm `[có, tất cả]`), một hàm vẽ trong `PAGE_DRAW`, và một món quà trong `GIFTS`. Quà là trang phục (thêm một mục có `gift` và `tint` vào `SKINS`) hoặc thú cưng (`gift` trong `PETS`). Thêm quái, tướng hay người lạ mới thì thêm chữ vào `LORE`, `LEGENDS`, `WHO`; câu điểm yếu phải đúng với cách con quái đó đánh. Ô trong trang là hình nhỏ, bấm vào mới hiện chữ.
 
 **Bộ giáp.** Thêm một mục cùng tên vào `SUIT_ART` (ba hàm vẽ `hat`, `top`, `boot`, theo khung của tướng trong `pix.js`, đừng che mắt) và `ARMOR` (tên, chỉ số ba món, `two` cho hai món, `s`/`pow` cho ba món), rồi viết chiêu trong `stepGear`/`gearKill`. `run.gear` chỉ ghi tên bộ cho từng ô. Món bày trong shop có `gear: 1`; tra món bất kỳ trên kệ bằng `goods(o)`. Hình tướng đang mặc đồ: `dress(gait(...))` trong trận, `meKey(run)` ngoài giao diện.
 

@@ -711,3 +711,28 @@ Chủ dự án thấy ở màn chọn tướng chỉ mỗi Robbin' Hood có nút
 - Tướng chưa mở cũng hiện nút **Night job**, nền tối và có ổ khóa. Bấm vào đọc được nghề đó chơi ra sao, và dòng cuối nói phải mở tướng trước, nghề giá bao nhiêu Hush Money.
 - Chưa tìm ra bí mật nào thì vẫn chưa thấy nút, như cũ.
 - Sửa: điện thoại nằm ngang màn hình thấp (cao 360), tên vũ khí của Paid Piper dài nên rớt xuống dòng, đẩy tên tướng chui dưới tiêu đề.
+
+## Đợt 130: Tủ huy hiệu, ghim, và quyển Book mới
+
+Chủ dự án chọn hướng này sau khi bỏ ba ý tưởng khác: mở rộng Book và Awards.
+
+**Awards thành tủ huy hiệu.** 153 huy hiệu xếp trên bảy kệ (trùm, tướng, vũ khí, map, chế độ, sưu tầm, thử thách). Trên màn chỉ có hình nhỏ, bấm vào mới hiện chữ. 107 thành tựu cũ giữ nguyên, xu đã nhận còn đủ. Thêm 46 cái mới thưởng cho lối chơi lạ: qua wave mà không quái nào tới gần (Social Distancing), thắng mà không nhặt tim, thắng với năm món đồ trở xuống, hạ trùm rồi gục cùng lúc (Photo Finish). 99 huy hiệu có ba bậc đồng, bạc, vàng; với trùm thì là hạ được, hạ ở Danger 3, hạ mà không trúng đòn nào.
+
+**Pin It to Win It.** Ghim tối đa ba huy hiệu đã nhận lên tướng, mỗi cái cho một sức mạnh nhỏ, bậc cao thì mạnh hơn. Có 25 sức mạnh, hai cái giống nhau không cộng dồn. Ghim từ Awards, từ bảng chi tiết của huy hiệu, hoặc từ nút Pins ở màn chọn tướng. Không có tác dụng trong Daily Tale, Tall Tales, truyện, Practice và khi đóng vai trùm.
+
+**Book có bìa và 11 trang.** Bìa cho biết đã đầy bao nhiêu phần trăm và ba huy hiệu gần xong nhất. Bốn trang mới:
+
+- **Heroes**: tích xưa của 27 tướng, số wave, số quái, wave xa nhất, Plot Twist và Night job.
+- **Weapons**: 54 món xếp theo hệ, hạ được bao nhiêu quái, từng lên cấp mấy.
+- **Items**: đồ đã dùng. Đếm từ bản này trở đi, nên món dùng trước đây vẫn còn tối.
+- **Strangers**: người lạ đã gặp, câu cửa miệng và chuyện thật phía sau.
+
+**Sổ quái có cấp.** Hạ 10 con thì biết điểm yếu, 100 con thì đọc được chuyện, 1.000 con thì thẻ hoá vàng. Trùm, tinh anh và quái của truyện cần ít hơn. Số đã hạ từ trước được tính luôn.
+
+**Quà trọn trang.** Đầy nửa trang được 60 xu, đầy cả trang được một món không mua được: chín bộ trang phục mặc được cho mọi tướng (Mad Science, Museum Piece, Full Metal, Bubblegum, Postcard, Incognito, First Edition, Blueprint, Ghosted) và hai thú cưng. Emotional Support Zombie ôm một con quái cho nó đứng im hai giây. Carry-On là cái vali biết cắn.
+
+**Đo bằng bot** ở Danger 5, map Cursed Sands, bốn tướng: không ghim thắng 84% (160 ván), ghim vàng ba món sát thương, tốc độ đánh, đỡ đòn đầu wave thắng 88% (160 ván), đổi món đỡ đòn thành máu thì 81% (160 ván). Chênh lệch nằm trong khoảng bot tự dao động, nên giữ nguyên con số. Mốc của các huy hiệu cũng lấy từ số bot đo được, ví dụ hạ trùm trong 30, 15 và 8 giây.
+
+**Sửa kèm.** Bảng Pets, Outfits và Campfire cuộn bên trong, nút đóng luôn nằm yên; trước đây danh sách dài thì cả bảng trôi khỏi màn hình điện thoại.
+
+Bài mới: `round-130`. Sửa sáu bài cũ theo màn Awards và Book mới.

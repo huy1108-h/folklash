@@ -79,14 +79,16 @@ const ACH = [
   { id: 'lips', name: 'Loose Lips', s: 'Find 8 secrets', ic: 'hush', need: 8, val: () => secretCount(), coin: 100, gem: 5 },
   { id: 'doors', name: 'Open Door Policy', s: 'Win 6 games behind hidden doors', ic: 'door', need: 6, val: s => Object.keys(s.doorw || {}).length, coin: 150, gem: 5 },
   { id: 'moon', name: 'Side Hustle', s: 'Win with 3 different night jobs', ic: 'mo_scoot', need: 3, val: s => Object.keys(s.moonw || {}).length, coin: 150, gem: 5 },
-  { id: 'pet', name: 'Good Boy', s: 'Adopt a pet', ic: 'pet_cat', need: 1, val: () => Object.keys(META.own).filter(k => PETS[k.slice(4)]).length, coin: 30 },
+  { id: 'pet', name: 'Good Boy', s: 'Adopt a pet', ic: 'pet_cat', need: 1, val: () => Object.keys(PETS).filter(petOwned).length, coin: 30 },
 ];
-const achVal = a => Math.min(a.need, Math.floor(a.val(META.st) || 0)), achDone = a => achVal(a) >= a.need;
+// Mỗi thành tựu có một tới ba nấc (a.T, xem badges.js). Hạng = số nấc đã đạt; got là số nấc đã nhận quà, seen là số nấc đã báo.
+const tierVal = (a, i) => { const t = a.T?.[i] || a; return Math.min(t.need, Math.floor(t.val(META.st) || 0)); }, achVal = a => tierVal(a, 0), achDone = a => achVal(a) >= a.need;
+const achTier = a => (a.T || [a]).reduce((n, t, i) => n + (tierVal(a, i) >= t.need ? 1 : 0), 0), gotTier = a => Math.min(a.T?.length || 1, META.got[a.id] || 0), tierPay = (a, from, to) => (a.T || [a]).slice(from, to).reduce((n, t) => n + t.coin, 0);
 const startGems = () => ACH.reduce((n, a) => n + (META.got[a.id] ? a.gem || 0 : 0), 0);
-const coins = () => Math.max(0, (META.st.earned || 0) + ACH.reduce((n, a) => n + (META.got[a.id] ? a.coin : 0), 0) - Object.keys(META.own).reduce((n, k) => n + (HERO_PRICE[k] || PETS[k.slice(4)]?.price || 0), 0) - Object.keys(META.maps).reduce((n, k) => n + (MAPS[k]?.price || 0), 0) - campSpent() - partyBill() - tipBill());
+const coins = () => Math.max(0, (META.st.earned || 0) + ACH.reduce((n, a) => n + tierPay(a, 0, gotTier(a)), 0) + pagePay() - Object.keys(META.own).reduce((n, k) => n + (HERO_PRICE[k] || PETS[k.slice(4)]?.price || 0), 0) - Object.keys(META.maps).reduce((n, k) => n + (MAPS[k]?.price || 0), 0) - campSpent() - partyBill() - tipBill());
 const ownsHero = id => !HERO_PRICE[id] || !!META.own[id];
 const mapOpen = id => { const m = MAPS[id]; return !m.price || !!META.maps[id] || !!META.st.boss?.[MAPS[m.after].boss]; };
-const claimable = () => ACH.filter(a => achDone(a) && !META.got[a.id]).length;
+const claimable = () => ACH.filter(a => achTier(a) > gotTier(a)).length;
 
 /* ---------- ghi nhận ---------- */
 const tally = (k, n = 1) => { META.st[k] = (META.st[k] || 0) + n; };
@@ -105,17 +107,17 @@ const dangerMax = () => Math.min(DANGER.length - 1, Math.max(META.st.danger || 0
 function earn(n) { n = Math.round(n * mapOf(G.run).coin * (1 + .25 * (G.run.danger || 0))); tally('earned', n); G.run.coins = (G.run.coins || 0) + n; return n; }
 function buyHero(id) { if (ownsHero(id) || coins() < HERO_PRICE[id]) return false; META.own[id] = 1; saveMeta(); return true; }
 function buyMap(id) { if (mapOpen(id) || coins() < MAPS[id].price) return false; META.maps[id] = 1; saveMeta(); return true; }
-function claim(id) { const a = ACH.find(q => q.id === id); if (!a || META.got[id] || !achDone(a)) return false; META.got[id] = 1; saveMeta(); return true; }
+function claim(id) { const a = ACH.find(q => q.id === id), n = a ? achTier(a) : 0; if (!a || n <= gotTier(a)) return false; META.got[id] = n; saveMeta(); return true; }
 let newsT, news = [];
 function checkAch() { // báo thành tựu mới đạt, mỗi cái đúng một lần
   if (gymHeld) { news = []; return; }
   checkQuests();
-  for (const a of ACH) if (!META.seen[a.id] && achDone(a)) { META.seen[a.id] = 1; news.push(a); } if (!G.manual && news.length && !newsT) tellNews();
+  for (const a of ACH) { const n = achTier(a); if (n > (META.seen[a.id] || 0)) { META.seen[a.id] = n; news.push({ a, n, ic: a.ic, name: a.name, s: a.T[n - 1].s, m: metalOf(a, n) }); } } bookNews(); if (!G.manual && news.length && !newsT) tellNews();
 }
 function tellNews() {
   if (document.querySelector('.veil:not([hidden]):not(#end)')) { newsT = setTimeout(tellNews, 500); return; } // đang mở bảng thì đợi, khỏi che nút
-  news = news.filter(a => !META.got[a.id]); if (!$('ach').hidden) news = []; const a = news.shift(), n = $('news'); if (!a) { newsT = 0; n.classList.remove('on'); return; }
-  n.innerHTML = `${ic(a.need ? 'cup' : a.ic)}<span><b>${a.name}</b>${a.s}</span>${a.hush ? `<em>${ic('hush', 'Hush Money')}+${a.hush}</em>` : ''}`; n.classList.toggle('hushy', !!a.hush); n.classList.add('on'); S.up(); newsT = setTimeout(() => { n.classList.remove('on'); newsT = setTimeout(tellNews, 300); }, 2600);
+  news = news.filter(q => !q.a || q.n > gotTier(q.a)); if (!$('ach').hidden) news = []; const a = news.shift(), n = $('news'); if (!a) { newsT = 0; n.classList.remove('on'); return; }
+  n.innerHTML = `${a.m ? medal(a.a, a.m, 44) : ic(a.ic)}<span><b>${a.name}</b>${a.s}</span>${a.hush ? `<em>${ic('hush', 'Hush Money')}+${a.hush}</em>` : ''}`; n.classList.toggle('hushy', !!a.hush); n.classList.add('on'); S.up(); newsT = setTimeout(() => { n.classList.remove('on'); newsT = setTimeout(tellNews, 300); }, 2600);
 }
 
 /* ---------- lưu ---------- */
@@ -144,7 +146,7 @@ function goodRun(r) { // ván lưu phải khớp với luật hiện tại, thi�
     if (r.fight && !(r.fight.p?.hp > 0 && r.fight.foes.every(e => FOES[e.id] && isFinite(e.x + e.y + e.hp)) && FROZEN_LISTS.every(k => Array.isArray(r.fight[k])))) delete r.fight;
     goodGangs(r.fight); goodFin(r.fight); goodHol(r.fight); goodCrowd(r.fight); goodSec(r.fight); goodMoon(r); goodRoom(r); if (r.tour !== undefined && !goodTour(r)) return null; if (!HOLS[r.hol]) delete r.hol; if (r.gk) r.gk = Array.isArray(r.gk) ? r.gk.filter(k => GANGS[k]) : []; for (const e of r.fight?.foes || []) { if (e.tp && !(TELE[e.id] && isFinite(e.tp.t + e.tp.ax + e.tp.ay + e.tp.bx + e.tp.by + e.tp.d))) { e.tp = 0; e.down = 0; } if (e.mut && !MUTS[e.mut]) delete e.mut; if (e.guns && !(goodGuns(e.guns) && (!e.hero || CHARS[e.hero]))) { delete e.guns; delete e.hero; } }
     if (r.haunt && !goodPast(r.haunt)) delete r.haunt; if (r.sold && !goodGuns(r.sold)) delete r.sold; if (r.heir && !goodGuns([r.heir])) delete r.heir; if (!r.haunt) for (const w in r.omens) if (r.omens[w] === 'past') delete r.omens[w];
-    const num = [r.wave, r.cash, r.kills, r.deaths, r.coins].every(n => typeof n === 'number' && isFinite(n) && n >= 0), gun = w => WEAPONS[w.id] && [1, 2, 3, 4].includes(w.lv); goodSticks(r); goodLoot(r); goodBuddy(r); goodFan(r); goodEvo(r); goodSplits(r);
+    const num = [r.wave, r.cash, r.kills, r.deaths, r.coins].every(n => typeof n === 'number' && isFinite(n) && n >= 0), gun = w => WEAPONS[w.id] && [1, 2, 3, 4].includes(w.lv); goodSticks(r); goodLoot(r); goodBuddy(r); goodFan(r); goodEvo(r); goodSplits(r); goodPins(r); for (const k of ['hearts', 'spent']) if (!(r[k] >= 0 && isFinite(r[k]))) delete r[k];
     return num && (r.endless || r.wave <= LAST) && CHARS[r.char] && r.weapons.every(gun) && Object.keys(r.items).every(i => ITEMS[i]) && Object.entries(r.skills).every(([i, n]) => SKILLS[i] && [1, 2, 3].includes(n)) && r.talents.every(t => CHARS[r.char].tal[t])
       && r.offers.every(o => goods(o) && isFinite(o.price)) && (!r.wave || r.offers.length) && goodRelics(r) && (r.pick !== 'skill' || r.choices?.length && r.choices.every(k => SKILLS[k])) ? r : null;
   } catch { return null; }
@@ -158,7 +160,7 @@ async function openCloud() { // không có kho thì vẫn chơi bình thường 
     runCell.open(db.doc(`data/users/${id}/run`), d => { if (takeRun(d)) { store.set({ run: RUN }); if (!$('start').hidden) drawStart(); } });
   } catch { }
 }
-const checkSeen = () => { for (const a of ACH) if (META.got[a.id]) META.seen[a.id] = 1; };
+const checkSeen = () => { for (const a of ACH) { const n = achTier(a); if (n > (META.seen[a.id] || 0)) META.seen[a.id] = n; } bookSeen(); }; // tiến trình vừa đọc vào: cái gì đạt rồi thì thôi báo, chỉ chờ nhận quà
 function loadMeta() { const s = store.get(); mergeMeta(s.meta); for (const h in s.won || {}) if (CHARS[h]) { flag('hero', h); flag('boss', 'holy'); } checkSeen(); takeRun(s.run); }
 
 /* ---------- mã lưu: chép tiến trình qua máy khác bằng một đoạn chữ ---------- */

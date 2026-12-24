@@ -27,7 +27,7 @@ function rollPack(r) { // sau tinh anh thì chắc chắn có một miếng lấ
   const L = shuffled(Object.keys(STICKS).filter(k => !r.rush || !['tag', 'gold', 'well'].includes(k))).slice(0, 3), sure = packFree(r) && r.wave > 1 ? Math.floor(Math.random() * 3) : -1; return L.map((k, i) => i === sure || Math.random() < .08 ? k + '2' : k);
 }
 function openPack() {
-  const r = G.run; if (!packOpen(r)) { const c = packCost(r); if (packGone(r) || r.cash < c) return; r.cash -= c; r.pack = { k: packKey(r), L: rollPack(r) }; tally('packs'); S.buy(); if (!quiet('rip', .2)) noise(5200, 1800, .22, .2, .8); fresh = 'pack'; drawShop(); } openInfo('k:0');
+  const r = G.run; if (!packOpen(r)) { const c = packCost(r); if (packGone(r) || r.cash < c) return; r.cash -= c; spend(r, c); r.pack = { k: packKey(r), L: rollPack(r) }; tally('packs'); S.buy(); if (!quiet('rip', .2)) noise(5200, 1800, .22, .2, .8); fresh = 'pack'; drawShop(); } openInfo('k:0');
 }
 function takeSticker(id) { // lấy một miếng trong gói, rồi hỏi dán lên đâu
   const r = G.run; if (!r.pack?.L?.includes(id)) return; r.pack.L = []; (r.stk ||= []).push(id); flag('stk', STICKERS[id].k); if (STICKERS[id].shiny) { peak('shiny', 1); S.up(); } else S.coin(); drawShop(); openInfo('j:' + (r.stk.length - 1));

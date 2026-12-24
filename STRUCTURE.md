@@ -45,6 +45,7 @@ folklash/
 │   │   ├── tour.js         Home and Away: map hợp và kỵ của từng tướng, năm chặng, khán giả
 │   │   ├── secrets.js      Open Secrets: 20 thành tựu bí mật, câu đồn, Hush Money
 │   │   ├── gym.js          Practice (sân tập)
+│   │   ├── badges.js       Huy hiệu: thành tựu mới, bậc đồng bạc vàng, kệ, sức mạnh khi ghim, bộ đếm trong trận
 │   │   ├── past.js         Bóng ma ván trước, vũ khí đã bán, đồ nguyền rủa
 │   │   ├── roads.js        Ngã ba và bốn việc trên đường
 │   │   ├── gear.js         Bộ giáp
@@ -81,7 +82,8 @@ folklash/
 │   │
 │   └── ui/             GIAO DIỆN
 │       ├── ui.js           Menu, shop, bảng chi tiết, tạm dừng, cuối ván, phím bấm
-│       ├── meta.js         Xu, giá tướng, thành tựu, Passport, lưu tiến trình
+│       ├── meta.js         Xu, giá tướng, thành tựu gốc, Passport, lưu tiến trình
+│       ├── book.js         Màn Awards, bảng Pins, Book (bìa, 11 trang, quà), mọi câu chuyện trong sổ
 │       └── panels.js       Settings, mã lưu, câu nói của tướng, tay cầm
 │
 ├── pixelfx/            Thư viện hiệu ứng của người khác (giấy phép MIT). Đừng sửa
@@ -120,7 +122,12 @@ Cột "Tìm chữ" là chữ để tìm (Ctrl+F) trong file đó.
 | Kỹ năng bị động | `js/play/data.js` | `const SKILLS` |
 | Máu, tốc độ quái thường | `js/play/data.js` | `const FOES` |
 | Giá mua tướng bằng xu | `js/ui/meta.js` | `HERO_PRICE` |
-| Thành tựu và phần thưởng | `js/ui/meta.js` | `const ACH` |
+| Thành tựu gốc và xu thưởng | `js/ui/meta.js` | `const ACH` |
+| Thành tựu mới, bậc bạc và vàng | `js/play/badges.js` | `ACH.push`, `const RANKS` |
+| Huy hiệu nằm ở kệ nào, ghim lên cho sức mạnh gì | `js/play/badges.js` | `const SHELVES`, `POWERS = {` |
+| Hạ bao nhiêu con thì sổ quái lên cấp | `js/play/badges.js` | `foeSteps` |
+| Điểm yếu và chuyện của quái, truyền thuyết của tướng, chuyện người lạ | `js/ui/book.js` | `const LORE`, `const LEGENDS`, `const WHO` |
+| Quà khi đầy một trang Book | `js/ui/book.js` (tên quà), `js/play/pets.js` (màu trang phục) | `const GIFTS`, `gift:` |
 
 ### Tướng
 
@@ -187,7 +194,7 @@ Cột "Tìm chữ" là chữ để tìm (Ctrl+F) trong file đó.
 | Màu chính của game | `style.css`, mấy dòng đầu | `:root` |
 | Màn hình chính, kệ năm chế độ | `js/ui/ui.js` | `drawStart`, `shelfHTML` |
 | Chọn tướng, chọn map | `js/ui/ui.js` | `drawMenu`, `drawMaps`; cảnh map: `mapWide`, `mapThumb` trong `js/maps/maps.js` |
-| Bảy tab của Book | `js/ui/ui.js` | `BOOK` |
+| Awards, bìa Book và 11 trang của Book | `js/ui/book.js` | `const BOOK`, `PAGE_DRAW` |
 | Bảng Boss Rush | `js/play/modes.js` | `openRushes` |
 | Shop | `js/ui/ui.js` | `drawShop` |
 | Bảng chi tiết khi bấm vào một món | `js/ui/ui.js` | `openInfo` |

@@ -77,3 +77,29 @@ Object.assign(MEETS, {
     { ic: 'i_dmg', b: 'Sign the contract', s: '+18% damage, −8% attack speed', go: () => { boon(r, { dmg: .18, as: -.08 }); return 'You did not read page six. Nobody reads page six.'; } },
     { ic: 'i_regen', b: 'Take a donut', s: '+40% HP', ok: canHeal(r), go: () => { mend(r, .4); r.healed = 1; return 'It whispers. It is delicious.'; } }]; } },
 });
+
+/* ---------- hai thú cưng không bán: quà trọn trang Monsters và Items trong Book ---------- */
+Object.assign(PETS, {
+  zombie: { name: 'Emotional Support Zombie', s: 'Hugs a monster for 2 seconds', from: 'Therapy', gift: 'foe' },
+  bag: { name: 'Carry-On', s: 'Bites monsters. Has eaten worse at airports', from: 'Lost and Found', gift: 'item' },
+}); Object.assign(PETSIZE, { zombie: 50, bag: 44 });
+PETDO.zombie = (q, p) => { // nhảy tới ôm một con quái thường, con đó đứng im hai giây
+  const e = q.pal; if (e && (e.dead || W.time > q.end || !W.foes.includes(e))) q.pal = null; if (q.pal) { q.act = .1; if (!q.hug && hyp(e.x - q.x, e.y - q.y) < e.r + 26) { q.hug = 1; q.end = W.time + 2; e.ice = Math.max(e.ice, 2); e.star = 1; say(e.x, e.y - e.r - 14, '♥', '#ff8ac0', 1); if (!G.manual) tone(520, 780, .16, 'triangle', .05); } return { x: e.x - 18 * q.face, y: e.y + 2, v: q.hug ? 60 : 330 }; }
+  if (q.cd > 0 || W.over) return null; let b = null, bd = 320; for (const o of W.foes) { if (o.dead || o.down > 0 || o.ice > 0 || o.f.boss || o.f.champ || o.f.prize || o.f.egg) continue; const d = hyp(o.x - p.x, o.y - p.y); if (d < bd) { bd = d; b = o; } } if (!b) { q.cd = .5; return null; }
+  q.cd = 6; q.pal = b; q.hug = 0; q.end = W.time + 2.5; return null;
+};
+PETDO.bag = (q, p) => { // vali có răng: chạy tới cắn, cắn chết thì ợ một tiếng
+  if (q.cd > 0 || W.over) return null; const e = nearest(p.x, p.y, 290); if (!e) return null;
+  if (hyp(e.x - q.x, e.y - q.y) < e.r + 24) { q.cd = 1.5; q.act = .22; q.face = Math.sign(e.x - q.x) || 1; hurtFoe(e, 22 * (1 + .3 * G.run.wave) * W.s.dmg, q.face * 90, 0, { dot: 1, c: '#ffe0b0' }); puff(e.x, e.y, '#fff3da', 4); if (e.dead && !quiet('burp', 3)) { say(q.x, q.y - 34, 'Burp', '#ffd0a0', 1); if (!G.manual) tone(150, 80, .22, 'sawtooth', .05); } return null; }
+  return { x: e.x, y: e.y + 4, v: 340 };
+};
+Object.assign(BEAST, {
+  pet_zombie: { ...BEAST.cuongthi, draw(p, o) { // mượn hình Hopping Zombie, áo hồng để không lộn với quái thật
+    const Q = Object.create(p), T = { '#27407a': '#d8528a', '#2f4a86': '#f27aa8', '#1c2f5c': '#a83266', '#d8322a': '#ffffff', '#ffd75e': '#ff5a8a', '#a81f22': '#c22a5a' }; for (const k of ['fill', 'dot', 'row']) Q[k] = (c, ...a) => { p[k].call(Q, T[c] || c, ...a); return Q; }; BEAST.cuongthi.draw(Q, o); const u = UP[o.f]; p.dy = -u; p.map(23, 34, { k: '#7a1a3a', r: '#ff6aa0', w: '#ffd0e0' }, ['.kkk.kkk.', 'krrrkrrrk', 'krwrrrrrk', 'krrrrrrrk', '.krrrrrk.', '..krrrk..', '...krk...', '....k....']); p.fill('#ff6aa0', C(20, 6, 15, 2, 14, 10, 20, 9)); p.fill('#ff6aa0', C(22, 6, 28, 2, 28, 10, 22, 9)); p.fill('#ffd0e0', E(21, 7.5, 2, 2)); p.dy = 0; } },
+  pet_bag: { w: 52, h: 48, foot: 43, draw(p, o) { // vali da dán tem du lịch, nắp là hàm trên
+    p.dx = 3; p.dy = 5; const s = SW[o.f] * 2, K = '#a8643a', L = '#c8844e', D = '#6a3a20', a = o.a ? 5 : o.f % 2 ? 1 : 0; for (const x of [10 + s, 30 - s]) { p.fill(D, C(x, 31, x + 6, 31, x + 7, 37, x - 1, 37)); } p.dy = 5 - o.f % 2;
+    p.fill(D, P(4, 19 - a, 42, 19 - a, 42, 25, 4, 25)); p.fill('#5a1420', P(7, 18 - a, 40, 18 - a, 40, 26, 7, 26), { line: 0 }); p.fill('#ff7a9a', E(24, 25, 7, 2.6), { line: 0 });
+    p.fill(K, C(4, 24, 42, 24, 43, 34, 40, 36, 6, 36, 3, 34), { soft: 1 }); for (let x = 7; x < 40; x += 6) p.dot('#fff6e0', x, 23, x + 1, 23, x + 2, 23, x + 1, 22); p.fill('#3a9ac8', E(13, 30, 4, 3.4)); p.dot('#ffffff', 12, 30, 13, 29, 14, 30); p.fill('#ffd23f', P(28, 28, 36, 27, 37, 32, 29, 33)); p.dot('#c8322a', 31, 30, 32, 30, 33, 30);
+    p.dy = 5 - o.f % 2 - a; p.fill(D, C(17, 5, 17, 0, 29, 0, 29, 5, 26, 5, 26, 3, 20, 3, 20, 5)); p.fill(L, C(3, 9, 6, 5, 40, 5, 43, 9, 42, 19, 4, 19), { soft: 1 }); for (let x = 9; x < 40; x += 6) p.dot('#fff6e0', x, 19, x + 1, 19, x + 2, 19, x + 1, 20); for (const x of [6, 38]) p.row('#ffd23f', x, 8, 3, 4);
+    for (const x of [27, 35]) { p.fill('#ffffff', E(x, 11, 3.2, 3.6)); p.dot('#241222', x + 1, 11, x + 1, 12, x, 11, x, 12); } p.dy = 5; } },
+});
