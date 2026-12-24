@@ -130,7 +130,7 @@ function drawRx(e, top) { // khối băng, rồi một hàng dấu nhỏ trên �
 }
 
 /* ---------- shop, bảng chi tiết và bảng ghép trong Book ---------- */
-const fxHave = r => { const s = stats(r), h = new Set(r.weapons.map(w => WEAPONS[w.id].fx?.[0]).filter(Boolean)); for (const q of ['burn', 'poison', 'stun']) if (s[q] > 0) h.add(q); return h; };
+const fxHave = r => { const s = stats(r), h = new Set(arms(r).map(w => WEAPONS[w.id].fx?.[0]).filter(Boolean)); for (const q of ['burn', 'poison', 'stun']) if (s[q] > 0) h.add(q); return h; };
 const reactsWith = (q, have) => RX_OF[q].filter(k => have.has(REACT[k].a === q ? REACT[k].b : REACT[k].a)); // q ráp với những gì đang có thì ra phản ứng nào
 const newReacts = (id, have) => { const q = WEAPONS[id]?.fx?.[0]; return q && !have.has(q) ? reactsWith(q, have) : []; }; // chỉ kể khi túi đồ chưa có hiệu ứng này
 const rxBtn = (k, more = '') => `<button class="rxb ${rxRank(k) ? '' : 'new'}" data-info="rx:${k}" data-k="rx${k}" title="${RXALL[k].name}" aria-label="${RXALL[k].name}${rxRank(k) ? `, level ${rxRank(k)}` : ', not seen yet'}">${img(RXALL[k].ic, 100)}${more}</button>`;

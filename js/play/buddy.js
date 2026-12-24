@@ -39,10 +39,10 @@ function buddyStat(run, s) { const k = duoKey(run); if (k === 'noon') s.crit += 
 
 /* ---------- Hand-Me-Downs: đưa vũ khí cho bạn ---------- */
 const HANDS = 2, hands = r => r.buddy?.g || [], bestSet = id => WEAPONS[CHARS[id].gun].set;
-const fits = (id, w) => [WEAPONS[w].set, WEAPONS[w].set2].includes(bestSet(id)); // cùng hệ với món tủ của bạn thì đánh đủ sức
+const fits = (id, w) => setsOf(w).includes(bestSet(id)); // cùng hệ với món tủ của bạn thì đánh đủ sức
 const handMul = (id, g) => fits(id, g.id) ? 1 : .7;
 const twin = (r, w) => hands(r).find(o => grows(o, w)); // bạn đang cầm món y hệt: ghép luôn
-const canGive = (r, w) => !!r.buddy && r.weapons.length > 1 && (hands(r).length < HANDS || !!twin(r, w));
+const canGive = (r, w) => !!r.buddy && !w.tp && r.weapons.length > 1 && (hands(r).length < HANDS || !!twin(r, w));
 function giveGun(i) {
   const r = G.run, w = r.weapons[i], o = w && twin(r, w); if (!w || !canGive(r, w)) return false; r.weapons.splice(i, 1);
   if (o) { o.lv++; passSticker(o, w); S.up(); } else { (r.buddy.g ||= []).push(w); S.buy(); } if (hands(r).length === HANDS) peak('hands', 1); syncHp(r); checkAch(); return true;

@@ -934,3 +934,17 @@ Hai tướng mới, tướng thứ 29 và 30.
 - Đo bằng bot ở Danger 1: Cupid thắng 71%, Hyde 75% (Sprout 84%, Robin 67% cùng lúc đo).
 
 File mới: `js/heroes/cupid.js`, `js/heroes/hyde.js`. Bài mới: `heroes-cupid-hyde`.
+
+## Đợt 141: Duct Tales (24/12/2026)
+
+Vũ khí mới, giáp mới, và hai cách ghép mới.
+
+- **Băng keo**: hạ xong tinh anh thì được một cuộn. Dán hai vũ khí bất kỳ vào một ô: món chính đánh như thường, món phụ (sidekick) đánh kèm với 60% sức mạnh và vẫn được tính vào bộ. Món phụ lên cấp bằng cách ăn bản sao của nó. Còn ô trống thì gỡ ra được, cuộn băng thì mất.
+- **Ghép ba (Triple Threat)**: món hợp thể ghép tiếp với một món gốc mới. Món ghép ba ăn được mọi nguyên liệu của nó để lên cấp, và giữ cấp cao nhất của hai món đem ghép. Một món có hai công thức thì hiện hai nút Fuse để chọn.
+  - Lash Resort (Slashlight + Whiplash), Over the Top (Hatnarok + Top Gun), Sticks and Scones (Zeppelin + Chop Shtick), Bug-Out Bag (Scaraken + Oh My Gourd).
+- **Bốn vũ khí gốc**: Whiplash (đầu roi luôn chí mạng), Chop Shtick (đũa khổng lồ gắp quái quật vào bạn nó), Top Gun (con vụ tự nảy từ con này qua con khác), Oh My Gourd (bầu hồ lô hút quái rồi phun trả). Hai món hợp thể từ bốn món này: Spin Class, Take-Out.
+- **Ba bộ giáp**: Weld Dressed (6 giây một lần cả sáu món cùng đánh, mạnh hơn), The Last Straw (trúng đòn thì để lại con bù nhìn, quái xúm vào rồi nó nổ), The Thorn Identity (quái chạm vào là bị gai đâm, trúng đòn thì bắn kim ra khắp phía).
+- Đo bằng bot ở Danger 1 (144 ván mỗi bản): thắng 77%, đợt trước 80%.
+- Hai huy hiệu: Duct Tales, Triple Threat. Book có mục Triple Threats.
+
+File mới: `js/play/tape.js`. Bài mới: `duct-tales`.

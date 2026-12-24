@@ -67,9 +67,9 @@ function stickOn(j, i) {
   const r = G.run, w = r.weapons[i], id = r.stk?.[j]; if (!w || !id) return; r.stk.splice(j, 1); if (w.st) r.stk.push(w.st); w.st = id; slapped = w; tally('stuck'); if (r.weapons.length === 6 && r.weapons.every(q => q.st)) peak('stk6', 1);
   if (!quiet('slap', .1)) { noise(900, 300, .07, .3, 1); tone(300, 620, .1, 'triangle', .08); } closeInfo(); drawShop(); slapped = null;
 }
-const keepSticker = w => { if (w?.st) { (G.run.stk ||= []).push(w.st); delete w.st; } };
+const keepSticker = w => { if (w?.tp) keepSticker(w.tp); if (w?.st) { (G.run.stk ||= []).push(w.st); delete w.st; } };
 const stkAt = (k, ra) => k + ['', '2', '3', '4'][ra || 0];
-function passSticker(to, ...from) { for (const w of from) takeRare(to, w); for (const w of from) if (w.st) { if (to.st) keepSticker(w); else { to.st = w.st; delete w.st; } } } // ghép hai món: món còn lại giữ một miếng, miếng dư về tay
+function passSticker(to, ...from) { for (const w of from) passTape(to, w); for (const w of from) takeRare(to, w); for (const w of from) if (w.st) { if (to.st) keepSticker(w); else { to.st = w.st; delete w.st; } } } // ghép hai món: món còn lại giữ một miếng, miếng dư về tay
 function labelAll(r) { if (!hasTwist('label', r)) return; const L = shuffled(Object.keys(STICKS)); r.weapons.forEach((w, i) => { if (!w.st) flag('stk', w.st = L[i % L.length]); }); } // luật Label Maker: đầu wave dán cho món nào còn trống
 function peelOff(i) { const r = G.run, w = r.weapons[i]; if (!w?.st) return; keepSticker(w); if (!quiet('slap', .1)) noise(3200, 5200, .16, .16, 1.4); drawShop(); openInfo('j:' + (r.stk.length - 1)); }
 function goodSticks(r) { // ván lưu: miếng dán lạ thì bỏ

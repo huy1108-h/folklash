@@ -62,10 +62,10 @@ function gunSon(e, o) { // Son of a Gun: đạn đẻ ra đạn, tối đa 6 đ�
 const mythic = w => w.ra === 3 && w.q === w.id, gunName = w => mythic(w) ? MYTHS[w.q].name : WEAPONS[w.id].name, gunPic = w => mythic(w) ? 'my_' + w.id : w.id;
 const quirkV = w => QUIRKS[w.q]?.v[Math.min(w.ra, 2) - 1], quirkOf = w => !w.ra ? null : w.ra > 2 ? { name: MYTHS[w.q].name, ic: 'my_' + w.q, s: MYTHS[w.q].pow } : { name: QUIRKS[w.q].name, ic: QUIRKS[w.q].ic, s: QUIRKS[w.q].s(quirkV(w)) };
 const goodRa = w => { const ok = w && [1, 2, 3].includes(w.ra) && Object.hasOwn(w.ra > 2 ? MYTHS : QUIRKS, w.q || ''); if (w && !ok) { delete w.ra; delete w.q; } return w; };
-const gunCopy = w => ({ id: w.id, lv: w.lv, ...(w.ra && { ra: w.ra, q: w.q }) });
+const gunCopy = w => ({ id: w.id, lv: w.lv, ...(w.ra && { ra: w.ra, q: w.q }), ...(w.tp && { tp: gunCopy(w.tp) }) });
 function takeRare(to, from) { if (from?.ra > (to.ra || 0)) { to.ra = from.ra; to.q = from.q; } } // giữ bên hiếm hơn; bằng nhau thì giữ tật của món đang nâng
 function goodRares(r) { // ván lưu: độ hiếm lạ thì bỏ
-  for (const w of [...r.weapons, ...r.offers, ...(r.sold || []), r.heir, ...(r.buddy?.g || []), ...(r.haunt?.guns || [])]) if (w && !w.gear) goodRa(w);
+  for (const w of [...r.weapons, ...r.offers, ...(r.sold || []), r.heir, ...(r.buddy?.g || []), ...(r.haunt?.guns || [])]) if (w && !w.gear) { goodRa(w); goodTape(w); } if (r.tape !== undefined && !(Number.isInteger(r.tape) && r.tape > 0 && r.tape < 10)) delete r.tape;
   for (const o of r.offers) if (o.gear && ![1, 2, 3].includes(o.ra)) delete o.ra; if (r.gearR) { const g = {}; for (const k of GEAR_SLOTS) if (r.gear?.[k] && [1, 2, 3].includes(r.gearR[k])) g[k] = r.gearR[k]; r.gearR = g; }
 }
 /* ---------- bốc độ hiếm cho một món trong shop ---------- */
@@ -80,7 +80,7 @@ const quirkRg = g => g.q === 'wide' ? 1 + quirkV(g) : 1;
 const quirkAs = g => g.q === 'heavy' ? -.25 : g.q === 'run' && W.p.moving ? quirkV(g) : 0;
 function quirkMul(g) { // nhân sát thương của cả vũ khí
   const v = quirkV(g); if (!v) return 1; if (g.q === 'heavy') return 1 + v; if (g.q === 'bank') return 1 + Math.min(v, Math.floor(G.run.cash + (W.gold || 0)) / 200);
-  if (g.q !== 'odd') return 1; const w = WEAPONS[g.id], S1 = [w.set, w.set2]; let n = 0; for (const o of G.run.weapons) if (S1.includes(WEAPONS[o.id].set) || WEAPONS[o.id].set2 && S1.includes(WEAPONS[o.id].set2)) n++; return n < 2 ? 1 + v : 1;
+  if (g.q !== 'odd') return 1; const S1 = setsOf(g.id); let n = 0; for (const o of arms(G.run)) if (setsOf(o.id).some(q => S1.includes(q))) n++; return n < 2 ? 1 + v : 1;
 }
 function quirkFire(g, op, d) { op.q = g.q; op.qv = quirkV(g); op.sd = d; if (g.q === 'twin') { if (g.tw) g.tw = 0; else if (Math.random() < op.qv) { g.tw = 1; g.t = .1; } } }
 const quirkUp = (e, o) => o.q === 'first' ? e.hp >= e.hp0 * .995 ? 1 + o.qv : 1 : o.q === 'boss' ? e.f.boss || e.f.champ || e.f.elite ? 1 + o.qv : 1 : 1; // nhân theo từng con quái
@@ -98,7 +98,7 @@ function quirkKill(e, o) {
 /* ---------- giao diện: khung màu và vài chấm nhỏ; chữ chỉ hiện khi chạm vào ---------- */
 const rarCls = w => w.ra ? ' rar' + w.ra : '', rarPips = w => w.ra ? `<span class="rp" role="img" aria-label="${RAR[w.ra].name}" title="${RAR[w.ra].name}">${'<i></i>'.repeat(w.ra)}</span>` : '';
 const rarTag = ra => ra ? `<span class="rtag rar${ra}">${RAR[ra].name}</span>` : '';
-const gunFace = g => img(gunPic(g), 100) + stkBadge(g) + rarPips(g) + stars(g.lv);
+const gunFace = g => img(gunPic(g), 100) + stkBadge(g) + rarPips(g) + stars(g.lv) + sideFace(g);
 const quirkLine = o => mythic(o) ? `<p>${MYTHS[o.q].s}</p>` : `<p class="qk">${ic(quirkOf(o).ic)}<span>${quirkOf(o).name}</span></p>`;
 const quirkNote = w => { const q = quirkOf(w); return q ? `<p class="ultp rar${w.ra}">${img(q.ic, 100)}<span><b>${mythic(w) ? WEAPONS[w.id].name : q.name}<em>${RAR[w.ra].name}</em></b>${q.s}</span></p>` : ''; };
 const keepsQuirk = (a, b) => { const w = (b.ra || 0) > (a.ra || 0) ? b : a; return a.ra && b.ra ? `<span class="kq" title="Keeps ${quirkOf(w).name}">${ic(quirkOf(w).ic, 'Keeps ' + quirkOf(w).name)}</span>` : ''; }; // hai món đều hiếm: báo trước tật nào ở lại

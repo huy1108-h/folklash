@@ -158,10 +158,24 @@ Object.assign(WEAPONS, {
   downunder: { name: 'Thunder Down Under', s: 'A loop of lightning', fuse: ['bumer', 'dieu'], set: 'ben', set2: 'phep', fx: ['shock', .45], price: 50, dmg: 21, cd: 1.3, range: 330, desc: 'A boomerang that drops lightning all along its loop.', up: 'Throws two, one to each side.' },
   harpoonado: { name: 'Harpoonado', s: 'A storm that pulls', fuse: ['lao', 'bola'], set: 'nang', set2: 'ban', fx: ['stun', .15], price: 52, dmg: 17, cd: 2, range: 380, desc: 'A whirl of harpoons sucks enemies in and grinds them.', up: 'The storm is 50% wider.' },
   frozenpizza: { name: 'Frozen Pizza', s: 'Best served cold', fuse: ['pizza', 'globe'], set: 'ben', set2: 'ban', fx: ['slow', .6], price: 50, dmg: 28, cd: 1.35, range: 360, desc: 'Bursts into a blizzard and 8 frozen slices.', up: 'Every slice ends in a small blizzard of its own.' },
+  // Đợt 141: bốn món gốc, hai món hợp thể, rồi bốn món ghép ba (tri: một món hợp thể ghép tiếp với một món gốc mới; set3 là hệ thứ ba nếu có)
+  whip: { name: 'Whiplash', s: 'The tip always crits', set: 'ben', fx: ['bleed', .25], price: 22, dmg: 16, cd: 1.05, range: 235, desc: 'Cracks across a long arc. Whoever stands at the far tip always takes a crit.', up: 'The tip lands with a shockwave.' },
+  chop: { name: 'Chop Shtick', s: 'Grabs and slams', set: 'nang', fx: ['stun', .25], price: 24, dmg: 40, cd: 1.75, range: 270, desc: 'Giant chopsticks pick up a monster and slam it on its friends. Big ones just get a hard pinch.', up: 'Picks up two monsters at once.' },
+  top: { name: 'Top Gun', s: 'Ricochets on its own', set: 'ban', fx: ['shock', .15], price: 23, dmg: 11, cd: 2.6, range: 330, desc: 'A spinning top that bounces from monster to monster for 4 seconds.', up: 'Spins 2 seconds longer and speeds up with every hit.' },
+  gourd: { name: 'Oh My Gourd', s: 'Swallows, then spits', set: 'phep', fx: ['slow', .4], price: 24, dmg: 13, cd: 2.2, range: 250, desc: 'Sucks monsters in and swallows the weak ones. Then it spits out two shots, plus one for each it swallowed.', up: 'Swallows tougher monsters and spits twice as much.' },
+  spin: { name: 'Spin Class', s: 'A giant top that never stops', fuse: ['whip', 'top'], set: 'ban', set2: 'ben', fx: ['shock', .35], price: 52, dmg: 22, cd: 1.3, range: 400, desc: 'A giant top that never stops. Every crack of the whip sends it through the biggest crowd.', up: 'Every crack also sets off two small tops.' },
+  takeout: { name: 'Take-Out', s: 'Monsters to go', fuse: ['chop', 'gourd'], set: 'nang', set2: 'phep', fx: ['burn', .4], price: 52, dmg: 42, cd: 2.2, range: 340, desc: 'Packs up to 3 monsters in a box and hurls it at the crowd. A fuller box makes a bigger blast.', up: 'Packs up to 5 and spills hot soup.' },
+  lash: { name: 'Lash Resort', s: 'A whip made of fire', fuse: ['slashlight', 'whip'], tri: 1, set: 'ben', set2: 'phep', fx: ['burn', .7], price: 82, dmg: 22, cd: 1, range: 255, desc: 'A burning whip that sweeps a half circle. The tip always crits and leaves fire behind. The flame bites the toughest one 3 times harder.', up: 'Cracks a second time behind you.' },
+  overtop: { name: 'Over the Top', s: 'A giant hat on the loose', fuse: ['hatnarok', 'top'], tri: 1, set: 'ben', set2: 'nang', set3: 'ban', fx: ['bleed', .4], price: 82, dmg: 28, cd: 2.4, range: 400, desc: 'A giant bladed hat spins through the crowd for 4 seconds and flings small hats all around.', up: 'Flings two hats at a time.' },
+  scones: { name: 'Sticks and Scones', s: 'Drum roll, then dessert', fuse: ['zeppelin', 'chop'], tri: 1, set: 'nang', set2: 'phep', fx: ['stun', .2], price: 82, dmg: 34, cd: 1.7, range: 200, desc: 'Four drum beats push everyone back, and each beat drops a scone on someone. Kills have a 10% chance to heal 2 HP.', up: 'Each beat drops two scones.' },
+  bugout: { name: 'Bug-Out Bag', s: 'Open it and run', fuse: ['scaraken', 'gourd'], tri: 1, set: 'ben', set2: 'phep', fx: ['poison', .5], price: 82, dmg: 30, cd: 1.5, range: 300, desc: 'Sucks everyone in, then lets out 5 golden bugs that bite 3 times each. Every monster it swallows adds a bug.', up: 'Two more bugs, and they bite 4 times.' },
 });
 const BASE_GUNS = Object.keys(WEAPONS).filter(k => !WEAPONS[k].fuse), FUSED = Object.keys(WEAPONS).filter(k => WEAPONS[k].fuse);
 const fusionOf = (a, b) => FUSED.find(k => WEAPONS[k].fuse.includes(a) && WEAPONS[k].fuse.includes(b) && a !== b);
-const fusionWith = a => FUSED.find(k => WEAPONS[k].fuse.includes(a)); // mỗi vũ khí thường có đúng một món hợp thể
+const PAIRS = FUSED.filter(k => !WEAPONS[k].tri), TRIPLES = FUSED.filter(k => WEAPONS[k].tri);
+const fusionWith = a => PAIRS.find(k => WEAPONS[k].fuse.includes(a)); // mỗi vũ khí thường có đúng một món hợp thể; bốn món gốc của đợt 141 còn thêm một món ghép ba
+const setsOf = id => { const w = WEAPONS[id]; return [w.set, w.set2, w.set3].filter(Boolean); };
+const partsOf = id => (WEAPONS[id].fuse || []).flatMap(k => [k, ...partsOf(k)]); // mọi nguyên liệu, kể cả nguyên liệu của nguyên liệu
 
 const ITEMS = {
   cafe: { name: 'Iced Milk Coffee', price: 17, desc: '+12% attack speed, −3 max HP.', st: { as: .12, hp: -3 } },

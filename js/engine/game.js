@@ -11,7 +11,7 @@ const input = { keys: new Set(), stick: null, x: 0, y: 0 };
 let W = null;
 
 /* ---------- chỉ số ---------- */
-const setCount = run => { const c = {}; for (const { id } of run.weapons) for (const q of [WEAPONS[id].set, WEAPONS[id].set2]) if (q) c[q] = (c[q] || 0) + 1; return c; }; // món hợp thể tính vào cả hai hệ
+const setCount = run => { const c = {}; for (const { id } of arms(run)) for (const q of setsOf(id)) c[q] = (c[q] || 0) + 1; return c; }; // món hợp thể tính vào cả hai hệ, món ghép ba có khi ba hệ; món dán kèm bằng băng keo cũng tính (tape.js)
 const fuseLv = (a, b) => Math.ceil((a.lv + b.lv) / 2);
 const setTier = n => n >= 6 ? 3 : n >= 4 ? 2 : n >= 2 ? 1 : 0;
 function kit(run) { // thông số nội tại sau khi cộng tài năng
@@ -107,7 +107,6 @@ const swell = (run, v) => v > 1 && plain(run) ? 1 + (v - 1) * SWELL[Math.min(run
 const tough = run => { const d = run.danger || 0, n = deep(run.wave), q = run.rush?.n, page = STORY[run.story]; return { hp: swell(run, d >= 1 ? plain(run) ? 1.2 + .12 * d : 1.15 + .1 * d : 1) * 1.34 ** n * 1.1 ** Math.max(0, n - 7) * (RUSH_HP[q] || 1) * (page?.k || 1), dmg: swell(run, d >= 2 ? plain(run) ? 1.1 + .1 * d : 1.08 + .08 * d : 1) * 1.13 ** n * 1.05 ** Math.max(0, n - 7) * (RUSH_DMG[q] || 1) * (hasTwist('glass', run) ? 1.8 : 1) * (page?.d || 1), crowd: swell(run, d >= 3 ? 1.25 : 1) * (run.wave === LAST - 1 && plain(run) ? 1.2 : 1) * (1 + .04 * n) * (hasTwist('rush', run) ? 2.1 : hasTwist('big', run) ? .75 : 1), spd: Math.min(1.5, 1 + .025 * n) }; };
 
 /* ---------- bắt đầu trận ---------- */
-const makeGuns = run => run.weapons.map((w, i) => ({ ...w, i, t: rnd(.2, .8), a: 0, swing: 0, away: 0 }));
 function startFight() {
   labelAll(G.run); hydSort(G.run); const run = G.run, boss = isBoss(run.wave), s = stats(run), sk = {}; syncHp(run); for (const id in run.skills) sk[id] = SKILLS[id].v[run.skills[id] - 1];
   W = { boss, omen: omenOf(run), sk, guardT: sk.guard ? 2 : 0, boltT: 2, fren: 0, frenT: 0, t: boss ? 0 : waveTime(run.wave), time: 0, s, k: kit(run), pin: pinKit(run), foes: [], marks: [], shots: [], bad: [], drops: [], fx: [], txt: [], zones: [], haz: [], terra: [], lavaT: 3, surfT: 5, surf: null, clones: [], hits: 0, gold: 0, thirstT: 0, spawnT: .3, shake: 0, stop: 0, slowT: 0, kx: 0, ky: 0, punch: 0, hurtT: 0, over: 0, got: 0, shotN: 0, perkT: 3, trailT: 0,
@@ -121,14 +120,14 @@ function startFight() {
 }
 // Đóng băng trận đang đánh để lưu lại, và dựng lại y như cũ: máu, giờ, quái, đạn địch, đồ rơi, thời gian hồi chiêu.
 // Vũ khí đang bay của mình thì bỏ, nên thoát ra vào lại không bao giờ có lợi.
-const FROZEN = ['sky', 'hearts', 'hyd', 'walls', 'dish', 't', 'time', 'hits', 'gold', 'thirstT', 'spawnT', 'got', 'shotN', 'perkT', 'trailT', 'guardT', 'boltT', 'fren', 'frenT', 'lavaT', 'bossHp', 'rage', 'juice', 'winded', 'starT', 'eye', 'surfT', 'surf', 'wantN', 'wantAt', 'combo', 'boatGot', 'gateCd', 'lanes', 'laneT', 'gold1', 'goldT', 'promo', 'wax', 'late', 'troy', 'troyed', 'pastN', 'soldN', 'itchT', 'hungT', 'rainT', 'chap', 'chapN', 'nap', 'napCd', 'gilt', 'rock', 'nose', 'noseA', 'noseFull', 'kill0', 'dareTop', 'dareBad', 'dareEnd', 'shrine', 'shrineN', 'shrineAt', 'job', 'gearT', 'gearN', 'gearOn', 'show', 'showT', 'showN', 'wyrm', 'drape', 'crack', 'stinky', 'zaps', 'wells', 'hill', 'hillT', 'rideCd', 'tro', 'buddy', 'iron', 'ironN', 'odin', 'odinN', 'bugN', 'gangs', 'gangAt', 'gangN', 'fin', 'ed', 'hol', 'crowd', 'sec', 'moon', 'rit', 'door', 'room', 'vil', 'near', 'idle', 'road', 'smack', 'mom', 'momT', 'chillN', 'shy', 'refund', 'colds', 'swells', 'cutT', 'stuntT', 'massT', 'meatT', 'meatK', 'teaT', 'mess', 'sap', 'bit', 'nemN', 'stapT', 'cls', 'frank'], FROZEN_LISTS = ['marks', 'bad', 'drops', 'zones', 'haz', 'terra'];
+const FROZEN = ['straw', 'sky', 'hearts', 'hyd', 'walls', 'dish', 't', 'time', 'hits', 'gold', 'thirstT', 'spawnT', 'got', 'shotN', 'perkT', 'trailT', 'guardT', 'boltT', 'fren', 'frenT', 'lavaT', 'bossHp', 'rage', 'juice', 'winded', 'starT', 'eye', 'surfT', 'surf', 'wantN', 'wantAt', 'combo', 'boatGot', 'gateCd', 'lanes', 'laneT', 'gold1', 'goldT', 'promo', 'wax', 'late', 'troy', 'troyed', 'pastN', 'soldN', 'itchT', 'hungT', 'rainT', 'chap', 'chapN', 'nap', 'napCd', 'gilt', 'rock', 'nose', 'noseA', 'noseFull', 'kill0', 'dareTop', 'dareBad', 'dareEnd', 'shrine', 'shrineN', 'shrineAt', 'job', 'gearT', 'gearN', 'gearOn', 'show', 'showT', 'showN', 'wyrm', 'drape', 'crack', 'stinky', 'zaps', 'wells', 'hill', 'hillT', 'rideCd', 'tro', 'buddy', 'iron', 'ironN', 'odin', 'odinN', 'bugN', 'gangs', 'gangAt', 'gangN', 'fin', 'ed', 'hol', 'crowd', 'sec', 'moon', 'rit', 'door', 'room', 'vil', 'near', 'idle', 'road', 'smack', 'mom', 'momT', 'chillN', 'shy', 'refund', 'colds', 'swells', 'cutT', 'stuntT', 'massT', 'meatT', 'meatK', 'teaT', 'mess', 'sap', 'bit', 'nemN', 'stapT', 'cls', 'frank'], FROZEN_LISTS = ['marks', 'bad', 'drops', 'zones', 'haz', 'terra'];
 function freezeFight() {
   const o = { p: W.p, foes: [...W.foes.filter(e => !e.dead), ...(W.ride ? [{ ...W.ride.e, x: W.p.x + 90, y: W.p.y }] : [])].map(({ f, ...e }) => e) }; for (const k of [...FROZEN, ...FROZEN_LISTS]) if (W[k] !== undefined) o[k] = W[k]; if (o.buddy) o.buddy = { ...o.buddy, guns: undefined };
   return JSON.parse(JSON.stringify(o, (k, v) => typeof v === 'number' ? Math.round(v * 1000) / 1000 : v));
 }
 function thawFight(o) {
   o = JSON.parse(JSON.stringify(o)); for (const k of [...FROZEN, ...FROZEN_LISTS]) if (o[k] !== undefined) W[k] = o[k];
-  if (W.buddy) W.buddy.guns = buddyGun(G.run); Object.assign(W.p, o.p); W.p.hp = Math.min(W.p.hp, W.s.hp); W.foes = o.foes.map(e => ({ ...e, f: mutF(e) })); if (W.sky && !goodSkyFight(W.sky)) W.sky = newSky(G.run); if (W.hearts && !goodHearts(W.hearts)) W.hearts = hbNew(); if (W.hyd && !goodHyd(W.hyd)) W.hyd = hydNew(); W.slowT = 1; // chậm lại một nhịp cho kịp nhìn
+  if (W.buddy) W.buddy.guns = buddyGun(G.run); Object.assign(W.p, o.p); W.p.hp = Math.min(W.p.hp, W.s.hp); W.foes = o.foes.map(e => ({ ...e, f: mutF(e) })); if (W.sky && !goodSkyFight(W.sky)) W.sky = newSky(G.run); if (W.hearts && !goodHearts(W.hearts)) W.hearts = hbNew(); if (W.hyd && !goodHyd(W.hyd)) W.hyd = hydNew(); if (W.straw && !['x', 'y', 't'].every(k => isFinite(W.straw[k]))) W.straw = null; W.slowT = 1; // chậm lại một nhịp cho kịp nhìn
 }
 const mapUp = v => v > 1 ? swell(G.run, 1 + (v - 1) * (1 - .13 * Math.min(5, G.run.danger || 0))) : v; // map khó cộng thêm Danger cao thì dồn quá dốc, nên hãm bớt phần của map
 function spawnFoe(id, x, y) {
@@ -159,7 +158,7 @@ function heal(n) { const p = W.p; if (p.hp <= 0 || W.s.dry) return; if (hasRelic
 const wounded = () => 1 - clamp(W.p.hp / W.s.hp, 0, 1);
 function dmgOf(g, mul = 1) {
   const w = WEAPONS[g.id], k = W.k; let m = W.s.dmg; if (W.p.hp < W.s.hp / 2) m += W.s.low; if (inLight()) m += .3; if (W.s.bead && W.streak) m += Math.min(10, Math.floor(W.streak / 5)) * W.s.bead; if (W.s.trot) m += Math.min(5, Math.floor(W.p.trot || 0)) * W.s.trot; if (k.rageDmg) m += k.rageDmg * wounded(); if (w.melee && k.melee) m += k.melee; if (k.story) m += k.taleUp * (W.chap || 0); if (k.full && W.p.hp >= W.s.hp * .8) m += k.full; if (k.hill) m += k.hillPow * hillLv(); m += buddyDmg() + fourDmg(k) + officeUp() + classDmg() + dishDmg();
-  return w.dmg * CFG.lvDmg[g.lv - 1] * Math.max(.2, m) * mul * stickMul(g) * (g.ra ? quirkMul(g) : 1) * hydMul(g);
+  return w.dmg * CFG.lvDmg[g.lv - 1] * Math.max(.2, m) * mul * stickMul(g) * (g.ra ? quirkMul(g) : 1) * hydMul(g) * (g.forge || 1);
 }
 function hurtFoe(e, d, kx = 0, ky = 0, o = {}) {
   const d0 = d, qk = o.q && (!o.dot || o.zone); // độ hiếm của vũ khí, xem rarity.js
@@ -233,7 +232,7 @@ function hurtMe(d, by) {
   if (W.eye > 0) { tally('dodged'); W.eye--; p.inv = .7; ring(p.x, p.y, 80, '#5fa8ff', .35); say(p.x, p.y - 44, 'Not today', '#8fc4ff', 1); S.crit(); return; }
   if (W.sk.dodge && Math.random() < W.sk.dodge) { tally('dodged'); p.inv = .4; puff(p.x, p.y + 20, '#d8fff0', 6); say(p.x, p.y - 44, 'Dodge', '#d8fff0', 1); return; }
   if (k.calm && p.still > .2) d *= .5; if (dareOn('bare')) d *= 1.6; d = dishTake(classTake(d)) * hydTake(); if (!W.hits) d *= W.pin.soft; let ar = W.s.armor; if (k.wall && p.hp < W.s.hp / 2) ar += k.wall; if (k.ramArm && p.ramT >= k.ram) ar += k.ramArm; if (W.sk.crowd) ar += W.sk.crowd * Math.min(6, W.cls?.near || 0);
-  d = Math.max(1, Math.round(ar >= 0 ? d / (1 + ar * .09) : d * (1 - ar * .09)) * (W.ult?.arm || 1)); if (hasRelic('r_aegis')) d = Math.min(d, Math.max(1, Math.round(W.s.hp * .12))); d = eggSoak(d); if (W.gym) d = Math.min(d, p.hp - 1); if (takeHit(d) || run.vil && vilTake() || chuteOpen(d)) return; p.hp -= d; nemBit(d, by); if (p.hp <= 0) run.by = by || 0; p.inv = .5; W.hits++; crackUp(); W.shake = 9; W.hurtT = .4; p.pop = .2; S.hurt(); freeze(.06, .2); say(p.x, p.y - 40, '−' + d, '#ff5a4d', 1); gorgonLook(); plotHole(); wakeUp(1); noseSnap(); coldHug(); fourOuch(); frankZap(); dishHurt(d);
+  d = Math.max(1, Math.round(ar >= 0 ? d / (1 + ar * .09) : d * (1 - ar * .09)) * (W.ult?.arm || 1)); if (hasRelic('r_aegis')) d = Math.min(d, Math.max(1, Math.round(W.s.hp * .12))); d = eggSoak(d); if (W.gym) d = Math.min(d, p.hp - 1); if (takeHit(d) || run.vil && vilTake() || chuteOpen(d)) return; p.hp -= d; nemBit(d, by); if (p.hp <= 0) run.by = by || 0; p.inv = .5; W.hits++; crackUp(); W.shake = 9; W.hurtT = .4; p.pop = .2; S.hurt(); freeze(.06, .2); say(p.x, p.y - 40, '−' + d, '#ff5a4d', 1); gorgonLook(); plotHole(); wakeUp(1); noseSnap(); coldHug(); fourOuch(); frankZap(); dishHurt(d); gearHurt(d);
   if (W.s.puff) { ring(p.x, p.y, 150, '#ffb84d', .3); puff(p.x, p.y, '#ffe9b0', 10); S.boom(); for (const e of W.foes) { const q = hyp(e.x - p.x, e.y - p.y) || 1; if (!e.dead && q < 150 + e.r) hurtFoe(e, 30 * W.s.puff * W.s.dmg * (1 + .3 * run.wave), (e.x - p.x) / q * 420, (e.y - p.y) / q * 420); } }
   if (W.sk.thorn) { ring(p.x, p.y, 140, '#8fd05f', .3); for (const e of W.foes) { const q = hyp(e.x - p.x, e.y - p.y) || 1; if (!e.dead && q < 140 + e.r) hurtFoe(e, W.sk.thorn * W.s.dmg * (1 + .12 * run.wave), (e.x - p.x) / q * 300, (e.y - p.y) / q * 300); } }
   if (k.undo && rewind(d)) return;
@@ -299,7 +298,7 @@ function pose(o) {
 const SKIN = { giong: '#f2b98a', tam: '#f7cba4', thachsanh: '#d99260', samurai: '#f2c79f', viking: '#f4c39b', caoboi: '#e9ae7d', xacuop: '#e9dcc0', ngokhong: '#a35f2a', lucha: '#d99a66', piper: '#f6cda6', baba: '#eebd98', anansi: '#9a5f3c', gorgon: '#8fce86', robin: '#f2c096', dracula: '#e6dcf0' };
 
 /* ---------- vũ khí ---------- */
-const gunPos = (g, o) => { if (!o.guns && hydHeld(g)) return hydPos(g, o); const n = o.guns ? o.guns.length : W.guns.length, a = g.i / Math.max(1, n) * TAU - (n > 2 ? Math.PI / 2 : 0); return [o.x + Math.cos(a) * 46, o.y - 4 + Math.sin(a) * 38]; };
+const gunPos = (g, o) => { if (g.host) return subPos(g, o); if (!o.guns && hydHeld(g)) return hydPos(g, o); const n = o.guns ? o.guns.length : W.guns.length, a = g.i / Math.max(1, n) * TAU - (n > 2 ? Math.PI / 2 : 0); return [o.x + Math.cos(a) * 46, o.y - 4 + Math.sin(a) * 38]; };
 function nearest(x, y, r, skip) { let b = null, bd = r; for (const e of W.foes) { if (e.dead || e.pup || skip?.has(e)) continue; if (e.down > 0) continue; const d = hyp(e.x - x, e.y - y) - e.r; if (d < bd) { bd = d; b = e; } } return b; }
 const shot = o => { const s = { r: 14, pierce: 0, hit: new Set(), kb: .15, o: {}, size: 30, ...o }; if (!s.lob && !s.home) s.pierce += W.k.pierce || 0; W.shots.push(s); return s; };
 const hatch = e => { if (W.shots.length < 120) { tally('scarabs'); bug(e.x, e.y, W.k.swarmDmg * W.s.dmg * (1 + .16 * G.run.wave), W.k.bugBoom || 0); evoSwarm(); } }; // Swarmhotep: hạ quái hoặc đánh trúng trùm thì nở ra bọ hung
@@ -314,7 +313,7 @@ function stepGun(g, dt, o, mul = 1) {
   const e = nearest(o.x, o.y, rg); if (!e) return; const a = Math.atan2(e.y - y, e.x - x); if (!g.swing) g.a = a;
   if (g.t > 0 || gunsRest()) return; g.t = w.cd * CFG.lvCd[g.lv - 1] / (1 + (T.as || 0) + (g.ra ? quirkAs(g) : 0)) / Math.max(.3, W.s.as * (W.late ? 2 : 1) + (W.ult?.as || 0) + (W.hot > 0 ? .7 : 0) + bearAs() + lootAs() + rxAs() + dishAs() + hydAs(g) + (W.combo || 0) * (W.k.comboAs || 0) + (W.time < 10 ? W.s.happy : 0) + (W.k.rage || 0) * wounded() + W.fren * (W.sk.frenzy || 0) + (W.cls?.room ? W.sk.room || 0 : 0)) * rnd(.94, 1.06); if (hasRelic('r_echo') && !g.echo && Math.random() < .22) { g.t = .09; g.echo = 1; } else g.echo = 0;
   if (W.p.still >= (W.k.still || 99) && W.p.iai <= 0 && o !== W.buddy) { tally('iaido'); W.p.iai = .5; W.p.still = 0; ring(W.p.x, W.p.y, 70, '#fff', .25); act(W.p, 'iai', .3); W.fx.push({ k: 'slit', x: W.p.x + Math.cos(a) * 90, y: W.p.y + Math.sin(a) * 90, a, r: 190, c: '#fff', t: .24, T: .24 }); if (W.k.cut) evoCut(a); }
-  const k = W.k; let d = dmgOf(g, mul); const ca = Math.cos(a), sa = Math.sin(a), op = { crit: (w.crit || 0) + (T.crit || 0), w: g.id }, mine = o === W.p; if (o === W.buddy) op.pal = 1; else if (o !== W.p && !o.clay) op.cl = 1; if (mine) fireSound(g.id); g.kick = 1; strike(o, g.id, a);
+  const k = W.k; let d = dmgOf(g, mul); g.forge = 0; const ca = Math.cos(a), sa = Math.sin(a), op = { crit: (w.crit || 0) + (T.crit || 0), w: g.id }, mine = o === W.p; if (o === W.buddy) op.pal = 1; else if (o !== W.p && !o.clay) op.cl = 1; if (mine) fireSound(g.id); g.kick = 1; strike(o, g.id, a);
   if (mine && !w.melee && (w.set === 'ban' || g.id === 'riu')) kick(a + Math.PI, g.id === 'sung' ? 2.6 : 1.6);
   if (k.six && !w.melee && ++W.shotN % k.six === 0) { d *= k.sixMul; g.hot = op.hot = 1; if (k.fan6) evoSix(o, d, op, e); say(x, y - 16, 'Bang!', '#ffd23f', 1); act(o, 'spin', .32); } else g.hot = 0; if (T) stickFire(g, o, d, op); if (g.ra) quirkFire(g, op, d); const my = g.ra > 2 && MYTHS[g.q], pic = my && g.q === g.id ? 'my_' + g.id : 0, big = (g.hot ? 1.6 : 1) * (g.ra ? quirkRg(g) : 1);
   const go = (id, v, t, more = {}, b = a) => { const s = shot({ id, x, y, vx: Math.cos(b) * v, vy: Math.sin(b) * v, t, dmg: d, rot: b, o: op, hi: up, ...more, size: (more.size || 30) * big }); if (g.q === 'wide' && s.r > 0) s.r *= quirkRg(g); if (pic && id === g.id) s.pic = pic; my?.shot?.(s, { g }); return s; };
@@ -355,7 +354,7 @@ function stepGun(g, dt, o, mul = 1) {
     case 'monkey': if (mine) { kick(a + Math.PI, 4); jolt(2); } for (const b of up ? [-.3, 0, .3] : [0]) go('boltstaff', 760, rg / 760, { pierce: 99, size: 84, r: 24, kb: .35, dmg: b ? d * .6 : d }, a + b); break;
     case 'zeppelin': { op.feed = .08; const solo = (m, r) => { ring(o.x, o.y, r, '#ffb13d', .34); ring(o.x, o.y, r * .65, '#fff8ea', .28); for (const q of W.foes) { const l = hyp(q.x - o.x, q.y - o.y) || 1; if (l < r + q.r) hurtFoe(q, d * m, (q.x - o.x) / l * 260, (q.y - o.y) / l * 260, op); } }; solo(1, rg); if (up) solo(.45, rg); if (mine) jolt(2); for (const j of [-1, 1]) if (W.txt.length < 40) W.txt.push({ x: o.x + j * 34, y: o.y - 40, s: '♪', c: '#ffb13d', t: .6, T: .6 }); break; }
     case 'newyear': W.fx.push({ k: 'muz', x: x + ca * 24, y: y + sa * 24, a, r: g.hot ? 38 : 26, t: .08, T: .08 }); go('dan1', 720, rg / 720, { size: 24, r: 11, end: 'boom', pop: up ? 2 : 1 }); break;
-    case 'sticky': case 'tiki': case 'anvil': case 'yoyo': case 'acme': case 'tikitaka': case 'sauce': case 'brolly': case 'cards': case 'voodoo': case 'poppers': case 'deadhand': case 'reel': case 'stack': case 'ink': case 'snip': case 'squid': case 'paperjam': MORE[g.id]({ g, o, e, a, rg, d, op, up, mine, x, y, go, cone }); break;
+    case 'sticky': case 'tiki': case 'anvil': case 'yoyo': case 'acme': case 'tikitaka': case 'sauce': case 'brolly': case 'cards': case 'voodoo': case 'poppers': case 'deadhand': case 'reel': case 'stack': case 'ink': case 'snip': case 'squid': case 'paperjam': case 'whip': case 'chop': case 'top': case 'gourd': case 'spin': case 'takeout': case 'lash': case 'overtop': case 'scones': case 'bugout': MORE[g.id]({ g, o, e, a, rg, d, op, up, mine, x, y, go, cone }); break;
     case 'bohung': { const s = bug(x, y, d, up); s.vx = ca * 200; s.vy = sa * 200; s.o = op; break; }
     case 'bua': { if (mine) jolt(2); g.swing = g.T = .18; let px = x, py = y, q = e; const seen = new Set(), pts = [[x, y]]; for (let i = 0; q && i < (up ? 7 : 3); i++) { seen.add(q); pts.push([q.x, q.y]); hurtFoe(q, d * (1 - i * .08), 0, 0, op); px = q.x; py = q.y; q = nearest(px, py, 170, seen); } W.fx.push({ k: 'zap', pts, x, y, t: .2, T: .2 }); for (const [u, v] of pts.slice(1)) W.fx.push({ k: 'flash', x: u, y: v, r: 22, t: .09, T: .09 }); }
   }
@@ -402,7 +401,7 @@ function stepPerk(dt) {
       if (L.length) { spellOn(); tally('brews', seen.length); act(p, 'iai', .2); fireSound('phao'); } }
   }
   if (k.thirst && !W.over && (W.thirstT += dt) >= k.thirst) { W.thirstT = 0; if (p.hp > W.s.hp * .3) p.hp--; }
-  for (const c of W.clones) { c.t -= dt; tickPose(c, dt); const e = c.clay && hyp(c.x - p.x, c.y - p.y) > 300 ? p : nearest(c.x, c.y, 900) || (c.clay ? p : 0); if (e) { const dx = e.x - c.x, dy = e.y - c.y, l = hyp(dx, dy) || 1; c.face = Math.sign(dx) || 1; if (l > 95) { c.x += dx / l * 190 * dt; c.y += dy / l * 190 * dt; } } for (const g of c.guns) stepGun(g, dt, c, (c.mul || .5) * (1 + (k.cloneUp || 0))); if (c.t <= 0) { puff(c.x, c.y, '#fff', 8); evoStaff(c); } }
+  for (const c of W.clones) { c.t -= dt; tickPose(c, dt); const e = c.clay && hyp(c.x - p.x, c.y - p.y) > 300 ? p : nearest(c.x, c.y, 900) || (c.clay ? p : 0); if (e) { const dx = e.x - c.x, dy = e.y - c.y, l = hyp(dx, dy) || 1; c.face = Math.sign(dx) || 1; if (l > 95) { c.x += dx / l * 190 * dt; c.y += dy / l * 190 * dt; } } for (const g of c.guns) fireGun(g, dt, c, (c.mul || .5) * (1 + (k.cloneUp || 0))); if (c.t <= 0) { puff(c.x, c.y, '#fff', 8); evoStaff(c); } }
   W.clones = W.clones.filter(c => c.t > 0);
 }
 
@@ -489,7 +488,7 @@ function step(dt) {
     const a = W.foes[i], b = W.foes[j], dx = b.x - a.x, dy = b.y - a.y, Q = (a.r + b.r) * .85; if (Math.abs(dx) > Q || Math.abs(dy) > Q) continue; const d = hyp(dx, dy) || .1; if (d >= Q) continue;
     const q = (Q - d) / d * .4, wa = b.r / (a.r + b.r), wb = 1 - wa; a.x -= dx * q * wa; a.y -= dy * q * wa; b.x += dx * q * wb; b.y += dy * q * wb;
   }
-  stepBuddy(dt); stepSky(dt * napSlow()); stepHaz(dt * napSlow()); if (!run.vil) { stepWind(dt); stepShroom(dt); stepBoats(dt); stepGates(dt); stepBoard(dt); stepShow(dt); stepWalls(dt); } stepTales(dt); stepLegacy(); stepNem(dt); stepCurse(dt); stepJob(dt); stepEd(dt); stepHol(dt); stepCrowd(dt); stepGear(dt); stepLoot(dt); stepStick(); stepCook(dt); if (W.over) return; stepSecrets(dt); stepDoor(dt); if (W.room) return; stepPerk(dt); stepCrew(dt); for (const g of W.guns) if (!struck(g) && !locked(g) && !hydRest(g)) stepGun(g, dt * crewBeat(), p);
+  stepBuddy(dt); stepSky(dt * napSlow()); stepHaz(dt * napSlow()); if (!run.vil) { stepWind(dt); stepShroom(dt); stepBoats(dt); stepGates(dt); stepBoard(dt); stepShow(dt); stepWalls(dt); } stepTales(dt); stepLegacy(); stepNem(dt); stepCurse(dt); stepJob(dt); stepEd(dt); stepHol(dt); stepCrowd(dt); stepGear(dt); stepLoot(dt); stepStick(); stepCook(dt); if (W.over) return; stepSecrets(dt); stepDoor(dt); if (W.room) return; stepPerk(dt); stepCrew(dt); for (const g of W.guns) if (!struck(g) && !locked(g) && !hydRest(g)) fireGun(g, dt * crewBeat(), p);
 
   for (const s of W.shots) {
     s.t -= dt;
@@ -580,8 +579,8 @@ const BURST = new Path2D(star(6, 1, .38));
 const auraAt = (x, y, r, t) => { const p = new Path2D(); for (let i = 0; i <= 18; i++) { const a = i / 18 * TAU, up = Math.max(0, -Math.sin(a)), q = r * (1 + (i % 2 ? .16 : 0) + up * (.25 + Math.sin(t * 18 + i * 2) * .14)); p.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } return p; };
 const hand = (x, y, al, who = G.run.char) => { cx.globalAlpha = al; cx.drawImage(stamp('~hand' + SKIN[who], 15, 15, c => { c.fillStyle = SKIN[who]; c.strokeStyle = INK; c.lineWidth = 2.5; c.beginPath(); c.arc(7.5, 7.5, 5.5, 0, TAU); c.fill(); c.stroke(); }), x - 7.5, y - 7.5, 15, 15); cx.globalAlpha = 1; };
 function drawGuns(o, guns, al = 1) {
-  for (const g of guns) {
-    if (!o.guns && hydRest(g)) { hydGunRest(g, o, al); continue; } if (g.away) continue; if (struck(g)) { const [x, y] = gunPos(g, o); put('x_cut', 26, x, y); continue; } const w = WEAPONS[g.id], [x, y] = gunPos(g, o), left = Math.cos(g.a) < 0, q = g.swing ? 1 - g.swing / g.T : 0, rg = o.hp0 ? Math.min(150, w.range) : w.range * W.s.range * (1 + (stickSt(g).range || 0)) * reachOf(g) * (g.ra ? quirkRg(g) : 1), who = o.hp0 ? o.hero : G.run.char;
+  for (const g of withSubs(guns)) {
+    if (!o.guns && hydRest(g)) { hydGunRest(g, o, al); continue; } if (g.away) continue; if (struck(g.host || g)) { if (g.host) continue; const [x, y] = gunPos(g, o); put('x_cut', 26, x, y); continue; } const w = WEAPONS[g.id], [x, y] = gunPos(g, o), left = Math.cos(g.a) < 0, q = g.swing ? 1 - g.swing / g.T : 0, rg = o.hp0 ? Math.min(150, w.range) : w.range * W.s.range * (1 + (stickSt(g).range || 0)) * reachOf(g) * (g.ra ? quirkRg(g) : 1), who = o.hp0 ? o.hero : G.run.char;
     if (g.swing && w.melee) {
       if (g.id === 'gay') { const l = rg * Math.sin(q * Math.PI), up = g.lv >= 3; put(gunPic(g), 200, o.x + Math.cos(g.a) * l * (up ? .1 : .5), o.y + Math.sin(g.a) * l * (up ? .1 : .5), { rot: g.a, sx: Math.max(.18, l * (up ? 1.8 : 1) / 200), sy: up ? .5 : .3, a: al }); }
       else { const a = SPINNER.has(g.id) ? g.a + q * TAU : g.a + (q - .5) * 2.2;
@@ -590,7 +589,7 @@ function drawGuns(o, guns, al = 1) {
     }
     const kb = (g.kick || 0) * (w.melee ? 0 : 11), gx = x - Math.cos(g.a) * kb, gy = y - Math.sin(g.a) * kb;
     if (g.lv >= 3 || g.ra > 2) { cx.globalAlpha = al * (.42 + Math.sin(W.time * 5 + g.i) * .14); cx.fillStyle = g.ra > 2 ? '#ff6a4a' : '#ffe15a'; cx.beginPath(); cx.arc(gx, gy, 21, 0, TAU); cx.fill(); cx.globalAlpha = 1; } // hào quang tuyệt kỹ; Myth thì đỏ, từ cấp 1
-    put(gunPic(g), 32 + g.lv * 2, gx, gy, AIM.has(g.id) ? { rot: g.a + (g.id === 'bua' && g.swing ? Math.sin(q * 3) * .9 : 0), fy: left ? -1 : 1, a: al } : { a: al }); if (g.st) drawStick(g, gx + Math.cos(g.a) * 5, gy + Math.sin(g.a) * 5 + 3, al);
+    put(gunPic(g), (32 + g.lv * 2) * (g.host ? .8 : 1), gx, gy, AIM.has(g.id) ? { rot: g.a + (g.id === 'bua' && g.swing ? Math.sin(q * 3) * .9 : 0), fy: left ? -1 : 1, a: al } : { a: al }); if (g.sub) put('tapeon', 20, gx - Math.cos(g.a) * 6, gy + 7, { rot: -.5, a: al }); if (g.st) drawStick(g, gx + Math.cos(g.a) * 5, gy + Math.sin(g.a) * 5 + 3, al);
     if (who && AIM.has(g.id) && g.id !== 'bohung') hand(gx - Math.cos(g.a) * 9, gy - Math.sin(g.a) * 9 + (g.id === 'sung' || g.id === 'newyear' ? 5 : 0), al, who);
   }
 }

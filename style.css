@@ -543,3 +543,13 @@ body.pad button:focus{outline:4px solid #fff;outline-offset:3px}#ultBtn.full .pk
 /* Hyde and Seek: ba ô của Jekyll viền tím, ba ô của Hyde viền xanh lá, mặt ai nằm trên nhóm ô của người đó */
 .slots.hyd{position:relative;margin-top:12px}.slot.hy0{box-shadow:inset 0 0 0 3px #b8a0ff}.slot.hy1{box-shadow:inset 0 0 0 3px #9ad85a}.slots.hyd .slot:nth-of-type(n){overflow:visible}
 .hyf{position:absolute;top:-17px;width:26px;height:26px;z-index:2;display:block}.hyf .ic,.hyf img{width:26px;height:26px}.hyf.h0{left:-5px}.hyf.h1{left:calc(50% - 1px)}
+
+/* ---------- đợt 141: băng keo, món phụ, ghép ba ---------- */
+.sidek{position:absolute;left:-6px;top:-6px;width:46%;aspect-ratio:1;background:#c8d2e8;border:2px solid var(--ink);padding:1px;transform:rotate(-7deg)}.sidek img{width:100%;height:100%;display:block}
+.it.tape{background:#d4dcf0;overflow:visible}
+.sidebox{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:center;gap:6px 11px;width:100%;background:#dfe5f4;border:3px solid var(--ink);padding:7px 10px;text-align:left}.sidebox .slot{width:52px}.sidebox .sdn{display:grid;gap:3px}.sidebox .sdn b{font:800 21px/1 var(--disp)}.sidebox .sdn small{font-size:16px;line-height:1.1}.sidebox .sdb{grid-column:1/-1;display:flex;gap:9px}.sidebox .sdb button{flex:1}.sidebox button{min-height:44px;padding:4px 11px;font-size:19px}.fuses{display:flex;gap:9px;width:100%}.fuses button{flex:1;min-width:0}
+.recipe.tapem{align-items:flex-start;gap:14px}.recipe.tapem>span{width:112px;gap:6px;opacity:1}.recipe.tapem em{font:800 19px/1 var(--disp);opacity:.75}.recipe.tapem .slot{width:70px;height:70px;margin:0}.recipe.tapem .slot span{width:auto;opacity:1}.recipe.tapem .slot .stars{display:flex;justify-content:center;width:auto;gap:0}.recipe.tapem .slot .sidek{display:block;width:46%}.recipe.tapem .slot.empty{display:block;border:3px dashed #1a0e1e60;background:none}.recipe.tapem>i{margin:44px 0 0}.recipe.tapem .slot img{width:100%;height:100%;background:none;padding:0;box-shadow:none}.recipe.tapem .stars i{margin:0}.recipe.tapem small{min-height:18px}
+#info .card:has(>.tapem)>.slots .slot:disabled{opacity:.35}
+.eats{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px}.eats img{width:32px;height:32px;background:var(--tan);padding:2px}
+.wonit{display:flex;align-items:center;justify-content:center;gap:7px;font:800 21px/1 var(--disp)}.wonit .ic{width:30px;height:30px}
+@media(max-height:480px){#info .ib>.sidebox:first-child{width:calc(100% - 78px);justify-self:start;margin-right:auto}#info .tpic{display:none}.wonit{font-size:18px}}

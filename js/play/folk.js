@@ -154,11 +154,11 @@ Object.assign(ART, {
 const hasRelic = (id, r = G.run) => !!r.relics?.includes(id);
 const relicAt = r => r.rush ? (r.rush.n === 2 || r.rush.n === 4 ? 'b' + r.rush.n : '') : r.wave && isElite(r.wave - 1) ? 'w' + r.wave : '';
 function relicDue(r) { const k = relicAt(r); return r.relics && k && r.relK !== k && r.relics.length < 6 ? k : ''; }
-function rollRelics(r) { r.relK = relicDue(r); r.relc = shuffled(Object.keys(RELICS).filter(k => !r.relics.includes(k))).slice(0, 3); r.pick = 'relic'; }
+function rollRelics(r) { r.relK = relicDue(r); winTape(r); r.relc = shuffled(Object.keys(RELICS).filter(k => !r.relics.includes(k))).slice(0, 3); r.pick = 'relic'; }
 const goodRelics = r => r.pick !== 'relic' || Array.isArray(r.relc) && r.relc.length && r.relc.every(k => RELICS[k]);
 function openRelic() {
   const r = G.run; G.phase = 'talent'; $('toast').classList.remove('on'); syncHp(r);
-  $('talent').innerHTML = `${homeBtn()}<div class="tal-wrap relic"><h2>Pick a relic</h2>${lifeHTML('')}<div class="tals">${r.relc.map((k, i) => `<button data-relic="${k}">${img(k, 130)}<b>${RELICS[k].name}</b><span>${RELICS[k].s}</span><kbd>${i + 1}</kbd></button>`).join('')}</div><div class="passes">${SKIP}</div></div>`;
+  $('talent').innerHTML = `${homeBtn()}<div class="tal-wrap relic"><h2>Pick a relic</h2>${tapeOk(r) ? `<p class="wonit">${ic('i_tape')}+1 Duct Tape</p>` : ''}${lifeHTML('')}<div class="tals">${r.relc.map((k, i) => `<button data-relic="${k}">${img(k, 130)}<b>${RELICS[k].name}</b><span>${RELICS[k].s}</span><kbd>${i + 1}</kbd></button>`).join('')}</div><div class="passes">${SKIP}</div></div>`;
   show('talent'); $('talent').scrollTop = 0; keepSave(); if (!G.manual) S.up();
 }
 function takeRelic(k) { const r = G.run; if (r.pick !== 'relic' || !r.relc.includes(k)) return; r.relics.push(k); delete r.relc; r.pick = 0; syncHp(r); flag('relics', k); saveMeta(); checkAch(); S.buy(); moveOn(); }

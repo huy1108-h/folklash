@@ -154,3 +154,136 @@ Object.assign(ART, { // sáu món đồ
   dough: [['#a8d8e8', 'M-32 -20H32V34Q32 44 22 44H-22Q-32 44 -32 34Z', 7], ['#f4dcae', 'M-27 -6Q-12 -16 0 -8Q14 0 27 -8V34Q27 39 22 39H-22Q-27 39 -27 34Z', 0], ['#f8e8c8', 'M-30 -20Q-34 -46 -8 -40Q4 -52 18 -40Q36 -38 30 -20Z', 6], [INK, el(-10, 12, 3.4), 0], [INK, el(10, 12, 3.4), 0], [N, 'M-6 21Q0 27 6 21', 3.4, INK], ['#d8b078', el(-16, -30, 3), 0], ['#d8b078', el(10, -34, 3.6), 0], ['#ffffff', 'M22 -4H26V30H22Z', 0]],
   sumo: [['#7a3f9e', 'M-46 -18Q0 -4 46 -18V4Q0 18 -46 4Z', 7], ['#a86ad0', 'M-42 -12Q0 1 42 -12V-7Q0 6 -42 -7Z', 0], ['#ffd23f', 'M-14 -10H14V14H-14Z', 5], ['#7a3f9e', 'M-10 14H10L8 44H-8Z', 6], [N, 'M-34 10V32M-24 13V36M24 13V36M34 10V32', 6, '#fff3da'], ['#c8303a', el(0, 2, 6), 0]],
 });
+
+// Đợt 141. Bốn món gốc: roi dài (đầu roi luôn chí mạng), đũa khổng lồ gắp quái quật xuống, con quay tự nảy, bầu hồ lô hút quái rồi phun ra.
+// Hai món hợp thể và bốn món ghép ba (Triple Threat). Món nào cũng để lại một "đồ chơi" trong W.toys và chạy trong CRAFT.
+Object.assign(ART, {
+  whip: [[N, el(10, -8, 30, 25), 13, INK], [N, el(10, -8, 30, 25), 7, '#a85a32'], [N, 'M-12 -22Q-4 -32 12 -31', 3, '#e09a62'], [N, el(12, -5, 16, 12), 11, INK], [N, el(12, -5, 16, 12), 5.5, '#c87842'], [N, 'M38 -16Q50 -30 38 -46', 9, INK], [N, 'M38 -16Q50 -30 38 -44', 4.5, '#a85a32'], ['#ffd23f', 'M32 -44L38 -52L46 -47L40 -38Z', 3], ['#6a3a22', 'M-50 38L-20 8L-8 20L-38 50Z', 7], [N, 'M-41 35L-33 43M-32 26L-24 34', 4, '#3a1c10'], ['#ffd23f', 'M-24 10L-14 0L0 14L-10 24Z', 5]],
+  chop: [['#c8303a', 'M-50 -26L48 -8V0L-50 -10Z', 6], ['#f08a72', 'M-46 -22L40 -7V-5L-46 -17Z', 0], ['#ffd23f', 'M-42 -25L-30 -23V-7L-42 -9Z', 0], ['#ffd23f', 'M-24 -22L-19 -21V-6L-24 -6Z', 0], ['#c8303a', 'M-50 34L48 8V0L-50 18Z', 6], ['#8a1a28', 'M-46 31L40 9V6L-46 27Z', 0], ['#ffd23f', 'M-42 32L-30 29V14L-42 16Z', 0], ['#ffd23f', 'M-24 27L-19 26V12L-24 13Z', 0], ['#ffb0a0', 'M36 -8L46 -6V-2L36 -4ZM36 5L46 3V7L36 9Z', 0]],
+  top: [['#c88a4a', 'M-5 -50H5V-32H-5Z', 5], ['#e8413a', 'M-40 -20Q-38 -36 0 -36Q38 -36 40 -20Q40 8 8 34L0 50L-8 34Q-40 8 -40 -20Z', 7], ['#ffd23f', 'M-38 -8Q0 2 38 -8Q34 4 26 14Q0 22 -26 14Q-34 4 -38 -8Z', 0], ['#ff9a8a', 'M-30 -24Q-20 -32 -6 -32L-8 -27Q-20 -26 -27 -19Z', 0], ['#d8dcf0', 'M-6 34H6L0 50Z', 4], [INK, 'M-29 -23H29V-17H27Q26 -6 14 -6Q4 -6 3 -16H-3Q-4 -6 -14 -6Q-26 -6 -27 -17H-29Z', 0], ['#8fd8ff', 'M-23 -18H-12L-18 -10ZM8 -18H19L13 -10Z', 0]],
+  gourd: [['#d89a3a', 'M0 -40Q15 -38 13 -22Q11 -12 21 -7Q39 2 37 22Q33 46 0 46Q-33 46 -37 22Q-39 2 -21 -7Q-11 -12 -13 -22Q-15 -38 0 -40Z', 7], ['#f4c86a', 'M-6 -34Q-10 -26 -7 -16Q-14 -4 -24 4Q-32 14 -28 26Q-32 10 -18 -2Q-10 -14 -9 -22Q-10 -30 -6 -34Z', 0], ['#7a4a24', rr(-7, -51, 14, 13, 3), 5], [N, 'M-17 -10Q0 -4 17 -10', 8, '#e8313a'], ['#e8313a', 'M14 -10L34 -16L30 -2Z', 4], [INK, el(-13, 14, 4, 5), 0], [INK, el(13, 14, 4, 5), 0], [N, 'M-20 6L-8 9M20 6L8 9', 4, INK], ['#8a2a1a', el(0, 27, 7, 6), 4], ['#f08a5a', el(-22, 24, 5, 3), 0], ['#f08a5a', el(22, 24, 5, 3), 0]],
+  spin: [[N, 'M0 -34Q-46 -46 -44 -14Q-42 8 0 6', 8, INK], ['#c88a4a', 'M-5 -52H5V-34H-5Z', 5], ['#3a7ae0', 'M-46 -18Q-44 -38 0 -38Q44 -38 46 -18Q46 10 10 34L0 52L-10 34Q-46 10 -46 -18Z', 7], ['#ffd23f', 'M-44 -10Q0 4 44 -10Q42 0 36 8Q0 20 -36 8Q-42 0 -44 -10Z', 0], ['#e8313a', 'M-44 -28Q0 -18 44 -28L46 -18Q0 -8 -46 -18Z', 4], ['#ffffff', 'M-8 -22H8V-15H-8Z', 0], ['#8fc0ff', 'M-34 -32Q-20 -36 -8 -36L-10 -31Q-22 -31 -31 -27Z', 0], [N, 'M46 -20Q56 -8 44 8Q30 24 10 22', 9, INK], [N, 'M46 -20Q56 -8 44 8Q30 24 10 22', 4.5, '#c87842'], ['#d8dcf0', 'M-8 35H8L0 52Z', 4]],
+  takeout: [['#ffffff', 'M-36 -14H36L26 46H-26Z', 7], ['#d8e0f0', 'M14 -14H36L26 46H10Z', 0], [N, 'M-32 -16Q0 -52 32 -16', 4, '#8a92ac'], ['#e8313a', 'M0 0L20 12H14V16L22 26H-22L-14 16V12H-20Z', 0], ['#e8313a', 'M-14 28H14V36H-14Z', 0], ['#ffffff', 'M-4 28H4V36H-4Z', 0], ['#ffd98a', 'M-32 -14Q-26 -28 -16 -20Q-10 -32 0 -22Q10 -32 16 -20Q26 -28 32 -14Z', 5], ['#c8303a', 'M10 -20L36 -52L42 -48L18 -18Z', 4], ['#c8303a', 'M-2 -20L16 -54L22 -51L6 -18Z', 4]],
+  lash: [[N, el(8, -8, 32, 27), 15, INK], [N, el(8, -8, 32, 27), 9, '#ff5a1f'], [N, el(8, -8, 32, 27), 4, '#ffd23f'], [N, el(10, -5, 16, 12), 11, INK], [N, el(10, -5, 16, 12), 6, '#ff9a2e'], ['#ff5a1f', 'M34 -20Q32 -40 46 -52Q46 -40 54 -32Q54 -18 42 -14Z', 5], ['#ffe15a', 'M40 -20Q40 -32 46 -38Q48 -28 46 -20Z', 0], ['#ff5a1f', 'M-26 -22Q-36 -32 -30 -46Q-22 -40 -16 -32Z', 5], ['#e8dcc8', 'M-50 38L-20 8L-8 20L-38 50Z', 7], [N, 'M-41 35L-33 43M-32 26L-24 34', 4, '#2f62b8'], ['#e8313a', 'M-24 8L-14 -2L2 14L-8 24Z', 5], ['#ffd23f', el(-11, 11, 5), 0]],
+  overtop: [['#d8dcf0', 'M-50 -4L-30 -16L30 -16L50 -4L34 -2H-34Z', 5], ['#e8413a', 'M-30 -4H30Q28 14 7 32L0 50L-7 32Q-28 14 -30 -4Z', 7], ['#ffd23f', 'M-26 6Q0 14 26 6Q22 14 16 20Q0 26 -16 20Q-22 14 -26 6Z', 0], ['#f0d080', 'M0 -50Q24 -28 48 -10Q0 4 -48 -10Q-24 -28 0 -50Z', 7], [N, 'M-20 -28Q0 -20 20 -28M-32 -18Q0 -6 32 -18', 3, '#b8923a'], ['#fff2c0', 'M-4 -44Q-18 -28 -30 -18Q-22 -20 -14 -22Q-8 -34 -4 -44Z', 0], ['#a8b8cc', 'M-50 -8L-60 4L-40 0ZM50 -8L60 4L40 0Z', 4], ['#d8dcf0', 'M-6 33H6L0 50Z', 4]],
+  scones: [['#c8303a', 'M-50 -40L-42 -48L22 8L14 16Z', 5], ['#c8303a', 'M50 -40L42 -48L-22 8L-14 16Z', 5], ['#ffd23f', el(-44, -42, 8), 4], ['#ffd23f', el(44, -42, 8), 4], ['#d8963e', 'M-40 22Q-42 48 0 48Q42 48 40 22Z', 7], ['#fff8ea', 'M-42 16Q-34 6 0 6Q34 6 42 16Q40 28 28 24Q18 32 6 25Q-6 32 -18 25Q-34 30 -42 16Z', 5], ['#e8314a', 'M-32 12Q0 2 32 12Q22 20 0 18Q-22 20 -32 12Z', 0], ['#e8a850', 'M-36 10Q-34 -18 0 -18Q34 -18 36 10Q0 2 -36 10Z', 7], ['#f8d08a', 'M-24 -4Q-18 -13 -4 -13Q-14 -8 -20 1Z', 0], ['#8a5220', el(8, -8, 2.6), 0], ['#8a5220', el(18, -2, 2.6), 0], ['#8a5220', el(-4, -4, 2.6), 0]],
+  bugout: [['#3f7a4a', 'M-30 -18Q-30 -42 0 -42Q30 -42 30 -18V34Q30 46 18 46H-18Q-30 46 -30 34Z', 7], ['#5fa86a', 'M-22 -20Q-20 -34 -4 -35Q-14 -26 -15 -10L-22 -8Z', 0], [N, 'M-14 -42Q0 -56 14 -42', 6, '#2a4a30'], ['#d89a3a', 'M0 0Q9 1 8 9Q14 12 18 22Q18 38 0 38Q-18 38 -18 22Q-14 12 -8 9Q-9 1 0 0Z', 5], ['#e8313a', 'M-11 10H11V15H-11Z', 0], [INK, el(0, 26, 6, 5), 0], ['#ffcf4a', el(-38, -22, 10, 8), 5], ['#3fb8c8', el(-45, -28, 5), 4], ['#ffcf4a', el(38, -6, 10, 8), 5], ['#3fb8c8', el(45, -12, 5), 4], ['#ffcf4a', el(24, -44, 9, 7), 5], ['#3fb8c8', el(31, -49, 4.5), 4]],
+  scone: [['#d8963e', 'M-38 8Q-40 36 0 36Q40 36 38 8Z', 7], ['#fff8ea', 'M-40 4Q0 -6 40 4Q36 18 24 14Q10 22 -4 14Q-24 20 -40 4Z', 4], ['#e8a850', 'M-36 2Q-34 -30 0 -30Q34 -30 36 2Q0 -8 -36 2Z', 7], ['#f8d08a', 'M-22 -12Q-16 -23 0 -23Q-12 -18 -17 -7Z', 0], ['#8a5220', el(10, -18, 3), 0], ['#8a5220', el(20, -8, 3), 0]],
+  gulp: [['#8fe0c8', 'M-34 0Q-30 -26 0 -26Q34 -24 40 0Q34 24 0 26Q-30 26 -34 0Z', 7], ['#e0fff4', 'M-20 -8Q-12 -18 6 -18Q-6 -12 -12 -2Z', 0], [INK, el(12, -5, 4, 5), 0], [INK, el(26, -4, 4, 5), 0], [N, 'M12 10Q19 14 27 9', 4, INK], [N, 'M-46 -10H-38M-52 2H-40M-46 14H-38', 5, '#8fe0c8']],
+});
+Object.assign(POSE, { whip: 'slash', chop: 'cast', top: 'throw', gourd: 'cast', spin: 'slash', takeout: 'throw', lash: 'slash', overtop: 'throw', scones: 'cast', bugout: 'cast' });
+const crackle = () => { noise(1200, 6800, .1, .1, 2); setTimeout(() => ac && noise(7000, 2600, .06, .3, 1.2), 110); };
+Object.assign(FIRE, {
+  whip: crackle, chop: () => { tone(980, 900, .04, 'square', .03); setTimeout(() => ac && tone(1240, 1160, .05, 'square', .03), 70); }, top: () => { noise(600, 2400, .26, .12, 3); tone(300, 720, .22, 'triangle', .05); },
+  gourd: () => { noise(400, 1800, .7, .16, 1.6); tone(120, 260, .6, 'sine', .06); }, spin: () => { crackle(); tone(260, 620, .3, 'triangle', .05); }, takeout: () => { noise(1800, 900, .12, .14, 2); tone(520, 780, .12, 'triangle', .06); },
+  lash: () => { crackle(); noise(500, 1600, .3, .18, .9); }, overtop: () => { noise(500, 2800, .34, .14, 2.4); tone(220, 540, .3, 'triangle', .06); }, scones: () => { for (let i = 0; i < 4; i++) setTimeout(() => ac && (tone(150 - i * 12, 70, .14, 'sine', .14), noise(900, 300, .07, .14, 1)), i * 170); },
+  bugout: () => { noise(400, 2000, .4, .14, 1.6); tone(620, 1240, .2, 'sawtooth', .02, .35); },
+});
+AIM.add('chop');
+const liftable = e => !e.dead && !e.f.boss && !e.f.elite && !e.f.prize && !e.f.vip && !e.f.still && !e.pup && !(e.guard > 0) && !(e.bub > 0) && !(e.air > 0) && !(e.down > 0) && !(e.held > W.time); // con này gắp lên hay nuốt được không
+const angDif = (a, b) => { const z = Math.abs(a - b) % TAU; return z > Math.PI ? TAU - z : z; };
+const lashOut = (c, a, half, more = {}) => { c.g.away = .38; toy({ k: 'whip', o: c.o, a, rg: c.rg, half, m: Math.cos(a) < 0 ? -1 : 1, d: c.d, op: c.op, t: .32, T: .32, ...more }); };
+function whipHit(q) { // cả đường roi quét qua đều đau, đầu roi luôn chí mạng
+  const { o, a, rg, d, op } = q, far = rg * .62; let tip = null, best = 0, prey = null;
+  for (const e of foesIn(rg, o.x, o.y)) {
+    const dx = e.x - o.x, dy = e.y - o.y, l = hyp(dx, dy) || 1; if (angDif(Math.atan2(dy, dx), a) > q.half + e.r / l * .7 && l > e.r + 26) continue;
+    const hot = l + e.r * .5 > far; if (hot && l > best) { best = l; tip = e; } if (!prey || e.hp > prey.hp) prey = e; hurtFoe(e, d, dx / l * (hot ? 80 : 210), dy / l * (hot ? 80 : 210), hot ? { ...op, crit: 1 } : op);
+  }
+  const x = tip ? tip.x : o.x + Math.cos(a) * rg * .92, y = tip ? tip.y : o.y + Math.sin(a) * rg * .92; W.fx.push({ k: 'flash', x, y, r: q.fire ? 34 : 24, t: .1, T: .1 }); sparks(x, y, a, 5, q.fire ? '#ffb04a' : '#fff8ea', 280); if (tip && o === W.p) jolt(2.5);
+  if (q.wave) boom(x, y, 64 * area(), d * .6, op);
+  if (q.fire && prey && !prey.dead) hurtFoe(prey, d * 3, 0, 0, { ...op, big: 1 }); // ngọn lửa cắn con trâu nhất, để đứng sát trùm vẫn đau
+  if (q.fire) for (const b of [-.55, .55]) if (W.zones.length < 40 && W.zones.filter(z => z.w === 'lash').length < 6) W.zones.push({ x: o.x + Math.cos(a + b) * rg * .82, y: o.y + Math.sin(a + b) * rg * .82, r: 40 * area(), t: 1.5, tick: .2, dmg: d * .14, fx: 1, w: 'lash', st: op.st, q: op.q, qv: op.qv, pal: op.pal });
+}
+const newTop = (x, y, a, t, d, op, more = {}) => { const L = (W.toys || []).filter(q => q.k === 'top'); if (L.length >= 14) L[0].t = 0; return toy({ k: 'top', x, y, vx: Math.cos(a) * 300, vy: Math.sin(a) * 300, v: 300, t, T: t, d, op, hit: new Map(), sz: 38, ...more }); };
+function bounceRim(q, r) { const l = hyp(q.x, q.y); if (l < R - r) return; const nx = q.x / l, ny = q.y / l, v = q.vx * nx + q.vy * ny; if (v > 0) { q.vx -= 2 * v * nx; q.vy -= 2 * v * ny; } keep(q, r); }
+const suck = (x, y, r, dt, v, can = () => true) => { for (const e of foesIn(r, x, y)) if (!e.f.boss && !e.f.elite && !e.f.still && can(e)) { const dx = x - e.x, dy = y - e.y, l = hyp(dx, dy) || 1; if (l > 16) { const s = Math.min(l - 14, v * dt); e.x += dx / l * s; e.y += dy / l * s; } } };
+function gulp(x, y, r, cap, op, n, max) { // nuốt mấy con yếu đang ở sát miệng
+  for (const e of foesIn(r, x, y)) { if (n >= max) break; if (!liftable(e) || e.nem || e.hp > cap) continue; n++; puff(e.x, e.y, '#8fe0c8', 5); W.fx.push({ k: 'zap', pts: [[e.x, e.y], [(e.x + x) / 2, (e.y + y) / 2], [x, y]], x, y, t: .1, T: .1, c: '#a8f0d8' }); if (!quiet('gulp', .08)) tone(300 + n * 60, 120 + n * 40, .1, 'sine', .08); hurtFoe(e, e.hp + 1, 0, 0, { ...op, dot: 1, c: '#a8f0d8' }); } return n;
+}
+Object.assign(MORE, {
+  whip(c) { lashOut(c, c.a, .5, { wave: c.up }); },
+  chop(c) { // kẹp con gần nhất, quật xuống chỗ đông nhất quanh nó; con to thì chỉ nhéo
+    const L = foesIn(c.rg, c.o.x, c.o.y), P = L.filter(liftable).slice(0, c.up ? 2 : 1); c.g.away = .55; if (!P.length || c.e.f.boss) toy({ k: 'pinch', e: c.e, a: c.a, d: c.d * 1.9, op: c.op, t: .26, T: .26, x: c.e.x, y: c.e.y }); if (c.e.f.boss) return;
+    for (const e of P) { e.held = W.time + .7; let b = null, n = -1; for (const q of foesIn(190, e.x, e.y).slice(0, 12)) { if (q === e) continue; const k = foesIn(74, q.x, q.y).length + (q.f.boss || q.f.elite ? 3 : 0); if (k > n) { n = k; b = q; } } const t = b || { x: e.x + Math.cos(c.a) * 60, y: e.y + Math.sin(c.a) * 60 }; toy({ k: 'chop', e, x: e.x, y: e.y, x0: e.x, y0: e.y, x1: t.x, y1: t.y, d: c.d, op: c.op, t: .5, T: .5 }); }
+  },
+  top(c) { c.g.away = .5; newTop(c.x, c.y, c.a, c.up ? 6 : 4, c.d, c.op, { up: c.up }); },
+  gourd(c) { c.g.away = 1.05; toy({ k: 'gourd', o: c.o, a: c.a, rg: c.rg, d: c.d, op: c.op, up: c.up, t: .9, T: .9, n: 0, tick: 0, x: c.x, y: c.y }); },
+  spin(c) {
+    const e = crowdIn(c.o, c.rg, 110) || c.e; let q = (W.toys || []).find(t => t.k === 'spin' && t.g === c.g && t.t > 0); if (!q) q = toy({ k: 'spin', g: c.g, x: c.x, y: c.y, vx: 0, vy: 0, hit: new Map() });
+    const a = Math.atan2(e.y - q.y, e.x - q.x), v = clamp(hyp(e.x - q.x, e.y - q.y) * 2.4, 460, 820); Object.assign(q, { t: 5, T: 5, o: c.o, d: c.d, op: c.op, vx: Math.cos(a) * v, vy: Math.sin(a) * v, lash: .22 }); q.hit.clear(); c.g.away = .3; sparks(q.x, q.y, a + Math.PI, 5, '#ffe15a', 260);
+    if (c.up) for (const b of [-.7, .7]) newTop(q.x, q.y, a + b, 1.6, c.d * .4, c.op, { sz: 28 });
+  },
+  takeout(c) {
+    const L = foesIn(c.rg, c.o.x, c.o.y).filter(liftable).slice(0, c.up ? 5 : 3); for (const e of L) e.held = W.time + 1.1; c.g.away = 1; toy({ k: 'takeout', o: c.o, L, P: L.map(e => [e.x, e.y]), rg: c.rg, x: c.x, y: c.y, d: c.d, op: c.op, up: c.up, t: .95, T: .95 });
+  },
+  lash(c) { lashOut(c, c.a, 1.15, { fire: 1 }); if (c.up) lashOut(c, c.a + Math.PI, 1.15, { fire: 1, t: .5 }); },
+  overtop(c) { const L = (W.toys || []).filter(q => q.k === 'hattop'); if (L.length >= 2) L[0].t = 0; c.g.away = .6; toy({ k: 'hattop', x: c.x, y: c.y, vx: c.o === W.p ? Math.cos(c.a) * 260 : 0, vy: Math.sin(c.a) * 260, d: c.d, op: c.op, up: c.up, t: 4.2, T: 4.2, tick: 0, cd: .4, go: c.go }); },
+  scones(c) { c.op.feed = .1; toy({ k: 'roll', o: c.o, rg: c.rg, d: c.d, op: c.op, up: c.up, n: 0, tick: 0, t: .8, T: .8, x: c.o.x, y: c.o.y }); },
+  bugout(c) { toy({ k: 'bag', o: c.o, rg: 210 * area(), d: c.d, op: c.op, up: c.up, go: c.go, n: 0, t: .42, T: .42, x: c.x, y: c.y }); ring(c.o.x, c.o.y, 210 * area(), '#ffcf4a', .4); c.g.away = .5; },
+});
+Object.assign(CRAFT, {
+  whip(q) { const u = 1 - q.t / q.T; q.x = q.o.x; q.y = q.o.y; if (!q.hit && u >= .5) { q.hit = 1; whipHit(q); } },
+  pinch(q) { q.x = q.e.x; q.y = q.e.y; if (q.t <= 0 && !q.e.dead) { hurtFoe(q.e, q.d, 0, 0, { ...q.op, big: 1 }); if (!quiet('clank', .08)) tone(700, 420, .08, 'square', .03); } },
+  chop(q) {
+    const e = q.e; if (e.dead || e.pal || e.down > 0) { q.t = 0; return; } const u = clamp(1 - q.t / q.T, 0, 1), s = u * u * (3 - 2 * u); e.x = q.x0 + (q.x1 - q.x0) * s; e.y = q.y0 + (q.y1 - q.y0) * s - Math.sin(Math.min(1, u * 1.06) * Math.PI) * 88; e.kx = e.ky = 0; e.ice = Math.max(e.ice || 0, .12); e.star = 0; e.st = 0; q.x = e.x; q.y = e.y;
+    if (q.t <= 0) { e.x = q.x1; e.y = q.y1; keep(e, e.r); boom(q.x1, q.y1, 82 * area(), q.d, { ...q.op, big: 1 }); if (!e.dead) hurtFoe(e, q.d * .6, 0, 0, q.op); puff(q.x1, q.y1 + 14, '#e8d8b8', 7); }
+  },
+  top(q, dt) {
+    let e = null, bd = 420; for (const f of foesIn(400, q.x, q.y)) { if (q.hit.get(f) > W.time) continue; const l = hyp(f.x - q.x, f.y - q.y); if (l < bd) { bd = l; e = f; } } if (e) { const dx = e.x - q.x, dy = e.y - q.y, l = hyp(dx, dy) || 1, k = Math.min(1, dt * 7); q.vx += (dx / l * q.v - q.vx) * k; q.vy += (dy / l * q.v - q.vy) * k; } else { const c = Math.cos(dt * 3), s = Math.sin(dt * 3), x = q.vx; q.vx = x * c - q.vy * s; q.vy = x * s + q.vy * c; }
+    q.x += q.vx * dt; q.y += q.vy * dt; bounceRim(q, 18);
+    for (const f of foesIn(q.sz * .42, q.x, q.y)) { if (q.hit.get(f) > W.time) continue; q.hit.set(f, W.time + .5); const a = Math.atan2(q.y - f.y, q.x - f.x) + rnd(-.7, .7); hurtFoe(f, q.d, -Math.cos(a) * 130, -Math.sin(a) * 130, q.op); if (q.up) q.v = Math.min(560, q.v + 14); q.vx = Math.cos(a) * q.v; q.vy = Math.sin(a) * q.v; sparks(f.x, f.y, a, 3, '#ffe15a', 260); if (!quiet('clack', .06)) tone(1500, 1100, .05, 'triangle', .05); break; }
+    if (q.t <= 0) puff(q.x, q.y, '#e8413a', 5);
+  },
+  gourd(q, dt) {
+    const { o } = q, e = nearest(o.x, o.y, q.rg * 1.3); if (e) q.a += clamp(Math.atan2(Math.sin(Math.atan2(e.y - o.y, e.x - o.x) - q.a), Math.cos(Math.atan2(e.y - o.y, e.x - o.x) - q.a)), -3 * dt, 3 * dt); const c = Math.cos(q.a), s = Math.sin(q.a); q.x = o.x + c * 40; q.y = o.y - 4 + s * 40;
+    if (q.t > 0) { const inCone = f => angDif(Math.atan2(f.y - o.y, f.x - o.x), q.a) < .62; suck(q.x + c * 14, q.y + s * 14, q.rg, dt, 210, inCone); q.n = gulp(q.x + c * 14, q.y + s * 14, 46, q.d * (q.up ? 4.5 : 2.6), q.op, q.n, q.up ? 6 : 4); if ((q.tick -= dt) <= 0) { q.tick = .22; for (const f of foesIn(q.rg, o.x, o.y)) if (inCone(f)) hurtFoe(f, q.d * .22, 0, 0, q.op); } return; }
+    const n = (2 + q.n) * (q.up ? 2 : 1); sparks(q.x, q.y, q.a, 8, '#a8f0d8', 300); if (o === W.p) kick(q.a + Math.PI, 3); if (!quiet('burp', .3)) { tone(110, 70, .22, 'sawtooth', .07); noise(500, 200, .2, .16, 1); }
+    for (let i = 0; i < n; i++) { const a = q.a + (i - (n - 1) / 2) * Math.min(.2, 1.7 / n); shot({ id: 'gulp', x: q.x, y: q.y, vx: Math.cos(a) * 560, vy: Math.sin(a) * 560, rot: a, t: .7, dmg: q.d * 1.25, size: 30, r: 15, pierce: 1, kb: .3, o: q.op }); }
+  },
+  spin(q, dt) {
+    q.lash = Math.max(0, (q.lash || 0) - dt); const f0 = Math.exp(-1.5 * dt); q.vx *= f0; q.vy *= f0; const sp = hyp(q.vx, q.vy), fast = sp > 190; if (!fast) { const e = nearest(q.x, q.y, 360); if (e) { const l = hyp(e.x - q.x, e.y - q.y) || 1; q.vx += (e.x - q.x) / l * 260 * dt; q.vy += (e.y - q.y) / l * 260 * dt; } } q.x += q.vx * dt; q.y += q.vy * dt; bounceRim(q, 30);
+    for (const e of foesIn(44 * area(), q.x, q.y)) { if (q.hit.get(e) > W.time) continue; q.hit.set(e, W.time + .3); const l = hyp(e.x - q.x, e.y - q.y) || 1, k = fast ? 260 : 60; hurtFoe(e, fast ? q.d : q.d * .5, (e.x - q.x) / l * k, (e.y - q.y) / l * k, q.op); if (!quiet('clack', .06)) tone(900, 640, .06, 'triangle', .05); }
+    if (q.t <= 0) puff(q.x, q.y, '#3a7ae0', 8);
+  },
+  takeout(q) {
+    const u = clamp(1 - q.t / q.T, 0, 1), o = q.o, bx = o.x, by = o.y - 78; q.L.forEach((e, i) => { if (e.dead) return; e.kx = e.ky = 0; e.ice = Math.max(e.ice || 0, .12); e.star = 0; e.st = 0; const P = q.P[i]; if (u < .5) { const s = Math.min(1, u / .5) ** 2; e.x = P[0] + (bx - P[0]) * s; e.y = P[1] + (by - P[1]) * s; } else { e.x = q.x + (i - (q.L.length - 1) / 2) * 12; e.y = q.y - 12; } });
+    if (u < .5) { q.x = bx; q.y = by; return; } if (!q.to) { const e = crowdIn({ x: o.x, y: o.y }, q.rg, 100) || nearest(o.x, o.y, 700); q.to = e ? [e.x, e.y] : [o.x + 90, o.y]; } const s = (u - .5) * 2; q.x = bx + (q.to[0] - bx) * s; q.y = by + (q.to[1] - by) * s - Math.sin(s * Math.PI) * 60;
+    if (q.t > 0) return; const n = q.L.filter(e => !e.dead).length, r = (96 + n * 9) * area(); [q.x, q.y] = q.to; for (const e of q.L) if (!e.dead) { e.x = q.x + rnd(-20, 20); e.y = q.y + rnd(-20, 20); keep(e, e.r); } boom(q.x, q.y, r, q.d * (1 + .22 * n), { ...q.op, big: 1 }); for (const e of foesIn(r, q.x, q.y)) afflict(e, 'slow'); puff(q.x, q.y, '#ffd98a', 12); puff(q.x, q.y, '#ffffff', 8);
+    if (q.up && W.zones.length < 40) W.zones.push({ x: q.x, y: q.y, r: 88 * area(), t: 3, tick: .3, dmg: q.d * .16, fx: 1, w: 'takeout', st: q.op.st, q: q.op.q, qv: q.op.qv, pal: q.op.pal });
+  },
+  hattop(q, dt) {
+    const e = crowdIn(q, 420, 110) || nearest(q.x, q.y, 700); if (e) { const l = hyp(e.x - q.x, e.y - q.y) || 1, k = Math.min(1, dt * 2.6); q.vx += ((e.x - q.x) / l * 215 - q.vx) * k; q.vy += ((e.y - q.y) / l * 215 - q.vy) * k; } q.x += q.vx * dt; q.y += q.vy * dt; bounceRim(q, 36); suck(q.x, q.y, 130, dt, 60);
+    if ((q.tick -= dt) <= 0) { q.tick = .26; for (const f of foesIn(54 * area(), q.x, q.y)) hurtFoe(f, q.d * .45, 0, 0, q.op); }
+    if ((q.cd -= dt) <= 0) { q.cd = .55; const a0 = W.time * 5; for (let i = 0; i < (q.up ? 2 : 1); i++) { const f = nearest(q.x, q.y, 380), a = i ? a0 : f ? Math.atan2(f.y - q.y, f.x - q.x) : a0; shot({ id: 'nonla', x: q.x, y: q.y, vx: Math.cos(a) * 460, vy: Math.sin(a) * 460, rot: a, t: .75, dmg: q.d * .8, size: 36, r: 17, spin: 16, pierce: 3, o: q.op }); } }
+    if (q.t <= 0) puff(q.x, q.y, '#f0d080', 10);
+  },
+  roll(q, dt) {
+    const o = q.o; q.x = o.x; q.y = o.y; if ((q.tick -= dt) > 0 || q.n > 3) return; q.tick = .17; const r = q.rg * (.62 + q.n * .13); q.n++; ring(o.x, o.y, r, '#ffb13d', .3); ring(o.x, o.y, r * .6, '#fff8ea', .24); if (o === W.p) jolt(2.4); if (W.txt.length < 40) W.txt.push({ x: o.x + (q.n % 2 ? -36 : 36), y: o.y - 44, s: '♪', c: '#ffb13d', t: .5, T: .5 });
+    const L = foesIn(r, o.x, o.y); for (const e of L) { const l = hyp(e.x - o.x, e.y - o.y) || 1; hurtFoe(e, q.d * .42, (e.x - o.x) / l * 150, (e.y - o.y) / l * 150, q.op); } const F = foesIn(q.rg * 1.7, o.x, o.y); for (let i = 0; i < (q.up ? 2 : 1) && F.length; i++) { const e = F[Math.floor(rnd(F.length))]; toy({ k: 'scone', x: e.x, y: e.y, d: q.d * .8, op: q.op, t: .5, T: .5 }); }
+  },
+  scone(q) { if (q.t > 0) return; boom(q.x, q.y, 62 * area(), q.d, { ...q.op, big: 1 }); puff(q.x, q.y, '#fff8ea', 5); puff(q.x, q.y, '#e8314a', 4); },
+  bag(q, dt) {
+    const o = q.o; q.x = o.x; q.y = o.y - 40; suck(o.x, o.y, q.rg, dt, 170, e => hyp(e.x - o.x, e.y - o.y) > 74); q.n = gulp(o.x, o.y, 74, q.d * 2.6, q.op, q.n, 4); if (q.t > 0) return;
+    const n = (q.up ? 7 : 5) + q.n; for (let i = 0; i < n; i++) { const a = i / n * TAU + rnd(-.2, .2); shot({ id: 'scaraken', x: o.x, y: o.y - 20, vx: Math.cos(a) * 420, vy: Math.sin(a) * 420, home: 1, v: 540, bites: q.up ? 4 : 3, t: 2.6, dmg: q.d, size: 32, r: 15, spin: 20, kb: .05, o: q.op }); } puff(o.x, o.y - 30, '#ffcf4a', 10); if (!quiet('buzz', .2)) tone(180, 260, .3, 'sawtooth', .04);
+  },
+});
+CRAFT_LOW.takeout = q => { if (q.to && q.t > 0) { const u = 1 - q.t / q.T; cx.globalAlpha = .2 + u * .25; cx.fillStyle = INK; cx.beginPath(); cx.ellipse(q.to[0], q.to[1] + 8, 60 * u, 26 * u, 0, 0, TAU); cx.fill(); cx.globalAlpha = 1; } };
+CRAFT_LOW.scone = q => { const u = 1 - q.t / q.T; cx.globalAlpha = .2 + u * .3; cx.fillStyle = INK; cx.beginPath(); cx.ellipse(q.x, q.y + 8, 42 * u + 6, 20 * u + 3, 0, 0, TAU); cx.fill(); cx.globalAlpha = 1; };
+const sticksAt = (x, y, gap, s = 1, a = 1) => { for (const m of [-1, 1]) { cx.save(); cx.globalAlpha = a; cx.translate(x + m * gap, y); cx.rotate(m * .16); for (const [c, w, h] of [[INK, 9, 128], ['#c8303a', 5.4, 124], ['#ffd23f', 5.4, 22]]) { cx.fillStyle = c; cx.fillRect(-w / 2 * s, (h === 22 ? -118 : -h + 4) * s, w * s, h * s); } cx.restore(); } cx.globalAlpha = 1; }; // đôi đũa khổng lồ, đầu kẹp ở (x, y)
+const wobble = (q, id, z, y = 0) => { const T = calm ? 0 : W.time * 26 + (q.wob ||= rnd(9)); shadow(q.x, q.y + z * .42, z * .42); put(id, z, q.x, q.y + y, { sx: .86 + Math.sin(T) * .14, rot: Math.sin(T * .23) * .13, a: Math.min(1, q.t * 4) }); if (calm) return; cx.globalAlpha = .55 * Math.min(1, q.t * 3); cx.strokeStyle = '#fff8ea'; cx.lineWidth = 2.5; for (const m of [0, 1]) { const b = T * .5 + m * Math.PI; cx.beginPath(); cx.ellipse(q.x, q.y + y - z * .06, z * .58, z * .2, 0, b, b + 1.1); cx.stroke(); } cx.globalAlpha = 1; };
+Object.assign(CRAFT_TOP, {
+  whip(q) {
+    const u = 1 - q.t / q.T; if (u < 0) return; const { o } = q, w = q.half * 1.25, s = clamp(u / .62, 0, 1), b = q.a + q.m * w * (s * 1.5 - .72), l = q.rg * (u < .62 ? .42 + .58 * Math.sin(s * Math.PI / 2) : 1 - (u - .62) * 1.7), x0 = o.x + Math.cos(q.a) * 14, y0 = o.y - 2 + Math.sin(q.a) * 10, lag = q.m * w * (u < .62 ? .8 : -.35), x1 = x0 + Math.cos(b - lag) * l * .55, y1 = y0 + Math.sin(b - lag) * l * .55, x2 = x0 + Math.cos(b) * l, y2 = y0 + Math.sin(b) * l, at = v => { const z = 1 - v; return [z * z * x0 + 2 * z * v * x1 + v * v * x2, z * z * y0 + 2 * z * v * y1 + v * v * y2]; };
+    if (o === W.p) hand(x0, y0, 1, G.run.char); cx.lineCap = 'round'; for (const [c, k] of [[INK, 1.75], [q.fire ? '#ff5a1f' : '#a85a32', 1], [q.fire ? '#ffd23f' : '#e09a62', .4]]) { cx.strokeStyle = c; for (let i = 0; i < 14; i++) { const A = at(i / 14), B = at((i + 1) / 14); cx.lineWidth = (9 - i * .45) * k; cx.beginPath(); cx.moveTo(...A); cx.lineTo(...B); cx.stroke(); } } if (q.fire && !calm) for (const v of [.35, .55, .75, .95]) { const [x, y] = at(v); put('hoama', 18 + v * 14, x, y - 6, { a: .9 }); }
+  },
+  pinch(q) { const u = 1 - q.t / q.T; sticksAt(q.e.x, q.e.y, (q.e.r + 8) * (1.5 - u * .6)); },
+  chop(q) { const u = 1 - q.t / q.T; sticksAt(q.e.x, q.e.y + 4, (q.e.r + 5) * (u < .12 ? 2 - u * 8 : 1)); },
+  top(q) { wobble(q, 'top', q.sz, -6); },
+  gourd(q) { const c = Math.cos(q.a), s = Math.sin(q.a), u = 1 - q.t / q.T, z = 52 * (1 + q.n * .07) * (calm ? 1 : 1 + Math.sin(W.time * 30) * .03); if (!calm) for (let i = 0; i < 7; i++) { const v = 1 - (W.time * 2.2 + i / 7) % 1, b = q.a + (i - 3) * .19 * v, l = 26 + v * q.rg * .85; cx.globalAlpha = (1 - v) * .75; cx.strokeStyle = '#a8f0d8'; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(q.x + Math.cos(b) * l, q.y + Math.sin(b) * l); cx.lineTo(q.x + Math.cos(b) * (l + 20), q.y + Math.sin(b) * (l + 20)); cx.stroke(); } cx.globalAlpha = 1; put('gourd', z, q.x - c * 4, q.y - s * 4, { rot: q.a + Math.PI / 2 }); },
+  spin(q) { if (q.lash > 0 && q.o) { const x = (q.o.x + q.x) / 2, y = (q.o.y + q.y) / 2 - 50 * q.lash / .22; cx.beginPath(); cx.moveTo(q.o.x, q.o.y - 6); cx.quadraticCurveTo(x, y, q.x, q.y - 10); cx.strokeStyle = INK; cx.lineWidth = 8; cx.stroke(); cx.strokeStyle = '#c87842'; cx.lineWidth = 4; cx.stroke(); } wobble(q, 'spin', 78, -12); },
+  takeout(q) { const u = 1 - q.t / q.T; put('takeout', 74 + q.L.length * 5, q.x, q.y, { rot: u < .5 || calm ? 0 : (u - .5) * 9 }); if (u < .5) for (const e of q.L) if (!e.dead) sticksAt(e.x, e.y, e.r + 4, .8); },
+  hattop(q) { wobble(q, 'overtop', 98, -18); },
+  roll(q) { const u = 1 - q.t / q.T, k = calm ? 0 : Math.abs(Math.sin(u * Math.PI * 4)), al = Math.min(1, q.t * 5); put('scone', 46, q.o.x, q.o.y - 58 + k * 4, { a: al, sy: 1 - k * .14 }); sticksAt(q.o.x - 24, q.o.y - 62 - k * 16, 0, .42, al); sticksAt(q.o.x + 24, q.o.y - 78 + k * 16, 0, .42, al); },
+  scone(q) { const u = q.t / q.T; put('scone', 44, q.x, q.y - 10 - u * u * 380, { rot: u * 2.4 }); },
+  bag(q) { const u = 1 - q.t / q.T; put('bugout', 54 * (1 + u * .25), q.x, q.y, { rot: calm ? 0 : Math.sin(u * 40) * .08 }); if (!calm) for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + W.time, l = q.rg * (1 - u) * .9 + 30; cx.globalAlpha = .6 * u; cx.fillStyle = '#ffcf4a'; cx.fillRect(q.o.x + Math.cos(a) * l - 3, q.o.y + Math.sin(a) * l - 3, 6, 6); } cx.globalAlpha = 1; },
+});

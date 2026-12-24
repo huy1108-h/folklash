@@ -2,9 +2,9 @@
 // Secondhand (vũ khí đem bán bị quái nhặt về xài) và đồ nguyền rủa (rất mạnh, kèm một cái giá).
 
 /* ---------- quái cầm vũ khí: e.guns = [{ id, lv, i, t, a, swing, T }] ---------- */
-const FANS = { no: [3, .2], cards: [3, .28], deadhand: [3, .3], phitieu: [2, .14], sauce: [3, .16], chakram: [2, .5], scaraken: [2, .5], paperjam: [3, .4], pizza: [3, .22] }; // [số viên, góc xoè]
-const LOBS = new Set(['phao', 'den', 'globe', 'anvil', 'acme', 'sticky', 'tiki', 'tikitaka', 'stack', 'frozenpizza', 'ink', 'dieu', 'bua', 'squid', 'voodoo', 'monkey', 'harpoonado']), ROUND = new Set(['dan', 'zeppelin', 'hatnarok', 'duriangray', 'poppers']);
-const armKind = id => WEAPONS[id].melee ? 'slash' : LOBS.has(id) ? 'lob' : ROUND.has(id) ? 'round' : 'shot';
+const FANS = { no: [3, .2], cards: [3, .28], deadhand: [3, .3], phitieu: [2, .14], sauce: [3, .16], chakram: [2, .5], scaraken: [2, .5], paperjam: [3, .4], pizza: [3, .22], gourd: [3, .2] }; // [số viên, góc xoè]
+const LOBS = new Set(['phao', 'den', 'globe', 'anvil', 'acme', 'sticky', 'tiki', 'tikitaka', 'stack', 'frozenpizza', 'ink', 'dieu', 'bua', 'squid', 'voodoo', 'monkey', 'harpoonado', 'chop', 'takeout', 'scones']), ROUND = new Set(['top', 'spin', 'overtop', 'bugout', 'dan', 'zeppelin', 'hatnarok', 'duriangray', 'poppers']);
+const armKind = id => WEAPONS[id].melee || id === 'whip' || id === 'lash' ? 'slash' : LOBS.has(id) ? 'lob' : ROUND.has(id) ? 'round' : 'shot';
 const armOf = L => L.map((w, i) => ({ ...gunCopy(w), i, t: 1 + i * .35, a: 0, swing: 0, T: .3 }));
 const goodGuns = L => Array.isArray(L) && L.length > 0 && L.length <= 6 && L.every(g => goodRa(g) && WEAPONS[g.id] && [1, 2, 3, 4].includes(g.lv));
 function throwOld(e, a, v, id, dmg) { if (hasRelic('r_glass')) v *= .55; if (W.bad.length < 160) W.bad.push({ by: e.id, old: 1, x: e.x + Math.cos(a) * 24, y: e.y + Math.sin(a) * 24, vx: Math.cos(a) * v, vy: Math.sin(a) * v, id, dmg, r: 12, t: 4 }); }
