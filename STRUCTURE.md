@@ -34,7 +34,8 @@ folklash/
 │   │   ├── react.js        Bad Chemistry: phản ứng giữa hai hiệu ứng, Critical Mass, cấp, bảng ghép trong Book
 │   │   ├── folk.js         Người lạ giữa wave, bảo vật
 │   │   ├── troupe.js       Thêm 3 bảo vật, 3 người lạ, thú cưng Drama Llama
-│   │   ├── pets.js         Thú cưng, trang phục, Campfire
+│   │   ├── pets.js         Thú cưng, Campfire
+│   │   ├── outfits.js      Trang phục: công thức màu, hạt bay, tính năng, bảng Outfits
 │   │   ├── events.js       Quests, quái truy nã, miếu, bình gốm, lời thách
 │   │   ├── modes.js        Daily Tale, Boss Rush, Tall Tales, luật lạ
 │   │   ├── finale.js       Màn diễn cuối của trùm từ Danger 4 (Encore)
@@ -144,7 +145,7 @@ Cột "Tìm chữ" là chữ để tìm (Ctrl+F) trong file đó.
 | Huy hiệu nằm ở kệ nào, ghim lên cho sức mạnh gì | `js/play/badges.js` | `const SHELVES`, `POWERS = {` |
 | Hạ bao nhiêu con thì sổ quái lên cấp | `js/play/badges.js` | `foeSteps` |
 | Điểm yếu và chuyện của quái, truyền thuyết của tướng, chuyện người lạ | `js/ui/book.js` | `const LORE`, `const LEGENDS`, `const WHO` |
-| Quà khi đầy một trang Book | `js/ui/book.js` (tên quà), `js/play/pets.js` (màu trang phục) | `const GIFTS`, `gift:` |
+| Quà khi đầy một trang Book | `js/ui/book.js` (tên quà), `js/play/outfits.js` (màu, hạt, tính năng của trang phục) | `const GIFTS`, `gift:` |
 
 ### Tướng
 
@@ -217,7 +218,8 @@ Cột "Tìm chữ" là chữ để tìm (Ctrl+F) trong file đó.
 | Bạn đồng hành: vai, cặp bạn thân, giá thuê | `js/play/buddy.js` | `ROLES`, `DUOS`, `hirePrice` |
 | Vũ khí đưa cho bạn đồng hành (Hand-Me-Downs) | `js/play/buddy.js` | `HANDS`, `handMul`, `giveGun` |
 | Tuyệt chiêu đôi (Double Act) | `js/play/buddy.js` | `const DUETS` |
-| Thú cưng, trang phục, Campfire | `js/play/pets.js` | `PETS`, `SKINS`, `CAMP` |
+| Thú cưng, Campfire | `js/play/pets.js` | `PETS`, `CAMP` |
+| Trang phục: màu, hạt bay, tính năng | `js/play/outfits.js` | `SKINS` |
 
 ### Giao diện
 

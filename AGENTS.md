@@ -28,7 +28,7 @@ Giữa các ván, xu dùng để mở tướng, map, thú cưng, Campfire. Trong
 
 ## 2. Đang ở đâu, làm gì tiếp
 
-Chủ dự án đã gọi một lượt từ đợt 135 tới 143 (24/12/2026), mỗi đợt một commit ở máy, xong hết mới báo cáo và xin duyệt push:
+Chủ dự án đã gọi một lượt từ đợt 135 tới 143, rồi thêm 144 và 145 (24/12/2026), mỗi đợt một commit ở máy, xong hết mới báo cáo và xin duyệt push:
 
 - 135 Class Act (xong): năm lớp tướng, nút lọc, 15 kỹ năng riêng theo lớp.
 - 136 Let's Be Frank (xong): tướng 28, mỗi wave khâu thêm một bộ phận quái.
@@ -39,6 +39,8 @@ Chủ dự án đã gọi một lượt từ đợt 135 tới 143 (24/12/2026), 
 - 141 Duct Tales (xong; chủ dự án đổi, bỏ The Sequel Nobody Asked For): 3 bộ giáp, 10 vũ khí, ghép ba, băng keo dán hai món vào một ô.
 - 142 Cryptid Currency (xong): tám sinh vật bí ẩn băng qua sân, bắt được thì có xu trả thay một món trong shop.
 - 143 Spring Cleaning (xong): chỉ sửa lỗi, cân bằng, gọn giao diện.
+- 144 Dressed to Impress (xong): mỗi trang phục có hạt bay riêng và một tính năng nhỏ.
+- 145 (đang làm): mở rộng Campfire, cân bằng toàn game.
 
 Đợt nào đã xong thì xem `CHANGELOG.md`. Sau 143 thì dừng, đợi gọi. Ý tưởng chủ dự án đã nghe tên nhưng chưa gọi: map Dead End Express, To Hell and Back, It Takes a Village, tướng Melon Dramatic và Hua Goes There, map Living Large kèm vũ khí đồ gia dụng, Final Draft, Happily Never After; để dành: Second Shift (nghề đêm cho các tướng còn thiếu), Plus One, Fine Print.
 
@@ -190,7 +192,7 @@ Mỗi khung hình: `frame()` gọi `turn()` (trong đó có `step(dt)`, mô ph�
 
 **Huy hiệu.** Thêm một mục vào `ACH.push(...)` trong `badges.js` (`id`, `name`, `s`, `ic`, `need`, `val`, `coin`), bậc bạc và vàng vào `RANKS`, rồi xếp vào `SHELVES`. Bộ đếm dùng `tally` (cộng dồn), `peak` (kỷ lục), `flag` (đã làm được), tất cả chỉ tăng. Tên không được trùng với món nào trong game.
 
-**Trang Book.** Một trang là một mục trong `BOOK` (tên, hình, hàm đếm `[có, tất cả]`), một hàm vẽ trong `PAGE_DRAW`, và một món quà trong `GIFTS`. Quà là trang phục (thêm một mục có `gift` và `tint` vào `SKINS`) hoặc thú cưng (`gift` trong `PETS`). Thêm quái, tướng hay người lạ mới thì thêm chữ vào `LORE`, `LEGENDS`, `WHO`; câu điểm yếu phải đúng với cách con quái đó đánh. Ô trong trang là hình nhỏ, bấm vào mới hiện chữ.
+**Trang Book.** Một trang là một mục trong `BOOK` (tên, hình, hàm đếm `[có, tất cả]`), một hàm vẽ trong `PAGE_DRAW`, và một món quà trong `GIFTS`. Quà là trang phục (thêm một mục có `gift`, `tint`, `pk`, `s` và `fx` vào `SKINS`) hoặc thú cưng (`gift` trong `PETS`). Thêm quái, tướng hay người lạ mới thì thêm chữ vào `LORE`, `LEGENDS`, `WHO`; câu điểm yếu phải đúng với cách con quái đó đánh. Ô trong trang là hình nhỏ, bấm vào mới hiện chữ.
 
 **Bộ giáp.** Thêm một mục cùng tên vào `SUIT_ART` (ba hàm vẽ `hat`, `top`, `boot`, theo khung của tướng trong `pix.js`, đừng che mắt) và `ARMOR` (tên, chỉ số ba món, `two` cho hai món, `s`/`pow` cho ba món), rồi viết chiêu trong `stepGear`/`gearKill`. `run.gear` chỉ ghi tên bộ cho từng ô. Món bày trong shop có `gear: 1`; tra món bất kỳ trên kệ bằng `goods(o)`. Hình tướng đang mặc đồ: `dress(gait(...))` trong trận, `meKey(run)` ngoài giao diện.
 
@@ -199,6 +201,8 @@ Mỗi khung hình: `frame()` gọi `turn()` (trong đó có `step(dt)`, mô ph�
 **Món ăn (Too Many Cooks).** Tất cả ở `cook.js`. Món đồ thường mới bắt buộc có vị trong `TASTE` (bài `cook` sẽ nhắc). Món ăn mới là một mục trong `DISH`: `st` là chỉ số cộng theo cấp, `v` là ba con số của sức mạnh, `hit: 1` nếu con số đó là sát thương, `mix` là hai món đồ của công thức đặc biệt (mỗi món đồ chỉ thuộc một công thức), `t` là câu mô tả. Trên bàn tối đa ba món (`run.dish`), mỗi shop nấu một lần (`run.cooked`). Sức mạnh viết trong `stepCook` hoặc mấy hàm `dish…` móc sẵn trong `game.js`; đọc cấp bằng `dishV('<món>')`, đừng đọc thẳng `run.dish` vì Pot Luck đổi món mỗi wave. Trạng thái trong trận nằm ở `W.dish` (toàn số).
 
 **Thời tiết (Under the Weather).** Tất cả ở `weather.js`. `run.sky` chỉ giữ hạt giống và các wave đã đổi trời; trời của wave nào thì hỏi `skyAt(run, wave)` (cùng ván hỏi mấy lần cũng ra một câu). Trong trận là `W.sky` (số và mảng, nằm trong `FROZEN`), hỏi bằng `skyIs('rain')`. Kiểu trời mới: một mục trong `WX` (`up` là lợi, `down` là hại, `rx` là ba phản ứng), hình `wx_…`, nhánh trong `stepSky` và `drawSkyTop`, rồi thêm vào `CLIMATE`. Map mới bắt buộc có một dòng trong `CLIMATE`. Hiệu ứng lan sang con khác viết ở `HOP`, chỉ lan một chặng. Bài test thường chạy với trời quang (`run.js` tắt `rollSky`), bot, fuzz, monkey thì có trời; so có và không bằng `PATCH="window.NOSKY=1"`.
+
+**Trang phục (Dressed to Impress).** Tất cả ở `outfits.js`. Bộ mới: một mục trong `SKINS` với `fx` (`sh` là hình hạt vẽ trong `bit`, `c` ba màu, `up` là hướng bay lên hay xuống), tên tính năng `pk`, một câu `s`. Tính năng viết trong `stepSkin`, `fitKill`, `fitHurt` hoặc `fitPace`, hỏi bằng `fitIs('Tên bộ')`; số đếm để trong `W.fs` vì nó được lưu giữa trận. Hạt chỉ để ngắm và tự dừng khi sân đang nhiều hiệu ứng (`BITMAX`). Tính năng tắt trong Daily Tale và Tall Tales (`campOn`).
 
 **Sinh vật bí ẩn (Cryptid Currency).** Tất cả ở `cryptids.js`. Chúng không phải quái: không nằm trong `W.foes`, không đánh, không trúng đòn. Con mới: một mục trong `CRY` gồm `start`, `step` (trả 1 là bắt được, 2 là bỏ đi), `aim` (chỗ cần đứng để bắt, bot và bài test dựa vào đó, `null` là đứng yên), `low`/`top` để vẽ, `home` là các map hay gặp. Trạng thái `W.cry` chỉ toàn số vì nằm trong `FROZEN`; thêm khoá thì sửa luôn `cryCome` và `goodCry`. `run.cry` giữ số lần gặp và các đồng xu (tối đa 3). `cryTime()` quyết wave nào có; bài test cũ tắt nó qua `NO_SKY` trong `tests/run.js`.
 

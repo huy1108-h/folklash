@@ -125,7 +125,7 @@ function drawWardrobe() { // trang Armor trong Book: món nào từng mặc thì
 /* ---------- chiêu của bộ, trong trận ---------- */
 // Chỉ một bộ đủ ba món được một lúc, nên ba biến đếm dùng chung: gearT (giây), gearN (đếm), gearOn (đang bật).
 const BREATH = 235, leg = (a, b) => W.suitL ? b : a, shellCd = () => leg(12, 8), gustCd = () => leg(1.3, .75), bearN = () => leg(15, 10), gemsN = () => leg(20, 13);
-function suitUp(run) { if (run.vil) { W.wear = W.suit = W.hauntWear = ''; W.suitL = 0; return; } W.wear = wearKey(run.char, run.gear, skinNow(run.char), hatNow()); W.suit = fullSuit(run.gear); W.suitL = legendSuit(run) ? 1 : 0; const h = run.haunt; W.hauntWear = h ? wearKey(h.char, goodGear(h.gear), h.fit || 0) : ''; } // bóng ma cũng mặc đồ của ván trước
+function suitUp(run) { fitOn(run); if (run.vil) { W.wear = W.suit = W.hauntWear = ''; W.suitL = 0; return; } W.wear = wearKey(run.char, run.gear, skinNow(run.char), hatNow()); W.suit = fullSuit(run.gear); W.suitL = legendSuit(run) ? 1 : 0; const h = run.haunt; W.hauntWear = h ? wearKey(h.char, goodGear(h.gear), h.fit || 0) : ''; } // bóng ma cũng mặc đồ của ván trước
 function stepGear(dt) {
   const s = W.suit, p = W.p; if (!s || W.over) return;
   if (s === 'metal') {

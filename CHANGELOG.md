@@ -989,3 +989,20 @@ Cân bằng (đo bằng bot, 30 tướng × 13 map):
 - Đo bằng bot sau khi chỉnh, mỗi mức 390 ván (30 tướng, 13 map): Danger 1 thắng 75%, Danger 3 thắng 62%, Danger 5 thắng 50%. Torii Story còn quá khó ở Danger 5 (30 ván thắng 2), để đợt 145 sửa.
 
 Bài mới: `hero-menu`.
+
+## Đợt 144: Dressed to Impress (24/12/2026)
+
+Trang phục không còn chỉ để đổi màu. Mỗi bộ có hạt bay riêng (nốt nhạc, bong bóng, tem thư, tờ bản thảo...) lúc đi, lúc hạ quái, lúc ra sân và lúc tung tuyệt chiêu, cùng một tính năng nhỏ:
+
+- **Remix**, Bass Drop: hạ đủ 30 con thì một nhịp trống hất quái ra. **Midnight**, After Hours: gần hết wave thì chạy nhanh hơn 12% (gặp trùm thì khi trùm còn dưới nửa máu).
+- **Golden**, Gilt Trip: tinh anh rơi thêm 3 ngọc. **Mad Science**, Lab Accident: cứ 20 con thì văng độc.
+- **Museum Piece**, Look, Don't Touch: trúng đòn thì 2 con gần nhất hoá đá. **Full Metal**, Short Circuit: trúng đòn thì giật điện quanh mình.
+- **Bubblegum**, Chew on This: 8 giây một lần làm chậm quái ở gần. **Postcard**, Air Mail: 12 giây một lần gom hết ngọc trên sân.
+- **Incognito**, Nobody Here: 4 giây đầu wave quái đuổi theo cái mũ. **First Edition**, Opening Line: con đầu tiên của wave rơi thêm 3 ngọc.
+- **Blueprint**, Under Construction: 12 giây một lần vẽ ra khu công trường, đứng trong đó đánh nhanh hơn 20%. **Ghosted**, See Right Through: trúng đòn thì được yên lâu gấp đôi.
+- **Business Casual**, Direct Deposit: xong wave được 4 ngọc. **Classic** thì không có gì.
+- Bảng Outfits có khung xem thử: bấm bộ nào thì tướng mặc bộ đó đi bộ trong khung với đủ hiệu ứng, bộ còn khoá cũng xem được.
+- Daily Tale và Tall Tales chỉ có hạt, không tính tính năng.
+- Trang Stickers trong Book đếm đủ 48 miếng (12 loại, mỗi loại 4 bản). Quà của trang vẫn chỉ đòi đủ 12 loại vì Misprint rất hiếm.
+
+File mới: `js/play/outfits.js` (phần trang phục chuyển từ `pets.js` sang). Bài mới: `outfit-perks`.
