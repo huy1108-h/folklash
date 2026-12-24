@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const errs=[];const p=await b.newPage({viewport:{width:390,height:844}});p.on('pageerror',e=>errs.push(e.stack.slice(0,300)));await p.goto(process.env.GAME_URL);await p.waitForTimeout(400);
 const L=await p.evaluate(()=>{G.manual=true;G.mute=true;const bad=[],ok=(c,m)=>{if(!c)bad.push(m)};
  const st=(n=0,tal=[],wave=2)=>{newRun('bom','drum');const r=G.run;r.omens={};r.meets={};r.wave=wave;r.relics=[];r.talents=tal;r.fan={n,v:n,no:n};rollOffers(r);syncHp(r);startFight();W.guns=[];W.foes=[];W.marks=[];W.t=60;W.spawnT=1e9;W.jarT=99;W.wantN=W.shrineN=9;W.s.crit=0;W.p.inv=1e9;W.perkT=.01},foe=(x,y=0,hp=1e5,id='cuongthi')=>{spawnFoe(id,x,y);const e=W.foes.at(-1);e.hp=e.hp0=hp;return e},run=(n,f)=>{for(let i=0;i<n;i++){f?.(i);step(1/60)}};
- ok(Object.keys(CHARS).at(-1)==='bom'&&Object.keys(CHARS).length===27,'dung cuoi hang');
+ ok(Object.keys(CHARS)[26]==='bom','dung cho cu');
  // gió: đẩy con trước mặt, chừa con sau lưng, đạn bay ngược
  st();{const a=foe(110),c=foe(-240);W.bad.push({by:'duyeu',x:90,y:20,vx:-60,vy:0,id:'loi',dmg:5,r:11,t:9});run(2);ok(a.hp<1e5&&a.kx>100,'khong day');ok(c.hp===1e5,'trung ca con xa sau lung');ok(W.shots.length===1&&W.shots[0].vx>0&&!W.bad.some(b=>b.t>0),'dan khong bay nguoc '+W.shots.length);const x=a.x;run(20);ok(a.x>x+40,'bay gan qua '+(a.x-x));ok(W.perkT>1.8,'hoi chieu')}
  // quái văng húc con đứng sau

@@ -24,14 +24,15 @@ Giữa các ván, xu dùng để mở tướng, map, thú cưng, Campfire. Trong
 
 ### Đang có
 
-27 tướng, 12 map, mỗi map một đội 6 tới 9 loại quái riêng (41 loại chỉ có từ đợt 133), 36 vũ khí gốc và 18 món hợp thể, 59 món đồ (4 món nguyền rủa, 13 chiến lợi phẩm trùm, 4 món của CEO), kẻ thù riêng (Nothing Personal, 4 chức), 5 lớp tướng, 12 kỹ năng chung và 15 kỹ năng riêng theo lớp, 7 bộ giáp, 12 sticker (mỗi miếng bốn bản: thường, Shiny, Holo, Misprint), bốn bậc độ hiếm (Rumor, Tale, Legend, Myth), 12 tật và 12 vũ khí Myth, mỗi tướng có hạng tự cày và tài năng thứ tư, 20 bảo vật, 19 người lạ, 8 thú cưng mua bằng xu và 2 con là quà của Book, 14 trang phục (10 bộ là quà của Book), 8 dạng tiến hoá, 24 vũ khí có hai kiểu đánh ở cấp 4, 5 đội quái, 12 màn Encore, 18 tuyệt chiêu đôi, 8 dịp lễ (mỗi dịp một trò và một cái mũ), 165 huy hiệu (110 cái có ba bậc đồng, bạc, vàng), 15 phản ứng đủ mọi cặp hiệu ứng cộng một cú nổ lớn, mỗi cái ba cấp, ghim được ba cái lên tướng, Book 12 trang, 20 thành tựu bí mật và 12 cánh cửa giấu (trả bằng Hush Money), 8 nghề tay trái (mua bằng Hush Money). Chế độ: Danger 1–5, Endless, Daily Tale, Boss Rush, 18 Tall Tales, truyện 12 chương và chương kết (The Missing Pages), 13 trang kể lại từ phía trùm (The Other Side, mua bằng Hush Money), Home and Away (lưu diễn năm chặng, mỗi tướng có 4 map hợp và 4 map kỵ), Practice.
+28 tướng, 12 map, mỗi map một đội 6 tới 9 loại quái riêng (41 loại chỉ có từ đợt 133), 36 vũ khí gốc và 18 món hợp thể, 59 món đồ (4 món nguyền rủa, 13 chiến lợi phẩm trùm, 4 món của CEO), kẻ thù riêng (Nothing Personal, 4 chức), 5 lớp tướng, 12 kỹ năng chung và 15 kỹ năng riêng theo lớp, 7 bộ giáp, 12 sticker (mỗi miếng bốn bản: thường, Shiny, Holo, Misprint), bốn bậc độ hiếm (Rumor, Tale, Legend, Myth), 12 tật và 12 vũ khí Myth, mỗi tướng có hạng tự cày và tài năng thứ tư, 20 bảo vật, 19 người lạ, 8 thú cưng mua bằng xu và 2 con là quà của Book, 14 trang phục (10 bộ là quà của Book), 8 dạng tiến hoá, 24 vũ khí có hai kiểu đánh ở cấp 4, 5 đội quái, 12 màn Encore, 19 tuyệt chiêu đôi, 8 dịp lễ (mỗi dịp một trò và một cái mũ), 166 huy hiệu (111 cái có ba bậc đồng, bạc, vàng), 15 phản ứng đủ mọi cặp hiệu ứng cộng một cú nổ lớn, mỗi cái ba cấp, ghim được ba cái lên tướng, Book 12 trang, 20 thành tựu bí mật và 12 cánh cửa giấu (trả bằng Hush Money), 8 nghề tay trái (mua bằng Hush Money). Chế độ: Danger 1–5, Endless, Daily Tale, Boss Rush, 18 Tall Tales, truyện 12 chương và chương kết (The Missing Pages), 13 trang kể lại từ phía trùm (The Other Side, mua bằng Hush Money), Home and Away (lưu diễn năm chặng, mỗi tướng có 4 map hợp và 4 map kỵ), Practice.
 
 ## 2. Đang ở đâu, làm gì tiếp
 
 Chủ dự án đã gọi một lượt từ đợt 135 tới 143 (24/12/2026), mỗi đợt một commit ở máy, xong hết mới báo cáo và xin duyệt push:
 
 - 135 Class Act (xong): năm lớp tướng, nút lọc, 15 kỹ năng riêng theo lớp.
-- 136 tướng Let's Be Frank; 137 Too Many Cooks (nấu ba món đồ thành một món ăn); 138 map Shell Shocked (thành Cổ Loa); 139 Under the Weather (dự báo thời tiết); 140 hai tướng Stupid Cupid và Hyde and Seek; 141 giáp mới, vũ khí mới, mở rộng cách fuse và merge (chủ dự án đổi, bỏ The Sequel Nobody Asked For); 142 Cryptid Currency; 143 Spring Cleaning (chỉ sửa lỗi, cân bằng, gọn giao diện).
+- 136 Let's Be Frank (xong): tướng 28, mỗi wave khâu thêm một bộ phận quái.
+- 137 Too Many Cooks (nấu ba món đồ thành một món ăn); 138 map Shell Shocked (thành Cổ Loa); 139 Under the Weather (dự báo thời tiết); 140 hai tướng Stupid Cupid và Hyde and Seek; 141 giáp mới, vũ khí mới, mở rộng cách fuse và merge (chủ dự án đổi, bỏ The Sequel Nobody Asked For); 142 Cryptid Currency; 143 Spring Cleaning (chỉ sửa lỗi, cân bằng, gọn giao diện).
 
 Đợt nào đã xong thì xem `CHANGELOG.md`. Sau 143 thì dừng, đợi gọi. Ý tưởng chủ dự án đã nghe tên nhưng chưa gọi: map Dead End Express, To Hell and Back, It Takes a Village, tướng Melon Dramatic và Hua Goes There, map Living Large kèm vũ khí đồ gia dụng, Final Draft, Happily Never After; để dành: Second Shift (nghề đêm cho các tướng còn thiếu), Plus One, Fine Print.
 
@@ -150,6 +151,7 @@ Mỗi khung hình: `frame()` gọi `turn()` (trong đó có `step(dt)`, mô ph�
 
 **Tướng mới.** Lấy `fan.js` (gọn nhất), `boulder.js` hoặc `peak.js` làm mẫu, vì gần như mọi thứ của tướng nằm trong đó:
 - `classes.js`: xếp tướng vào một lớp trong `CLASSES`. Bài `class-act` sẽ báo nếu thiếu.
+- `ranks.js`: tài năng thứ tư trong `FOURTH`; `tour.js`: bốn map hợp, bốn map kỵ trong `FEEL`; `book.js`: chuyện trong `LEGENDS`; `badges.js`: thành tựu của tướng lên kệ `SHELVES`.
 - `buddy.js`: xếp tướng vào một vai trong `ROLES` và cho ít nhất một bạn thân trong `DUOS`. Bài `buddy` sẽ báo nếu thiếu.
 - Trong file của tướng: `CHARS` (thêm **cuối cùng** để giữ thứ tự), `HERO`, `LANDS`, `SKIN`, `STARTERS` (3 vũ khí), `ULTS`, hình mới trong `ART`.
 - `panels.js`: 2 câu trong `QUIPS`. `meta.js`: `HERO_PRICE` và nên có một thành tựu trong `ACH`.
@@ -163,7 +165,7 @@ Mỗi khung hình: `frame()` gọi `turn()` (trong đó có `step(dt)`, mô ph�
 
 **Map mới.** Lấy `court.js` hoặc `splash.js` làm mẫu: `MAPS`, `BOSS`, `BEAST`, `FOES`, `LANDS`, `FLOOR`, ba mảng `RUSH…`, và nhạc trong `music.js`. Luật riêng của map có hàm `step…` gọi trong `step()`, hàm vẽ gọi trong `draw()`, trạng thái thêm vào `FROZEN`. Quái có `dip: 1` thì lúc `e.down > 0` là đang lặn (chỉ thấy gợn nước), xem `goUnder()`.
 
-**Quái mới cho map.** Một dòng trong `NEWMEN` (tên, câu tả, máu, tốc độ, sát thương, cỡ, cờ), hình trong `crew.js`, cách nghĩ trong `PACK` (cuối `casts.js`), rồi xếp vào `CASTS`. Thêm chuyện của nó vào `LORE` (`book.js`). Con làm người chơi chậm hay kẹt thì có thêm dòng trong `ILLS`. Đo lại đúng map đó bằng bot ở Danger 3: lần đầu đo Cursed Sands tụt từ 87% còn 18% chỉ vì vũng độc.
+**Quái mới cho map.** Một dòng trong `NEWMEN` (tên, câu tả, máu, tốc độ, sát thương, cỡ, cờ), hình trong `crew.js`, cách nghĩ trong `PACK` (cuối `casts.js`), rồi xếp vào `CASTS`. Thêm chuyện của nó vào `LORE` (`book.js`). Con làm người chơi chậm hay kẹt thì có thêm dòng trong `ILLS`. Quái, tinh anh và trùm mới đều phải có một dòng trong `PART_OF` (`frank.js`): Frank khâu được bộ phận nào của nó. Đo lại đúng map đó bằng bot ở Danger 3: lần đầu đo Cursed Sands tụt từ 87% còn 18% chỉ vì vũng độc.
 
 **Bảo vật, thú cưng, người lạ.** Lấy `troupe.js` làm mẫu, đủ cả ba. Hình người lạ (`m_…`) nằm trong `HERO`, hình thú cưng (`pet_…`) nằm trong `BEAST`. Biến đếm trong trận của bảo vật thì thêm khoá vào `FROZEN`.
 
@@ -188,6 +190,8 @@ Mỗi khung hình: `frame()` gọi `turn()` (trong đó có `step(dt)`, mô ph�
 **Phản ứng (Bad Chemistry).** Tất cả ở `react.js`. Mỗi cặp hiệu ứng một mục trong `REACT`: `a`, `b`, hình `ic`, ba con số `v`, câu ngắn `s`, câu đủ `t(v)`, việc làm `go(e, v, m)`; `can` là điều kiện, `gap` là cả sân nghỉ bao lâu. `go` trả về `false` là không làm được gì, khỏi tính. Mọi sát thương phải là `dot: 1` để không sinh thêm hiệu ứng, và đừng xoá tầng chảy máu (4 tầng tự nổ mạnh hơn). Trạng thái ghi thẳng trên con quái bằng số (`fuse`, `acid`, `solid`…) nên lưu giữa trận được; riêng dây trói ở `TIES` thì thoát ra là đứt. Trùm không choáng được nên không gặp năm cặp có stun. Cấp tính từ `META.st.rxn` (mốc ở `RX_AT`), Daily, Tall Tale, truyện và lúc đóng vai trùm thì luôn là cấp 1. Thêm hiệu ứng thứ bảy thì phải thêm sáu phản ứng, bảng trong Book tự vẽ theo `RXQ`.
 
 **Lớp tướng (Class Act).** `classes.js`: tướng mới bắt buộc nằm trong `L` của đúng một lớp; lớp Squad Goals thì thêm một dòng trong `BRING`. Lớp không cộng chỉ số. Kỹ năng của lớp là mục trong `SKILLS` có `cl`; sức mạnh viết trong `stepClass` hoặc hàm nhỏ cạnh đó, trạng thái là số trong `W.cls`. Nội tại phép mới phải gọi `spellOn()` mỗi lần tung ra; đồng bọn kiểu mới thì thêm vào `helperOut()` và danh sách thông số trong `classKit`.
+
+**Bộ phận của Frank.** `frank.js`: thân thể là `run.frank.L`, mỗi phần gồm loại (`k`, tra `PART`), con quái (`f`) và cấp (`lv`). Hình người đang khâu là id kiểu `frank#fist-troll.wing-dragon`, nặn lúc cần và ẩn khỏi `Object.keys(HERO)`; hình từng phần là `fr_<loại>:<quái>`, màu lấy từ chính con quái. Loại mới cần: một mục trong `PART`, hình trong `PART_ART`, và ít nhất bốn loài quái trong `PART_OF`.
 
 **Hạng tướng.** `ranks.js`: mốc wave ở `RANK_AT`, tài năng thứ tư ở `FOURTH` (tướng) và `FOURTH_NIGHT` (nghề đêm). Tướng mới bắt buộc có một mục trong `FOURTH`; nó là thêm một lựa chọn chứ không phải mạnh hơn hẳn ba cái kia.
 

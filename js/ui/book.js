@@ -262,6 +262,7 @@ const LEGENDS = {
   pino: 'In the 1883 book he flattens the talking cricket with a hammer. In chapter four.',
   son: 'Every year the water rises for his bride. Every year he lifts his mountain a little higher.',
   thumb: 'The smallest of seven brothers walked off with an ogre’s seven-league boots and became the king’s mailman.',
+  frank: 'The creature never got a name. Frankenstein is the student who made him, screamed and ran out of the room.',
   bom: 'A rich man offered three cows, nine buffaloes, a pond of fish and a raft of timber for his fan. He said yes to a ball of sticky rice.',
 };
 const WHO = {

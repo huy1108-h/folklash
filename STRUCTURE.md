@@ -71,6 +71,7 @@ folklash/
 │   │   ├── peak.js         Son of a Peak, Rule of Thumb
 │   │   ├── fan.js          Fan Favorite (thằng Bờm) và phú ông xin đổi quạt
 │   │   ├── moonlight.js    Moonlighting: tám nghề tay trái mua bằng Hush Money
+│   │   ├── frank.js        Let's Be Frank: khâu bộ phận quái lên người, người giao hàng Igor Beaver
 │   │   ├── classes.js      Năm lớp tướng, 15 kỹ năng riêng của lớp, nút lọc
 │   │   └── ranks.js        Hạng của tướng: mốc wave, tài năng thứ tư, màn ra sân
 │   │
@@ -146,6 +147,7 @@ Cột "Tìm chữ" là chữ để tìm (Ctrl+F) trong file đó.
 | Chỉ số, mô tả, tài năng của 12 tướng sau | file của tướng đó trong `js/heroes/` | `CHARS` |
 | Tiến hoá (Plot Twist): việc phải làm, sức mạnh, hình dạng mới | `js/play/evolve.js` | `const EVO` |
 | Kiểu đánh của vũ khí cấp 4 (Split Decision) | `js/play/split.js` | `const SPLIT` |
+| Bộ phận quái Frank khâu được: sức mạnh, hình, loài nào cho phần gì | `js/heroes/frank.js` | `PART`, `PART_OF`, `PART_ART` |
 | Lớp tướng: ai thuộc lớp nào, 15 kỹ năng của lớp, nút lọc | `js/heroes/classes.js` | `const CLASSES`, `BRING` |
 | Hạng tướng: bao nhiêu wave thì lên, tài năng thứ tư | `js/heroes/ranks.js` | `RANK_AT`, `const FOURTH` |
 | Tuyệt chiêu | `js/play/ult.js`; năm tướng cuối ở `boulder.js`, `peak.js`, `fan.js` | `ULTS` |

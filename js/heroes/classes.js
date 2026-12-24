@@ -2,7 +2,7 @@
 // Lớp không cộng chỉ số nào. Mỗi lớp có ba kỹ năng bị động mà chỉ tướng lớp đó gặp khi chọn kỹ năng.
 // Tướng mới: thêm id vào L của đúng một lớp; lớp Squad Goals thì thêm một dòng trong BRING.
 const CLASSES = {
-  brawl: { name: 'In Your Face', s: 'Loves a crowd, up close', ic: 'cl_brawl', L: ['giong', 'tam', 'viking', 'lucha', 'dracula', 'midas', 'son', 'thumb'] },
+  brawl: { name: 'In Your Face', s: 'Loves a crowd, up close', ic: 'cl_brawl', L: ['giong', 'tam', 'viking', 'lucha', 'dracula', 'midas', 'son', 'thumb', 'frank'] },
   far: { name: 'Long Shot', s: 'Hits hard from far away', ic: 'cl_far', L: ['caoboi', 'robin', 'sisy', 'pino', 'bom'] },
   spell: { name: 'Spellbound', s: 'Big magic, on a timer', ic: 'cl_spell', L: ['thachsanh', 'gorgon', 'baba', 'zade'] },
   squad: { name: 'Squad Goals', s: 'Brings friends to the fight', ic: 'cl_squad', L: ['xacuop', 'ngokhong', 'piper', 'cuoi', 'charm'] },

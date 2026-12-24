@@ -31,6 +31,7 @@ const FOURTH = {
   pino: ['Nosebleed', 'Pokes make monsters bleed', { k: { bleedy: 1 } }, 'e_bleed'],
   son: ['High Ground', 'Each step of the hill adds 4% more damage', { k: { hillPow: .04 } }, 'i_dmg'],
   thumb: ['Get Off My Horse', 'Every fall off a mount heals 2 HP', { k: { offHeal: 2 } }, 'i_regen'],
+  frank: ['Body of Work', '+5% damage for each different monster he is made of', { k: { mash: .05 } }, 'grave'],
   bom: ['Windfall', 'A gust that hits 5 or more monsters drops a gem', { k: { windfall: 1 } }, 'ngoc'],
 };
 const FOURTH_NIGHT = {

@@ -864,3 +864,17 @@ Chủ dự án có Scaraken 2 sao và Shuriken 2 sao: bên Scaraken có nút Mer
 - Trong trận, vòng nhỏ dưới chân cho biết sức mạnh nào đang bật; On the Dot có vòng khép dần báo sắp tới nhịp.
 
 File mới: `js/heroes/classes.js`. Bài mới: `class-act`.
+
+## Đợt 136: Let's Be Frank
+
+Tướng thứ 28, quái vật nhà bác học Frankenstein (lớp In Your Face, 500 xu): to con, chậm, và thân thể thì lắp từ đồ người khác.
+
+- **Spare Parts:** hết mỗi wave, Igor Beaver mang tới ba bộ phận của những con quái vừa hạ, chọn một cái để khâu (hoặc Skip). Có năm chỗ: hai tay, chân, lưng, đầu.
+- 13 loại bộ phận, mỗi loại một chiêu riêng: Big Fist, Claw, Pitching Arm, Tentacle, Fast Legs, Stomping Legs, Slimy Tail, Wings, Shell, Spikes, Horns, Jaws, Big Eye. Khâu lại đúng loại đang có thì nó lên cấp (tới cấp 5); hết chỗ thì thay cái yếu nhất. Quái to và trùm cho bộ phận cấp cao hơn.
+- **Nhìn thấy trên người:** bộ phận lấy đúng màu con quái cho nó, hiện ở mọi nơi có hình tướng. Mọi loài quái trong game đều có phần để khâu.
+- Tuyệt chiêu **Give Me a Hand**: các bộ phận nhảy khỏi người, tự đi đánh một lúc rồi quay về.
+- Ba tài năng: Third Arm (thêm một chỗ tay), Tight Stitches (bộ phận mạnh hơn 35%), Shock Therapy (bị đánh thì giật điện). Tài năng thứ tư Body of Work: khâu càng nhiều loài khác nhau càng mạnh.
+- Bạn thân là Count Snackula, tuyệt chiêu đôi Graveyard Smash. Thành tựu Some Assembly Required. Practice có nút đổi bộ phận để thử.
+- Đo bằng bot ở Danger 3 trên 12 map: lúc đầu 85%, chỉnh còn 69% (mức chung khoảng 62%).
+
+File mới: `js/heroes/frank.js`. Bài mới: `hero-frank`.
