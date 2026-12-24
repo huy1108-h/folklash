@@ -429,6 +429,7 @@ function stepFoe(e, dt) {
   if (e.slow > 0) { e.slow -= dt; v *= f.boss ? .85 : .65; } if (e.shk > 0) e.shk -= dt; if (e.stunCd > 0) e.stunCd -= dt; if (e.bldT > 0 && (e.bldT -= dt) <= 0) e.bld = 0;
   if (e.psn > 0) { e.pt = (e.pt || 0) - dt; if (e.pt <= 0) { e.pt = .5; hurtFoe(e, e.psn * e.psnD, 0, 0, { dot: 1, c: '#a8e07a' }); if (e.dead) return; } if ((e.psnT -= dt) <= 0) { e.psn = 0; e.psnD = 0; } }
   const q = Math.exp(-7 * dt); e.x += e.kx * dt; e.y += e.ky * dt; e.kx *= q; e.ky *= q;
+  if (e.tp && (e.down > 0 || !(e.ice > 0))) { stepTele(e, dt); return; }
   if (e.down > 0) { if ((e.down -= dt) <= 0) { e.down = 0; if (e.f.dip) popUp(e); else if (e.under) wyrmUp(e); else if (e.rose) puff(e.x, e.y, '#6affc0', 8); } return; }
   if (e.pup || e.fly > 0) return; // đang bị Puppet Regime quay
   if (e.ice > 0) { e.ice -= dt; if (e.ice <= 0) e.stone = e.gold = 0; keep(e, e.r); return; }
@@ -588,14 +589,15 @@ function drawGuns(o, guns, al = 1) {
     if (who && AIM.has(g.id) && g.id !== 'bohung') hand(gx - Math.cos(g.a) * 9, gy - Math.sin(g.a) * 9 + (g.id === 'sung' || g.id === 'newyear' ? 5 : 0), al, who);
   }
 }
+const zoomOf = (w, h) => clamp(Math.min(w, h) / 640, .74, 1.5), camAt = (q, v) => { const M = R + 60; return v >= 2 * M ? -v / 2 : clamp(q - v / 2, -M, M - v); }; // góc trái trên của khung nhìn khi người chơi đứng ở q, khung rộng v
 function draw() {
   const dpr = Math.min(G.sharp || 2, devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight; if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
   if (!W || G.phase !== 'fight') return; if (W.room) return drawRoom(w, h, dpr); floor = floorOf(G.run.map); SHELF.fresh = 2;
-  const p = W.p, run = G.run, live = !calm && !G.still, z = clamp(Math.min(w, h) / 640, .74, 1.5) * (live ? 1 + W.punch * .05 : 1), vw = w / z, vh = h / z, M = R + 60, cam = (q, v) => v >= 2 * M ? -v / 2 : clamp(q - v / 2, -M, M - v);
-  const gl = glideOf(); let ox = cam(p.x + gl[0], vw), oy = cam(p.y + gl[1], vh); if (live) { ox += W.kx + rnd(-1, 1) * W.shake; oy += W.ky + rnd(-1, 1) * W.shake; }
+  const p = W.p, run = G.run, live = !calm && !G.still, z = zoomOf(w, h) * (live ? 1 + W.punch * .05 : 1), vw = w / z, vh = h / z;
+  const gl = glideOf(); let ox = camAt(p.x + gl[0], vw), oy = camAt(p.y + gl[1], vh); if (live) { ox += W.kx + rnd(-1, 1) * W.shake; oy += W.ky + rnd(-1, 1) * W.shake; }
   cx.setTransform(1, 0, 0, 1, 0, 0); cx.fillStyle = MAPS[run.map].out; cx.fillRect(0, 0, cv.width, cv.height); cx.setTransform(z * dpr, 0, 0, z * dpr, -ox * z * dpr, -oy * z * dpr); cx.drawImage(floor, -R - 70, -R - 70, 2 * R + 140, 2 * R + 140); cx.lineCap = 'round'; drawPale(); drawTerra(); drawFinLow(); drawSurf(); drawDark(); if (!run.vil) { drawWind(); drawShroom(); drawBoats(); drawGates(); } drawHaz();
 
-  drawBoard(); drawShowLow(); drawTales(); drawTreeArea(); drawHist(); drawPads(); drawCue(); drawJobLow(); drawEdLow(); drawHolLow(); drawCrowdLow(); drawGearLow(); drawLootLow(); drawBuddyLow(); drawEvoLow(); drawSplitLow(); drawGangLow(); drawShrine(); drawDoorLow(); drawToys(); drawJars(); drawSilk(); drawRocks(); drawMoonLow(); if (run.vil) drawVilLow(); if (W.ult) ultOf(run).under?.(W.ult);
+  drawBoard(); drawTeleLow(); drawShowLow(); drawTales(); drawTreeArea(); drawHist(); drawPads(); drawCue(); drawJobLow(); drawEdLow(); drawHolLow(); drawCrowdLow(); drawGearLow(); drawLootLow(); drawBuddyLow(); drawEvoLow(); drawSplitLow(); drawGangLow(); drawShrine(); drawDoorLow(); drawToys(); drawJars(); drawSilk(); drawRocks(); drawMoonLow(); if (run.vil) drawVilLow(); if (W.ult) ultOf(run).under?.(W.ult);
   for (const q of W.zones) if (q.psn) { // vũng thuốc của Baba Yoga
     cx.globalAlpha = Math.min(.7, q.t * 1.5); for (const [c, m] of [['#2f6a34', 1], ['#5fb03a', .9], ['#a8e05a', .6]]) { cx.fillStyle = c; cx.beginPath(); for (let i = 0; i <= 24; i++) { const a = i / 24 * TAU, r = q.r * m * (1 + Math.sin(a * 5 + q.x + (calm ? 0 : W.time * 2)) * .05); cx.lineTo(q.x + Math.cos(a) * r, q.y + Math.sin(a) * r); } cx.fill(); }
     cx.fillStyle = '#e4ff9a'; for (let i = 0; i < 6; i++) { const u = (W.time * .8 + i * .37) % 1, a = i * 2.4 + q.y; cx.globalAlpha = Math.min(1, q.t) * (1 - u); cx.beginPath(); cx.arc(q.x + Math.cos(a) * q.r * .6, q.y + Math.sin(a) * q.r * .6 - u * 14, 3 + u * 5, 0, TAU); cx.fill(); } cx.globalAlpha = 1;
@@ -609,7 +611,7 @@ function draw() {
     if (kind === 6) { drawPal(e); continue; } if (kind === 7) { drawJob(e); continue; } if (kind === 8) { drawDoll(e); continue; } if (kind === 9) { drawBuddy(e); continue; }
     if (kind === 0 && e.f.cast) { drawCast(e); continue; } if (kind === 1 && run.vil) { drawVil(p); continue; } if (kind === 0 && e.hero) { drawPast(e); continue; }
     if (kind === 0) {
-      if (e.under) continue; if (e.down > 0 && e.f.dip) { drawDip(e); continue; } if (e.down > 0) { shadow(e.x, e.y + e.f.size * .4, e.f.size * .42); put(e.id, e.f.size, e.x, e.y + e.f.size * .28, { flip: e.face, rot: -1.45 * e.face + (e.down < .35 ? rnd(-.08, .08) : 0), a: .85 }); continue; }
+      if (e.under) continue; if (e.tp) { drawTele(e); drawEggLink(e); continue; } if (e.down > 0 && e.f.dip) { drawDip(e); continue; } if (e.down > 0) { shadow(e.x, e.y + e.f.size * .4, e.f.size * .42); put(e.id, e.f.size, e.x, e.y + e.f.size * .28, { flip: e.face, rot: -1.45 * e.face + (e.down < .35 ? rnd(-.08, .08) : 0), a: .85 }); continue; }
       const fr = e.ice > 0, boss = e.f.boss, pace = W.time * (e.st === 2 ? 13 : Math.max(3.2, e.f.spd / 15)) + e.wob, hot = e.st === 1 || e.st === 2 || e.cast > 0 || e.t < .3 && (e.f.shoot || e.f.spit || e.f.heals), id = !isBeast(e.id) ? e.id : `${e.id}@${fr || calm || e.st === 1 ? 0 : Math.floor(pace) % 4}${hot ? 'a' : ''}`, j = e.st === 1 ? rnd(-2, 2) : 0, sq = calm || fr ? 0 : Math.sin(pace * Math.PI / 2) * .03;
       const hop = e.id === 'cuongthi' ? Math.max(0, Math.sin(W.time * 6 + e.wob)) * 13 : e.f.prize ? Math.max(0, Math.sin(W.time * 9 + e.wob)) * 26 : e.id === 'matroi' ? 7 + Math.sin(W.time * 5 + e.wob) * 4 : e.id === 'duyeu' ? Math.abs(Math.sin(pace * .8)) * 7 : e.id === 'dragon' && e.st === 2 ? 26 : crewHop(e);
       if (e.mut) drawMutUnder(e); if (e.f.tale) drawInk(e, 0); shadow(e.x, e.y + e.f.size * .44, e.f.size * (boss ? .46 : .38)); const hp = Math.sin((e.pop || 0) / .16 * Math.PI) * (boss ? .04 : .22), o = { flip: e.face, sx: (1 + sq) * (1 + hp), sy: (1 - sq) * (1 - hp), rot: -1.3 * e.face * finDown(e) || e.spin || (fr ? 0 : e.st === 2 ? .1 * e.face : 0) }, y = e.y - (fr ? 0 : hop) - hoist(e); if (e.shield > 0) drawShield(e, false); put(id, e.f.size, e.x + j, y, o); if (e.draft) put(id, e.f.size, e.x + j, y, { ...o, white: '#fffaf0', a: .74 }); if (e.flash > 0) put(id, e.f.size, e.x + j, y, { ...o, white: 1, a: boss ? .22 : .8 });

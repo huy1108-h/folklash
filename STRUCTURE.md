@@ -141,6 +141,7 @@ Cột "Tìm chữ" là chữ để tìm (Ctrl+F) trong file đó.
 |---|---|---|
 | Tên map, giá mở, hệ số xu | file map trong `js/maps/` | `MAPS` |
 | Máu, chiêu của trùm | file map trong `js/maps/` | `BOSS` |
+| Trùm dịch chuyển: nhanh chậm, chỗ hiện ra, hình của từng con | `js/maps/maps.js` | `TP_OUT`, `landing`, `const TELE` |
 | Chiêu trùm khi còn nửa máu | `js/play/ult.js`, hoặc file map | `WRATH` |
 | Hình quái, trùm | `js/art/beasts.js`, hoặc file map | `BEAST` |
 | Nhạc | `js/engine/music.js` | `SONGS` |

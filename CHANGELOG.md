@@ -689,3 +689,17 @@ Bù lại, ở ván thường mỗi bậc Danger cộng thêm nhiều máu và s
 **Sửa lỗi.** Kẻ trộm trong chum bị treo Wanted thì bỏ chạy mà vẫn vẽ là cái chum, nhìn như chum tự trượt. Giờ nó nhảy ra rồi mới chạy.
 
 Bài mới: `balance` kiểm đường dốc, máu trùm, tia lửa, và mọi con số trong mô tả tướng phải khớp số thật. Sửa ba bài hay báo sai (`armor`, `map-vault`, và `secrets` cứ chạy lúc 1–4 giờ sáng là hỏng).
+
+## Đợt 128: Trùm dịch chuyển cho thấy đường
+
+Chủ dự án thấy trùm đang đứng chỗ này bỗng biến mất rồi hiện ra chỗ khác, không biết là lỗi hay tính năng. Đó là chiêu dịch chuyển của ba trùm: Anubis, Blue Ifrit và Koschei. Nhưng nó nhảy chỗ trong đúng một khung hình, không báo trước, và chỗ hiện ra có thể nằm ngoài màn hình điện thoại.
+
+Giờ chiêu này có ba khúc, dài khoảng một giây rưỡi: tan ra tại chỗ, chạy sang chỗ mới, rồi hiện lại và bắn một vòng 12 viên như cũ. Trong lúc đó một vòng tròn trên đất báo chỗ trùm sắp hiện, 12 vạch quanh vòng là hướng đạn sẽ bay.
+
+- **Anubis** chìm xuống hố cát, bơi ngầm chỉ ló đôi tai với đầu gậy, rồi trồi lên.
+- **Blue Ifrit** bị hút vào cây đèn, cây đèn bay qua đầu, rồi thần đèn phun ra.
+- **Koschei** sụm thành đống xương, cái sọ đội vương miện lăn đi trước, mấy khúc xương nhảy theo sau, rồi ráp lại.
+
+Lúc tan và lúc hiện vẫn đánh trúng trùm được, chỉ lúc đang chạy thì không. Chỗ hiện ra luôn nằm trong màn hình, không sát người chơi, và né hai góc dưới vì ở đó có nút tuyệt chiêu. Màn Encore cũng dùng cách chọn chỗ này. Máy bật giảm chuyển động thì trùm chỉ mờ đi rồi hiện lại.
+
+Bài mới: `teleport` kiểm không có cú nhảy nào, chỗ hiện ra ở bảy cỡ màn hình, thoát ra vào lại giữa chừng, bị đóng băng, bị hạ, và Encore cắt ngang.

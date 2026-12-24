@@ -135,7 +135,7 @@ function bossTurn(e, a, low) {
   if (act === 'rocks') for (let i = 0; i < (low ? 8 : 5); i++) { const q = rnd(TAU), l = i ? rnd(70, 250) : 0, o = { x: p.x + Math.cos(q) * l, y: p.y + Math.sin(q) * l }; keep(o, 30); danger(o.x, o.y, 66, 1 + i * .12, d * 1.1, { c: B.c, by: e.id }); }
   if (act === 'rays') for (const i of low ? [-2, -1, 0, 1, 2] : [-1, 0, 1]) danger(e.x, e.y, 20, .85, d * 1.2, { ray: 1, a: a + i * .42, l: 2 * R, c: B.c, by: e.id });
   if (act === 'spiral') { e.spin = low ? 2 : 1.4; e.t += 1.2; } if (act === 'breath') { e.spray = low ? 1.5 : 1.1; e.t += .9; }
-  if (act === 'blink') { puff(e.x, e.y, '#3a3558', 30); const q = rnd(TAU); e.x = p.x + Math.cos(q) * 290; e.y = p.y + Math.sin(q) * 290; keep(e, e.r); puff(e.x, e.y, B.c, 26); ring(e.x, e.y, 120, B.c, .4); e.t = low ? 1 : 1.3; for (let i = 0; i < 12; i++) shoot(e, i / 12 * TAU, 150, B.b, d); }
+  if (act === 'blink') { e.t = low ? .7 : 1; teleport(e, d); }
   if (act === 'call') for (let i = 0; i < B.call[1]; i++) mark(low && i === 0 ? B.call[2] : B.call[0]);
 }
 function bossFlow(e, dt, a) { // các chiêu kéo dài
@@ -144,6 +144,67 @@ function bossFlow(e, dt, a) { // các chiêu kéo dài
   if (e.spray > 0) { e.spray -= dt; e.cast = .1; if (e.tick <= 0) { e.tick = .07; const m = { ...e, x: e.x + e.face * 90, y: e.y - 40 }; shoot(m, Math.atan2(W.p.y - m.y, W.p.x - m.x) + rnd(-.42, .42), rnd(230, 330), B.b, d); } return true; }
   return false;
 }
+
+/* ---------- trùm dịch chuyển ---------- */
+// Không bao giờ nhảy chỗ trong một khung hình: tan ra tại chỗ, chạy sang chỗ mới cho người chơi nhìn theo, rồi mới hiện lại và bắn một vòng đạn.
+// e.tp = { t: được mấy giây, ax, ay: từ đâu, bx, by: tới đâu, d: sát thương vòng đạn }. Toàn số nên lưu giữa trận được. Lúc đang chạy thì e.down > 0: không ai ngắm hay đánh trúng.
+const TP_OUT = .6, TP_GO = .55, TP_IN = .4, TP_ALL = TP_OUT + TP_GO + TP_IN, easeIO = k => k * k * (3 - 2 * k);
+function landing(e, far) { // chỗ hiện ra: phải nằm trong màn hình (điện thoại cầm ngang rất thấp), không sát người chơi, không ngay chỗ cũ, né hai góc dưới vì có nút bấm
+  const p = W.p, w = cv.clientWidth || 900, h = cv.clientHeight || 600, z = zoomOf(w, h), x0 = camAt(p.x, w / z), y0 = camAt(p.y, h / z), x1 = x0 + w / z, y1 = y0 + h / z; let best, top = -1e9;
+  for (let i = 0; i < 48; i++) { const a = rnd(TAU), l = far * rnd(.88, 1.04), o = { x: p.x + Math.cos(a) * l, y: p.y + Math.sin(a) * l }; keep(o, e.r); const out = Math.max(0, x0 + 85 - o.x, o.x - x1 + 85, y0 + 115 - o.y, o.y - y1 + 95), low = o.y > y1 - 250 && Math.min(o.x - x0, x1 - o.x) < 230, s = rnd(60) - out * 4 - low * 90 - Math.max(0, far * .8 - hyp(o.x - p.x, o.y - p.y)) * 3 - Math.max(0, 190 - hyp(o.x - e.x, o.y - e.y)); if (s > top) { top = s; best = o; } }
+  return best;
+}
+function teleport(e, d) { const o = landing(e, 285); e.tp = { t: 0, ax: e.x, ay: e.y, bx: o.x, by: o.y, d }; e.cast = e.kx = e.ky = 0; if (!quiet('tpout', .1)) tone(520, 110, .5, 'triangle', .1); }
+function stepTele(e, dt) {
+  const q = e.tp, was = q.t, at = s => was < s && q.t >= s, B = BOSS[e.id], foot = e.y + e.f.size * .42, dust = (n, x, y, c, up) => { if (!calm) for (let i = 0; i < n; i++) W.fx.push({ k: 'dot', x: x + rnd(-1, 1) * 46, y: y + rnd(-6, 8), vx: rnd(-60, 60), vy: rnd(-up, -20), r: rnd(3, 7), t: rnd(.25, .5), c }); }; q.t += dt;
+  const beat = !calm && W.fx.length < 200 * LITE.k && Math.floor(was * 30) !== Math.floor(q.t * 30), D = TELE[e.id].dust;
+  if (q.t < TP_OUT) { if (beat) dust(1, e.x, foot, pick(D), 130); return; }
+  if (at(TP_OUT)) { q.ax = e.x; q.ay = e.y; dust(10, e.x, foot, D[0], 150); if (!quiet('tpgo', .1)) noise(500, 1500, TP_GO, .12, .8); }
+  const k = clamp((q.t - TP_OUT) / TP_GO, 0, 1), u = easeIO(k); e.x = q.ax + (q.bx - q.ax) * u; e.y = q.ay + (q.by - q.ay) * u;
+  if (k < 1) { e.down = .1; e.face = q.bx < q.ax ? -1 : 1; if (beat) { const y = e.y + e.f.size * .42 - (TELE[e.id].high || 0) * Math.sin(k * Math.PI); W.fx.push({ k: 'dot', x: e.x + rnd(-16, 16), y: y + rnd(-8, 8), vx: rnd(-25, 25), vy: rnd(-50, 0), r: rnd(4, 9), t: rnd(.35, .6), c: pick(D) }); } return; }
+  e.face = W.p.x < e.x ? -1 : 1; if (e.down > 0) { e.down = 0; dust(14, e.x, e.y + e.f.size * .42, D[0], 170); jolt(5); if (!quiet('tpin', .1)) { tone(120, 560, .35, 'triangle', .12); noise(900, 250, .25, .14, .8); } }
+  if (q.t >= TP_ALL) { e.tp = 0; e.cast = .45; ring(e.x, e.y, 130, B.c, .4); puff(e.x, e.y, B.c, 18); S.boom(); for (let i = 0; i < 12; i++) shoot(e, i / 12 * TAU, 150, B.b, q.d); }
+}
+function drawTeleLow() { // dấu báo chỗ trùm sắp hiện ra: vòng khép dần, mười hai vạch là hướng đạn sẽ bay
+  for (const e of W.foes) { const q = e.tp; if (!q || e.dead) continue; const c = BOSS[e.id].c, k = clamp(q.t / (TP_OUT + TP_GO), 0, 1), r = e.r + 12, o = q.t > TP_OUT + TP_GO ? 1 - (q.t - TP_OUT - TP_GO) / TP_IN * .5 : Math.min(1, q.t * 5);
+    cx.save(); cx.translate(q.bx, q.by); cx.globalAlpha = .2 * o; cx.fillStyle = c; cx.beginPath(); cx.arc(0, 0, r, 0, TAU); cx.fill(); cx.globalAlpha = .95 * o;
+    for (const [s, l] of [[INK, 8], [c, 4]]) { cx.strokeStyle = s; cx.lineWidth = l; cx.beginPath(); cx.arc(0, 0, r, 0, TAU); cx.moveTo(r * (2 - k), 0); cx.arc(0, 0, r * (2 - k), 0, TAU); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, u = Math.cos(a), v = Math.sin(a); cx.moveTo(u * (r + 12), v * (r + 12)); cx.lineTo(u * (r + 14 + 30 * k), v * (r + 14 + 30 * k)); } cx.stroke(); }
+    cx.restore(); TELE[e.id].low?.(e, q); }
+  cx.globalAlpha = 1;
+}
+function drawTele(e) { // 0..1 ở mỗi khúc: tan (out), chạy (go), hiện (in)
+  const q = e.tp, T = TELE[e.id], z = e.f.size, id = e.id + '@0' + (q.t > TP_OUT + TP_GO ? 'a' : ''), n = q.t < TP_OUT ? 0 : q.t < TP_OUT + TP_GO ? 1 : 2, k = [q.t / TP_OUT, (q.t - TP_OUT) / TP_GO, (q.t - TP_OUT - TP_GO) / TP_IN][n], y = e.y + z * .46;
+  const body = (x, y, o = {}) => { put(id, z, x, y - z * .46, { flip: e.face, ...o }); if (e.flash > 0) put(id, z, x, y - z * .46, { flip: e.face, ...o, white: 1, a: .22 }); };
+  if (calm) { shadow(e.x, y, z * .4); body(e.x, y, { a: [1 - k, .25, k][n] }); return; } T[['out', 'go', 'in'][n]](e, clamp(k, 0, 1), e.x, y, body, id);
+}
+const TELE = {
+  // Anubis chìm xuống hố cát, chạy ngầm chỉ ló hai cái tai như vây cá mập, rồi trồi lên
+  anubis: { dust: ['#e8c878', '#c89a4a', '#6affc0'], sunk(x, y, s, body, w = 1) { // s: chìm bao nhiêu
+      const rx = 92 * w, ry = 25 * w; cx.save(); cx.beginPath(); cx.rect(x - 220, y - 420, 440, 414); cx.ellipse(x, y - 6, rx, ry, 0, 0, TAU); cx.clip(); body(x, y + s * 212); cx.restore(); cx.strokeStyle = '#e8c878'; cx.lineWidth = 7; cx.beginPath(); cx.ellipse(x, y - 6, rx, ry, 0, .12, Math.PI - .12); cx.stroke(); },
+    pit(x, y, w) { if (w <= 0) return; for (const [c, m] of [['#b8863a', 1.14], ['#3a2438', 1], ['#1a0e22', .74]]) { cx.fillStyle = c; cx.beginPath(); cx.ellipse(x, y - 6, 92 * w * m, 25 * w * m, 0, 0, TAU); cx.fill(); } cx.strokeStyle = '#6affc0'; cx.lineWidth = 3; for (let i = 0; i < 3; i++) { const a = W.time * 5 + i * TAU / 3; cx.beginPath(); cx.ellipse(x, y - 6, 78 * w, 20 * w, 0, a, a + 1.1); cx.stroke(); } },
+    low(e, q) { const y = e.f.size * .46; if (calm) return; if (q.t > TP_OUT) this.pit(q.ax, q.ay + y, 1 - (q.t - TP_OUT) / .25); if (q.t > TP_OUT + TP_GO * .6) this.pit(q.bx, q.by + y, Math.min(1, (q.t - TP_OUT - TP_GO * .6) / .2, (TP_ALL - q.t) / .12)); },
+    out(e, k, x, y, body) { const w = Math.min(1, k / .3); this.pit(x, y, w); this.sunk(x + rnd(-2, 2), y, .86 * easeIO(clamp((k - .2) / .8, 0, 1)), body, w); },
+    go(e, k, x, y, body) { for (const [d, w, h, c] of [[-4, 84, 20, '#7a5428'], [-6, 78, 15, '#c89a4a']]) { cx.fillStyle = c; cx.beginPath(); cx.ellipse(x, y + d, w, h, 0, 0, TAU); cx.fill(); } cx.save(); cx.beginPath(); cx.rect(x - 220, y - 420, 440, 418); cx.clip(); body(x, y + 146 + Math.sin(k * 30) * 4); cx.restore(); cx.fillStyle = '#e8c878'; cx.strokeStyle = '#7a5428'; cx.lineWidth = 3; for (const s of [-54, 0, 50]) { cx.beginPath(); cx.ellipse(x + s, y + 3, 30, 10, 0, 0, TAU); cx.fill(); cx.beginPath(); cx.ellipse(x + s, y + 3, 30, 10, 0, .3, Math.PI - .3); cx.stroke(); } },
+    in(e, k, x, y, body) { const u = k < .7 ? easeIO(k / .7) * 1.06 : 1.06 - .06 * (k - .7) / .3; this.sunk(x, y, .86 * (1 - u), body, Math.max(.05, Math.min(1, (1 - k) / .3))); if (k > .7) body(x, y); } },
+  // Thần đèn bị hút vào cây đèn, đèn bay vòng cung sang chỗ mới rồi bung khói ra lại
+  ifrit: { dust: ['#5fb8ff', '#a8dcff', '#2a6ad0'], high: 120,
+    lamp(x, y, s, r = 0) { if (s > 0) put('o_lamp', 62 * s, x, y - 18 * s, { rot: r }); },
+    pour(x, y, u, body) { // u: đã chui vào đèn bao nhiêu
+      cx.save(); cx.translate(x + 26 * u, y - 24 * u); cx.transform(1, 0, Math.sin(W.time * 22) * .3 * u, 1, 0, 0); cx.scale(1 - .93 * u, 1 + .3 * Math.sin(u * Math.PI) - .62 * u); body(0, 0); if (u > .15) body(0, 0, { white: '#7ac8ff', a: u * .8 }); cx.restore(); },
+    out(e, k, x, y, body) { const u = easeIO(clamp((k - .2) / .75, 0, 1)); shadow(x, y - 4, 88 - 58 * u); this.pour(x, y, u, body); this.lamp(x, y, Math.min(1.15 - .15 * k, k / .18)); },
+    go(e, k, x, y) { shadow(x, y - 4, 30 - 10 * Math.sin(k * Math.PI)); this.lamp(x, y - 120 * Math.sin(k * Math.PI), 1, e.face * k * TAU); },
+    in(e, k, x, y, body) { const u = 1 - easeIO(clamp(k / .8, 0, 1)); shadow(x, y - 4, 88 - 58 * u); this.pour(x, y, u, body); this.lamp(x, y, Math.min(1, (1 - k) / .3)); } },
+  // Koschei rã ra thành đống xương, đầu lăn trước xương nhảy theo sau, tới nơi thì ráp lại
+  kosch: { dust: ['#e8e4d0', '#9af07a', '#b8b498'],
+    pile(e, x, y, u, id) { // cắt hình thành sáu khúc, khúc dưới đổ trước. u: đã sụp bao nhiêu
+      const im = sprite(id, e.f.size), b = BEAST.kosch, m = 1.2, w = b.w * m, h = b.h * m, foot = b.foot * m, n = 6, sh = im.height / n;
+      for (let i = n - 1; i >= 0; i--) { const v = clamp(u * 1.7 - (n - 1 - i) * .14, 0, 1), f = v * v, s = i % 2 ? 1 : -1, y0 = y - foot + (i + .5) * h / n, y1 = y - 12 - (n - 1 - i) * 9; cx.save(); cx.translate(x + s * f * (10 + i * 5), y0 + (y1 - y0) * f - Math.sin(v * Math.PI) * 10 * (i < 2)); cx.rotate(s * f * .3); cx.scale(e.face * (1 - .3 * f), 1 - .3 * f); cx.drawImage(im, 0, i * sh, im.width, sh, -w / 2, -h / n / 2, w, h / n); cx.restore(); } },
+    out(e, k, x, y, body, id) { shadow(x, y - 4, 88 - 20 * k); this.pile(e, x + (k < .25 ? rnd(-3, 3) : 0), y, clamp((k - .2) / .8, 0, 1), id); },
+    go(e, k, x, y, body, id) { const q = e.tp, im = sprite(id, e.f.size), b = BEAST.kosch, sx = im.width / b.w, sy = im.height / b.h, pos = d => { const u = easeIO(clamp(k * 1.3 - d, 0, 1)); return [q.ax + (q.bx - q.ax) * u, q.ay + (q.by - q.ay) * u + e.f.size * .46, u]; };
+      for (let i = 5; i >= 0; i--) { const [u, v, m] = pos(.06 + i * .05), l = Math.abs(Math.sin(k * 11 + i * 1.3)) * 34 * (m > 0 && m < 1), a = i * 2.4; shadow(u + Math.cos(a) * 24, v - 2 + Math.sin(a) * 8, 13); put('p_bone', 34, u + Math.cos(a) * 24, v - 10 + Math.sin(a) * 8 - l, { rot: k * 14 * e.face + i }); }
+      const [u, v] = pos(0), l = Math.abs(Math.sin(k * 9)) * 30; shadow(u, v - 2, 34); cx.save(); cx.translate(u, v - 40 - l); cx.rotate(e.face * easeIO(k) * TAU * 2); cx.drawImage(im, 56 * sx, 0, 74 * sx, 72 * sy, -44, -43, 88, 86); cx.restore(); },
+    in(e, k, x, y, body, id) { shadow(x, y - 4, 68 + 20 * k); this.pile(e, x, y - (k > .8 ? Math.sin((k - .8) / .2 * Math.PI) * 8 : 0), 1 - clamp(k / .85, 0, 1), id); } },
+};
 
 // Quái địa phương thứ hai của ba map đầu: lân múa làm thêm (Việt Nam), người tuyết vo tròn (Bắc Âu), mèo Ai Cập lúc có lúc không.
 Object.assign(FOES, {

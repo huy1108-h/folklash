@@ -7,7 +7,7 @@ const finOn = r => (r.danger >= 4 || !!r.gym) && !r.rush && !isTale(r), finIs = 
 const finBoss = () => W.foes.find(e => e.id === W.fin.k && !e.dead), rimAt = k => Math.sqrt(Math.max(0, R * R - k * k));
 function finCatch(e) { // gọi ngay sau khi trừ máu trùm; trả về true nếu cú đánh này mở màn Encore
   if (e.hp > e.hp0 * FIN_AT || W.fin || W.over || !FINALES[e.id] || !finOn(G.run) || W.foes.some(q => q !== e && q.f.boss && !q.dead)) return false;
-  const p = W.p; e.hp = e.hp0 * FIN_AT; e.mad = 1; e.turns = 1; e.spin = e.spray = e.wall = e.roll = e.dazed = e.burn = e.psn = e.bld = e.shk = 0; e.st = 0; e.cast = 0; e.t = FIN_BOW + 1.6; e.face = p.x < e.x ? -1 : 1;
+  const p = W.p; e.hp = e.hp0 * FIN_AT; e.mad = 1; e.turns = 1; e.spin = e.spray = e.wall = e.roll = e.dazed = e.tp = e.burn = e.psn = e.bld = e.shk = 0; e.st = 0; e.cast = 0; e.t = FIN_BOW + 1.6; e.face = p.x < e.x ? -1 : 1;
   const own = Math.max(.5, W.time * FIN_AT / (1 - FIN_AT)); // với sức hiện tại thì phần máu còn lại hết trong bao lâu; đánh nhanh quá thì trùm lì đòn hơn cho kịp diễn, đánh chậm thì thôi
   W.fin = { k: e.id, t: 0, bow: FIN_BOW, d: bossDmg(e), res: G.run.gym ? .4 : clamp(own / FIN_LAST, .12, 1) }; W.bad = []; W.haz = []; W.drape = W.wyrm = 0; W.surf = null; if (W.lanes) W.lanes = []; if (W.winds) W.winds = []; W.toss = null; for (const q of W.foes) if (!q.f.boss) q.ice = Math.max(q.ice, FIN_BOW + .8);
   puff(e.x, e.y, BOSS[e.id].c, 40); ring(e.x, e.y, 260, '#fff3da', .5); jolt(11); S.big(); W.punch = 1; if (lively()) W.slowT = .35; if (!quiet('fall', .5)) tone(420, 90, .7, 'triangle', .12); return true;
@@ -17,7 +17,7 @@ function stepFin(dt) {
   const q = W.fin; if (!q || W.over) return; const F = FINALES[q.k], e = finBoss(), p = W.p; if (!e) { W.fin = 0; return; }
   if (q.bow > 0) {
     const was = q.bow, at = s => was > s && q.bow <= s; q.bow -= dt; p.inv = Math.max(p.inv, .3); if (at(2.2)) clapping(); if (at(1.8)) clapping();
-    if (at(1.5)) { const l = hyp(p.x, p.y) || 1, a = l > 60 ? Math.atan2(-p.y, -p.x) : -Math.PI / 2; e.x = p.x + Math.cos(a) * 270; e.y = p.y + Math.sin(a) * 270; keep(e, e.r); e.face = p.x < e.x ? -1 : 1; clapping(); heal(Math.ceil(W.s.hp * .15)); } // sau tấm màn: trùm đổi chỗ, khán giả tiếp sức cho người chơi
+    if (at(1.5)) { const o = landing(e, 270); e.x = o.x; e.y = o.y; e.face = p.x < e.x ? -1 : 1; clapping(); heal(Math.ceil(W.s.hp * .15)); } // sau tấm màn: trùm đổi chỗ, khán giả tiếp sức cho người chơi
     if (q.bow <= 0) { q.bow = 0; for (const r of [110, 230, 360]) ring(e.x, e.y, r, BOSS[e.id].c, .4 + r / 900); puff(e.x, e.y, '#ffe15a', 30); jolt(10); S.big(); toast(F.name + '!'); F.go?.(q, e, p); } return;
   }
   q.t += dt; W.spawnT = Math.max(W.spawnT, 1.2); F.step?.(q, e, dt, p); if (F.hush?.(q)) { e.t = Math.max(e.t, .5); e.roll = 0; } // sân khấu của riêng trùm: ngưng thả quái thường

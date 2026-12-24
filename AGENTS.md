@@ -28,7 +28,7 @@ Giữa các ván, xu dùng để mở tướng, map, thú cưng, Campfire. Trong
 
 ## 2. Đang ở đâu, làm gì tiếp
 
-Xong đợt 127 (24/12/2026). Đợt 121–127 làm trong một đêm theo lời chủ dự án: ra chiêu mượt hơn (121), thành tựu bí mật và Hush Money (122), nghề tay trái (123), cánh cửa giấu trên 12 map (124), truyện kể từ phía trùm (125), giao diện mới (126), cân bằng (127). Loạt này không thêm tướng, map hay vũ khí mới. **Bây giờ dừng, đợi chủ dự án chơi thử và duyệt.** Chỉ push khi được duyệt.
+Xong đợt 128 (24/12/2026). Đợt 121–127 đã được duyệt và lên GitHub: ra chiêu mượt hơn (121), thành tựu bí mật và Hush Money (122), nghề tay trái (123), cánh cửa giấu trên 12 map (124), truyện kể từ phía trùm (125), giao diện mới (126), cân bằng (127). Đợt 128 sửa hoạt ảnh trùm dịch chuyển theo phản hồi của chủ dự án. **Bây giờ dừng, đợi chủ dự án chơi thử và duyệt.** Chỉ push khi được duyệt.
 
 Muốn biết phần nào đã lên GitHub thì so `git log origin/main..main`.
 
@@ -129,6 +129,7 @@ Mỗi khung hình: `frame()` gọi `turn()` (trong đó có `step(dt)`, mô ph�
 26. **Hình trong giao diện lấy qua `img()` hoặc `ic()`**, đừng ghép `iconURL()` vào chuỗi HTML của màn có nhiều hình. Hai hàm kia vẽ dần (`iconSrc`, `fillIcons` trong `icons.js`), còn `iconURL` vẽ ngay và làm khựng máy yếu. Tranh map trong danh sách thì để `<img data-art="<id map>">` rồi gọi `hangArt()`.
 27. **Màn chính, màn chọn map và màn cuối ván phải vừa một khung hình ở mọi cỡ.** Thêm nút hay thêm dòng vào đó thì chạy bài `home-shelf` và `danger-levels`. Chế độ mới thì thêm một ô `tile` trong `shelfHTML()`, đừng giấu nó vào tab của bảng khác.
 28. **Độ khó của ván thường đi theo đường dốc `SWELL`** (`game.js`): phần khó thêm của map và Danger chỉ tính một nửa ở wave 1, đủ ở wave 5, hơn mức gốc ở wave 6–8, về mức gốc ở trận trùm. Chế độ có thang riêng (Boss Rush, Tall Tales, truyện, Home and Away) thì không, vì chúng hỏi `plain(run)`. Thêm chế độ mới thì quyết định nó thuộc bên nào.
+29. **Trùm không bao giờ đổi chỗ trong một khung hình.** Muốn dịch chuyển thì gọi `teleport(e, sát thương)` (`maps.js`) và thêm một mục vào `TELE` với ba hàm vẽ `out`, `go`, `in`. Chọn chỗ hiện ra bằng `landing()`: điện thoại cầm ngang chỉ thấy khoảng 263 đơn vị theo chiều dọc, chọn bừa quanh người chơi là rơi ra ngoài màn hình.
 
 ## 8. Thêm nội dung
 
