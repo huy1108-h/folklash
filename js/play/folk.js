@@ -68,8 +68,8 @@ const MEETS = {
     { ic: 'cobonla', b: 'Let it go', s: '+6% crit chance, +10% gems', go: () => { boon(r, { crit: .06, cash: .1 }); return 'It winks and swims off.'; } },
     { ic: 'pho', b: 'Make soup', s: 'Full HP and +6 max HP', go: () => { boon(r, { hp: 6 }); mend(r, 1); r.healed = 1; return 'Delicious. A bit judgmental.'; } }] },
   smith: { name: 'Hammer Time', say: 'You break it, I bill it.', o: r => { const w = lowGun(r), c = Math.round(loot(r) * .6), up = w && w.lv < 3; return [
-    { ic: w ? w.id : 'bua', b: 'Sharpen', s: up ? `${WEAPONS[w.id].name} to level ${w.lv + 1}, −${c} gems` : 'Nothing left to sharpen', ok: !!up && r.cash >= c, go: () => { r.cash -= c; w.lv++; S.up(); return { t: `${WEAPONS[w.id].name}, level ${w.lv}!`, ic: w.id }; } },
-    { ic: 'i_fuse', b: 'Mystery forge', s: w ? `${WEAPONS[w.id].name} becomes a random weapon, 1 level higher` : 'Needs a weapon below level 4', ok: !!w, go: () => { const id = pick(BASE_GUNS.filter(k => k !== w.id)); w.id = id; w.lv++; S.up(); return { t: `${WEAPONS[id].name}, level ${w.lv}!`, ic: id }; } },
+    { ic: w ? gunPic(w) : 'bua', b: 'Sharpen', s: up ? `${gunName(w)} to level ${w.lv + 1}, −${c} gems` : 'Nothing left to sharpen', ok: !!up && r.cash >= c, go: () => { r.cash -= c; w.lv++; S.up(); return { t: `${gunName(w)}, level ${w.lv}!`, ic: gunPic(w) }; } },
+    { ic: 'i_fuse', b: 'Mystery forge', s: w ? `${gunName(w)} becomes a random weapon, 1 level higher` : 'Needs a weapon below level 4', ok: !!w, go: () => { const id = pick(BASE_GUNS.filter(k => k !== w.id)); w.id = id; w.lv++; S.up(); return { t: `${WEAPONS[id].name}, level ${w.lv}!`, ic: id }; } },
     { ic: 'i_as', b: 'Just watch', s: '+6% attack speed', go: () => { boon(r, { as: .06 }); return 'You learned something. Sort of.'; } }]; } },
   lepre: { name: 'Lepre-Con', say: 'Heads I win, tails you lose. Kidding. Maybe.', o: r => { const g = Math.round(loot(r) * .7), bet = Math.min(Math.floor(r.cash), Math.round(loot(r) * 1.5)); return [
     { ic: 'ngoc', b: 'Take the tip', s: `+${g} gems`, go: () => { r.cash += g; return 'Smart. Boring, but smart.'; } },

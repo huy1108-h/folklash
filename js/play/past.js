@@ -5,8 +5,8 @@
 const FANS = { no: [3, .2], cards: [3, .28], deadhand: [3, .3], phitieu: [2, .14], sauce: [3, .16], chakram: [2, .5], scaraken: [2, .5], paperjam: [3, .4], pizza: [3, .22] }; // [số viên, góc xoè]
 const LOBS = new Set(['phao', 'den', 'globe', 'anvil', 'acme', 'sticky', 'tiki', 'tikitaka', 'stack', 'frozenpizza', 'ink', 'dieu', 'bua', 'squid', 'voodoo', 'monkey', 'harpoonado']), ROUND = new Set(['dan', 'zeppelin', 'hatnarok', 'duriangray', 'poppers']);
 const armKind = id => WEAPONS[id].melee ? 'slash' : LOBS.has(id) ? 'lob' : ROUND.has(id) ? 'round' : 'shot';
-const armOf = L => L.map((w, i) => ({ id: w.id, lv: w.lv, i, t: 1 + i * .35, a: 0, swing: 0, T: .3 }));
-const goodGuns = L => Array.isArray(L) && L.length > 0 && L.length <= 6 && L.every(g => g && WEAPONS[g.id] && [1, 2, 3, 4].includes(g.lv));
+const armOf = L => L.map((w, i) => ({ ...gunCopy(w), i, t: 1 + i * .35, a: 0, swing: 0, T: .3 }));
+const goodGuns = L => Array.isArray(L) && L.length > 0 && L.length <= 6 && L.every(g => goodRa(g) && WEAPONS[g.id] && [1, 2, 3, 4].includes(g.lv));
 function throwOld(e, a, v, id, dmg) { if (hasRelic('r_glass')) v *= .55; if (W.bad.length < 160) W.bad.push({ by: e.id, old: 1, x: e.x + Math.cos(a) * 24, y: e.y + Math.sin(a) * 24, vx: Math.cos(a) * v, vy: Math.sin(a) * v, id, dmg, r: 12, t: 4 }); }
 function stepArm(e, dt, d) {
   const n = e.guns.length, p = W.p, ghost = e.id === 'past0'; e.gap = Math.max(0, (e.gap || 0) - dt);
@@ -29,7 +29,7 @@ const goodPast = q => !!q && CHARS[q.char] && goodGuns(q.guns) && q.wave >= 0 &&
 const plainRun = r => !r.rush && !r.daily && !r.gym && !isTale(r) && !isTour(r);
 function newerPast(a, b) { return b && typeof b.t === 'number' && isFinite(b.t) && b.t > (a?.t || 0) && (goodPast(b) || !b.char) ? JSON.parse(JSON.stringify(b)) : a; }
 function leaveGhost(r) { // thua ván thường từ wave 2 trở đi thì để lại bóng ma; trả về wave nó sẽ đợi
-  if (!plainRun(r) || r.wave < 1 || !goodGuns(r.weapons)) return 0; META.past = { t: Date.now(), char: r.char, fit: skinNow(r.char), guns: r.weapons.map(w => ({ id: w.id, lv: w.lv })), gear: goodGear(r.gear), wave: Math.min(r.wave, 99), ...(evoOn(r) ? { evo: { on: 1 } } : {}), ...(nightOf(r) ? { moon: 1 } : {}) }; return hauntAt(r.wave) + 1;
+  if (!plainRun(r) || r.wave < 1 || !goodGuns(r.weapons)) return 0; META.past = { t: Date.now(), char: r.char, fit: skinNow(r.char), guns: r.weapons.map(gunCopy), gear: goodGear(r.gear), wave: Math.min(r.wave, 99), ...(evoOn(r) ? { evo: { on: 1 } } : {}), ...(nightOf(r) ? { moon: 1 } : {}) }; return hauntAt(r.wave) + 1;
 }
 function bookGhost(r) { // đầu ván: hẹn trước wave gặp
   if (!plainRun(r) || !goodPast(META.past)) return; r.haunt = JSON.parse(JSON.stringify(META.past)); r.haunt.at = hauntAt(r.haunt.wave); (r.omens ||= {})[r.haunt.at] = 'past';
@@ -53,11 +53,11 @@ PACK.past = (e, d, ux, uy, dt) => { // giữ khoảng cách hợp với đồ đ
 };
 function pastFall(e) {
   const r = G.run; if (e.id !== 'past0') return; say(e.x, e.y - 60, 'Finally...', '#d8ccff', 1); puff(e.x, e.y, '#d8ccff', 26); ring(e.x, e.y, 220, '#b9a6ff', .7); tally('ghosts'); earn(12); S.up();
-  const best = [...(r.haunt?.guns || [])].sort((a, b) => b.lv - a.lv || WEAPONS[b.id].price - WEAPONS[a.id].price)[0]; if (best) { r.heir = { id: best.id, lv: best.lv }; toast(`${WEAPONS[best.id].name} is yours again!`); }
+  const best = [...(r.haunt?.guns || [])].sort((a, b) => b.lv + (b.ra || 0) - a.lv - (a.ra || 0) || WEAPONS[b.id].price - WEAPONS[a.id].price)[0]; if (best) { r.heir = gunCopy(best); toast(`${gunName(best)} is yours again!`); }
   if (r.haunt?.t === META.past?.t) META.past = { t: Date.now() }; delete r.haunt; saveMeta();
 }
 function dealHeir(r) { // món thừa kế nằm sẵn trong shop kế, miễn phí, khoá lại để không trôi mất khi đổi hàng
-  const h = r.heir; if (!h) return; delete r.heir; const i = Math.max(0, r.offers.findIndex(o => !o.lock)); r.offers[i] = { id: h.id, gun: true, lv: h.lv, price: 0, lock: true, heir: 1 };
+  const h = r.heir; if (!h) return; delete r.heir; const i = Math.max(0, r.offers.findIndex(o => !o.lock)); r.offers[i] = { ...gunCopy(h), gun: true, price: 0, lock: true, heir: 1 };
 }
 function drawPast(e) {
   const t = W.time + e.wob, id = dress(gait(lookOf({ char: e.hero, evo: e.evo }), { moving: 1 }, t), W.hauntWear), y = e.y - (calm ? 0 : 5 + Math.sin(t * 3) * 4), hot = e.flash > 0, o = { flip: e.face, rot: e.roll > 0 ? (e.side || 1) * (1 - e.roll / .3) * TAU : 0 }, f = e.f.size;
@@ -68,11 +68,11 @@ function drawPast(e) {
 ACH.push({ id: 'ghosts', name: 'Closure', s: 'Defeat 3 of your own ghosts', ic: 'past0', need: 3, val: s => s.ghosts || 0, coin: 100 });
 
 /* ---------- Secondhand: bán vũ khí thì có con quái mua lại ---------- */
-function soldOff(r, w) { if (r.rush || !w) return; r.sold = [...(r.sold || []), { id: w.id, lv: w.lv }].slice(-2); }
+function soldOff(r, w) { if (r.rush || !w) return; r.sold = [...(r.sold || []), gunCopy(w)].slice(-2); }
 function stepSold() {
   const r = G.run, p = W.p; if (!r.sold?.length || W.boss || W.over || W.gym || W.time < 3.5 + 6 * (W.soldN || 0) || W.t < 8) return;
   const e = W.foes.filter(e => !e.dead && !(e.down > 0) && !e.f.elite && !e.f.prize && !e.f.steal && !e.f.split && !e.f.heals && !e.f.guard && !e.f.egg && !e.guns && !e.want && !e.mut && e.id !== 'mochi0' && !e.st && !(e.air > 0) && hyp(e.x - p.x, e.y - p.y) > 150).sort((a, b) => b.hp0 - a.hp0)[0]; if (!e) return;
-  const w = r.sold.shift(); if (!r.sold.length) delete r.sold; W.soldN = (W.soldN || 0) + 1; e.guns = armOf([w]); e.back = sellPrice(w); e.hp0 *= 2.4; e.hp = e.hp0; ring(e.x, e.y, 90, '#b9a6ff', .5); say(e.x, e.y - e.f.size * .7, 'Mine now!', '#d8ccff', 1); toast(`Someone bought your ${WEAPONS[w.id].name}!`);
+  const w = r.sold.shift(); if (!r.sold.length) delete r.sold; W.soldN = (W.soldN || 0) + 1; e.guns = armOf([w]); e.back = sellPrice(w); e.hp0 *= 2.4; e.hp = e.hp0; ring(e.x, e.y, 90, '#b9a6ff', .5); say(e.x, e.y - e.f.size * .7, 'Mine now!', '#d8ccff', 1); toast(`Someone bought your ${gunName(w)}!`);
 }
 function soldFall(e) {
   if (!e.back) return; const n = Math.min(8, e.back), v = e.back / n; for (let i = 0; i < n; i++) W.drops.push({ id: 'ngoc', x: e.x, y: e.y, v, vx: Math.cos(i / n * TAU) * 180, vy: Math.sin(i / n * TAU) * 180, t: 0 }); say(e.x, e.y - 40, 'Refund!', '#ffd23f', 1); tally('refunds'); S.up(); jolt(4);

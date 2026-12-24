@@ -53,6 +53,7 @@ folklash/
 │   │   ├── trophy.js       Chiến lợi phẩm của trùm
 │   │   ├── evolve.js       Plot Twist: 8 tướng đầu tiến hoá giữa ván, kèm hình 8 dạng mới
 │   │   ├── split.js        Split Decision: 24 vũ khí cấp 4 chọn 1 trong 2 kiểu đánh, kèm cảnh diễn trên thẻ
+│   │   ├── rarity.js       Độ hiếm: 12 tật, 12 vũ khí Myth, tỉ lệ ra hàng, khung màu và hình
 │   │   └── buddy.js        Bạn đồng hành, Sir Plus, cặp bạn thân, vũ khí đưa cho bạn, tuyệt chiêu đôi
 │   │
 │   ├── heroes/         TƯỚNG CÓ LỐI CHƠI RIÊNG
@@ -66,7 +67,8 @@ folklash/
 │   │   ├── boulder.js      Sisyphew, Pinocchi-Oh-No
 │   │   ├── peak.js         Son of a Peak, Rule of Thumb
 │   │   ├── fan.js          Fan Favorite (thằng Bờm) và phú ông xin đổi quạt
-│   │   └── moonlight.js    Moonlighting: tám nghề tay trái mua bằng Hush Money
+│   │   ├── moonlight.js    Moonlighting: tám nghề tay trái mua bằng Hush Money
+│   │   └── ranks.js        Hạng của tướng: mốc wave, tài năng thứ tư, màn ra sân
 │   │
 │   ├── maps/           MAP, TRÙM VÀ QUÁI RIÊNG CỦA MAP
 │   │   ├── maps.js         Bronze Drum, Frozen Fjord, Cursed Sands, Dragon Crater, Storm Lagoon
@@ -137,6 +139,7 @@ Cột "Tìm chữ" là chữ để tìm (Ctrl+F) trong file đó.
 | Chỉ số, mô tả, tài năng của 12 tướng sau | file của tướng đó trong `js/heroes/` | `CHARS` |
 | Tiến hoá (Plot Twist): việc phải làm, sức mạnh, hình dạng mới | `js/play/evolve.js` | `const EVO` |
 | Kiểu đánh của vũ khí cấp 4 (Split Decision) | `js/play/split.js` | `const SPLIT` |
+| Hạng tướng: bao nhiêu wave thì lên, tài năng thứ tư | `js/heroes/ranks.js` | `RANK_AT`, `const FOURTH` |
 | Tuyệt chiêu | `js/play/ult.js`; năm tướng cuối ở `boulder.js`, `peak.js`, `fan.js` | `ULTS` |
 | Hình tướng | `js/engine/pix.js`, tướng sau ở file riêng | `HERO` |
 | Cảnh quê nhà phía sau | `js/art/scenes.js`, tướng sau ở file riêng | `LANDS` |
@@ -163,6 +166,9 @@ Cột "Tìm chữ" là chữ để tìm (Ctrl+F) trong file đó.
 | Người lạ giữa wave | `js/play/folk.js`, `js/play/troupe.js` | `MEETS` |
 | Bộ giáp | `js/play/gear.js` | `ARMOR` |
 | Sticker | `js/play/stickers.js` | `STICKS` |
+| Độ hiếm: tên, màu, giá, tỉ lệ ra ở từng wave | `js/play/rarity.js` | `const RAR`, `RAR_PRICE`, `RARE_AT` |
+| Tật của vũ khí, vũ khí Myth | `js/play/rarity.js` | `const QUIRKS`, `const MYTHS` |
+| Giáp hiếm thêm bao nhiêu chỉ số, chiêu của bộ Legend | `js/play/gear.js` | `GEAR_UP`, `LEGEND_SUIT` |
 | Ngã ba và phần thưởng | `js/play/roads.js` | `JOBS` |
 | Điềm lạ của wave | `js/play/data.js` | `const OMENS` |
 | Nhiệm vụ nhỏ, lời thách | `js/play/events.js` | `QUESTS`, `DARES` |

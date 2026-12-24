@@ -73,7 +73,7 @@ Object.assign(MEETS, {
     { ic: 'i_dice', b: 'Just a peek', s: '1 random item, −15% HP', go: () => { const a = freeItem(r); hurtRun(r, .15); return { t: `${ITEMS[a].name}! Something bit you.`, ic: a }; } },
     { ic: 'timmau', b: 'Keep it shut', s: '+8 max HP', go: () => { boon(r, { hp: 8 }); return 'Hope stays inside. It says thanks.'; } }] },
   cthu: { name: 'Cthulhu, Middle Manager', say: 'Let us circle back to your sanity.', o: r => { const w = lowGun(r), up = w && w.lv < 3; return [
-    { ic: w ? w.id : 'bua', b: 'Stay for the meeting', s: up ? `${WEAPONS[w.id].name} to level ${w.lv + 1}, −25% HP` : 'Nothing left to upgrade', ok: !!up, go: () => { w.lv++; hurtRun(r, .25); S.up(); return { t: `Four hours. ${WEAPONS[w.id].name}, level ${w.lv}!`, ic: w.id }; } },
+    { ic: w ? gunPic(w) : 'bua', b: 'Stay for the meeting', s: up ? `${gunName(w)} to level ${w.lv + 1}, −25% HP` : 'Nothing left to upgrade', ok: !!up, go: () => { w.lv++; hurtRun(r, .25); S.up(); return { t: `Four hours. ${gunName(w)}, level ${w.lv}!`, ic: gunPic(w) }; } },
     { ic: 'i_dmg', b: 'Sign the contract', s: '+18% damage, −8% attack speed', go: () => { boon(r, { dmg: .18, as: -.08 }); return 'You did not read page six. Nobody reads page six.'; } },
     { ic: 'i_regen', b: 'Take a donut', s: '+40% HP', ok: canHeal(r), go: () => { mend(r, .4); r.healed = 1; return 'It whispers. It is delicious.'; } }]; } },
 });

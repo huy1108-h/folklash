@@ -24,7 +24,7 @@ function hopOn(e) { // quái vừa chạm vào mình
   W.foes = W.foes.filter(q => q !== e); W.haz = W.haz.filter(h => h.by !== e.id || hyp(h.x - e.x, h.y - e.y) > 40); e.ice = e.burn = e.psn = e.bld = e.shk = e.slow = 0; e.st = e.cast = e.spin = 0; e.kx = e.ky = 0; e.star = e.gold = e.stone = 0; W.ride = { e, t: k.rideT, T: k.rideT, v: clamp(1.14 + e.f.spd / 700, 1.2, 1.45) }; p.inv = .3; act(p, 'spin', .25); tally('rides'); ring(e.x, e.y, 60, '#ffe15a', .3); say(p.x, p.y - 66, pick(YEEHAW), '#ffe15a', 1); if (!quiet('ride', .1)) { tone(520, 1040, .1, 'square', .05); tone(1040, 700, .16, 'square', .05, .1); } return true;
 }
 function buckOff() { // xuống ngựa: con quái ngã nhào, đất rung
-  const p = W.p, k = W.k, e = W.ride?.e; W.ride = null; W.rideCd = k.rideCd; if (!e) return; p.inv = Math.max(p.inv, 1); p.leap = .36; act(p, 'spin', .34); boom(p.x, p.y + 6, 92 + e.r, k.slam * ultD() * (.75 + e.f.size / 200), { big: 1, c: '#ffe9c0' }); Object.assign(e, { x: p.x, y: p.y, rose: 1, hx: 0, hy: 0 }); killFoe(e);
+  const p = W.p, k = W.k, e = W.ride?.e; W.ride = null; W.rideCd = k.rideCd; if (!e) return; p.inv = Math.max(p.inv, 1); p.leap = .36; act(p, 'spin', .34); boom(p.x, p.y + 6, 92 + e.r, k.slam * ultD() * (.75 + e.f.size / 200), { big: 1, c: '#ffe9c0' }); Object.assign(e, { x: p.x, y: p.y, rose: 1, hx: 0, hy: 0 }); killFoe(e); if (k.offHeal) heal(k.offHeal);
 }
 const hoofed = e => W.k.ride && (W.ride || W.p.leap > 0) && hyp(e.x - W.p.x, e.y - W.p.y) < 130; // bị giẫm bẹp thì quả bí hết nổ, không thì tia lửa bắn ngay vào mặt người cưỡi
 const rideBlock = () => { if (!W.ride) return false; say(W.p.x, W.p.y - 60, 'Whoa!', '#ffb84d', 1); buckOff(); return true; }; // đang cưỡi mà trúng đòn thì chỉ ngã ngựa

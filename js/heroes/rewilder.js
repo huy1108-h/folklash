@@ -8,6 +8,7 @@ function rewind(d) { // gọi ngay sau khi mất máu; trả về true nếu đ�
   const p = W.p, k = W.k; if (!undoReady() || (p.hp <= 0 && !k.undoSave)) return false; const L = W.hist, h = L[0], back = Math.max(h.hp, p.hp + d, 1), x0 = p.x, y0 = p.y;
   p.hp = Math.min(W.s.hp, Math.round(back)); p.x = h.x; p.y = h.y; p.vx = p.vy = 0; p.inv = 1; W.perkT = k.undo; W.hot = Math.max(W.hot || 0, 2.5); G.run.by = 0; tally('undo');
   for (const [x, y] of [[x0, y0], [p.x, p.y]]) { ring(x, y, 125, '#ff9a3d', .4); puff(x, y, '#ffd23f', 12); W.fx.push({ k: 'flash', x, y, r: 90, t: .12, T: .12 }); for (const e of foesIn(125, x, y)) { const l = hyp(e.x - x, e.y - y) || 1; hurtFoe(e, k.undoDmg * ultD(), (e.x - x) / l * 380, (e.y - y) / l * 380, { big: 1, burn: 1 }); } }
+  if (k.replay) W.replay = { t: .7, at: [[x0, y0], [p.x, p.y]] };
   L.forEach((q, i) => { if (i % 3 === 0 && W.zones.length < 60) W.zones.push({ x: q.x, y: q.y + 14, r: 38, t: 2.6, tick: 0, dmg: 5 * ultD() }); }); W.ghost = { L: L.slice(), t: .45 }; W.hist = [];
   jolt(8); freeze(.05, .2); act(p, 'spin', .4); say(p.x, p.y - 46, 'Rewind!', '#ffd23f', 1); if (!G.manual) { tone(220, 1400, .3, 'sawtooth', .05); noise(400, 3200, .3, .16, 1.5); } return true;
 }

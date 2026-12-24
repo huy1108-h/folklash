@@ -18,6 +18,7 @@ function stepRock(dt) {
   }
   const v = hyp(q.vx, q.vy); if (q.back) { const u = 250 * k.rollBack; q.vx += (-dx / l * u - q.vx) * Math.min(1, dt * 5); q.vy += (-dy / l * u - q.vy) * Math.min(1, dt * 5); }
   else { const f = Math.exp(-1.15 * dt); q.vx *= f; q.vy *= f; if (v < 130) { q.idle += dt; q.vx *= f * f; q.vy *= f * f; if (q.idle > .35 && l > r + 60) q.back = 1; } }
+  if (k.lava && v > 150 && (q.lt = (q.lt || 0) - dt) <= 0 && W.zones.length < 60) { q.lt = .16; W.zones.push({ x: q.x, y: q.y + r * .5, r: r + 6, t: 2.2, tick: 0, dmg: 5 * ultD() }); }
   q.x += q.vx * dt; q.y += q.vy * dt; q.a += (Math.abs(q.vx) > Math.abs(q.vy) * .3 ? Math.sign(q.vx) : 1) * hyp(q.vx, q.vy) / r * dt; const D = hyp(q.x, q.y); if (D > R - r) { const nx = q.x / D, ny = q.y / D, h = q.vx * nx + q.vy * ny; q.x = nx * (R - r); q.y = ny * (R - r); if (h > 0) { q.vx -= 1.8 * h * nx; q.vy -= 1.8 * h * ny; if (h > 150) { jolt(3); puff(q.x, q.y, '#c8b8a0', 6); if (!quiet('rock', .07)) tone(90, 50, .12, 'sine', .16); } } }
   rockHit(q, r, q.back ? k.backMul : 1); if (k.shield) for (const b of W.bad) if (hyp(b.x - q.x, b.y - q.y) < r + 8) { b.t = 0; puff(b.x, b.y, '#d8d0c8', 3); }
 }
@@ -31,7 +32,7 @@ function stepNose(dt) {
   if (W.nose >= k.nose && !W.noseFull) { W.noseFull = 1; tally('lies'); ring(p.x, p.y, 70, '#8fe06a', .4); }
   if (W.ult?.nose) W.noseA += dt * 13; else { const e = nearest(p.x, p.y, 700); if (e) { let z = Math.atan2(e.y - p.y, e.x - p.x) - W.noseA; z = Math.atan2(Math.sin(z), Math.cos(z)); W.noseA += clamp(z, -4.2 * dt, 4.2 * dt); } }
   const L = (W.nose + 14) * big, c = Math.cos(W.noseA), s = Math.sin(W.noseA), hit = [], boss = W.ult?.nose ? .16 : .34; for (const e of foesIn(L + 6)) { if (e.nsT > W.time) continue; const x = e.x - p.x, y = e.y - p.y, u = x * c + y * s, v = Math.abs(y * c - x * s); if (u > -4 && u < L + e.r && v < e.r + 9) { e.nsT = W.time + boss; hit.push(e); } }
-  const full = W.nose / 170; for (const e of hit) hurtFoe(e, k.noseDmg * ultD() * (.45 + .75 * full) * (W.ult?.nose ? 1.25 : 1), c * 170, s * 170, { c: '#ffe0a8', big: full > .9 }); if (hit.length && !quiet('poke2', .08)) { noise(1600, 700, .05, .14, 2); tone(420, 260, .05, 'triangle', .04); }
+  const full = W.nose / 170; for (const e of hit) { hurtFoe(e, k.noseDmg * ultD() * (.45 + .75 * full) * (W.ult?.nose ? 1.25 : 1), c * 170, s * 170, { c: '#ffe0a8', big: full > .9 }); if (k.bleedy) afflict(e, 'bleed', k.noseDmg * ultD()); } if (hit.length && !quiet('poke2', .08)) { noise(1600, 700, .05, .14, 2); tone(420, 260, .05, 'triangle', .04); }
   if (k.splint && W.noseFull && (W.splT = (W.splT || 0) - dt) <= 0 && nearest(p.x, p.y, 520)) { W.splT = 1.3; const X = p.x + c * L, Y = p.y - 10 + s * L; for (const b of [-.5, 0, .5]) shot({ id: 'splint', x: X, y: Y, vx: Math.cos(W.noseA + b) * 520, vy: Math.sin(W.noseA + b) * 520, rot: W.noseA + b, t: .6, dmg: 9 * ultD(), size: 26, r: 11, pierce: 1, o: {} }); }
 }
 function drawNose() { // khúc gỗ thuôn dài, dài hết cỡ thì trổ lá

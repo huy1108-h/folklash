@@ -25,7 +25,7 @@ function badgeWin(r) { // thắng một ván thường
 function badgeRest() { if (W.road > 99) { tally('metres', Math.floor(W.road / 100)); W.road %= 100; } if (W.smack) peak('smack', Math.floor(W.smack)); } // hết trận: cộng đường đã đi, cú đánh mạnh nhất
 const spend = (r, n) => { r.spent = (r.spent || 0) + n; peak('spree', Math.floor(r.spent)); };
 function badgeShop(r) { // túi đồ đang có gì: món nào từng cầm thì ghi vào sổ
-  const s = META.st, it = s.it ||= {}, gl = s.gl ||= {}; for (const k in r.items) if (!it[k]) it[k] = 1; for (const w of r.weapons) if (w.lv > (gl[w.id] || 0)) gl[w.id] = w.lv; peak('four', r.weapons.filter(w => w.lv >= 4).length);
+  const s = META.st, it = s.it ||= {}, gl = s.gl ||= {}; for (const k in r.items) if (!it[k]) it[k] = 1; const wr = s.wr ||= {}; for (const w of r.weapons) { if (w.lv > (gl[w.id] || 0)) gl[w.id] = w.lv; if (w.ra > (wr[w.id] || 0)) wr[w.id] = w.ra; } peak('four', r.weapons.filter(w => w.lv >= 4).length);
 }
 function gunsSeen() { // vũ khí đã từng dùng; ván cũ trước khi có sổ này thì suy từ món đầu tay và món đã ghép
   const s = META.st, L = new Set([...Object.keys(s.gk || {}), ...Object.keys(s.gl || {}), ...Object.keys(s.fuse || {})]); for (const h in STARTERS) if (heroWaves(h)) L.add(STARTERS[h][0]); return [...L].filter(k => WEAPONS[k]);
@@ -79,6 +79,13 @@ ACH.push(
   { id: 'sold', name: 'Garage Sale', s: 'Sell 15 weapons', ic: 'b_tag', need: 15, val: s => s.sold, coin: 30 },
   { id: 'dodged', name: 'Dodge This', s: 'Dodge or block 20 hits', ic: 'k_dodge', need: 20, val: s => s.dodged, coin: 40 },
   { id: 'passive', name: 'Passive Aggressive', s: 'Defeat 200 enemies with anything but a weapon hit', ic: 'canoc', need: 200, val: s => s.passive, coin: 40 },
+  { id: 'rare', name: 'Stuff of Legend', s: 'Hold 1 Legend weapon', ic: 'q_boss', need: 1, val: s => Object.values(s.wr || {}).filter(n => n > 1).length, coin: 40 },
+  { id: 'myth', name: 'Mythconception', s: 'Hold a Myth weapon', ic: 'my_banhmi', need: 1, val: s => mythsSeen().length, coin: 80 },
+  { id: 'holo', name: 'Holo There', s: 'Find 1 holo sticker', ic: 'st_gold3', need: 1, val: s => foundTier(2), coin: 40 },
+  { id: 'typo', name: 'Typo Negative', s: 'Find 1 misprinted sticker', ic: 'st_bogo4', need: 1, val: s => foundTier(3), coin: 60 },
+  { id: 'legsuit', name: 'Legends of the Full', s: 'Wear a full armor set with every piece Legend or better', ic: 'gold_top', need: 1, val: s => cnt(s.legsuit), coin: 100 },
+  { id: 'rank2', name: 'Household Name', s: 'Take 1 hero to Legend rank', ic: 'crown', need: 1, val: () => Object.keys(CHARS).filter(h => heroRank(h) > 1).length, coin: 40 },
+  { id: 'rank3', name: 'Larger Than Life', s: 'Take 1 hero to Myth rank', ic: 'my_katana', need: 1, val: () => Object.keys(CHARS).filter(h => heroRank(h) > 2).length, coin: 120 },
 );
 
 /* ---------- hạng bạc và vàng: [cần, câu chữ, cách đếm]; bỏ trống câu chữ thì lấy câu của hạng đồng rồi thay con số ---------- */
@@ -89,6 +96,7 @@ const two = (a, b) => [[a], [b]], RANKS = {
   daily: two(10, 30), ult: two(500, 2000), relic: two(16, 20), shrines: two(100, 300), jars: two(300, 1200), streak: two(200, 350), lips: two(14, 20), doors: two(9, 12), moon: two(5, 8), quest: two(50, 150), wanted: two(40, 120), ghosts: two(10, 25), refunds: two(20, 60), jobs: two(40, 120), helped: two(40, 100), split2: two(12, 24), hol2: two(5, 8), tour5: two(12, 27), crowd: two(30, 80),
   grown: two(150, 500), reborn: two(50, 150), chilled: two(1500, 5000), iaido: two(500, 1500), grudge: two(1000, 3000), sixth: two(800, 2500), scarabs: two(2000, 6000), cloned: two(500, 1500), rammed: two(1500, 5000), arrows: two(1000, 3000), stoned: two(1000, 3000), bites: two(800, 2500), fetched: two(1000, 3000), brews: two(800, 2500), looped: two(300, 900),
   tool: two(2500, 1e4), arsenal: two(35, 54), four: two(4, 6), atlas: two(8, 12), native: two(1500, 6000), skulls: two(6, 12), notes: two(30, 58), goldc: two(15, 40), kitchen: two(35, 55), medals: two(25, 60), bulk: two(20, 35), smack: two(2000, 8000), metres: two(21, 42), spree: two(400, 1000), rerolls: two(150, 500), sold: two(75, 250), dodged: two(100, 300), passive: two(1500, 6000),
+  rare: [[10, 'Hold 10 different weapons at Legend or better'], [25, 'Hold 25 different weapons at Legend or better']], myth: [[4, 'Hold 4 different Myth weapons'], [12, 'Hold all 12 Myth weapons']], holo: [[4, 'Find 4 holo stickers'], [12, 'Find all 12 holo stickers']], typo: [[4, 'Find 4 misprinted stickers'], [12, 'Find all 12 misprinted stickers']], legsuit: [[3, 'Do it with 3 different sets'], [7, 'Do it with all 7 sets']], rank2: [[5, 'Take 5 heroes to Legend rank'], [15, 'Take 15 heroes to Legend rank']], rank3: [[3, 'Take 3 heroes to Myth rank'], [10, 'Take 10 heroes to Myth rank']],
   pages: [[5, 'Finish 5 pages of the Book'], [11, 'Finish every page of the Book']], friend: [[8, 'Unlock 8 new heroes'], [19, 'Unlock every hero']], pet: [[4, 'Adopt 4 pets'], [10, 'Adopt every pet']], drip: [[5, 'Unlock 5 golden outfits'], [15, 'Unlock 15 golden outfits']], gang1: [[30, 'Break up 30 monster gangs'], [120, 'Break up 120 monster gangs']],
   clean: [[10, 'Clear 10 waves without a scratch, wave 3 or later', s => s.cleanN], [40, 'Clear 40 waves without a scratch, wave 3 or later', s => s.cleanN]], thread: [[5, 'Clear 5 waves with 5 HP or less, wave 3 or later', s => s.threadN], [15, 'Clear 15 waves with 5 HP or less, wave 3 or later', s => s.threadN]],
   space: [[5, 'Clear 5 waves without a monster coming close'], [20, 'Clear 20 waves without a monster coming close']], ants: [[15, 'Clear 15 waves without standing still'], [50, 'Clear 50 waves without standing still']],
@@ -112,8 +120,8 @@ const pow = (ic, v, s, st, k = .01) => ({ ic, v, s, st, k }), POWERS = {
 // Mỗi kệ một hàng: tên huy hiệu rồi sức mạnh. Thứ tự ở đây cũng là thứ tự trên kệ.
 const SHELVES = {
   boss: ['Bosses', 'holy', 'fox burn giant armor judge crit slay boss tide shove quetz spd ifrit deal kosch hp croc critD gasha soft queen cash teu slowmo editor boss rush juice plus mend enc1 juice enc12 star loot dmg blink boss fullhp hp photo soft'],
-  hero: ['Heroes', 'giong', 'friend pick trio hp all dmg drip cash grown hp reborn mend chilled slowmo iaido critD grudge low sixth crit scarabs poison cloned star rammed shove arrows range stoned stun bites regen fetched pick brews poison looped stun bloom regen undo soft beats as tales star naps regen rolls shove lies range slides armor rides spd nosale deal gilds cash charm slowmo evo1 dmg evo8 as moon as'],
-  gun: ['Gear', 'katana', 'forge dmg fuse1 dmg fuse7 rx set as four critD tool dmg arsenal range mixset rx split1 crit split2 critD skill star chem burn react rx album pick stk6 crit suit armor suitw armor suits soft'],
+  hero: ['Heroes', 'giong', 'friend pick trio hp all dmg drip cash grown hp reborn mend chilled slowmo iaido critD grudge low sixth crit scarabs poison cloned star rammed shove arrows range stoned stun bites regen fetched pick brews poison looped stun rank2 dmg rank3 critD bloom regen undo soft beats as tales star naps regen rolls shove lies range slides armor rides spd nosale deal gilds cash charm slowmo evo1 dmg evo8 as moon as'],
+  gun: ['Gear', 'katana', 'forge dmg fuse1 dmg fuse7 rx set as four critD tool dmg arsenal range mixset rx split1 crit split2 critD skill star chem burn react rx album pick stk6 crit suit armor suitw armor suits soft rare crit myth dmg holo star typo juice legsuit armor'],
   map: ['Maps', 'stamp', 'atlas range skulls boss native poison boats spd promo crit gates spd ducks regen doors range shrines mend jars potter jobs cash jobk pick wanted boss crowd deal'],
   mode: ['Modes', 'cal', 'd3 armor d5 dmg deep1 hp deep2 as daily deal tall critD tall2 as story regen story2 star flip burn flip2 stun tour hp tour5 spd hol cash hol2 potter dares juice quest deal'],
   col: ['Collection', 'book', 'pages rx notes slowmo goldc boss zoo dmg kitchen mend relic star met deal helped mend duos hp hands pick acts juice pet pick camp hp lips slowmo medals dmg pinwin juice'],

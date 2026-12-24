@@ -1,5 +1,6 @@
 // Giáp: ba ô mũ, áo, giày. Mỗi bộ (ARMOR) có đúng ba món; mặc hai món cùng bộ thì thêm chỉ số, đủ ba món thì có chiêu của bộ.
 // run.gear = { hat: 'metal', top: 'bear', boot: 'paper' }: mỗi ô chỉ ghi tên bộ. Mã một món là bộ + '_' + ô, ví dụ 'metal_hat'.
+// run.gearR = { hat: 2, … }: độ hiếm 0 tới 3 của món đang mặc ở ô đó (xem rarity.js); món hiếm nhiều chỉ số hơn, cả ba món từ Legend trở lên thì chiêu của bộ mạnh hơn và người phát sáng.
 // Hình vẽ theo khung của tướng (xem pix.js) nên mặc vào là thấy trên người, và biểu tượng cắt ra từ đúng hình đó.
 const GEAR_SLOTS = ['hat', 'top', 'boot'];
 const feet = (o, fn) => { const s = o.step, L = s == null ? [0, 0] : [[-3, 0], [0, -2], [3, 0], [0, 0]][s], Q = s == null ? [0, 0] : [[3, 0], [0, 0], [-3, 0], [0, -2]][s]; for (const [x, [i, j]] of [[34, Q], [23, L]]) fn(x + i, j); };
@@ -54,10 +55,14 @@ const ARMOR = {
 };
 const GEARS = {}; for (const s in ARMOR) for (const k of GEAR_SLOTS) GEARS[`${s}_${k}`] = { suit: s, slot: k, name: ARMOR[s][k][0], st: ARMOR[s][k][1], price: 21 };
 const goods = o => (o.gear ? GEARS : o.gun ? WEAPONS : ITEMS)[o.id];
-const SOLD = .45, gearWorth = r => q => r.gear?.[q] ? Math.round(GEARS[`${r.gear[q]}_${q}`].price * SOLD) : 0; // tháo ra bán lại được từng này
+const GEAR_UP = [1, 1.4, 1.8, 2.3], gearRa = (r, slot) => r.gear?.[slot] ? r.gearR?.[slot] || 0 : 0;
+const gearSt = (id, ra = 0) => Object.fromEntries(Object.entries(GEARS[id].st).map(([k, v]) => { const n = v * GEAR_UP[ra]; return [k, !ra ? v : k === 'hp' ? Math.round(n) : k === 'armor' ? Math.round(n * 2) / 2 : Math.max(Math.round(n * 100), Math.round(v * 100) + ra) / 100]; }));
+const LEGEND_SUIT = { metal: 'The breath burns 70% harder', shell: 'The shell is back after 8 seconds', air: 'Gusts come almost twice as often', paper: '7 in 10 monsters become cranes', bear: '10 kills are enough', gold: '13 gems are enough', clay: 'The twin hits for 34% damage' };
+const legendSuit = r => !!fullSuit(r.gear) && GEAR_SLOTS.every(k => gearRa(r, k) > 1);
+const SOLD = .45, gearWorth = r => q => r.gear?.[q] ? Math.round(GEARS[`${r.gear[q]}_${q}`].price * RAR_PRICE[gearRa(r, q)] * SOLD) : 0; // tháo ra bán lại được từng này
 const suitCount = (gear, s) => GEAR_SLOTS.filter(k => gear?.[k] === s).length, topSuit = gear => Object.keys(ARMOR).find(s => suitCount(gear, s) > 1) || '', fullSuit = gear => Object.keys(ARMOR).find(s => suitCount(gear, s) > 2) || '';
 function gearAdd(run, add) { // cộng chỉ số của từng món, rồi phần thưởng hai món
-  for (const k of GEAR_SLOTS) if (run.gear?.[k]) add(GEARS[`${run.gear[k]}_${k}`].st); const s = topSuit(run.gear); if (s) add(ARMOR[s].two);
+  for (const k of GEAR_SLOTS) if (run.gear?.[k]) add(gearSt(`${run.gear[k]}_${k}`, gearRa(run, k))); const s = topSuit(run.gear); if (s) add(ARMOR[s].two);
 }
 function goodGear(g) { const o = {}; for (const k of GEAR_SLOTS) if (Object.hasOwn(ARMOR, g?.[k] || '')) o[k] = g[k]; return o; }
 // Khoá hình của tướng đang mặc đồ, ví dụ '@0@metal,,bear'. Không mặc gì thì trống.
@@ -72,67 +77,67 @@ function gearIcon(id) { // cắt sát hình rồi đặt giữa ô vuông
 }
 
 /* ---------- mua và mặc ---------- */
-function rollPiece(r, not = []) { // hay ra món còn thiếu của bộ đang mặc dở, không ra món đang mặc
-  const all = Object.keys(GEARS).filter(id => r.gear?.[GEARS[id].slot] !== GEARS[id].suit && !not.includes(id)), full = fullSuit(r.gear), best = Math.max(0, ...Object.keys(ARMOR).map(s => suitCount(r.gear, s))), on = all.filter(id => suitCount(r.gear, GEARS[id].suit) === best);
-  return pick(best && !full && on.length && Math.random() < .65 ? on : all);
+function rollPiece(r, not = [], ra = 0) { // hay ra món còn thiếu của bộ đang mặc dở; món đang mặc chỉ ra lại khi hiếm hơn
+  const all = Object.keys(GEARS).filter(id => (r.gear?.[GEARS[id].slot] !== GEARS[id].suit || ra > gearRa(r, GEARS[id].slot)) && !not.includes(id)), full = fullSuit(r.gear), best = Math.max(0, ...Object.keys(ARMOR).map(s => suitCount(r.gear, s))), on = all.filter(id => suitCount(r.gear, GEARS[id].suit) === best);
+  return pick(best && on.length && (!full || ra > 1) && Math.random() < .65 ? on : all);
 }
 function dealGear(r) { // mỗi lần bày hàng có nhiều nhất một món giáp, thay chỗ một món đồ
   if (r.wave < 1 || r.offers.some(o => o.gear) || Math.random() > (fullSuit(r.gear) ? .25 : .7)) return; const i = r.offers.findIndex(o => !o.gun && !o.lock); if (i < 0) return;
-  const id = rollPiece(r); r.offers[i] = { id, gear: 1, gun: false, lv: 1, price: Math.round(GEARS[id].price * (1 + .1 * r.wave) * 1.1 ** deep(r.wave)) };
+  const ra = rollRare(r), id = rollPiece(r, [], ra); r.offers[i] = { id, gear: 1, gun: false, lv: 1, ...(ra && { ra }), price: Math.round(GEARS[id].price * RAR_PRICE[ra] * (1 + .1 * r.wave) * 1.1 ** deep(r.wave)) };
 }
-function wearPiece(r, id) { // mặc vào, món cũ ở ô đó coi như đã bán; trả về ô vừa mặc nếu vừa đủ bộ
-  const { suit, slot } = GEARS[id], had = fullSuit(r.gear); (r.gear ||= {})[slot] = suit; flag('gear', id); syncHp(r); if (fullSuit(r.gear) !== suit || had === suit) return '';
+function wearPiece(r, id, ra = 0) { // mặc vào, món cũ ở ô đó coi như đã bán; trả về ô vừa mặc nếu vừa đủ bộ (hoặc vừa đủ bộ Legend)
+  const { suit, slot } = GEARS[id], had = fullSuit(r.gear), leg = legendSuit(r); (r.gear ||= {})[slot] = suit; (r.gearR ||= {})[slot] = ra; flag('gear', id); const gr = META.st.gr ||= {}; if (ra > (gr[id] || 0)) gr[id] = ra; syncHp(r); if (fullSuit(r.gear) !== suit) return ''; const up = legendSuit(r) && !leg; if (up) flag('legsuit', suit); if (had === suit && !up) return '';
   flag('suits', suit); fresh = 'suit'; S.up(); S.big(); return 'e:' + slot;
 }
-function sellPiece(slot) { const r = G.run, n = gearWorth(r)(slot); if (!n) return; r.cash += n; delete r.gear[slot]; syncHp(r); S.coin(); }
+function sellPiece(slot) { const r = G.run, n = gearWorth(r)(slot); if (!n) return; r.cash += n; delete r.gear[slot]; if (r.gearR) delete r.gearR[slot]; syncHp(r); S.coin(); }
 
 /* ---------- giao diện ---------- */
 const SLOT_NAME = { hat: 'Hat', top: 'Armor', boot: 'Boots' };
 const suitDots = n => `<span class="sdots" role="img" aria-label="${n} of 3 pieces">${[1, 2, 3].map(i => `<i class="${i <= n ? 'f' : ''}"></i>`).join('')}</span>`;
-const gearTiles = r => GEAR_SLOTS.some(k => r.gear?.[k]) ? GEAR_SLOTS.map(k => { const s = r.gear[k]; return s ? `<button class="it gear" style="--sc:${ARMOR[s].c}" data-k="e${k}" data-info="e:${k}" aria-label="${GEARS[`${s}_${k}`].name}">${img(`${s}_${k}`, 100)}${suitCount(r.gear, s) > 1 ? suitDots(suitCount(r.gear, s)) : ''}</button>` : `<span class="it gear none" role="img" aria-label="No ${SLOT_NAME[k].toLowerCase()} yet">${img(`metal_${k}`, 100)}</span>`; }).join('') : '';
+const gearTiles = r => GEAR_SLOTS.some(k => r.gear?.[k]) ? GEAR_SLOTS.map(k => { const s = r.gear[k]; return s ? `<button class="it gear${rarCls({ ra: gearRa(r, k) })}" style="--sc:${ARMOR[s].c}" data-k="e${k}" data-info="e:${k}" aria-label="${GEARS[`${s}_${k}`].name}">${img(`${s}_${k}`, 100)}${rarPips({ ra: gearRa(r, k) })}${suitCount(r.gear, s) > 1 ? suitDots(suitCount(r.gear, s)) : ''}</button>` : `<span class="it gear none" role="img" aria-label="No ${SLOT_NAME[k].toLowerCase()} yet">${img(`metal_${k}`, 100)}</span>`; }).join('') : '';
 function offerGear(r, o) { // phần riêng của một món giáp trên kệ: đang có mấy món cùng bộ, và nó thay món nào
   const { suit, slot } = GEARS[o.id], old = r.gear?.[slot], n = suitCount({ ...r.gear, [slot]: suit }, suit); return { old: old ? `${old}_${slot}` : '', line: `<span class="suitl" style="--sc:${ARMOR[suit].c}"><em>${ARMOR[suit].name}</em>${suitDots(n)}</span>` };
 }
 function gearInfo(r, id, o) { // o: món đang bày bán; không có o là món đang mặc
-  const { suit, slot, name, st } = GEARS[id], q = ARMOR[suit], g = { ...r.gear, [slot]: suit }, n = suitCount(g, suit), old = o && !o.sold && r.gear?.[slot];
-  return `<div class="ia"><div class="fit">${img(meKey(r, g), 130)}${img(id, 100)}</div><h2>${name}</h2><div class="chips">${chips(st)}</div><p class="suitl" style="--sc:${q.c}">${q.name}${suitDots(n)}</p></div><div class="ib"><ul class="tier"><li class="${n === 2 || n === 3 ? 'on' : ''}"><b>2 pieces</b><span class="chips">${chips(q.two)}</span></li><li class="pw ${n === 3 ? 'on' : ''}"><b>3 pieces</b><span>${q.pow}</span></li></ul>${old ? `<p class="note">${ic(`${old}_${slot}`)}<span><b>Replaces ${GEARS[`${old}_${slot}`].name}.</b> Its value is already off the price.</span></p>` : ''}${!o && G.phase === 'shop' && $('pause').hidden ? `<div class="row"><button data-strip="${slot}">Sell ${ic('ngoc')}${gearWorth(r)(slot)}</button></div>` : ''}</div>`;
+  const { suit, slot, name } = GEARS[id], ra = o ? o.ra || 0 : gearRa(r, slot), st = gearSt(id, ra), lg = GEAR_SLOTS.every(k => k === slot ? ra > 1 : r.gear?.[k] === suit && gearRa(r, k) > 1), q = ARMOR[suit], g = { ...r.gear, [slot]: suit }, n = suitCount(g, suit), old = o && !o.sold && r.gear?.[slot];
+  return `<div class="ia"><div class="fit">${img(meKey(r, g), 130)}${img(id, 100)}</div><h2>${name}</h2><div class="chips">${rarTag(ra)}${chips(st)}</div><p class="suitl" style="--sc:${q.c}">${q.name}${suitDots(n)}</p></div><div class="ib"><ul class="tier"><li class="${n === 2 || n === 3 ? 'on' : ''}"><b>2 pieces</b><span class="chips">${chips(q.two)}</span></li><li class="pw ${n === 3 ? 'on' : ''}"><b>3 pieces</b><span>${q.pow}</span></li><li class="pw rar2 ${lg ? 'on' : ''}"><b>All Legend</b><span>${LEGEND_SUIT[suit]}.</span></li></ul>${old ? `<p class="note">${ic(`${old}_${slot}`)}<span><b>Replaces ${GEARS[`${old}_${slot}`].name}.</b> Its value is already off the price.</span></p>` : ''}${!o && G.phase === 'shop' && $('pause').hidden ? `<div class="row"><button data-strip="${slot}">Sell ${ic('ngoc')}${gearWorth(r)(slot)}</button></div>` : ''}</div>`;
 }
 function drawWardrobe() { // trang Armor trong Book: món nào từng mặc thì sáng
   const got = META.st.gear || {}, done = META.st.suits || {}, who = CHARS[store.get().char] ? store.get().char : 'giong';
-  $('ach').innerHTML = `${bookTop()}<section class="achs suits">${Object.entries(ARMOR).map(([s, q]) => { const g = {}; for (const k of GEAR_SLOTS) if (got[`${s}_${k}`]) g[k] = s; const n = cnt(g); return `<article class="ach suit ${n ? '' : 'dark'}" style="--sc:${q.c}">${img(meKey({ char: who, gear: g }), 200)}<div><b>${q.name}${done[s] ? ic('i_check', 'Completed') : ''}</b><div class="pcs">${GEAR_SLOTS.map(k => `<span class="${g[k] ? '' : 'dark'}">${img(`${s}_${k}`, 100)}<small>${g[k] ? q[k][0] : '???'}</small></span>`).join('')}</div></div><p><u>2</u><span class="chips">${chips(q.two)}</span></p><p><u>3</u>${q.s}</p></article>`; }).join('')}</section>`;
+  $('ach').innerHTML = `${bookTop()}<section class="achs suits">${Object.entries(ARMOR).map(([s, q]) => { const g = {}; for (const k of GEAR_SLOTS) if (got[`${s}_${k}`]) g[k] = s; const n = cnt(g); return `<article class="ach suit ${n ? '' : 'dark'}" style="--sc:${q.c}">${img(meKey({ char: who, gear: g }), 200)}<div><b>${q.name}${done[s] ? ic('i_check', 'Completed') : ''}${META.st.legsuit?.[s] ? rarTag(2) : ''}</b><div class="pcs">${GEAR_SLOTS.map(k => `<span class="${g[k] ? '' : 'dark'}">${img(`${s}_${k}`, 100)}${rarPips({ ra: META.st.gr?.[`${s}_${k}`] })}<small>${g[k] ? q[k][0] : '???'}</small></span>`).join('')}</div></div><p><u>2</u><span class="chips">${chips(q.two)}</span></p><p><u>3</u>${q.s}</p></article>`; }).join('')}</section>`;
 }
 
 /* ---------- chiêu của bộ, trong trận ---------- */
 // Chỉ một bộ đủ ba món được một lúc, nên ba biến đếm dùng chung: gearT (giây), gearN (đếm), gearOn (đang bật).
-const BREATH = 235, SHELL_CD = 12, RUN_CD = 1.3, BEAR_N = 15, GEMS_N = 20;
-function suitUp(run) { if (run.vil) { W.wear = W.suit = W.hauntWear = ''; return; } W.wear = wearKey(run.char, run.gear, skinNow(run.char), hatNow()); W.suit = fullSuit(run.gear); const h = run.haunt; W.hauntWear = h ? wearKey(h.char, goodGear(h.gear), h.fit || 0) : ''; } // bóng ma cũng mặc đồ của ván trước
+const BREATH = 235, leg = (a, b) => W.suitL ? b : a, shellCd = () => leg(12, 8), gustCd = () => leg(1.3, .75), bearN = () => leg(15, 10), gemsN = () => leg(20, 13);
+function suitUp(run) { if (run.vil) { W.wear = W.suit = W.hauntWear = ''; W.suitL = 0; return; } W.wear = wearKey(run.char, run.gear, skinNow(run.char), hatNow()); W.suit = fullSuit(run.gear); W.suitL = legendSuit(run) ? 1 : 0; const h = run.haunt; W.hauntWear = h ? wearKey(h.char, goodGear(h.gear), h.fit || 0) : ''; } // bóng ma cũng mặc đồ của ván trước
 function stepGear(dt) {
   const s = W.suit, p = W.p; if (!s || W.over) return;
   if (s === 'metal') {
     const b = W.breath; if (b) {
-      b.t -= dt; if ((b.n -= dt) <= 0) { b.n += .14; const c = Math.cos(b.a), q = Math.sin(b.a); for (const e of foesIn(BREATH)) { const dx = e.x - p.x, dy = e.y - p.y, l = hyp(dx, dy) || 1; if ((dx * c + dy * q) / l < .8 && l > e.r + 30) continue; hurtFoe(e, 8 * ultD(), dx / l * 50, dy / l * 50, { dot: 1, c: '#ffb04a' }); if (!e.dead) afflict(e, 'burn', 8 * ultD()); } }
+      b.t -= dt; if ((b.n -= dt) <= 0) { b.n += .14; const c = Math.cos(b.a), q = Math.sin(b.a); for (const e of foesIn(BREATH)) { const dx = e.x - p.x, dy = e.y - p.y, l = hyp(dx, dy) || 1; if ((dx * c + dy * q) / l < .8 && l > e.r + 30) continue; hurtFoe(e, leg(8, 13.6) * ultD(), dx / l * 50, dy / l * 50, { dot: 1, c: '#ffb04a' }); if (!e.dead) afflict(e, 'burn', leg(8, 13.6) * ultD()); } }
       if (b.t <= 0) W.breath = null;
     } else if ((W.gearT = (W.gearT ?? 1.5) - dt) <= 0) { const e = nearest(p.x, p.y, BREATH - 30); if (!e) W.gearT = .15; else { W.gearT = 4; W.breath = { a: Math.atan2(e.y - p.y, e.x - p.x), t: .7, T: .7, n: 0 }; p.face = Math.sign(e.x - p.x) || p.face; if (!quiet('breath', .3)) { noise(300, 1400, .6, .4, .7); tone(90, 60, .5, 'sawtooth', .06); } } }
   } else if (s === 'shell') {
     if (!W.gearOn && (W.gearT = (W.gearT ?? 2) - dt) <= 0) { W.gearOn = 1; ring(p.x, p.y, 60, '#7ad08a', .3); if (!quiet('shell', .3)) tone(420, 640, .14, 'triangle', .06); }
   } else if (s === 'air') {
-    if (p.moving && (W.gearT = (W.gearT || 0) + dt) >= RUN_CD) { const e = nearest(p.x, p.y, 460); if (!e) W.gearT = RUN_CD; else { W.gearT = 0; const a = Math.atan2(e.y - p.y, e.x - p.x); shot({ id: 'gust', x: p.x, y: p.y, vx: Math.cos(a) * 520, vy: Math.sin(a) * 520, rot: a, t: 1, dmg: 24 * ultD(), size: 74, r: 34, pierce: 99, kb: .5 }); if (!quiet('gust', .2)) noise(900, 2600, .28, .2, 2); } }
+    if (p.moving && (W.gearT = (W.gearT || 0) + dt) >= gustCd()) { const e = nearest(p.x, p.y, 460); if (!e) W.gearT = gustCd(); else { W.gearT = 0; const a = Math.atan2(e.y - p.y, e.x - p.x); shot({ id: 'gust', x: p.x, y: p.y, vx: Math.cos(a) * 520, vy: Math.sin(a) * 520, rot: a, t: 1, dmg: 24 * ultD(), size: 74, r: 34, pierce: 99, kb: .5 }); if (!quiet('gust', .2)) noise(900, 2600, .28, .2, 2); } }
   } else if (s === 'bear') {
     if (W.gearOn > 0 && (W.gearOn -= dt) <= 0) W.gearOn = 0;
   } else if (s === 'gold') {
-    if (W.boss) W.gearN = (W.gearN || 0) + dt * GEMS_N / 8;
-    while ((W.gearN || 0) >= GEMS_N) { let b = null, n = 0; for (const e of foesIn(560)) { const q = foesIn(120, e.x, e.y).length + (e.f.boss ? 4 : 0); if (q > n) { n = q; b = e; } } if (!b) { W.gearN = GEMS_N; break; } W.gearN -= GEMS_N; (W.pyras ||= []).push({ x: b.x, y: b.y, t: .7 }); }
+    if (W.boss) W.gearN = (W.gearN || 0) + dt * gemsN() / 8;
+    while ((W.gearN || 0) >= gemsN()) { let b = null, n = 0; for (const e of foesIn(560)) { const q = foesIn(120, e.x, e.y).length + (e.f.boss ? 4 : 0); if (q > n) { n = q; b = e; } } if (!b) { W.gearN = gemsN(); break; } W.gearN -= gemsN(); (W.pyras ||= []).push({ x: b.x, y: b.y, t: .7 }); }
     for (const q of W.pyras || []) { const was = q.t; q.t -= dt; if (was > 0 && q.t <= 0) { for (const e of foesIn(130, q.x, q.y)) { const l = hyp(e.x - q.x, e.y - q.y) || 1; hurtFoe(e, 62 * ultD(), (e.x - q.x) / l * 260, (e.y - q.y) / l * 260, { big: 1 }); if (!e.dead) afflict(e, 'shock'); } ring(q.x, q.y, 130, '#ffcf4a', .35); puff(q.x, q.y + 20, '#e8cf9a', 14); jolt(7); S.boom(); } }
     if (W.pyras) W.pyras = W.pyras.filter(q => q.t > -.7);
-  } else if (s === 'clay' && !W.clones.some(c => c.clay)) { const c = { clay: 1, x: p.x - p.face * 70, y: p.y + 10, t: 1e9, face: p.face, a: 0, guns: makeGuns(G.run), mul: .2 }; W.clones.push(c); puff(c.x, c.y, '#d8825a', 12); }
+  } else if (s === 'clay' && !W.clones.some(c => c.clay)) { const c = { clay: 1, x: p.x - p.face * 70, y: p.y + 10, t: 1e9, face: p.face, a: 0, guns: makeGuns(G.run), mul: leg(.2, .34) }; W.clones.push(c); puff(c.x, c.y, '#d8825a', 12); }
 }
 function gearKill(e) {
-  if (W.over) return; if (W.suit === 'paper' && Math.random() < .4 && W.shots.length < 110) shot({ id: 'crane', x: e.x, y: e.y, vx: rnd(-150, 150), vy: -190, v: 400, home: 1, t: 3, dmg: 24 * ultD(), size: 38, r: 16 });
+  if (W.over) return; if (W.suit === 'paper' && Math.random() < leg(.4, .7) && W.shots.length < 110) shot({ id: 'crane', x: e.x, y: e.y, vx: rnd(-150, 150), vy: -190, v: 400, home: 1, t: 3, dmg: 24 * ultD(), size: 38, r: 16 });
   if (W.suit !== 'bear') return; if (W.gearOn > 0) { if (Math.random() < .35) heal(1); return; }
-  if ((W.gearN = (W.gearN || 0) + 1) >= BEAR_N) { W.gearN = 0; W.gearOn = 5; const p = W.p; say(p.x, p.y - 62, 'Roar!', '#ffb06a', 1); ring(p.x, p.y, 170, '#ffb06a', .45); jolt(7); if (!quiet('roar', .5)) { tone(150, 60, .6, 'sawtooth', .12); noise(260, 120, .55, .4, .8); } for (const q of foesIn(150)) { const l = hyp(q.x - p.x, q.y - p.y) || 1; if (!q.f.boss) { q.kx += (q.x - p.x) / l * 420; q.ky += (q.y - p.y) / l * 420; } } }
+  if ((W.gearN = (W.gearN || 0) + 1) >= bearN()) { W.gearN = 0; W.gearOn = 5; const p = W.p; say(p.x, p.y - 62, 'Roar!', '#ffb06a', 1); ring(p.x, p.y, 170, '#ffb06a', .45); jolt(7); if (!quiet('roar', .5)) { tone(150, 60, .6, 'sawtooth', .12); noise(260, 120, .55, .4, .8); } for (const q of foesIn(150)) { const l = hyp(q.x - p.x, q.y - p.y) || 1; if (!q.f.boss) { q.kx += (q.x - p.x) / l * 420; q.ky += (q.y - p.y) / l * 420; } } }
 }
 function shellBlock() { // chặn đòn, mai bung ra
-  if (W.suit !== 'shell' || !W.gearOn) return false; const p = W.p; W.gearOn = 0; W.gearT = SHELL_CD; p.inv = .7; ring(p.x, p.y, 150, '#7ad08a', .35); puff(p.x, p.y, '#5fc27a', 16); puff(p.x, p.y, '#f2dc8a', 8); say(p.x, p.y - 44, 'Shell yeah!', '#a8f0b0', 1); S.crit(); jolt(6);
+  if (W.suit !== 'shell' || !W.gearOn) return false; const p = W.p; W.gearOn = 0; W.gearT = shellCd(); p.inv = .7; ring(p.x, p.y, 150, '#7ad08a', .35); puff(p.x, p.y, '#5fc27a', 16); puff(p.x, p.y, '#f2dc8a', 8); say(p.x, p.y - 44, 'Shell yeah!', '#a8f0b0', 1); S.crit(); jolt(6);
   for (const e of foesIn(150)) shove(e, 26, 460); return true;
 }
 const gearGem = v => { if (W.suit === 'gold') W.gearN = (W.gearN || 0) + v; }, bearAs = () => W.suit === 'bear' && W.gearOn > 0 ? .6 : 0;
@@ -143,9 +148,13 @@ Object.assign(ART, {
 });
 function drawGearLow() { // dưới chân: chỗ kim tự tháp sắp rơi, vòng cuồng nộ, vạch gió
   const p = W.p, s = W.suit; if (!s || W.lost) return;
+  if (W.suitL) { // bộ Legend: hào quang vàng dưới chân và bụi vàng bay lên
+    const T = calm ? 0 : W.time, k = .5 + Math.sin(T * 3) * .12; cx.fillStyle = '#ffd23f'; for (const [m, a] of [[1.25, .16], [.9, .22]]) { cx.globalAlpha = a + k * .12; cx.beginPath(); cx.ellipse(p.x, p.y + 24, 40 * m, 15 * m, 0, 0, TAU); cx.fill(); } cx.globalAlpha = .55 + k * .4; cx.strokeStyle = '#fff6c8'; cx.lineWidth = 2.5; cx.stroke();
+    if (!calm) for (let i = 0; i < 6; i++) { const u = (T * .7 + i / 6) % 1, x = p.x + Math.sin(i * 2.4 + T) * 26; cx.globalAlpha = (1 - u) * .9; cx.fillStyle = i % 2 ? '#fff0a0' : '#ffd23f'; const z = 4 * (1 - u) + 2; cx.fillRect(x - z / 2, p.y + 26 - u * 66, z, z); } cx.globalAlpha = 1;
+  }
   if (s === 'gold') for (const q of W.pyras || []) if (q.t > 0) { cx.globalAlpha = .4; cx.fillStyle = '#5a3a10'; cx.beginPath(); cx.ellipse(q.x, q.y + 16, 96 * (1 - q.t), 46 * (1 - q.t), 0, 0, TAU); cx.fill(); cx.globalAlpha = 1; }
-  if (s === 'bear') { cx.globalAlpha = .85; cx.lineWidth = 4; cx.strokeStyle = '#4a240f55'; cx.beginPath(); cx.ellipse(p.x, p.y + 28, 32, 11, 0, 0, TAU); cx.stroke(); const f = W.gearOn > 0 ? W.gearOn / 5 : (W.gearN || 0) / BEAR_N; if (f > 0) { cx.strokeStyle = W.gearOn > 0 ? '#ff7a3a' : '#e8b088'; cx.beginPath(); cx.ellipse(p.x, p.y + 28, 32, 11, 0, -Math.PI / 2, -Math.PI / 2 + f * TAU); cx.stroke(); } cx.globalAlpha = 1; if (W.gearOn > 0) { cx.globalAlpha = .4; cx.fillStyle = '#ff8a3a'; cx.fill(auraAt(p.x, p.y, 40, calm ? 0 : W.time)); cx.globalAlpha = 1; } }
-  if (s === 'air' && p.moving && !calm) { const f = clamp((W.gearT || 0) / RUN_CD, 0, 1); cx.strokeStyle = '#ffffff'; cx.lineWidth = 3; for (let i = 0; i < 3; i++) { const u = (W.time * 2.4 + i / 3) % 1, x = p.x - p.face * (18 + u * 40), y = p.y - 8 + i * 13; cx.globalAlpha = f * (1 - u) * .8; cx.beginPath(); cx.moveTo(x, y); cx.lineTo(x - p.face * 20, y); cx.stroke(); } cx.globalAlpha = 1; }
+  if (s === 'bear') { cx.globalAlpha = .85; cx.lineWidth = 4; cx.strokeStyle = '#4a240f55'; cx.beginPath(); cx.ellipse(p.x, p.y + 28, 32, 11, 0, 0, TAU); cx.stroke(); const f = W.gearOn > 0 ? W.gearOn / 5 : (W.gearN || 0) / bearN(); if (f > 0) { cx.strokeStyle = W.gearOn > 0 ? '#ff7a3a' : '#e8b088'; cx.beginPath(); cx.ellipse(p.x, p.y + 28, 32, 11, 0, -Math.PI / 2, -Math.PI / 2 + f * TAU); cx.stroke(); } cx.globalAlpha = 1; if (W.gearOn > 0) { cx.globalAlpha = .4; cx.fillStyle = '#ff8a3a'; cx.fill(auraAt(p.x, p.y, 40, calm ? 0 : W.time)); cx.globalAlpha = 1; } }
+  if (s === 'air' && p.moving && !calm) { const f = clamp((W.gearT || 0) / gustCd(), 0, 1); cx.strokeStyle = '#ffffff'; cx.lineWidth = 3; for (let i = 0; i < 3; i++) { const u = (W.time * 2.4 + i / 3) % 1, x = p.x - p.face * (18 + u * 40), y = p.y - 8 + i * 13; cx.globalAlpha = f * (1 - u) * .8; cx.beginPath(); cx.moveTo(x, y); cx.lineTo(x - p.face * 20, y); cx.stroke(); } cx.globalAlpha = 1; }
 }
 function drawGearTop() {
   const p = W.p, s = W.suit; if (!s || W.lost) return; const T = calm ? 0 : W.time;
@@ -167,7 +176,7 @@ HERO.m_tailor = (p, o) => { // thước dây quàng cổ, gối kim trên đầu
   p.fill('#a86a3a', P(2, 38, 10, 32, 18, 38, 16, 40, 10, 35, 4, 40)); p.row('#c8ccd8', 9, 27, 3, 2).row('#c8ccd8', 11, 28, 2, 5); arm(p, 20, 43, '#f6f2ff', K);
 };
 MEETS.tailor = { name: 'The Emperor\'s Tailor', say: 'Only a fool can\'t see it. You see it, right?', o: r => { const c = Math.round(loot(r) * .7), g = Math.round(loot(r) * .5); return [
-  { ic: 'metal_top', b: 'Get measured', s: `−${c} gems, 1 armor piece`, ok: r.cash >= c, go: () => { r.cash -= c; const id = rollPiece(r); wearPiece(r, id); fresh = 0; return { t: `${GEARS[id].name}. It fits! Mostly.`, ic: id }; } },
+  { ic: 'metal_top', b: 'Get measured', s: `−${c} gems, 1 armor piece`, ok: r.cash >= c, go: () => { r.cash -= c; const ra = rollRare(r), id = rollPiece(r, [], ra); wearPiece(r, id, ra); fresh = 0; return { t: `${GEARS[id].name}. It fits! Mostly.`, ic: id }; } },
   { ic: 'hia', b: 'Wear the invisible robe', s: '+12% speed, +6% crit, −2 armor', go: () => { boon(r, { spd: .12, crit: .06, armor: -2 }); return 'Everyone is staring. Must be the cut.'; } },
   { ic: 'ngoc', b: 'Point and laugh', s: `+${g} gems`, go: () => { r.cash += g; S.coin(); return `The crowd tips you for honesty. +${g} gems`; } }]; } };
 ACH.push({ id: 'suit', name: 'Suited Up', s: 'Wear a full armor set', ic: 'metal_top', need: 1, val: s => cnt(s.suits), coin: 40 }, { id: 'suitw', name: 'Dressed to Win', s: 'Win a run in a full armor set', ic: 'gold_hat', need: 1, val: s => s.suitwin || 0, coin: 60 }, { id: 'suits', name: 'Fashion Week', s: 'Complete all 7 armor sets', ic: 'paper_hat', need: 7, val: s => cnt(s.suits), coin: 150 });

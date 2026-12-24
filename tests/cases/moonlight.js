@@ -6,7 +6,7 @@ const { chromium } = require('playwright'); (async () => {
     G.manual = true; const o = {}, ids = Object.keys(NIGHTS), run = (s, f) => { for (let i = 0; i < s * 60; i++) { W.p.inv = .2; f?.(i); step(1 / 60); } };
     // dữ liệu: đủ hình, đủ chữ, tên không trùng ai
     const names = [...Object.values(CHARS), ...Object.values(NIGHTS)].flatMap(c => [c.perk, ...c.tal.map(q => q[0])]); o.dup = names.filter((n, i) => names.indexOf(n) !== i);
-    o.data = ids.filter(id => { const c = NIGHTS[id]; return !(HERO[id + '~'] && c.title && c.job && c.price >= 3 && c.price <= 5 && c.tal.length === 3 && [c.ic, ...c.tal.map(q => q[3])].every(k => ART[k] || BEAST[k] || HERO[k]) && c.s.length < 46); });
+    o.data = ids.filter(id => { const c = NIGHTS[id]; return !(HERO[id + '~'] && c.title && c.job && c.price >= 3 && c.price <= 5 && c.tal.length === 4 && [c.ic, ...c.tal.map(q => q[3])].every(k => ART[k] || BEAST[k] || HERO[k]) && c.s.length < 46); });
     // chưa tìm ra bí mật thì không thấy gì; có rồi thì thấy, mua, bật, tắt
     for (const h in HERO_PRICE) META.own[h] = 1; chosen = 'rip'; openMenu(); o.hid = !document.querySelector('.moonb'); for (const k of Object.keys(SECRETS)) flag('secret', k); const all = hush$(); drawMenu(); o.shown = !!document.querySelector('.moonb'); o.all = all - Object.values(NIGHTS).reduce((n, c) => n + c.price, 0);
     document.querySelector('.moonb').click(); o.dlg = [info, $('info').textContent.includes(NIGHTS.rip.title)]; $('info').querySelector('[data-night]').click(); o.buy = [nightOwn('rip'), nightOn('rip'), all - hush$(), $('menu').querySelector('h2').textContent, stage.id, info]; takeNight('rip'); o.off = [nightOn('rip'), $('menu').querySelector('h2').textContent, stage.id, all - hush$()]; takeNight('rip');

@@ -97,8 +97,8 @@ const PAGES = Object.keys(FOES).filter(k => !k.endsWith('0')), slain = id => Mat
 const countFoe = id => { const f = META.st.foes ||= {}, k = id.replace(/0$/, ''); f[k] = (f[k] || 0) + 1; };
 const heroWaves = id => Math.max(META.st.hw?.[id] || 0, META.st.hero?.[id] ? START_AT[1] : 0), gunOpen = (id, i) => heroWaves(id) >= START_AT[i];
 const startGun = id => { const g = store.get().guns?.[id], i = STARTERS[id].indexOf(g); return i > 0 && gunOpen(id, i) ? g : STARTERS[id][0]; };
-function countWave(id) { // vượt thêm một wave bằng tướng này, đủ số thì mở vũ khí khởi đầu mới
-  const a = START_AT.filter((_, i) => gunOpen(id, i)).length; (META.st.hw ||= {})[id] = heroWaves(id) + 1;
+function countWave(id) { // vượt thêm một wave bằng tướng này, đủ số thì mở vũ khí khởi đầu mới và lên hạng (ranks.js)
+  const rk = heroRank(id), a = START_AT.filter((_, i) => gunOpen(id, i)).length; (META.st.hw ||= {})[id] = heroWaves(id) + 1; rankNews(id, rk);
   for (let i = a; i < 3; i++) if (gunOpen(id, i)) { const g = STARTERS[id][i]; news.push({ ic: g, name: WEAPONS[g].name, s: `New starting weapon for ${CHARS[id].name}` }); }
   for (const i of [1, 2]) if (heroWaves(id) === SKINS[i].at) news.push({ ic: id, name: SKINS[i].name, s: `New outfit for ${CHARS[id].name}` });
 }
@@ -146,7 +146,7 @@ function goodRun(r) { // ván lưu phải khớp với luật hiện tại, thi�
     if (r.fight && !(r.fight.p?.hp > 0 && r.fight.foes.every(e => FOES[e.id] && isFinite(e.x + e.y + e.hp)) && FROZEN_LISTS.every(k => Array.isArray(r.fight[k])))) delete r.fight;
     goodGangs(r.fight); goodFin(r.fight); goodHol(r.fight); goodCrowd(r.fight); goodSec(r.fight); goodMoon(r); goodRoom(r); if (r.tour !== undefined && !goodTour(r)) return null; if (!HOLS[r.hol]) delete r.hol; if (r.gk) r.gk = Array.isArray(r.gk) ? r.gk.filter(k => GANGS[k]) : []; for (const e of r.fight?.foes || []) { if (e.tp && !(TELE[e.id] && isFinite(e.tp.t + e.tp.ax + e.tp.ay + e.tp.bx + e.tp.by + e.tp.d))) { e.tp = 0; e.down = 0; } if (e.mut && !MUTS[e.mut]) delete e.mut; if (e.guns && !(goodGuns(e.guns) && (!e.hero || CHARS[e.hero]))) { delete e.guns; delete e.hero; } }
     if (r.haunt && !goodPast(r.haunt)) delete r.haunt; if (r.sold && !goodGuns(r.sold)) delete r.sold; if (r.heir && !goodGuns([r.heir])) delete r.heir; if (!r.haunt) for (const w in r.omens) if (r.omens[w] === 'past') delete r.omens[w];
-    const num = [r.wave, r.cash, r.kills, r.deaths, r.coins].every(n => typeof n === 'number' && isFinite(n) && n >= 0), gun = w => WEAPONS[w.id] && [1, 2, 3, 4].includes(w.lv); goodSticks(r); goodLoot(r); goodBuddy(r); goodFan(r); goodEvo(r); goodSplits(r); goodPins(r); for (const k of ['hearts', 'spent']) if (!(r[k] >= 0 && isFinite(r[k]))) delete r[k];
+    const num = [r.wave, r.cash, r.kills, r.deaths, r.coins].every(n => typeof n === 'number' && isFinite(n) && n >= 0), gun = w => WEAPONS[w.id] && [1, 2, 3, 4].includes(w.lv); goodSticks(r); goodLoot(r); goodBuddy(r); goodRares(r); goodFan(r); goodEvo(r); goodSplits(r); goodPins(r); for (const k of ['hearts', 'spent']) if (!(r[k] >= 0 && isFinite(r[k]))) delete r[k];
     return num && (r.endless || r.wave <= LAST) && CHARS[r.char] && r.weapons.every(gun) && Object.keys(r.items).every(i => ITEMS[i]) && Object.entries(r.skills).every(([i, n]) => SKILLS[i] && [1, 2, 3].includes(n)) && r.talents.every(t => CHARS[r.char].tal[t])
       && r.offers.every(o => goods(o) && isFinite(o.price)) && (!r.wave || r.offers.length) && goodRelics(r) && (r.pick !== 'skill' || r.choices?.length && r.choices.every(k => SKILLS[k])) ? r : null;
   } catch { return null; }

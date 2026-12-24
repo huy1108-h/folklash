@@ -190,7 +190,9 @@ function paint(c, id, white) {
   }
 }
 const TEXEL = 1.2; // một điểm pixel bằng bấy nhiêu đơn vị trong trận
-const molded = (id, n, rot = 0) => molds[id + n + '|' + rot] ||= mold(n, x => { x.rotate(rot); paint(x, id); });
+const FOIL = {}; // hình cần xử lý thêm sau khi đúc: FOIL[id] = (điểm ảnh, cạnh) => sửa tại chỗ. Sticker Holo và Misprint dùng.
+const molded = (id, n, rot = 0) => molds[id + n + '|' + rot] ||= foiled(id, mold(n, x => { x.rotate(rot); paint(x, id); }));
+function foiled(id, c) { if (!FOIL[id]) return c; const x = c.getContext('2d'), m = x.getImageData(0, 0, c.width, c.height); FOIL[id](new Uint32Array(m.data.buffer), c.width); x.putImageData(m, 0, 0); return c; }
 const isHero = id => !!HERO[id.split('@')[0]];
 const TILT = new Set(['katana', 'lao', 'riu', 'tre', 'gay', 'banhmi', 'no', 'bua', 'dan', 'slashlight', 'bamboom', 'monkey', 'zeppelin']);
 const urls = {};

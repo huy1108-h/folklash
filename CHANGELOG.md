@@ -736,3 +736,23 @@ Chủ dự án chọn hướng này sau khi bỏ ba ý tưởng khác: mở rộ
 **Sửa kèm.** Bảng Pets, Outfits và Campfire cuộn bên trong, nút đóng luôn nằm yên; trước đây danh sách dài thì cả bảng trôi khỏi màn hình điện thoại.
 
 Bài mới: `round-130`. Sửa sáu bài cũ theo màn Awards và Book mới.
+
+## Đợt 131: Rumor, Tale, Legend, Myth
+
+Ý của chủ dự án: thêm độ hiếm cho vũ khí, sticker, giáp và nhân vật. Bốn bậc đặt tên theo chuyện nổi tiếng tới đâu: **Rumor** (xám), **Tale** (xanh), **Legend** (vàng), **Myth** (đỏ). Trên màn chỉ có màu khung và một tới ba chấm nhỏ, chạm vào mới hiện chữ.
+
+**Vũ khí.** Cấp 1–4 vẫn lo sát thương, độ hiếm lo cách đánh. Món Tale và Legend có một trong 12 tật: Word of Mouth (đòn lan sang con bên cạnh), Last Word (kết liễu quái yếu), Dramatic Pause (chậm mà nặng tay), Running Joke (chạy thì đánh nhanh)… Ghép hai món thì giữ bên hiếm hơn; bán, đưa cho bạn đồng hành, để lại cho bóng ma đều còn nguyên. Món hiếm đắt hơn 20%, 55%, 110%. Wave càng cao càng dễ gặp; Legend có từ wave 3, Myth từ wave 5.
+
+**12 vũ khí Myth** có tên, hình và chiêu riêng: Nón Stop, Edge Lord, What Comes Around, Upper Crust, Pillar of Society, Call Me Fishmael, Son of a Gun, Turtle Recall, Mom’s Last Nerve, Lute Cannon, Thor Loser, Time to Reflect.
+
+**Sticker** có bốn bản. Holo thì sức mạnh riêng cũng mạnh hơn chứ không chỉ chỉ số. Misprint là bản in lỗi, có tên và luật riêng: Buy 1 Get 11, Cold Star, Shy Voltage, Return to Spender… Trang Stickers trong Book hiện đủ 48 miếng.
+
+**Giáp.** 21 món đều có bốn bậc, càng hiếm càng nhiều chỉ số. Đủ bộ mà món nào cũng từ Legend trở lên thì người phát sáng và chiêu của bộ mạnh hơn.
+
+**Hạng của tướng** không bốc thăm mà tự cày: 10 wave lên Tale, 30 lên Legend, 75 lên Myth. Wave đã chơi từ trước được tính luôn. Lên hạng thì có khung mới và màn ra sân. Hạng Legend mở **tài năng thứ tư**, thêm 27 cái cho 27 tướng và 8 cái cho nghề đêm; mỗi ván vẫn chỉ được chọn từng ấy lần. Daily Tale và Tall Tales thì ai cũng như ai, không có tài năng thứ tư.
+
+**Book và Awards.** Trang Weapons ghi độ hiếm cao nhất từng cầm và có kệ Myth, trang Armor và Heroes cũng vậy. Bảy huy hiệu mới, đủ ba bậc: Stuff of Legend, Mythconception, Holo There, Typo Negative, Legends of the Full, Household Name, Larger Than Life. Cả thảy 160 huy hiệu.
+
+**Đo bằng bot**, 27 tướng trên bốn map. Danger 3: bản này thắng 71%, bản trước 71% (216 ván mỗi bên). Danger 5: 57% và 61% (216 ván mỗi bên). Bot chỉ săn đồ hiếm thắng 56%, bot với tướng đã lên Myth thắng 59% (108 ván mỗi nhánh). Chênh lệch nằm trong khoảng bot tự dao động, nên độ khó coi như giữ nguyên. So từng món với món thường cùng cấp: tật đánh đau hơn chừng 20–50%, vũ khí Myth từ 10% tới hơn gấp đôi tuỳ đông quái hay đánh trùm.
+
+Bài mới: `rarity`. Bot có thêm hai chế độ: ưu tiên mua đồ hiếm, và chơi với tướng đã lên hạng.

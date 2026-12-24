@@ -36,7 +36,7 @@ const JOBS = {
       const e = W.foes.find(e => e.f.champ && !e.dead); if (e && !q.up) { q.up = 1; e.hp = e.hp0 *= 1.2 + .8 * Math.max(0, Math.min(G.run.wave, 14) - 2); } if (e) q.h = Math.max(0, e.hp / e.hp0);
       if (!e && q.up && !q.end) { jobDone('You win!', W.p.x, W.p.y); endWave(); }
     },
-    show: q => Math.ceil((q.h ?? 1) * 100) + '%', pay(r) { const L = r.weapons.filter(w => w.lv < 3); const n = duelPay(r) + (L.length ? 0 : 60); r.cash += n; W.got += n; if (!L.length) return ['ngoc', `+${n} gems`]; const w = pick(L); w.lv++; return [w.id, `${WEAPONS[w.id].name} level ${w.lv}`]; } },
+    show: q => Math.ceil((q.h ?? 1) * 100) + '%', pay(r) { const L = r.weapons.filter(w => w.lv < 3); const n = duelPay(r) + (L.length ? 0 : 60); r.cash += n; W.got += n; if (!L.length) return ['ngoc', `+${n} gems`]; const w = pick(L); w.lv++; return [gunPic(w), `${gunName(w)} level ${w.lv}`]; } },
 };
 const nestPay = r => 30 + 36 * Math.min(r.wave, 14), duelPay = r => 20 + 20 * Math.min(r.wave, 14);
 // Việc cũng là một điềm, nhưng giấu khỏi danh sách để không bị bốc ngẫu nhiên
