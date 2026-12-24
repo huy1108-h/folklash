@@ -878,3 +878,17 @@ Tướng thứ 28, quái vật nhà bác học Frankenstein (lớp In Your Face,
 - Đo bằng bot ở Danger 3 trên 12 map: lúc đầu 85%, chỉnh còn 69% (mức chung khoảng 62%).
 
 File mới: `js/heroes/frank.js`. Bài mới: `hero-frank`.
+
+## Đợt 137: Too Many Cooks
+
+Đồ thừa trong túi giờ có chỗ dùng: một cái nồi trong shop.
+
+- Bấm vào nồi (cạnh túi đồ), bỏ vào ba món đồ bất kỳ, ra một món ăn. Mỗi lần ghé shop nấu được một lần, trên bàn để được ba món.
+- Mỗi món đồ có một **vị**: Spicy, Sweet, Zesty, Funky. Hai món cùng vị thì ra món của vị đó, ba món cùng vị thì ra ngay cấp 2, ba vị khác nhau thì ra Pot Luck. Nấu lại món đang có thì nó lên cấp (tới cấp 3).
+- **17 món ăn**, món nào cũng cộng chỉ số và có một sức mạnh riêng: Hot Pot (cứ 7 giây sôi trào), Just Desserts (bị đánh thì văng cái bánh, nhặt kịp thì lấy lại máu), Fast Food, Something Fishy, Pot Luck (mỗi wave biến thành món khác).
+- **12 công thức bí mật**, cần đúng hai món đồ cộng một món bất kỳ: Pho Real, Espresso Yourself, Wing Dynasty, Want S'more, Knuckle Sandwich, Humble Pie, Snack to the Future, Golden Nuggets, Acquired Taste, Fish and Ships, Lettuce Pray, Whey Too Much.
+- Món đồ đang bán mà ráp được công thức với đồ đang giữ thì có dấu cái nồi. Trang Recipes trong Book ghi đủ 17 món, món chưa nấu chỉ thấy bóng.
+- Hai huy hiệu mới: Too Many Cooks, À la Carte.
+- Đo bằng bot ở Danger 3: có nấu thắng 80%, không nấu thắng 73%.
+
+File mới: `js/play/cook.js`. Bài mới: `cook`.
