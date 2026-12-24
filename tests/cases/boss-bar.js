@@ -26,7 +26,7 @@ begin('lagoon',2);W.foes=[];T('wave',()=>{startSurf(0);W.surf.t=0;W.surf.s=W.p.x
 begin('drum',2);W.foes=[];T('toss',()=>{W.toss={x:0,y:0,t:.3}},()=>{W.toss=null});W.hop=1;W.toss={x:0,y:0,t:.3};hud();o.jump=!names().length;W.hop=0;W.toss=null;off();
 spawnFoe('magpie',90,0);T('rob',()=>{W.foes[0].sack=3;W.foes[0].loot=1},()=>{W.foes[0].dead=true});W.foes=[];
 T('itch',()=>{W.s.itch=1;W.p.still=1},()=>{W.p.still=0});W.s.itch=0;
-for(const [k,t] of [['hungry','hungry'],['mirror','mirror']])T(k,()=>{G.run.tw=[t]},()=>{G.run.tw=null});T('cut',()=>{edOf().cut={i:0,id:W.guns[0].id,x:0,y:0,t:9}},()=>{W.ed=null});T('out',()=>{G.run.tw=['ring'];W.p.x=R},()=>{W.p.x=0;G.run.tw=null});
+for(const [k,t] of [['hungry','hungry'],['mirror','mirror']])T(k,()=>{G.run.tw=[t]},()=>{G.run.tw=null});T('meat',()=>{W.meatT=4},()=>{W.meatT=0});T('cut',()=>{edOf().cut={i:0,id:W.guns[0].id,x:0,y:0,t:9}},()=>{W.ed=null});T('out',()=>{G.run.tw=['ring'];W.p.x=R},()=>{W.p.x=0;G.run.tw=null});
 W.ills.mud=1e9;hud();const x=names().length;W.over=1;hud();o.over=x===1&&!names().length;W.over=0;o.missing=Object.keys(ILLS).filter(k=>!(k in o));o.icons=Object.values(ILLS).filter(q=>!ART[q.ic]&&!isBeast(q.ic)).map(q=>q.ic);return o});
 bad('hieu ung',Object.entries(il).every(([k,v])=>k==='missing'||k==='icons'?!v.length:v===true),il);
 // chơi thật: đi vào cát lún thì thấy ô Slowed

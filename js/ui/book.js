@@ -5,7 +5,7 @@ let tab = 'ach', page = 'top';
 const BOOK = {
   hero: ['Heroes', 'giong', () => [Object.keys(CHARS).filter(heroWaves).length, Object.keys(CHARS).length]], gun: ['Weapons', 'katana', () => [gunsSeen().length, Object.keys(WEAPONS).length]], item: ['Items', 'pho', () => [Object.keys(META.st.it || {}).filter(k => ITEMS[k]).length, Object.keys(ITEMS).length]],
   foe: ['Monsters', 'cuongthi', () => [PAGES.filter(slain).length, PAGES.length]], npc: ['Strangers', 'm_genie', () => [Object.keys(META.st.met || {}).filter(k => MEETS[k]).length, Object.keys(MEETS).length]],
-  mix: ['Recipes', 'i_fuse', () => [cnt(META.st.fuse) + cnt(META.st.react), FUSED.length + Object.keys(REACT).length]], rel: ['Relics', 'r_goose', () => [cnt(META.st.relics), Object.keys(RELICS).length]], suit: ['Armor', 'metal_hat', () => [cnt(META.st.gear), Object.keys(GEARS).length]], stk: ['Stickers', 'st_hot', () => [cnt(META.st.stk), Object.keys(STICKS).length]],
+  mix: ['Recipes', 'i_fuse', () => [cnt(META.st.fuse) + cnt(META.st.react), FUSED.length + Object.keys(RXALL).length]], rel: ['Relics', 'r_goose', () => [cnt(META.st.relics), Object.keys(RELICS).length]], suit: ['Armor', 'metal_hat', () => [cnt(META.st.gear), Object.keys(GEARS).length]], stk: ['Stickers', 'st_hot', () => [cnt(META.st.stk), Object.keys(STICKS).length]],
   rec: ['Passport', 'stamp', () => [stampCount(), Object.keys(MAPS).length]], sec: ['Secrets', 'i_secret', () => [secretCount(), Object.keys(SECRETS).length]],
 };
 const pageRate = k => { const [n, all] = BOOK[k][2](); return Math.min(1, n / all); }, pageName = k => k === 'sec' ? secretTab() : BOOK[k][0];
@@ -30,7 +30,7 @@ const bookSeen = () => { for (const k of PAGES) META.seen['x_' + k] = Math.max(M
 
 /* ---------- tủ huy hiệu ---------- */
 const medal = (a, m, s = 60, more = '') => `<span class="med m${m}">${img(a.ic, s)}${more}</span>`;
-const pipsOf = a => { const g = gotTier(a), n = achTier(a); return a.T.length > 1 ? `<i class="bpip">${a.T.map((_, i) => `<u class="${i < g ? 'got' : i < n ? 'now' : ''}"></u>`).join('')}</i>` : ''; };
+const pipsOf = a => { const g = gotTier(a), n = achTier(a); return a.T.length > 1 ? `<i class="bpip">${a.T.map((_, i) => `<u class="${i < g ? 'got m' + (i + 1) : i < n ? 'now' : ''}"></u>`).join('')}</i>` : ''; };
 function badgeTile(a) {
   const n = achTier(a), m = metalOf(a, n), due = n > gotTier(a), t = a.T[Math.min(n, a.T.length - 1)], v = n < a.T.length ? tierVal(a, n) / t.need : 0, pin = pinList().includes(a.id);
   return `<button class="bdg ${n ? '' : 'off'} ${due ? 'due' : ''}" data-info="a:${a.id}" data-k="a${a.id}" title="${a.name}" aria-label="${a.name}: ${m ? METALS[m] : 'not earned yet'}${due ? ', a reward is waiting' : ''}${pin ? ', pinned' : ''}">${medal(a, m, 60)}${v > 0 && v < 1 ? `<s><i style="width:${v * 100}%"></i></s>` : ''}${pipsOf(a)}${pin ? ic('b_pin') : ''}</button>`;
@@ -80,7 +80,7 @@ const tile = (key, pic, on, tip, more = '', c = '') => `<button class="tl ${on ?
 const rows = L => `<div class="logs">${L.filter(q => q[2] || q[2] === 0).map(([i, t, v]) => `<span>${ic(i)}${t}<b>${typeof v === 'number' ? v.toLocaleString('en-US') : v}</b></span>`).join('')}</div>`;
 function drawMix() { // sổ công thức: món hợp thể nào chưa làm ra thì chỉ thấy bóng
   const got = META.st.fuse || {}, cell = (k, c = '') => `<button class="slot ${c}" data-info="w:${k}" data-k="w${k}" aria-label="${WEAPONS[k].name}">${img(k, 100)}${setBadge(WEAPONS[k].set)}</button>`;
-  $('ach').innerHTML = `${bookTop()}<section class="achs book">${reactHTML()}${FUSED.map(f => { const [a, b] = WEAPONS[f].fuse, on = got[f]; return `<article class="ach"><div class="mix">${cell(a)}<i>+</i>${cell(b)}<i>=</i>${on ? cell(f, 'lv3') : `<div class="slot dark" role="img" aria-label="Not discovered yet">${img(f, 100)}</div>`}</div><b>${on ? WEAPONS[f].name : '???'}</b><p>${on ? WEAPONS[f].s : `${WEAPONS[a].name} + ${WEAPONS[b].name}`}</p></article>`; }).join('')}</section>`;
+  $('ach').innerHTML = `${bookTop()}<section class="achs book">${reactHTML()}<h2>Fusions <small>${cnt(got)}/${FUSED.length}</small></h2>${FUSED.map(f => { const [a, b] = WEAPONS[f].fuse, on = got[f]; return `<article class="ach"><div class="mix">${cell(a)}<i>+</i>${cell(b)}<i>=</i>${on ? cell(f, 'lv3') : `<div class="slot dark" role="img" aria-label="Not discovered yet">${img(f, 100)}</div>`}</div><b>${on ? WEAPONS[f].name : '???'}</b><p>${on ? WEAPONS[f].s : `${WEAPONS[a].name} + ${WEAPONS[b].name}`}</p></article>`; }).join('')}</section>`;
 }
 function drawRelicBook() { const got = META.st.relics || {}; $('ach').innerHTML = `${bookTop()}<section class="achs foes">${Object.entries(RELICS).map(([k, q]) => `<article class="ach foe ${got[k] ? '' : 'dark'}">${img(k, 100)}<div><b>${got[k] ? q.name : '???'}</b><p>${got[k] ? q.s : 'Beat a champion wave to find relics'}</p></div></article>`).join('')}</section>`; }
 function drawHeroes() { const won = META.st.hero || {}, gold = META.st.gold || {}; $('ach').innerHTML = `${bookTop()}${tiles('', Object.keys(CHARS).map(h => tile('h:' + h, img(h, 100), heroWaves(h), CHARS[h].name, rarPips({ ra: heroRank(h) }) + (won[h] ? `<i>${ic(gold[h] ? 'cup' : 'i_check', 'Won')}</i>` : ''), rarCls({ ra: heroRank(h) }))))}`; }

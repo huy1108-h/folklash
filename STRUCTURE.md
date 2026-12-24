@@ -29,7 +29,8 @@ folklash/
 │   │   ├── data.js         ★ Số liệu: máu, sát thương, giá, độ dài wave, quái
 │   │   ├── weapons.js      Vũ khí thêm về sau và cách đánh của chúng
 │   │   ├── foes.js         Quái thêm, tinh anh, quái biến dị
-│   │   ├── ult.js          Tuyệt chiêu, trùm nổi giận, phản ứng giữa hiệu ứng
+│   │   ├── ult.js          Tuyệt chiêu, trùm nổi giận
+│   │   ├── react.js        Bad Chemistry: phản ứng giữa hai hiệu ứng, Critical Mass, cấp, bảng ghép trong Book
 │   │   ├── folk.js         Người lạ giữa wave, bảo vật
 │   │   ├── troupe.js       Thêm 3 bảo vật, 3 người lạ, thú cưng Drama Llama
 │   │   ├── pets.js         Thú cưng, trang phục, Campfire
@@ -167,6 +168,7 @@ Cột "Tìm chữ" là chữ để tìm (Ctrl+F) trong file đó.
 | Bộ giáp | `js/play/gear.js` | `ARMOR` |
 | Sticker | `js/play/stickers.js` | `STICKS` |
 | Độ hiếm: tên, màu, giá, tỉ lệ ra ở từng wave | `js/play/rarity.js` | `const RAR`, `RAR_PRICE`, `RARE_AT` |
+| Phản ứng giữa hai hiệu ứng: tên, độ mạnh, bao nhiêu lần thì lên cấp | `js/play/react.js` | `const REACT`, `const MASS`, `RX_AT` |
 | Tật của vũ khí, vũ khí Myth | `js/play/rarity.js` | `const QUIRKS`, `const MYTHS` |
 | Giáp hiếm thêm bao nhiêu chỉ số, chiêu của bộ Legend | `js/play/gear.js` | `GEAR_UP`, `LEGEND_SUIT` |
 | Ngã ba và phần thưởng | `js/play/roads.js` | `JOBS` |

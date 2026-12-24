@@ -756,3 +756,29 @@ Bài mới: `round-130`. Sửa sáu bài cũ theo màn Awards và Book mới.
 **Đo bằng bot**, 27 tướng trên bốn map. Danger 3: bản này thắng 71%, bản trước 71% (216 ván mỗi bên). Danger 5: 57% và 61% (216 ván mỗi bên). Bot chỉ săn đồ hiếm thắng 56%, bot với tướng đã lên Myth thắng 59% (108 ván mỗi nhánh). Chênh lệch nằm trong khoảng bot tự dao động, nên độ khó coi như giữ nguyên. So từng món với món thường cùng cấp: tật đánh đau hơn chừng 20–50%, vũ khí Myth từ 10% tới hơn gấp đôi tuỳ đông quái hay đánh trùm.
 
 Bài mới: `rarity`. Bot có thêm hai chế độ: ưu tiên mua đồ hiếm, và chơi với tướng đã lên hạng.
+
+## Đợt 132: Bad Chemistry
+
+Trước đây sáu hiệu ứng ghép ra 15 cặp mà chỉ 6 cặp có phản ứng. Giờ **cặp nào cũng có**, thêm chín cái:
+
+- Short Fuse (Burn + Shock): quái thành bom, nổ rồi châm ngòi con kế bên.
+- Medium Rare (Burn + Bleed): rớt miếng bò, ăn vào đánh nhanh hơn 4 giây.
+- Battery Acid (Poison + Shock): chảy giáp, ăn đòn đau hơn 5 giây.
+- Toxic Relationship (Poison + Slow): hai con bị trói với nhau, con này đau thì con kia cũng đau.
+- Food Coma (Poison + Stun): ngủ gục, độc chạy nhanh gấp đôi.
+- Rude Awakening (Shock + Stun): bật dậy đánh nhầm đồng bọn.
+- Cold Cuts (Bleed + Slow): đông cứng rồi vỡ thành lát băng bay tứ phía.
+- Sitting Duck (Bleed + Stun): đòn nào trúng cũng chí mạng.
+- Freeze Frame (Slow + Stun): thành khối băng, đánh trúng thì trượt đi tông cả đám.
+
+**Critical Mass.** Ba hiệu ứng khác nhau trên một con trong khoảng hai giây thì nổ một vòng lớn ba màu, ai trúng cũng dính cả ba. Cả sân nghỉ 9 giây giữa hai lần.
+
+**Lên cấp.** Mỗi phản ứng có ba cấp, dùng 40 lần lên cấp 2, 200 lần lên cấp 3, cộng dồn mọi ván. Daily Tale, Tall Tales, truyện và lúc đóng vai trùm thì ai cũng cấp 1. Nhiều phản ứng cùng được một lúc thì game chọn cái lâu rồi chưa thấy, nên không bị lặp mãi một cái. Trùm không choáng được nên không gặp năm cặp có Stun, và Battery Acid trên trùm chỉ được một nửa.
+
+**Giao diện.** Trang Recipes có bảng ghép: hàng là một hiệu ứng, cột là hiệu ứng kia, ô giao nhau là phản ứng; chưa thấy thì chỉ có bóng. Bấm vào ô thì hiện cách ghép, tác dụng ở cả ba cấp, còn bao nhiêu lần nữa lên cấp, và vũ khí nào gây ra được. Shop chỉ hiện bình hoá chất ở vũ khí mang hiệu ứng mà túi đồ chưa có, sáng lên nếu ra được phản ứng chưa thấy bao giờ. Thẻ vũ khí hiện các phản ứng bằng icon, bấm vào xem tiếp. Ăn bò xong có icon nhỏ viền xanh ở góc.
+
+**Awards.** Ba ô nhỏ dưới huy hiệu giờ đúng màu đồng, bạc, vàng (trước đây đạt đồng cũng tô vàng), và các huy hiệu trong một hàng nằm ngang nhau. Ba huy hiệu mới, đủ ba bậc: Periodic Fable, Critical Acclaim, Overreacting. Chemistry Set giờ là gây 6 phản ứng khác nhau. Cả thảy 163 huy hiệu.
+
+**Đo bằng bot**, 27 tướng trên bốn map, 216 ván mỗi nhánh. Danger 3: bản này thắng 69%, bản trước 68%. Danger 5: 60% và 57%; nếu mọi phản ứng đã lên cấp 3 thì 65%. Một ván có chừng 8 lần Critical Mass. Lúc 55 quái dính phản ứng liên tục, một khung hình tốn 2,8 mili giây (bản trước 2,2).
+
+Code phản ứng dời từ `ult.js` sang `react.js`. Bài mới: `bad-chemistry`.
