@@ -267,7 +267,7 @@ Object.assign(PACK, {
   },
   humpty(e, d, ux, uy, dt) { // nhảy ba cú, mỗi cú để lại vũng lòng đỏ
     if (dizzy(e, dt)) return HALT; if (e.air > 0) { glide(e, dt); if (!e.air) { jolt(8); puff(e.x, e.y + 34, '#ffd86a', 14); if (--e.hops > 0) e.t = .16; else { e.dz = 1.6; e.t = 3; } } return HALT; }
-    if (e.t <= 0 && d < 560) { if (!(e.hops > 0)) e.hops = 3; const o = ahead(.4, 50), l = hyp(o.x - e.x, o.y - e.y) || 1, k = Math.min(1, 290 / l), q = { x: e.x + (o.x - e.x) * k, y: e.y + (o.y - e.y) * k }; takeOff(e, q, .85, 150); danger(q.x, q.y, 80, .85, e.dmg * 1.05, { c: '#ffd23f', by: 'humpty', crew: 1, mess: 'yolk', mt: 5 }); return HALT; }
+    if (e.t <= 0 && d < 560) { if (!(e.hops > 0)) e.hops = 3; const o = ahead(.4, 50), l = hyp(o.x - e.x, o.y - e.y) || 1, k = Math.min(1, 290 / l), q = { x: e.x + (o.x - e.x) * k, y: e.y + (o.y - e.y) * k }; takeOff(e, q, .85, 150); danger(q.x, q.y, 74, .85, e.dmg * .92, { c: '#ffd23f', by: 'humpty', crew: 1, mess: 'yolk', mt: 5 }); return HALT; }
   },
   carpe(e, d, ux, uy, dt) { // phóng qua đầu, rơi xuống phía bên kia
     if (e.air > 0) { glide(e, dt); e.cast = .1; if (!e.air) { e.t = rnd(2.4, 3.2); puff(e.x, e.y + 12, '#bfeaff', 9); if (!quiet('splash', .1)) noise(900, 2200, .16, .12, 1.2); } return HALT; }

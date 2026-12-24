@@ -25,7 +25,7 @@ function badgeWin(r) { // thắng một ván thường
 function badgeRest() { if (W.road > 99) { tally('metres', Math.floor(W.road / 100)); W.road %= 100; } if (W.smack) peak('smack', Math.floor(W.smack)); } // hết trận: cộng đường đã đi, cú đánh mạnh nhất
 const spend = (r, n) => { r.spent = (r.spent || 0) + n; peak('spree', Math.floor(r.spent)); };
 function badgeShop(r) { // túi đồ đang có gì: món nào từng cầm thì ghi vào sổ
-  const s = META.st, it = s.it ||= {}, gl = s.gl ||= {}; for (const k in r.items) if (!it[k]) it[k] = 1; const wr = s.wr ||= {}; for (const w of r.weapons) { if (w.lv > (gl[w.id] || 0)) gl[w.id] = w.lv; if (w.ra > (wr[w.id] || 0)) wr[w.id] = w.ra; } peak('four', r.weapons.filter(w => w.lv >= 4).length);
+  const s = META.st, it = s.it ||= {}, gl = s.gl ||= {}; for (const k in r.items) if (!it[k]) it[k] = 1; const wr = s.wr ||= {}; for (const w of arms(r)) { if (w.lv > (gl[w.id] || 0)) gl[w.id] = w.lv; if (w.ra > (wr[w.id] || 0)) wr[w.id] = w.ra; } peak('four', arms(r).filter(w => w.lv >= 4).length);
 }
 function gunsSeen() { // vũ khí đã từng dùng; ván cũ trước khi có sổ này thì suy từ món đầu tay và món đã ghép
   const s = META.st, L = new Set([...Object.keys(s.gk || {}), ...Object.keys(s.gl || {}), ...Object.keys(s.fuse || {})]); for (const h in STARTERS) if (heroWaves(h)) L.add(STARTERS[h][0]); return [...L].filter(k => WEAPONS[k]);

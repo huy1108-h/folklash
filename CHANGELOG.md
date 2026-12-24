@@ -967,3 +967,25 @@ Bắt được thì có một tấm hình và một **đồng xu bí ẩn** (gi�
 Book có trang thứ 13: hình bóng đen khi chưa gặp, hình nhoè khi mới thấy, hình rõ khi đã bắt. Trọn trang thì được thú cưng **Loch Ness Floatie**. Hai huy hiệu: Blurry Evidence, Coin of the Realm.
 
 File mới: `js/play/cryptids.js`. Bài mới: `cryptids`.
+
+## Đợt 143: Spring Cleaning (24/12/2026)
+
+Không thêm tính năng, chỉ sửa lỗi, cân bằng và làm gọn giao diện.
+
+Sửa lỗi:
+
+- Màn chọn tướng: trên điện thoại, nút **Camp bị bảng tướng che** và Night job đè lên Pins (chủ dự án báo). Mấy nút này giờ xếp cột tự co, máy càng thấp nút càng nhỏ, đúng ở cả 14 cỡ màn hình đã thử với cả 30 tướng.
+- **Map mới mở mà không báo**: hạ trùm lần đầu thì map kế tự mở (luật có từ trước), nhưng màn cuối ván không nói gì. Giờ có dòng "New map", bấm vào là tới map đó.
+- Thú cưng Loch Ness Floatie có lúc hồi máu cho quái thay vì gây sát thương.
+- Trả giáp bằng đồng xu bí ẩn mà vẫn bị tính 1 ngọc, hết ngọc thì mất đồng xu mà không được giáp. Món đang miễn phí thì thôi hiện nút đồng xu.
+- Vũ khí dán băng keo (Duct Tales) chưa được tính vào vài huy hiệu, bí mật và hiệu ứng của sticker.
+
+Giao diện: bảng chi tiết vũ khí luôn thấy hàng nút ở đáy, khỏi phải kéo xuống tìm.
+
+Cân bằng (đo bằng bot, 30 tướng × 13 map):
+
+- Robbin' Hood thắng ít hơn hẳn các tướng khác (khoảng 48%): mũi tên vàng mạnh hơn, móc túi trùm được nhiều ngọc hơn. Đo lại được 61%.
+- Checkmate Court, Torii Story, Floating Market dịu bớt. Humpty (All Cracked Up) nhảy nhẹ đòn hơn.
+- Đo bằng bot sau khi chỉnh, mỗi mức 390 ván (30 tướng, 13 map): Danger 1 thắng 75%, Danger 3 thắng 62%, Danger 5 thắng 50%. Torii Story còn quá khó ở Danger 5 (30 ván thắng 2), để đợt 145 sửa.
+
+Bài mới: `hero-menu`.

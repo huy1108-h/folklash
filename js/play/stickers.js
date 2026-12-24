@@ -105,8 +105,8 @@ function stickMul(g) {
   return 1 + (q.st.dmg || 0) + (q.k === 'best' ? tr === 3 ? Math.min(1, W.time / STALE) : tr === 2 ? .9 * Math.max(0, 1 - W.time / 60) : .6 * Math.max(0, 1 - W.time / STALE) : q.k === 'gold' && tr < 3 ? starUp(G.run, tr) : 0);
 }
 const cracked = q => q.k === 'frag' && q.tr < 3 && W.time < (W.crack || 0) - (q.tr === 2 ? 3 : 0); // Holo chỉ nứt 2 giây, Agile thì không bao giờ
-const agile = r => r.weapons.filter(w => w.st === 'frag4').length * .08; // Agile: chạy nhanh hơn
-function crackUp() { if (!W.guns.some(g => STICKERS[g.st]?.k === 'frag' && STICKERS[g.st].tr < 3)) return; if (!(W.time < W.crack)) say(W.p.x, W.p.y - 64, 'Crack!', '#ffb0a0'); W.crack = W.time + CRACKED; }
+const agile = r => arms(r).filter(w => w.st === 'frag4').length * .08; // Agile: chạy nhanh hơn
+function crackUp() { if (!withSubs(W.guns).some(g => STICKERS[g.st]?.k === 'frag' && STICKERS[g.st].tr < 3)) return; if (!(W.time < W.crack)) say(W.p.x, W.p.y - 64, 'Crack!', '#ffb0a0'); W.crack = W.time + CRACKED; }
 function stickFire(g, o, d, op) { // vũ khí có sticker vừa ra đòn; op đi theo mọi viên đạn của đòn này
   const { k, tr } = STICKERS[g.st]; op.st = g.st; op.sd = d;
   if (k === 'bogo') { if (g.free > 0) { if (--g.free) g.t = .1; } else if ((g.sn = (g.sn || 0) + 1) % (tr === 3 ? 11 : tr === 2 ? 2 : 4) === 0) { g.free = tr === 3 ? 11 : 1; g.t = .1; } }

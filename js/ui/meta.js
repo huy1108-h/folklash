@@ -91,6 +91,8 @@ const startGems = () => ACH.reduce((n, a) => n + (META.got[a.id] ? a.gem || 0 : 
 const coins = () => Math.max(0, (META.st.earned || 0) + ACH.reduce((n, a) => n + tierPay(a, 0, gotTier(a)), 0) + pagePay() - Object.keys(META.own).reduce((n, k) => n + (HERO_PRICE[k] || PETS[k.slice(4)]?.price || 0), 0) - Object.keys(META.maps).reduce((n, k) => n + (MAPS[k]?.price || 0), 0) - campSpent() - partyBill() - tipBill());
 const ownsHero = id => !HERO_PRICE[id] || !!META.own[id];
 const mapOpen = id => { const m = MAPS[id]; return !m.price || !!META.maps[id] || !!META.st.boss?.[MAPS[m.after].boss]; };
+const mapsBy = b => { const L = Object.keys(MAPS).filter(k => !mapOpen(k) && MAPS[MAPS[k].after].boss === b); if (L.length && !W.gym) (G.run.opened ||= []).push(...L); }; // hạ trùm lần đầu thì map kế mở luôn, nhớ lại để cuối ván báo
+const mapUps = r => { const L = r.opened || [], k = L[0]; return k ? `<button class="up on newm" data-act="soon" data-spot2="${k}"><img src="${mapThumb(k)}" alt=""><span>${L.length > 1 ? L.length + ' new maps open' : `New map: <b>${MAPS[k].name}</b>`}</span></button>` : ''; };
 const claimable = () => ACH.filter(a => achTier(a) > gotTier(a)).length;
 
 /* ---------- ghi nhận ---------- */

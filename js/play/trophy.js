@@ -36,7 +36,7 @@ function lootTile(b, c = '') { // hình món của một trùm; chưa hạ trùm
 }
 const lootShelf = () => `<h2 class="bh">Trophies <small>${Object.keys(TROPHY).filter(lootOpen).length}/${Object.keys(TROPHY).length}</small></h2><section class="faces troph">${Object.keys(TROPHY).map(b => lootTile(b)).join('')}</section>`;
 const lootMark = b => `<s class="tro ${lootOpen(b) ? 'on' : ''}" title="${lootOpen(b) ? ITEMS[TROPHY[b]].name : 'Beat the boss for its trophy'}">${img(TROPHY[b], 60)}</s>`; // góc thẻ map
-function goodLoot(r) { if (!ITEMS[r.prize]?.boss) delete r.prize; r.fresh = (Array.isArray(r.fresh) ? r.fresh : []).filter(k => ITEMS[k]?.boss); if (!r.fresh.length) delete r.fresh; }
+function goodLoot(r) { if (!ITEMS[r.prize]?.boss) delete r.prize; r.fresh = (Array.isArray(r.fresh) ? r.fresh : []).filter(k => ITEMS[k]?.boss); if (!r.fresh.length) delete r.fresh; r.opened = (Array.isArray(r.opened) ? r.opened : []).filter(k => MAPS[k]?.after); if (!r.opened.length) delete r.opened; }
 
 /* ---------- trong trận ---------- */
 const NEAR = 48, YOLK = .2, BITE = 5, SEA = 8, SEAR = 250, DOLL = 10;

@@ -54,8 +54,8 @@ const CHARS = {
     st: { range: -.1, hp: 18 }, k: { ram: 1, ramDmg: 30, ramArm: 0 }, tal: [
       ['Warm-Up', 'Build momentum twice as fast', { k: { ram: -.5 } }, 'hia'], ['Flying Elbow', 'Ram 80% harder', { k: { ramDmg: 24 } }, 'gang'], ['Iron Mask', '+6 armor while charging', { k: { ramArm: 6 } }, 'i_armor']] },
   robin: { name: 'Robbin\' Hood', s: 'Gems become golden arrows', ic: 'ten', from: 'England', gun: 'no', perk: 'Finders Keepers', desc: 'Every 5 gems he picks up fire a golden arrow that pierces everything. He also picks the pockets of bosses.', bad: '−6 max HP.',
-    st: { hp: -6, pick: .2, dmg: .1 }, k: { gold: 5, goldDmg: 40 }, tal: [
-      ['Tax the Rich', 'An arrow every 3 gems', { k: { gold: -2 } }, 'ngoc'], ['Bullseye Champion', 'Golden arrows hit 80% harder', { k: { goldDmg: 32 } }, 'i_crit'], ['Merry Men', '+30% gems, +10% move speed', { st: { cash: .3, spd: .1 } }, 'hia']] },
+    st: { hp: -6, pick: .2, dmg: .1 }, k: { gold: 5, goldDmg: 52 }, tal: [
+      ['Tax the Rich', 'An arrow every 3 gems', { k: { gold: -2 } }, 'ngoc'], ['Bullseye Champion', 'Golden arrows hit 80% harder', { k: { goldDmg: 42 } }, 'i_crit'], ['Merry Men', '+30% gems, +10% move speed', { st: { cash: .3, spd: .1 } }, 'hia']] },
   gorgon: { name: 'Gorgonna', s: 'Turns enemies to stone', ic: 'gaze', from: 'Greece', gun: 'dan', perk: 'Stone Gaze', desc: 'Every 5 seconds the 3 nearest enemies turn to stone. Break them and the shards hurt everyone nearby. Bosses do not freeze, but they crack.', bad: '−4 max HP.',
     st: { hp: -4, dmg: .18 }, k: { gaze: 5, gazeN: 3, gazeT: 2.5, shard: 42 }, tal: [
       ['Wide Eyes', 'Petrify 3 more enemies', { k: { gazeN: 3 } }, 'gaze'], ['Shrapnel', 'Shards hit twice as hard', { k: { shard: 42 } }, 'i_dmg'], ['Snake Hair', '20% chance to poison', { st: { poison: .2 } }, 'e_poison']] },

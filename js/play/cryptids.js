@@ -125,8 +125,8 @@ function drawCryTop() {
 /* ---------- đồng xu trong shop ---------- */
 const cryCoins = r => r.cry?.c || [];
 const cryTile = r => { const L = cryCoins(r); return L.length ? `<button class="it cryc" data-k="cry" data-info="C:" aria-label="Cryptid coins, ${L.length}">${img('cryp', 100)}${L.length > 1 ? `<b>${L.length}</b>` : ''}</button>` : ''; };
-const cryPay = (r, o, i) => cryCoins(r).length && !o.sold && o.price && canHold(o) ? `<button class="cpay" data-k="cp${i}" data-cpay="${i}" title="Pay with a cryptid coin" aria-label="Pay with a cryptid coin">${img('cryp', 60)}</button>` : '';
-function payCry(i) { const r = G.run, o = r.offers[i]; if (!o || o.sold || !o.price || !canHold(o) || !cryCoins(r).length) return; r.cry.c.pop(); o.price = 0; tally('cryp'); S.coin(); return buy(i); }
+const cryPay = (r, o, i) => cryCoins(r).length && !o.sold && priceOf(r, o) && canHold(o) ? `<button class="cpay" data-k="cp${i}" data-cpay="${i}" title="Pay with a cryptid coin" aria-label="Pay with a cryptid coin">${img('cryp', 60)}</button>` : '';
+function payCry(i) { const r = G.run, o = r.offers[i]; if (!o || o.sold || !priceOf(r, o) || !canHold(o) || !cryCoins(r).length) return; r.cry.c.pop(); o.price = 0; tally('cryp'); S.coin(); return buy(i); }
 const cryInfo = r => `${img('cryp', 130)}<h2>Cryptid coin${cryCoins(r).length > 1 ? ` ×${cryCoins(r).length}` : ''}</h2><div class="cface">${cryCoins(r).map(k => ic(CRY[k].ic, CRY[k].name)).join('')}</div><p>${G.phase === 'shop' ? 'Pays for any one thing on the shelf. Tap the coin next to a price.' : 'Pays for any one thing in the shop'}</p>`;
 function goodCry(r) {
   if (r.fight?.cry) { const q = r.fight.cry, num = ['t', 'x', 'y', 'f', 's', 'u', 'n', 'a', 'b', 'v', 'got'].every(k => Number.isFinite(q[k])); if (!CRY[q.k] || !num || !Array.isArray(q.L) || !q.L.every(o => Array.isArray(o) && o.every(Number.isFinite)) || q.k === 'yeti' && !(q.L.length === 5 && q.L[q.v]) || q.k === 'jack' && !q.L.length) r.fight.cry = null; }
@@ -201,5 +201,5 @@ Object.assign(BEAST, {
 Object.assign(PETS, { floatie: { name: 'Loch Ness Floatie', s: 'Splashes monsters away from you', from: 'The Pool', gift: 'cry' } }); PETSIZE.floatie = 48;
 PETDO.floatie = (q, p) => { // có con nào áp sát người chơi thì lướt tới té nước: đẩy ra và làm chậm
   if (q.cd > 0 || W.over) return null; const e = nearest(p.x, p.y, 120); if (!e) return null; if (hyp(e.x - q.x, e.y - q.y) > e.r + 30) return { x: e.x, y: e.y + 4, v: 380 };
-  q.cd = 4; q.act = .4; q.face = Math.sign(e.x - q.x) || 1; ring(q.x, q.y, 120, '#8fe0ff', .35); puff(q.x, q.y, '#8fe0ff', 12); if (!G.manual) noise(1400, 500, .2, .12, 1); for (const o of foesIn(120, q.x, q.y)) { const a = Math.atan2(o.y - p.y, o.x - p.x); hurtFoe(o, 9 * (1 + .3 * G.run.wave) * W.s.dmg, 0, 0, { dot: 1, c: '#a8e8ff' }); if (!o.dead) { shove(o, a, 420); afflict(o, 'slow'); } } return null;
+  q.cd = 4; q.act = .4; q.face = Math.sign(e.x - q.x) || 1; ring(q.x, q.y, 120, '#8fe0ff', .35); puff(q.x, q.y, '#8fe0ff', 12); if (!G.manual) noise(1400, 500, .2, .12, 1); for (const o of foesIn(120, q.x, q.y)) { const a = Math.atan2(o.y - p.y, o.x - p.x); hurtFoe(o, 9 * (1 + .3 * G.run.wave) * W.s.dmg, Math.cos(a) * 420, Math.sin(a) * 420, { c: '#a8e8ff' }); if (!o.dead) afflict(o, 'slow'); } return null;
 };

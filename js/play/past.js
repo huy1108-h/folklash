@@ -95,7 +95,7 @@ Object.assign(ITEMS, {
 });
 const CURSED = Object.keys(ITEMS).filter(k => ITEMS[k].curse), CARD_HP = 4;
 const cursed = r => CURSED.filter(k => r.items[k]), canHeal = r => r.hp < r.max && !r.items.c_crown;
-const netPrice = (r, o) => o.gear ? o.heir ? 0 : Math.max(1, o.price - gearWorth(r)(GEARS[o.id].slot)) : o.price, priceOf = (r, o) => Math.ceil(netPrice(r, o) * (r.items.c_card ? .5 : 1) * (r.items.n_card ? .75 : 1)), tooWeak = (r, o) => !!r.items.c_card && o.price > 0 && r.hp <= CARD_HP;
+const netPrice = (r, o) => o.gear ? o.heir || !o.price ? 0 : Math.max(1, o.price - gearWorth(r)(GEARS[o.id].slot)) : o.price, priceOf = (r, o) => Math.ceil(netPrice(r, o) * (r.items.c_card ? .5 : 1) * (r.items.n_card ? .75 : 1)), tooWeak = (r, o) => !!r.items.c_card && o.price > 0 && r.hp <= CARD_HP;
 function dealCurse(r) { // thỉnh thoảng một món nguyền rủa chen vào ô đồ cuối
   if (r.wave < 2 || Math.random() > .2) return; const L = CURSED.filter(k => !r.items[k] && !r.offers.some(o => o.id === k)); let i = -1; r.offers.forEach((o, j) => { if (!o.gun && !o.gear && !o.lock && !ITEMS[o.id].boss) i = j; }); if (!L.length || i < 0 || r.offers.some(o => ITEMS[o.id]?.curse)) return;
   const id = pick(L); r.offers[i] = { id, gun: false, lv: 1, price: Math.round(ITEMS[id].price * (1 + .1 * r.wave) * 1.1 ** deep(r.wave)) };

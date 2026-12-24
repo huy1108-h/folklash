@@ -91,6 +91,6 @@ const endTile = () => { const o = pageOpen(THE_END), w = pageWon(THE_END); retur
 function curtain(r, gift) { // hết truyện: mười hai tướng ra chào
   const t = STORY[THE_END], cast = [...new Set([...STORY.slice(0, THE_END).map(t => t.star), r.char])];
   $('end').innerHTML = `<div class="card pgend win curt"><p class="date">The Missing Pages</p><h2>The End</h2><div class="bows">${cast.map((k, i) => `<img src="${iconURL(k)}" alt="${CHARS[k].name}" title="${CHARS[k].name}" style="--i:${i}">`).join('')}</div><p class="tale">${t.z}</p>
-    <p class="haul">${ic('coin', 'Coins')}+${r.coins}<span>${ic('i_dmg', 'Monsters defeated')}${r.kills}</span></p>${r.fresh?.length ? `<div class="ups"><p class="up on">${r.fresh.map(k => ic(k, ITEMS[k].name)).join('')}<span>New in the shop: <b>${ITEMS[r.fresh[0]].name}</b></span></p></div>` : ''}${questRow()}
+    <p class="haul">${ic('coin', 'Coins')}+${r.coins}<span>${ic('i_dmg', 'Monsters defeated')}${r.kills}</span></p>${r.fresh?.length || r.opened ? `<div class="ups">${mapUps(r)}${r.fresh?.length ? `<p class="up on">${r.fresh.map(k => ic(k, ITEMS[k].name)).join('')}<span>New in the shop: <b>${ITEMS[r.fresh[0]].name}</b></span></p>` : ''}</div>` : ''}${questRow()}
     <button class="gold" data-act="home">${PLAY}Main menu</button><div class="row"><button data-act="again">Play again</button><button data-act="story1">All pages</button></div></div>`; show('end'); $('end').querySelector('button').focus(); S.up();
 }

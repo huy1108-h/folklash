@@ -38,7 +38,7 @@ Chủ dự án đã gọi một lượt từ đợt 135 tới 143 (24/12/2026), 
 - 140 hai tướng (xong): Stupid Cupid ghép đôi quái, Hyde and Seek hai mặt sáu vũ khí.
 - 141 Duct Tales (xong; chủ dự án đổi, bỏ The Sequel Nobody Asked For): 3 bộ giáp, 10 vũ khí, ghép ba, băng keo dán hai món vào một ô.
 - 142 Cryptid Currency (xong): tám sinh vật bí ẩn băng qua sân, bắt được thì có xu trả thay một món trong shop.
-- 143 Spring Cleaning (chỉ sửa lỗi, cân bằng, gọn giao diện).
+- 143 Spring Cleaning (xong): chỉ sửa lỗi, cân bằng, gọn giao diện.
 
 Đợt nào đã xong thì xem `CHANGELOG.md`. Sau 143 thì dừng, đợi gọi. Ý tưởng chủ dự án đã nghe tên nhưng chưa gọi: map Dead End Express, To Hell and Back, It Takes a Village, tướng Melon Dramatic và Hua Goes There, map Living Large kèm vũ khí đồ gia dụng, Final Draft, Happily Never After; để dành: Second Shift (nghề đêm cho các tướng còn thiếu), Plus One, Fine Print.
 
@@ -152,6 +152,9 @@ Mỗi khung hình: `frame()` gọi `turn()` (trong đó có `step(dt)`, mô ph�
 33. **Tài năng đếm theo `c.tal.length`, đừng viết cứng số 3.** Cái thứ tư chỉ chọn được khi `talOpen(run, 3)`.
 34. **Quái ra theo đội của map, bảng `CASTS` trong `casts.js`.** Cần "một con nhỏ / con to / tay bắn" của map đang chơi thì hỏi `crewOf(map).small/.big/.back`, cần bốc một con thì `castPick`; đừng viết cứng `chantinh` hay `matroi`. Quái biến hình hay có đồng bọn riêng đặt cờ `odd: 1` để không bị truy nã, nhặt vũ khí hay mang biến dị.
 35. **Vũng trên sân nằm ở `W.mess`** (độc, bùn, lòng đỏ), đi theo ván lưu. Bot test né vũng; thêm loại vũng mới thì thêm vào `MESS`.
+- Nút Pets, Outfits, Camp, Night job, Pins ở màn chọn tướng nằm trong `.side`, xếp cột tự co. Đừng đặt `top` cứng cho từng nút: bài `hero-menu` đo 14 cỡ màn hình × 30 tướng xem có cái nào bị che.
+- Mua chịu 0 ngọc: hỏi `priceOf(r, o)` chứ đừng nhìn `o.price`, vì giáp còn trừ tiền món cũ.
+- Đếm vũ khí thì dùng `arms(r)` (có cả món dán băng keo phía sau), `r.weapons` chỉ là sáu ô.
 
 ## 8. Thêm nội dung
 
@@ -268,4 +271,4 @@ Sửa giao diện thì chạy bài `widths` (21 cỡ khung, bắt chữ tràn v�
 
 - Chủ dự án chơi thử trên điện thoại thật. Lỗi mất hình ở đợt 93 chỉ tái hiện được bằng cách xoá kho hình, chưa thấy tận mắt trên máy thật. Tay cầm thật thì chưa thử.
 - Nhạc và tiếng chưa được chỉnh theo tai người nghe.
-- Độ khó được đo bằng bot, chưa phải bằng người chơi. Đo ở đợt 127 (mỗi mức 324 ván): thắng 82% ở mức thường, 67% ở Danger 3, 53% ở Danger 5. Khó nhất: mức thường là Floating Market, Danger 3 là Splash Hit và Sky Temple, Danger 5 là Floating Market. Dễ nhất ở mọi mức là Bronze Drum. Số của từng tướng chỉ có 12 ván mỗi mức nên lệch 15% là chuyện thường. Rebloom thắng nhiều (khoảng 90% ở mức thường và Danger 3), cố ý để vậy vì chủ dự án từng chê yếu.
+- Độ khó được đo bằng bot, chưa phải bằng người chơi. Đợt 143, mỗi mức 390 ván: Danger 1 thắng 75%, Danger 3 62%, Danger 5 50%. Dễ nhất là Bronze Drum và Frozen Fjord, khó nhất là Torii Story (Danger 5 chỉ 6%). Mỗi tướng chỉ 13 ván một mức nên con số riêng lệch chừng 15%. Rebloom thắng nhiều (84%), cố ý để vậy vì chủ dự án từng chê yếu.

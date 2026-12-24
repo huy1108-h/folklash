@@ -49,7 +49,7 @@ function secretWave() { // vừa hết wave
 }
 function secretBoss() { // vừa hạ trùm
   const r = G.run; if (W.p.hp <= 3 && !hasTwist('paper')) secret('pulse'); if (!plainRun(r) || r.wave < LAST) return;
-  if (r.weapons.length === 1) secret('solo'); if (r.weapons.some(w => w.lv === 1 && STARTERS[r.char].includes(w.id))) secret('keep'); if (!r.talents.length && !Object.keys(r.skills).length && !(r.relics || []).length) secret('picky');
+  if (r.weapons.length === 1) secret('solo'); if (arms(r).some(w => w.lv === 1 && STARTERS[r.char].includes(w.id))) secret('keep'); if (!r.talents.length && !Object.keys(r.skills).length && !(r.relics || []).length) secret('picky');
 }
 function secretGo() { // vừa rời shop vào trận
   const r = G.run; if (G.phase !== 'shop' || hasTwist('fast')) return; const L = r.weapons; if (L.length === 6 && L.every(w => w.id === L[0].id)) secret('six');
