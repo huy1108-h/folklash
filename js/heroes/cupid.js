@@ -21,7 +21,7 @@ function hbWalk(e, dt) { // chạy lại chỗ người thương, quên cả vi�
   const dx = q.x - e.x, dy = q.y - e.y, l = hyp(dx, dy) || 1; if (Math.abs(dx) > 4) e.face = Math.sign(dx); if (l < e.r + q.r + 3) { if (!e.kiss) { e.kiss = 1; if (e.wob > q.wob) say((e.x + q.x) / 2, (e.y + q.y) / 2 - 30, '♥', '#ff8fb8', 1); } return true; }
   let mx = dx / l, my = dy / l; if (W.walls) [mx, my] = viaGate(e, q, mx, my, mx, my); const v = clamp(e.f.spd * 1.5, 130, 240) * (e.slow > 0 ? .65 : 1) * dt; e.x += mx * v; e.y += my * v; keep(e, e.r); return true;
 }
-function hbHurt(e, d) { const hit = Math.min(d, e.hp + d) * hbShare(); if (hit > 0) for (const q of hbMates(e)) hurtFoe(q, hit * (q.f.boss ? .7 : 1), 0, 0, { dot: 1, hb: 1, c: '#ff9ac0' }); } // e.hp đã trừ d rồi
+function hbHurt(e, d) { const hit = Math.min(d, e.hp + d) * hbShare(); if (hit > 0) for (const q of hbMates(e)) hurtFoe(q, hit * (q.f.boss ? .7 : 1), 0, 0, { dot: 1, hb: 1, tie: 1, c: '#ff9ac0' }); } // e.hp đã trừ d rồi. Đau lây chỉ lây một lần: cả hb lẫn tie đều chặn, không thì hai con vừa yêu vừa bị buộc sẽ dội qua dội lại mãi
 function hbKill(e) { // người thương vừa gục
   const L = hbMates(e), k = W.k; if (W.over || !L.length) return; const single = L.length === 1; let n = 0; if (!quiet('broke', .07)) { tone(660, 220, .2, 'triangle', .08); noise(1800, 500, .1, .1, 2); }
   for (const q of L) {

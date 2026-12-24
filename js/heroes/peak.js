@@ -60,10 +60,10 @@ Object.assign(ART, {
 });
 Object.assign(CHARS, {
   son: { name: 'Son of a Peak', s: 'The bigger the crowd, the higher his hill', ic: 'peak', from: 'Ba Vi', gun: 'riu', perk: 'Peak Performance', desc: 'The ground rises under his feet when enemies crowd around, up to 5 steps. Each step adds 5% damage, and from step 3 small enemies cannot reach him. Then the whole hill comes down on everyone nearby.', bad: '−8% speed.',
-    st: { spd: -.08, hp: 4 }, k: { hill: 1, hillMax: 5, hillUp: 1.7, hillPow: .05, hillDmg: 11, riseDmg: 6, tusk: 0, spur: 0, mane: 0 }, tal: [
+    st: { spd: -.08, hp: 4 }, k: { hill: 1, hillMax: 5, hillUp: 1.7, hillPow: .05, hillDmg: 13, riseDmg: 6, tusk: 0, spur: 0, mane: 0 }, tal: [
       ['Nine Tusks', 'Landslides hit 45% harder and stun', { k: { hillDmg: 5, tusk: 1 } }, 'tusks'], ['Nine Spurs', 'Every landslide throws 9 spurs', { k: { spur: 9 } }, 'spur'], ['Nine Manes', 'The hill grows 2 steps higher, and each step adds 4% speed', { k: { hillMax: 2, hillUp: .6, mane: .04 } }, 'hia']] },
   thumb: { name: 'Rule of Thumb', s: 'Hops on monsters and rides them', ic: 'hopboot', from: 'France', gun: 'banhmi', perk: 'High Horse', desc: 'When a monster runs into him, he hops on its back and rides it for 5 seconds: he is faster and tramples everyone. A hit only throws him off, and the mount falls with a bang. He climbs bosses and stabs them on the head. Ready again after 2 seconds, or 6 after a boss.', bad: '−5% weapon damage.',
-    st: { dmg: -.05, hp: 16, armor: 1 }, k: { ride: 1, rideT: 5, rideCd: 2, rideDmg: 22, slam: 46, climb: 1, stab: 8, rideBig: 0, tiny: .84 }, tal: [
+    st: { dmg: -.05, hp: 20, armor: 1 }, k: { ride: 1, rideT: 5, rideCd: 2, rideDmg: 25, slam: 52, climb: 1, stab: 8, rideBig: 0, tiny: .84 }, tal: [
       ['Giddy Up', 'Rides last 2.5 seconds longer and hit 30% harder', { k: { rideT: 2.5, rideDmg: 7 } }, 'hia'], ['The Bigger They Are', 'Can ride ogres, and falling mounts hit 70% harder', { k: { rideBig: 1, slam: 32 } }, 'chantinh'], ['Seven-League Boots', 'Ready again 1 second sooner, +10% speed', { st: { spd: .1 }, k: { rideCd: -1 } }, 'hopboot']] } });
 SKIN.son = '#c8895a'; SKIN.thumb = '#f6c89c'; STARTERS.son = ['riu', 'bua', 'lao']; STARTERS.thumb = ['banhmi', 'lao', 'snip'];
 HERO.son = (p, o) => { // búi tóc nhọn như ngọn núi phủ tuyết, vai đá mọc cỏ, ngực xăm trống đồng, vòng ngà voi, khố rêu

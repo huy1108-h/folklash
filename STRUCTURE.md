@@ -34,8 +34,9 @@ folklash/
 │   │   ├── react.js        Bad Chemistry: phản ứng giữa hai hiệu ứng, Critical Mass, cấp, bảng ghép trong Book
 │   │   ├── folk.js         Người lạ giữa wave, bảo vật
 │   │   ├── troupe.js       Thêm 3 bảo vật, 3 người lạ, thú cưng Drama Llama
-│   │   ├── pets.js         Thú cưng, Campfire
+│   │   ├── pets.js         Thú cưng
 │   │   ├── outfits.js      Trang phục: công thức màu, hạt bay, tính năng, bảng Outfits
+│   │   ├── camp.js         Campfire: nâng cấp giữ mãi, lửa lớn dần, món ăn mang theo
 │   │   ├── events.js       Quests, quái truy nã, miếu, bình gốm, lời thách
 │   │   ├── modes.js        Daily Tale, Boss Rush, Tall Tales, luật lạ
 │   │   ├── finale.js       Màn diễn cuối của trùm từ Danger 4 (Encore)
@@ -218,7 +219,8 @@ Cột "Tìm chữ" là chữ để tìm (Ctrl+F) trong file đó.
 | Bạn đồng hành: vai, cặp bạn thân, giá thuê | `js/play/buddy.js` | `ROLES`, `DUOS`, `hirePrice` |
 | Vũ khí đưa cho bạn đồng hành (Hand-Me-Downs) | `js/play/buddy.js` | `HANDS`, `handMul`, `giveGun` |
 | Tuyệt chiêu đôi (Double Act) | `js/play/buddy.js` | `const DUETS` |
-| Thú cưng, Campfire | `js/play/pets.js` | `PETS`, `CAMP` |
+| Thú cưng | `js/play/pets.js` | `PETS` |
+| Campfire: nâng cấp, món mang theo | `js/play/camp.js` | `CAMP`, `FIRES`, `SNACKS` |
 | Trang phục: màu, hạt bay, tính năng | `js/play/outfits.js` | `SKINS` |
 
 ### Giao diện

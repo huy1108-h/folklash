@@ -1006,3 +1006,18 @@ Trang phục không còn chỉ để đổi màu. Mỗi bộ có hạt bay riên
 - Trang Stickers trong Book đếm đủ 48 miếng (12 loại, mỗi loại 4 bản). Quà của trang vẫn chỉ đòi đủ 12 loại vì Misprint rất hiếm.
 
 File mới: `js/play/outfits.js` (phần trang phục chuyển từ `pets.js` sang). Bài mới: `outfit-perks`.
+
+## Đợt 145: Old Flame (24/12/2026)
+
+Campfire lớn dần và có món ăn mang theo; cân bằng lại toàn game.
+
+- Bốn nâng cấp mới, tổng cộng 10 món, 30 lần nâng: Firefly Jar (nhặt xa hơn), Long Skewer (tầm đánh), Extra Blanket (hồi 2 máu sau mỗi wave), Ghost Stories (vào trận đã có sẵn một phần tuyệt chiêu).
+- **Lửa lớn dần** theo số lần nâng: Embers, Kindling (5), Open Flame (15), Bonfire (25), Old Flame (30, lửa xanh). Trong bảng, tướng đang chọn và thú cưng ngồi bên lửa.
+- **Món mang theo**: mỗi ván chọn một, Old Flame thì hai. Trail Mix (có sẵn 1 món đồ), Hot Cocoa (cú trúng đầu của mỗi wave không đau), Burnt Offering (+15% sát thương, trừ 15 máu), Canned Beans (7 giây ợ một cái, quái văng ra), Second Breakfast (gặp trùm lúc nào cũng đầy máu), Stargazy Pie (tuyệt chiêu nạp nhanh hơn 25%).
+- Daily Tale và Tall Tales vẫn không tính Campfire.
+- **Cân bằng tướng**: mạnh hơn: Robbin' Hood, Rule of Thumb, Luchadoom, Spin Doctor, Strumjack, Stillblade, Sixshot, Baba Yoga, Son of a Peak. Yếu hơn: Sisyphew.
+- **Cân bằng map**: nhẹ hơn: Torii Story, Shell Shocked, Sky Temple (gió lốc), Cursed Sands (Sphinx Twice), Checkmate Court. Bronze Drum và Frozen Fjord giữ nguyên ở Danger 1 nhưng khó dần theo Danger.
+- **Sửa lỗi**: Stupid Cupid: hai con quái vừa yêu nhau vừa bị buộc bằng Hex Knot thì sát thương dội qua dội lại mãi làm game khựng; giờ chỉ lây một lần.
+- Đo bằng bot, mỗi mức 390 ván: Danger 1 thắng 76%, Danger 3 60%, Danger 5 54%. Ở Danger 5 map nào cũng trong khoảng 43–76% (đợt 143: từ 7% tới 83%). Campfire đầy đủ kèm hai món làm thắng thêm chừng 15%.
+
+File mới: `js/play/camp.js` (Campfire chuyển từ `pets.js` sang). Bài mới: `campfire-snacks`.

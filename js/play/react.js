@@ -85,7 +85,7 @@ function critical(e, L, m) { // ba thứ cùng lúc: nổ một vòng lớn ba m
 
 /* ---------- chạy tiếp sau khi phản ứng ---------- */
 const TIES = new WeakMap(), tieOf = e => { const o = TIES.get(e); return o && o.t > W.time && !o.q.dead ? o : null; }; // dây trói hai con; thoát ra vào lại thì đứt
-function tieHurt(e, d) { const o = tieOf(e); if (!o || o.q.pal || !W.foes.includes(o.q)) return; hurtFoe(o.q, d * o.k * (o.q.f.boss ? .5 : 1), 0, 0, { dot: 1, tie: 1, c: '#f0b0ff' }); }
+function tieHurt(e, d) { const o = tieOf(e); if (!o || o.q.pal || !W.foes.includes(o.q)) return; hurtFoe(o.q, d * o.k * (o.q.f.boss ? .5 : 1), 0, 0, { dot: 1, tie: 1, hb: 1, c: '#f0b0ff' }); }
 function fuseOff(e) { // nổ, rồi châm ngòi cho mấy con kế bên
   const n = e.fuseN || 0, m = 1 + W.s.rx; e.fuse = 0; W.fx.push({ k: 'flash', x: e.x, y: e.y, r: 56, t: .13, T: .13 }); ring(e.x, e.y, 82, '#ffb03a', .3); puff(e.x, e.y, '#ffb03a', 6); puff(e.x, e.y, '#8fdcff', 4); S.boom(); jolt(3); const L = foesIn(82, e.x, e.y);
   if (n > 0) foesIn(170, e.x, e.y).filter(f => f !== e && !(f.fuse > 0)).slice(0, n > 1 ? 2 : 1).forEach((f, i, A) => { f.fuse = .5; f.fuseN = Math.floor((n - A.length + (A.length - 1 - i)) / A.length); W.fx.push({ k: 'zap', c: '#ff9a2e', pts: [[e.x, e.y], [f.x, f.y]], x: e.x, y: e.y, t: .16, T: .16 }); });

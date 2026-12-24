@@ -46,8 +46,9 @@ const stopAt = r => Math.min(STOPS.length - 1, r.wave >> 1), stopDue = r => isTo
 const tourStars = r => r.tour.L.reduce((n, m) => n + GRADE[gradeOf(r.char, m)].star, 0), tourBest = id => META.st.tour?.[id] || 0, tourDone = () => Object.keys(CHARS).filter(tourBest).length;
 const FAN_NEED = [46, 110, 175, 280, 40], fanNeed = r => FAN_NEED[stopAt(r)], // khoảng 70% số quái của hai wave
   booed = r => isTour(r) && !r.tour.love && r.tour.L.length > stopAt(r) && gradeOf(r.char, r.map) === 'away';
+const harsh = (m, k) => ({ ...m, hp: m.hp * k, dmg: m.dmg * k, bhp: m.bhp * k }); // map dễ (mild) thì khó dần theo Danger, để Danger 5 ở đó vẫn đáng gờm
 function mapOf(run, id = run.map) { // số nhân của map, đã tính theo chặng nếu đang lưu diễn
-  const m = MAPS[id]; if (!isTour(run)) return m; const s = STOPS[stopAt(run)]; return { ...m, hp: s.hp, dmg: s.dmg, bhp: .55 * m.bhp + .5, bdmg: .5 * m.bdmg + .52, coin: GRADE[gradeOf(run.char, run.map)].coin };
+  const m = MAPS[id]; if (!isTour(run)) return m.mild && run.danger > 1 ? harsh(m, 1 + m.mild * (run.danger - 1)) : m; const s = STOPS[stopAt(run)]; return { ...m, hp: s.hp, dmg: s.dmg, bhp: .55 * m.bhp + .5, bdmg: .5 * m.bdmg + .52, coin: GRADE[gradeOf(run.char, run.map)].coin };
 }
 function tourAdd(run, s) { const f = isTour(run) && run.tour.L.length > stopAt(run) && feelOf(run.char, run.map); if (!f || f.away && run.tour.love) return; const v = (f.away ? DOWNS : UPS)[f.k][0]; if (SHARE.includes(f.k)) s[f.k] *= 1 + v; else s[f.k] += v; }
 

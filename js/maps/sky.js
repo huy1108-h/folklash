@@ -1,5 +1,5 @@
 // Map 6: Sky Temple, đền bậc thang trên mây kiểu Mexico. Lốc xoáy đi lang thang, hút mọi thứ rồi hất ra.
-MAPS.sky = { name: 'Sky Temple', s: 'Whirlwinds toss everyone', ic: 'k_wind', boss: 'quetz', foe: 'alebrije', hp: 1.36, dmg: 1.15, bhp: 1.21, bdmg: 1.12, coin: 3, price: 600, after: 'lagoon', out: '#5a4a9a', wind: 1, land: 'sky' };
+MAPS.sky = { name: 'Sky Temple', s: 'Whirlwinds toss everyone', ic: 'k_wind', boss: 'quetz', foe: 'alebrije', hp: 1.31, dmg: 1.12, bhp: 1.21, bdmg: 1.12, coin: 3, price: 600, after: 'lagoon', out: '#5a4a9a', wind: 1, land: 'sky' };
 BOSS.quetz = { say: 'The serpent rides the wind!', acts: ['twist', 'fan', 'charge', 'spiral', 'twist', 'ring', 'call'], b: 'p_feather', call: ['alebrije', 4, 'chantinh'], c: '#5fe0a0' };
 
 /* ---------- hình vẽ ---------- */
@@ -51,7 +51,7 @@ function stepWind(dt) {
   for (const w of L) {
     w.k += dt; if (w.w > 0) { w.w -= dt; continue; } w.t -= dt; if (w.hunt) { const a = Math.atan2(p.y - w.y, p.x - w.x); w.a += clamp(Math.atan2(Math.sin(a - w.a), Math.cos(a - w.a)), -1.5 * dt, 1.5 * dt); } else w.a += Math.sin(w.k * .8) * dt; w.x += Math.cos(w.a) * w.v * dt; w.y += Math.sin(w.a) * w.v * dt; if (hyp(w.x, w.y) > R - 50) { w.a = Math.atan2(-w.y, -w.x) + rnd(-.6, .6); keep(w, 50); }
     const pull = (o, f) => { const dx = w.x - o.x, dy = w.y - o.y, d = hyp(dx, dy) || 1; if (d > WINDR) return 0; const q = f * (1 - d / WINDR) * dt / d; o.x += (dx - dy * .9) * q; o.y += (dy + dx * .9) * q; return d; };
-    const d = W.toss || p.inv > .3 ? 0 : pull(p, 180); if (d && d < 34) { const a = rnd(TAU); hurtMe(w.dmg || 4 * CFG.dmg(Math.min(7, G.run.wave)) * tough(G.run).dmg, w.hunt ? 'quetz' : ['k_wind', 'a whirlwind']); W.toss = { x: Math.cos(a) * 430, y: Math.sin(a) * 430, t: .32 }; p.inv = Math.max(p.inv, .7); puff(p.x, p.y, '#ffffff', 8); if (!quiet('toss', .2)) noise(400, 1800, .3, .16, .9); }
+    const d = W.toss || p.inv > .3 ? 0 : pull(p, 180); if (d && d < 34) { const a = rnd(TAU); hurtMe(w.dmg || 3.3 * CFG.dmg(Math.min(7, G.run.wave)) * tough(G.run).dmg, w.hunt ? 'quetz' : ['k_wind', 'a whirlwind']); W.toss = { x: Math.cos(a) * 430, y: Math.sin(a) * 430, t: .32 }; p.inv = Math.max(p.inv, .7); puff(p.x, p.y, '#ffffff', 8); if (!quiet('toss', .2)) noise(400, 1800, .3, .16, .9); }
     for (const e of W.foes) if (!e.dead && !e.f.boss && !(e.down > 0)) { const q = pull(e, e.f.champ ? 60 : 260); if (q && q < 30 && !((e.tossT || 0) > W.time)) { e.tossT = W.time + 1.2; const a = rnd(TAU); hurtFoe(e, 14 * CFG.hp(Math.min(7, G.run.wave)) * tough(G.run).hp, 0, 0, { dot: 1, c: '#e8f4ff' }); e.kx += Math.cos(a) * 1500 * (e.f.elite ? .3 : 1); e.ky += Math.sin(a) * 1500 * (e.f.elite ? .3 : 1); } }
     for (const o of W.drops) if (!o.pull) { pull(o, 230); keep(o, 18); }
   }

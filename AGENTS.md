@@ -40,9 +40,9 @@ Chủ dự án đã gọi một lượt từ đợt 135 tới 143, rồi thêm 1
 - 142 Cryptid Currency (xong): tám sinh vật bí ẩn băng qua sân, bắt được thì có xu trả thay một món trong shop.
 - 143 Spring Cleaning (xong): chỉ sửa lỗi, cân bằng, gọn giao diện.
 - 144 Dressed to Impress (xong): mỗi trang phục có hạt bay riêng và một tính năng nhỏ.
-- 145 (đang làm): mở rộng Campfire, cân bằng toàn game.
+- 145 Old Flame (xong): Campfire lớn dần, món ăn mang theo, cân bằng toàn game.
 
-Đợt nào đã xong thì xem `CHANGELOG.md`. Sau 143 thì dừng, đợi gọi. Ý tưởng chủ dự án đã nghe tên nhưng chưa gọi: map Dead End Express, To Hell and Back, It Takes a Village, tướng Melon Dramatic và Hua Goes There, map Living Large kèm vũ khí đồ gia dụng, Final Draft, Happily Never After; để dành: Second Shift (nghề đêm cho các tướng còn thiếu), Plus One, Fine Print.
+Đợt nào đã xong thì xem `CHANGELOG.md`. Sau 145 thì dừng, đợi gọi. Ý tưởng chủ dự án đã nghe tên nhưng chưa gọi: map Dead End Express, To Hell and Back, It Takes a Village, tướng Melon Dramatic và Hua Goes There, map Living Large kèm vũ khí đồ gia dụng, Final Draft, Happily Never After; để dành: Second Shift (nghề đêm cho các tướng còn thiếu), Plus One, Fine Print.
 
 Các đợt gần đây: 128 hoạt ảnh trùm dịch chuyển, 129 nút Night job hiện cả ở tướng đang khóa, 130 tủ huy hiệu và Book mới, 131 độ hiếm, 132 Bad Chemistry, 133 đội quái riêng của từng map, 134 kẻ thù riêng.
 
@@ -204,6 +204,10 @@ Mỗi khung hình: `frame()` gọi `turn()` (trong đó có `step(dt)`, mô ph�
 
 **Trang phục (Dressed to Impress).** Tất cả ở `outfits.js`. Bộ mới: một mục trong `SKINS` với `fx` (`sh` là hình hạt vẽ trong `bit`, `c` ba màu, `up` là hướng bay lên hay xuống), tên tính năng `pk`, một câu `s`. Tính năng viết trong `stepSkin`, `fitKill`, `fitHurt` hoặc `fitPace`, hỏi bằng `fitIs('Tên bộ')`; số đếm để trong `W.fs` vì nó được lưu giữa trận. Hạt chỉ để ngắm và tự dừng khi sân đang nhiều hiệu ứng (`BITMAX`). Tính năng tắt trong Daily Tale và Tall Tales (`campOn`).
 
+**Campfire (Old Flame).** Tất cả ở `camp.js`. Nâng cấp mới: một mục trong `CAMP` (`st` cộng cho mỗi cấp; việc khác thì viết trong `campRest` hoặc `campJuice`). Món mới: một mục trong `SNACKS`, `at` là mở ở lửa thứ mấy; món chỉ cộng chỉ số thì ghi `st` là đủ. Món đang mang nằm ở `run.snk`, hỏi bằng `hasSnack('id')`. Đổi số nâng cấp thì `CAMP_ALL` tự đổi, nhớ sửa mốc trong `FIRES` và hạng `camp` trong `badges.js`.
+
+**Map dễ và Danger.** Map có `mild` thì máu và sát thương của quái tăng thêm theo Danger (`harsh` trong `tour.js`); Danger 1 không đổi.
+
 **Sinh vật bí ẩn (Cryptid Currency).** Tất cả ở `cryptids.js`. Chúng không phải quái: không nằm trong `W.foes`, không đánh, không trúng đòn. Con mới: một mục trong `CRY` gồm `start`, `step` (trả 1 là bắt được, 2 là bỏ đi), `aim` (chỗ cần đứng để bắt, bot và bài test dựa vào đó, `null` là đứng yên), `low`/`top` để vẽ, `home` là các map hay gặp. Trạng thái `W.cry` chỉ toàn số vì nằm trong `FROZEN`; thêm khoá thì sửa luôn `cryCome` và `goodCry`. `run.cry` giữ số lần gặp và các đồng xu (tối đa 3). `cryTime()` quyết wave nào có; bài test cũ tắt nó qua `NO_SKY` trong `tests/run.js`.
 
 **Độ hiếm (tật và vũ khí Myth).** Tất cả ở `rarity.js`. Tật mới: một mục trong `QUIRKS` (`v` là độ mạnh ở bậc Tale và Legend), hình `q_…`, rồi viết sức mạnh vào `quirkMul` (cả vũ khí), `quirkUp` (theo từng con quái), `quirkFire`, `quirkHit` hoặc `quirkKill`. Món Myth mới: một mục trong `MYTHS` cùng id với vũ khí gốc, hình `my_<id>`, và một trong các hàm `fire`, `shot`, `hit`, `kill`; hình hay làm bằng `redye` (đổi màu dáng cũ) rồi thêm chi tiết. Mức mạnh: tật hơn món thường 20–50%, Myth hơn 20–100% tuỳ đông quái hay đánh trùm. Tỉ lệ ra hàng ở `RARE_AT`, giá ở `RAR_PRICE`.
@@ -275,4 +279,4 @@ Sửa giao diện thì chạy bài `widths` (21 cỡ khung, bắt chữ tràn v�
 
 - Chủ dự án chơi thử trên điện thoại thật. Lỗi mất hình ở đợt 93 chỉ tái hiện được bằng cách xoá kho hình, chưa thấy tận mắt trên máy thật. Tay cầm thật thì chưa thử.
 - Nhạc và tiếng chưa được chỉnh theo tai người nghe.
-- Độ khó được đo bằng bot, chưa phải bằng người chơi. Đợt 143, mỗi mức 390 ván: Danger 1 thắng 75%, Danger 3 62%, Danger 5 50%. Dễ nhất là Bronze Drum và Frozen Fjord, khó nhất là Torii Story (Danger 5 chỉ 6%). Mỗi tướng chỉ 13 ván một mức nên con số riêng lệch chừng 15%. Rebloom thắng nhiều (84%), cố ý để vậy vì chủ dự án từng chê yếu.
+- Độ khó được đo bằng bot, chưa phải bằng người chơi. Đợt 145, mỗi mức 390 ván: Danger 1 thắng 76%, Danger 3 60%, Danger 5 54%. Dễ nhất là Sesame Vault (Danger 5 76%), khó nhất là Torii Story (43%). Campfire đầy đủ kèm hai món: thắng thêm chừng 15% (đo 60 ván ở Danger 3). Mỗi tướng chỉ 13 ván một mức nên con số riêng lệch chừng 15%. Rebloom thắng nhiều (84%), cố ý để vậy vì chủ dự án từng chê yếu.

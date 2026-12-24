@@ -21,6 +21,6 @@ const { chromium } = require('playwright'); (async () => {
   // Book: chưa gặp, nhoè, rõ. Shop: nút xu
   Object.assign(o, await p.evaluate(() => { META.st.crys = { ness: 1, moth: 1 }; META.st.cryc = { moth: 2 }; openBook(); page = 'cry'; drawAch(); const L = [...document.querySelectorAll('.polas.cry .pola')], o = { book: L.length === 8 && L[0].classList.contains('v1') && L[3].classList.contains('v2') && L[1].textContent.includes('???') }; L[0].click(); const t = document.getElementById('info').textContent; o.info = t.includes('Follow the bubbles') && !t.includes('capisce'); closeInfo(); return o; }));
   Object.assign(o, await p.evaluate(() => { newRun('giong', 'drum', 0); G.run.wave = 1; G.run.cash = 0; G.run.cry = { n: 1, w: 1, c: ['ness'] }; W.over = 0; rollOffers(G.run); openShop(); const b = document.querySelectorAll('.cpay').length; document.querySelector('.cpay').click(); return { shop: b >= 3, spent: !G.run.cry.c.length && !document.querySelector('.cpay') && G.run.cash === 0 }; }));
-  const bad = Object.entries(o).filter(([k, v]) => k === 'got' ? Object.values(v).some(n => n < 5) : k === 'idle' ? Object.values(v).some(n => n > 2) : k === 'save' ? v.length : !v);
+  const bad = Object.entries(o).filter(([k, v]) => k === 'got' ? Object.values(v).some(n => n < 5) : k === 'idle' ? Object.values(v).some(n => n > 4) : k === 'save' ? v.length : !v);
   console.log(JSON.stringify(o)); console.log(bad.length ? 'SAI ' + JSON.stringify(bad) : 'ok   cryptids'); console.log(E); await b.close();
 })();

@@ -32,16 +32,16 @@ const CHARS = {
     st: { hp: -20, as: .15 }, k: { back: .4, lives: 2, revenge: .1, blast: 0 }, tal: [
       ['Another Life', '2 more revivals', { k: { lives: 2 } }, 'timmau'], ['Golden Apple', 'Regain 0.5 HP per second', { st: { regen: .5 } }, 'i_regen'], ['Vengeance', 'Explode on revival, hit harder', { k: { revenge: .25, blast: 1 } }, 'i_dmg']] },
   thachsanh: { name: 'Strumjack', s: 'His lute freezes enemies', ic: 'dan', from: 'Vietnam', gun: 'riu', perk: 'Chill Music', desc: 'Every 5 seconds he plays the lute and freezes nearby enemies. Frozen enemies take 50% more damage. Bosses cannot freeze, but take 25% more for 3 seconds.', bad: '−5% move speed.',
-    st: { spd: -.05, hp: 20, dmg: .16 }, k: { song: 5, songR: 215, songT: 1.7, songHeal: 0 }, tal: [
+    st: { spd: -.05, hp: 20, dmg: .2 }, k: { song: 5, songR: 215, songT: 1.7, songHeal: 0 }, tal: [
       ['Restless Strings', 'Play much more often', { k: { song: -1.7 } }, 'dan'], ['Heard at the Palace', '50% wider song', { k: { songR: 115 } }, 'i_range'], ['Bottomless Rice Pot', 'Each song heals 2 HP', { k: { songHeal: 2 } }, 'pho']] },
   samurai: { name: 'Stillblade', s: 'Stand still, then strike ×3', ic: 'katana', from: 'Japan', gun: 'katana', perk: 'Quick Draw', desc: 'Stand still for 0.7 seconds, then attack: every hit in the next half second is a sure ×3 crit.', bad: '−5% move speed.',
-    st: { spd: -.05, hp: 20 }, k: { still: .7, iai: 3, calm: 0 }, tal: [
+    st: { spd: -.05, hp: 26, dmg: .13 }, k: { still: .7, iai: 3, calm: 0 }, tal: [
       ['Meditation', 'Charge twice as fast', { k: { still: -.35 } }, 'i_as'], ['One Cut', 'Charged hits deal ×5', { k: { iai: 2 } }, 'katana'], ['Still as a Mountain', 'Half damage while standing still', { k: { calm: 1 } }, 'i_armor']] },
   viking: { name: 'Grudgebeard', s: 'Attacks faster when hurt', ic: 'i_as', ex: [['i_regen', 'no regen']], from: 'Scandinavia', gun: 'riu', perk: 'Berserk', desc: 'The more HP he is missing, the faster he attacks, up to +90%.', bad: 'Cannot regenerate HP over time.',
     st: { hp: 14 }, k: { rage: .9, rageDmg: 0, wall: 0, noRegen: 1 }, tal: [
       ['Blood Drunk', 'Hit harder when hurt', { k: { rageDmg: .6 } }, 'i_dmg'], ['Honey Mead', '8% chance to heal on kill', { st: { leech: .08 } }, 'i_regen'], ['Never Step Back', '+5 armor below half HP', { k: { wall: 5 } }, 'i_armor']] },
   caoboi: { name: 'Sixshot', s: 'Every 6th shot deals ×2.5', ic: 'sung', ex: [['katana', '−30%']], from: 'Wild West', gun: 'sung', perk: 'Sixth Shot', desc: 'Every sixth shot deals ×2.5 damage.', bad: 'Melee weapons deal 30% less.',
-    st: { hp: -6 }, k: { six: 6, sixMul: 2.5, pierce: 0, melee: -.3 }, tal: [
+    st: { dmg: .05 }, k: { six: 6, sixMul: 2.5, pierce: 0, melee: -.3 }, tal: [
       ['Custom Cylinder', 'Every 4th shot instead', { k: { six: -2 } }, 'sung'], ['Through the Apple', 'Shots pierce 1 more enemy', { k: { pierce: 1 } }, 'ten'], ['Bounty', '+35% gems', { st: { cash: .35 } }, 'ngoc']] },
   xacuop: { name: 'Swarmhotep', s: 'The dead become scarabs', ic: 'bohung', from: 'Egypt', gun: 'bohung', perk: 'Scarab Army', desc: 'Every kill has a 30% chance to become a scarab that hunts other enemies. Hitting a boss raises them too.', bad: '−8% move speed.',
     st: { spd: -.08, hp: 16 }, k: { swarm: .3, swarmDmg: 18, curse: 0 }, tal: [
@@ -51,11 +51,11 @@ const CHARS = {
       ['Handful of Hair', 'Summon 2 clones', { k: { cloneN: 1 } }, 'ngokhong'], ['72 Transformations', 'Clones stay 3 seconds longer', { k: { cloneT: 3 } }, 'i_as'], ['Fiery Eyes', '+20% crit chance', { st: { crit: .2 } }, 'i_crit']] },
   // ----- mua bằng xu, giá nằm trong meta.js -----
   lucha: { name: 'Luchadoom', s: 'Runs people over', ic: 'gang', from: 'Mexico', gun: 'banhmi', perk: 'Bulldozer', desc: 'Keep moving for 1 second to build momentum. Then he rams anyone in his way and small enemies cannot hurt him by touch.', bad: '−10% range.',
-    st: { range: -.1, hp: 18 }, k: { ram: 1, ramDmg: 30, ramArm: 0 }, tal: [
+    st: { range: -.1, hp: 22 }, k: { ram: 1, ramDmg: 35, ramArm: 0 }, tal: [
       ['Warm-Up', 'Build momentum twice as fast', { k: { ram: -.5 } }, 'hia'], ['Flying Elbow', 'Ram 80% harder', { k: { ramDmg: 24 } }, 'gang'], ['Iron Mask', '+6 armor while charging', { k: { ramArm: 6 } }, 'i_armor']] },
   robin: { name: 'Robbin\' Hood', s: 'Gems become golden arrows', ic: 'ten', from: 'England', gun: 'no', perk: 'Finders Keepers', desc: 'Every 5 gems he picks up fire a golden arrow that pierces everything. He also picks the pockets of bosses.', bad: '−6 max HP.',
-    st: { hp: -6, pick: .2, dmg: .1 }, k: { gold: 5, goldDmg: 52 }, tal: [
-      ['Tax the Rich', 'An arrow every 3 gems', { k: { gold: -2 } }, 'ngoc'], ['Bullseye Champion', 'Golden arrows hit 80% harder', { k: { goldDmg: 42 } }, 'i_crit'], ['Merry Men', '+30% gems, +10% move speed', { st: { cash: .3, spd: .1 } }, 'hia']] },
+    st: { hp: -6, pick: .2, dmg: .2 }, k: { gold: 5, goldDmg: 64 }, tal: [
+      ['Tax the Rich', 'An arrow every 3 gems', { k: { gold: -2 } }, 'ngoc'], ['Bullseye Champion', 'Golden arrows hit 80% harder', { k: { goldDmg: 50 } }, 'i_crit'], ['Merry Men', '+30% gems, +10% move speed', { st: { cash: .3, spd: .1 } }, 'hia']] },
   gorgon: { name: 'Gorgonna', s: 'Turns enemies to stone', ic: 'gaze', from: 'Greece', gun: 'dan', perk: 'Stone Gaze', desc: 'Every 5 seconds the 3 nearest enemies turn to stone. Break them and the shards hurt everyone nearby. Bosses do not freeze, but they crack.', bad: '−4 max HP.',
     st: { hp: -4, dmg: .18 }, k: { gaze: 5, gazeN: 3, gazeT: 2.5, shard: 42 }, tal: [
       ['Wide Eyes', 'Petrify 3 more enemies', { k: { gazeN: 3 } }, 'gaze'], ['Shrapnel', 'Shards hit twice as hard', { k: { shard: 42 } }, 'i_dmg'], ['Snake Hair', '20% chance to poison', { st: { poison: .2 } }, 'e_poison']] },
@@ -66,10 +66,10 @@ const CHARS = {
     st: { dmg: -.06 }, k: { rats: 3, ratDmg: 9, ratSlow: 0 }, tal: [
       ['Plus Ones', '3 more rats', { k: { rats: 3 } }, 'rat'], ['Say Cheese', 'Rats bite twice as hard', { k: { ratDmg: 9 } }, 'i_dmg'], ['Earworm', 'Rat bites slow, +12% attack speed', { k: { ratSlow: 1 }, st: { as: .12 } }, 'flute']] },
   baba: { name: 'Baba Yoga', s: 'Throws bubbling brews', ic: 'brew', from: 'Slavic woods', gun: 'den', perk: 'Bubble Trouble', desc: 'Every 3 seconds she throws a brew at the biggest crowd. The puddle hurts, slows and poisons every enemy in it.', bad: '−6% move speed.',
-    st: { spd: -.06, hp: 22 }, k: { brew: 3, brewN: 1, brewR: 98, brewDmg: 11, tea: 0 }, tal: [
+    st: { spd: -.06, hp: 22 }, k: { brew: 3, brewN: 1, brewR: 98, brewDmg: 12.5, tea: 0 }, tal: [
       ['Double Batch', 'Throw 2 brews at once', { k: { brewN: 1 } }, 'brew'], ['Extra Spicy', 'Brews hurt twice as much', { k: { brewDmg: 11 } }, 'ot'], ['Herbal Tea', 'Stand in a puddle to heal', { k: { tea: 1.2 } }, 'i_regen']] },
   anansi: { name: 'Spin Doctor', s: 'Circle enemies to tie them up', ic: 'web', from: 'Ghana', gun: 'bola', perk: 'Web Design', desc: 'He leaves a silk thread as he walks. Close a loop and every enemy inside is tied up and hurt. The more enemies, the more it hurts.', bad: '−8% range.',
-    st: { range: -.08, hp: 16, spd: .04 }, k: { silk: 1, silkT: 3.8, silkDmg: 34, silkHold: 1.1, silkHeal: 0 }, tal: [
+    st: { range: -.08, hp: 22, spd: .04 }, k: { silk: 1, silkT: 3.8, silkDmg: 45, silkHold: 1.1, silkHeal: 0 }, tal: [
       ['Silk Road', 'Thread lasts 2 seconds longer', { k: { silkT: 2 } }, 'web'], ['Tight Knot', 'Loops hurt 80% more', { k: { silkDmg: 27 } }, 'i_dmg'], ['Takeaway Dinner', 'Catch 4 or more to heal 2 HP', { k: { silkHeal: 2 } }, 'i_regen']] },
 };
 

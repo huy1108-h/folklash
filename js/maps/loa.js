@@ -1,7 +1,7 @@
 // Map 13: Shell Shocked, thành ốc Cổ Loa. Ba vòng tường thấp lồng nhau, cứ một lúc lại xoay nên cổng đổi chỗ. Tường chặn chân chứ không chặn đạn.
 // Giữa thành là nỏ thần: đứng vào thì nó bắn xuyên cả sân. Trùm là Rùa Vàng. Quái biết tìm cổng mà vào (gateway), con biết bay thì khỏi.
 // W.walls chỉ chứa số và mảng số nên lưu giữa trận được: A góc của ba vòng, F và G góc lúc bắt đầu và lúc xong, st 0 đứng yên, 1 báo trước, 2 đang xoay.
-MAPS.loa = { name: 'Shell Shocked', s: 'The walls turn, the gates move', ic: 'snailp', boss: 'kimquy', foe: 'goose', foe2: 'snail', hp: 1.54, dmg: 1.16, bhp: 1.33, bdmg: 1.12, coin: 6, price: 2000, after: 'splash', out: '#1c2a1e', walls: 1, land: 'loa' };
+MAPS.loa = { name: 'Shell Shocked', s: 'The walls turn, the gates move', ic: 'snailp', boss: 'kimquy', foe: 'goose', foe2: 'snail', hp: 1.47, dmg: 1.12, bhp: 1.33, bdmg: 1.12, coin: 6, price: 2000, after: 'splash', out: '#1c2a1e', walls: 1, land: 'loa' };
 BOSS.kimquy = { say: 'The sun goes out!', acts: ['roll', 'fan', 'slam', 'call', 'roll', 'ring', 'claw'], b: 'p_shell', call: ['clayp', 4, 'rampg'], c: '#ffd24a' };
 FOES.kimquy = { name: 'Turtle Eclipse', s: 'Older than the sun. Often stands in front of it', hp: 1, spd: 64, dmg: 14, r: 50, size: 204, cash: 0, boss: true }; FOECOL.kimquy = '#ffd24a';
 RUSH.push('loa'); RUSH_HP.push(.78); RUSH_DMG.push(.88);

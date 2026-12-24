@@ -25,7 +25,7 @@ const NEWMEN = {
   dung: ['Dung Ho', 'Its ball grows, then it kicks', 16, 84, 5, 18, 56, 2, { fit: 1 }, '#2f5a6a'],
   asp: ['Asp Me Later', 'Spits puddles of venom', 17, 66, 5, 19, 66, 2, { fit: 1, max: 3 }, '#4a9a5a'],
   sandw: ['Sand Witch', 'Moves faraway monsters next to you', 24, 62, 5, 20, 72, 3, { max: 2 }, '#e0b870'],
-  sphinx: ['Sphinx Twice', 'Two beams. The second knows where you ran', 86, 48, 9, 33, 112, 6, { elite: 1 }, '#d8a85a'],
+  sphinx: ['Sphinx Twice', 'Two beams. The second knows where you ran', 86, 48, 8, 33, 112, 6, { elite: 1 }, '#d8a85a'],
   chick: ['Rise and Shine', 'Leaves an egg. Smash it before it hatches', 10, 108, 5, 17, 52, 1, { odd: 1 }, '#ffc93a'], chick0: ['Rise and Shine', '', 12, 1, 0, 17, 46, 2, { odd: 1, still: 1, max: 9 }, '#ff7a3a'],
   volc: ['Blew Its Top', 'Lobs four hot rocks around you', 27, 52, 6, 21, 68, 3, { fit: 1 }, '#8a4a40'],
   dino: ['Dino-Might', 'Tough in front, dynamite in the back', 27, 70, 8, 22, 80, 3, { fit: 1, tell: 200, hook: 1 }, '#5a9a8a'],

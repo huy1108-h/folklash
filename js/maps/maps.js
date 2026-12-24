@@ -1,9 +1,9 @@
 // Bốn map: sân đấu, địa hình, quái riêng, trùm riêng. Mặt sân là ảnh pixel, mỗi điểm rộng 2,4 đơn vị trong trận.
 // hp, dmg: quái mạnh thêm bao nhiêu. bhp, bdmg: riêng cho trùm. coin: hệ số xu. price: giá mở bằng xu (thắng map trước thì khỏi tốn).
 const MAPS = {
-  drum: { name: 'Bronze Drum', s: 'Open ground', ic: 'i_check', boss: 'holy', foe: '', hp: .9, dmg: .8, bhp: .8, bdmg: .85, coin: 1, price: 0, out: '#143a4a', land: 'giong' },
-  fjord: { name: 'Frozen Fjord', s: 'Slippery ice', ic: 'p_ice', boss: 'jotun', foe: 'wolf', hp: 1.02, dmg: .97, bhp: 1.05, bdmg: 1.05, coin: 1.25, price: 0, out: '#173a5c', land: 'viking', terra: 'ice' },
-  sands: { name: 'Cursed Sands', s: 'Quicksand slows you', ic: 'e_slow', boss: 'anubis', foe: 'mummy', hp: 1.18, dmg: 1.08, bhp: 1.5, bdmg: 1.4, coin: 1.5, price: 150, after: 'fjord', out: '#5a3040', land: 'xacuop', terra: 'mud' },
+  drum: { name: 'Bronze Drum', s: 'Open ground', ic: 'i_check', boss: 'holy', foe: '', hp: .9, dmg: .8, bhp: .8, bdmg: .85, mild: .06, coin: 1, price: 0, out: '#143a4a', land: 'giong' },
+  fjord: { name: 'Frozen Fjord', s: 'Slippery ice', ic: 'p_ice', boss: 'jotun', foe: 'wolf', hp: 1.02, dmg: .97, bhp: 1.05, bdmg: 1.05, mild: .05, coin: 1.25, price: 0, out: '#173a5c', land: 'viking', terra: 'ice' },
+  sands: { name: 'Cursed Sands', s: 'Quicksand slows you', ic: 'e_slow', boss: 'anubis', foe: 'mummy', hp: 1.14, dmg: 1.05, bhp: 1.45, bdmg: 1.4, coin: 1.5, price: 150, after: 'fjord', out: '#5a3040', land: 'xacuop', terra: 'mud' },
   crater: { name: 'Dragon Crater', s: 'Lava bursts from below', ic: 'hoama', boss: 'dragon', foe: 'imp', hp: 1.2, dmg: 1.13, bhp: 1.05, bdmg: 1.1, coin: 2, price: 300, after: 'sands', out: '#7a1f1a', lava: 1, land: 'crater' },
   lagoon: { name: 'Storm Lagoon', s: 'Waves push everyone', ic: 'p_drop', boss: 'tide', foe: 'kappa', hp: 1.23, dmg: 1.14, bhp: .9, bdmg: .97, coin: 2.5, price: 450, after: 'crater', out: '#0e3350', surf: 1, land: 'lagoon' },
 };
