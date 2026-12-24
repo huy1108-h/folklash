@@ -24,7 +24,7 @@ Giữa các ván, xu dùng để mở tướng, map, thú cưng, Campfire. Trong
 
 ### Đang có
 
-28 tướng, 13 map, mỗi map một đội 6 tới 9 loại quái riêng (48 loại chỉ có từ đợt 133), 36 vũ khí gốc và 18 món hợp thể, 62 món đồ (4 món nguyền rủa, 14 chiến lợi phẩm trùm, 4 món của CEO), 17 món ăn, 6 kiểu thời tiết, kẻ thù riêng (Nothing Personal, 4 chức), 5 lớp tướng, 12 kỹ năng chung và 15 kỹ năng riêng theo lớp, 7 bộ giáp, 12 sticker (mỗi miếng bốn bản: thường, Shiny, Holo, Misprint), bốn bậc độ hiếm (Rumor, Tale, Legend, Myth), 12 tật và 12 vũ khí Myth, mỗi tướng có hạng tự cày và tài năng thứ tư, 20 bảo vật, 19 người lạ, 8 thú cưng mua bằng xu và 2 con là quà của Book, 14 trang phục (10 bộ là quà của Book), 8 dạng tiến hoá, 24 vũ khí có hai kiểu đánh ở cấp 4, 5 đội quái, 13 màn Encore, 19 tuyệt chiêu đôi, 8 dịp lễ (mỗi dịp một trò và một cái mũ), 174 huy hiệu (116 cái có ba bậc đồng, bạc, vàng), 15 phản ứng đủ mọi cặp hiệu ứng cộng một cú nổ lớn, mỗi cái ba cấp, ghim được ba cái lên tướng, Book 12 trang, 20 thành tựu bí mật và 13 cánh cửa giấu (trả bằng Hush Money), 8 nghề tay trái (mua bằng Hush Money). Chế độ: Danger 1–5, Endless, Daily Tale, Boss Rush, 18 Tall Tales, truyện 12 chương và chương kết (The Missing Pages), 13 trang kể lại từ phía trùm (The Other Side, mua bằng Hush Money), Home and Away (lưu diễn năm chặng, mỗi tướng có 4 map hợp và 4 map kỵ), Practice.
+30 tướng, 13 map, mỗi map một đội 6 tới 9 loại quái riêng (48 loại chỉ có từ đợt 133), 36 vũ khí gốc và 18 món hợp thể, 62 món đồ (4 món nguyền rủa, 14 chiến lợi phẩm trùm, 4 món của CEO), 17 món ăn, 6 kiểu thời tiết, kẻ thù riêng (Nothing Personal, 4 chức), 5 lớp tướng, 12 kỹ năng chung và 15 kỹ năng riêng theo lớp, 7 bộ giáp, 12 sticker (mỗi miếng bốn bản: thường, Shiny, Holo, Misprint), bốn bậc độ hiếm (Rumor, Tale, Legend, Myth), 12 tật và 12 vũ khí Myth, mỗi tướng có hạng tự cày và tài năng thứ tư, 20 bảo vật, 19 người lạ, 8 thú cưng mua bằng xu và 2 con là quà của Book, 14 trang phục (10 bộ là quà của Book), 8 dạng tiến hoá, 24 vũ khí có hai kiểu đánh ở cấp 4, 5 đội quái, 13 màn Encore, 20 tuyệt chiêu đôi, 8 dịp lễ (mỗi dịp một trò và một cái mũ), 176 huy hiệu (119 cái có ba bậc đồng, bạc, vàng), 15 phản ứng đủ mọi cặp hiệu ứng cộng một cú nổ lớn, mỗi cái ba cấp, ghim được ba cái lên tướng, Book 12 trang, 20 thành tựu bí mật và 13 cánh cửa giấu (trả bằng Hush Money), 8 nghề tay trái (mua bằng Hush Money). Chế độ: Danger 1–5, Endless, Daily Tale, Boss Rush, 18 Tall Tales, truyện 12 chương và chương kết (The Missing Pages), 13 trang kể lại từ phía trùm (The Other Side, mua bằng Hush Money), Home and Away (lưu diễn năm chặng, mỗi tướng có 4 map hợp và 4 map kỵ), Practice.
 
 ## 2. Đang ở đâu, làm gì tiếp
 
@@ -35,7 +35,8 @@ Chủ dự án đã gọi một lượt từ đợt 135 tới 143 (24/12/2026), 
 - 137 Too Many Cooks (xong): nấu ba món đồ thành một món ăn.
 - 138 Shell Shocked (xong): map 13, thành ốc Cổ Loa có tường xoay.
 - 139 Under the Weather (xong): sáu kiểu trời, shop báo trước, cóc đổi trời.
-- 140 hai tướng Stupid Cupid và Hyde and Seek; 141 giáp mới, vũ khí mới, mở rộng cách fuse và merge (chủ dự án đổi, bỏ The Sequel Nobody Asked For); 142 Cryptid Currency; 143 Spring Cleaning (chỉ sửa lỗi, cân bằng, gọn giao diện).
+- 140 hai tướng (xong): Stupid Cupid ghép đôi quái, Hyde and Seek hai mặt sáu vũ khí.
+- 141 giáp mới, vũ khí mới, mở rộng cách fuse và merge (chủ dự án đổi, bỏ The Sequel Nobody Asked For); 142 Cryptid Currency; 143 Spring Cleaning (chỉ sửa lỗi, cân bằng, gọn giao diện).
 
 Đợt nào đã xong thì xem `CHANGELOG.md`. Sau 143 thì dừng, đợi gọi. Ý tưởng chủ dự án đã nghe tên nhưng chưa gọi: map Dead End Express, To Hell and Back, It Takes a Village, tướng Melon Dramatic và Hua Goes There, map Living Large kèm vũ khí đồ gia dụng, Final Draft, Happily Never After; để dành: Second Shift (nghề đêm cho các tướng còn thiếu), Plus One, Fine Print.
 
@@ -199,6 +200,8 @@ Mỗi khung hình: `frame()` gọi `turn()` (trong đó có `step(dt)`, mô ph�
 **Lớp tướng (Class Act).** `classes.js`: tướng mới bắt buộc nằm trong `L` của đúng một lớp; lớp Squad Goals thì thêm một dòng trong `BRING`. Lớp không cộng chỉ số. Kỹ năng của lớp là mục trong `SKILLS` có `cl`; sức mạnh viết trong `stepClass` hoặc hàm nhỏ cạnh đó, trạng thái là số trong `W.cls`. Nội tại phép mới phải gọi `spellOn()` mỗi lần tung ra; đồng bọn kiểu mới thì thêm vào `helperOut()` và danh sách thông số trong `classKit`.
 
 **Bộ phận của Frank.** `frank.js`: thân thể là `run.frank.L`, mỗi phần gồm loại (`k`, tra `PART`), con quái (`f`) và cấp (`lv`). Hình người đang khâu là id kiểu `frank#fist-troll.wing-dragon`, nặn lúc cần và ẩn khỏi `Object.keys(HERO)`; hình từng phần là `fr_<loại>:<quái>`, màu lấy từ chính con quái. Loại mới cần: một mục trong `PART`, hình trong `PART_ART`, và ít nhất bốn loài quái trong `PART_OF`.
+
+**Hai mặt của Hyde.** `hyde.js`: món vũ khí nào của mặt nào ghi ở `w.hy` (0 Jekyll, 1 Hyde), `hydSort(run)` tự chia lại nên mua bán ghép ở đâu cũng khỏi lo. Trong trận hỏi `hydRest(g)` xem món đó có đang nghỉ không. **Đôi của Cupid.** `cupid.js`: hai con quái cùng số `e.hb` là một đôi; sát thương chia qua dây mang cờ `hb: 1` để không dội ngược.
 
 **Hạng tướng.** `ranks.js`: mốc wave ở `RANK_AT`, tài năng thứ tư ở `FOURTH` (tướng) và `FOURTH_NIGHT` (nghề đêm). Tướng mới bắt buộc có một mục trong `FOURTH`; nó là thêm một lựa chọn chứ không phải mạnh hơn hẳn ba cái kia.
 

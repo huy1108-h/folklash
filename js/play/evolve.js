@@ -15,7 +15,7 @@ const EVO = {
 const EVO_RUSH = { s: 'Beat 4 bosses', n: 4 }; // Boss Rush không có quái nhỏ, nên mọi tướng chung một việc
 const evoOf = r => r && !isTale(r) && EVO[r.char] || null, evoOn = r => !!r?.evo?.on && !!EVO[r.char];
 const evoTask = r => r.rush ? EVO_RUSH : EVO[r.char], evoN = r => Math.min(evoTask(r).n, r.evo?.n || 0);
-const lookOf = r => r.vil || r.char + (evoOn(r) ? '+' : nightOf(r) ? '~' : sewLook(r)), baseId = id => id.replace(/[+~]|#.*/, ''); // '#...' là các bộ phận khâu trên người Let's Be Frank
+const lookOf = r => r.vil || r.char + (evoOn(r) ? '+' : nightOf(r) ? '~' : sewLook(r) + hydLook(r)), baseId = id => id.replace(/[+~]|#.*/, ''); // '#...' là các bộ phận khâu trên người Let's Be Frank
 function evoAdd(run, add) { if (evoOn(run)) add(EVO[run.char].st); }
 function evoKit(run, k) { if (evoOn(run)) for (const [q, v] of Object.entries(EVO[run.char].k)) k[q] = (k[q] || 0) + v; }
 function goodEvo(r) { // ván lưu cũ chưa có thì Rebloom tính luôn những lần đã sống lại

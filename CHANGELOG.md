@@ -922,3 +922,15 @@ Gần như wave nào cũng có một kiểu trời, và shop báo trước để
 - Chỉ có ở ván thường và Endless. Người mới chơi dưới 8 wave thì trời luôn quang. Wave trùm cũng vậy.
 
 File mới: `js/play/weather.js`. Bài mới: `sky`.
+
+## Đợt 140: Stupid Cupid, Hyde and Seek (24/12/2026)
+
+Hai tướng mới, tướng thứ 29 và 30.
+
+- **Stupid Cupid** (La Mã, lớp Long Shot, 500 xu): cứ 2,6 giây bắn hai con quái cho chúng yêu nhau. Chúng quên bạn, chạy lại ôm nhau. Đánh một con thì con kia chịu một nửa, một con gục thì con kia vỡ tim, mất 40% máu. Trùm cũng biết yêu. Tuyệt chiêu **Bell of the Ball**: mỗi tiếng chuông cả sân đổi bạn nhảy.
+- **Hyde and Seek** (Scotland, lớp Perfect Timing, 550 xu): cứ 7 giây đổi vai. Dr Jekyll đánh nhanh và xa, Mr Hyde đánh mạnh, chạy nhanh, lì đòn. Mỗi người giữ ba vũ khí, ba món nghỉ góp sức cho ba món đang đánh. Đúng lúc đổi vai thì cả sáu món cùng đánh, và khi về lại Jekyll thì quái chạy theo cái áo choàng bỏ lại. Trong shop có nút đưa vũ khí qua mặt kia. Tuyệt chiêu **Two's a Crowd**: Mr Hyde chui ra đánh riêng.
+- Hai tướng là bạn thân (**Love-Hate Relationship**), tuyệt chiêu đôi **Heartbreak Hotel**: trái tim khổng lồ hút cả đám vào rồi vỡ.
+- Hai huy hiệu: Love Hurts, Double Life.
+- Đo bằng bot ở Danger 1: Cupid thắng 71%, Hyde 75% (Sprout 84%, Robin 67% cùng lúc đo).
+
+File mới: `js/heroes/cupid.js`, `js/heroes/hyde.js`. Bài mới: `heroes-cupid-hyde`.

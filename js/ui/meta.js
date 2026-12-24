@@ -1,7 +1,7 @@
 // Tiến trình giữ qua các ván: xu, tướng đã mua, map đã mở, thành tựu.
 // Lưu ngay trong trình duyệt, và lưu thêm vào kho riêng của người chơi (db) nên đổi máy vẫn còn.
 // Số xu không lưu thẳng mà tính ra: kiếm được + quà thành tựu − đã tiêu. Nhờ vậy gộp hai máy không bị sai.
-const HERO_PRICE = { lucha: 120, robin: 200, gorgon: 300, dracula: 400, piper: 250, baba: 350, anansi: 300, cuoi: 300, curu: 350, charm: 400, seoul: 400, zade: 450, rip: 450, midas: 500, pino: 400, sisy: 450, son: 450, thumb: 500, bom: 500, frank: 500 };
+const HERO_PRICE = { lucha: 120, robin: 200, gorgon: 300, dracula: 400, piper: 250, baba: 350, anansi: 300, cuoi: 300, curu: 350, charm: 400, seoul: 400, zade: 450, rip: 450, midas: 500, pino: 400, sisy: 450, son: 450, thumb: 500, bom: 500, frank: 500, cupid: 500, hyde: 550 };
 let META = { st: {}, own: {}, maps: {}, got: {}, seen: {}, nem: { L: [] } };
 // Mỗi thành tựu: cần đạt need, val lấy số hiện có. coin là quà xu, gem là ngọc có sẵn khi vào ván mới.
 const cnt = o => Object.keys(o || {}).length;
@@ -58,6 +58,8 @@ const ACH = [
   { id: 'slides', name: 'Landslide Victory', s: 'Drop 40 hills of 5 steps or more as Son of a Peak', ic: 'peak', need: 40, val: s => s.slides, coin: 60 },
   { id: 'rides', name: 'Not My First Rodeo', s: 'Ride 100 monsters as Rule of Thumb', ic: 'hopboot', need: 100, val: s => s.rides, coin: 60 },
   { id: 'sewn', name: 'Some Assembly Required', s: 'Sew on 10 parts as Let’s Be Frank', ic: 'igorkit', need: 10, val: s => s.sewn, coin: 60 },
+  { id: 'broke', name: 'Love Hurts', s: 'Break 100 hearts as Stupid Cupid', ic: 'heartbreak', need: 100, val: s => s.broke, coin: 60 },
+  { id: 'swaps', name: 'Double Life', s: 'Change sides 50 times as Hyde and Seek', ic: 'potion', need: 50, val: s => s.swaps, coin: 60 },
   { id: 'nosale', name: 'Not for Sale', s: 'Say no to every trade until the sticky rice as Fan Favorite', ic: 'xoi', need: 1, val: s => s.nosale, coin: 80 },
   { id: 'gilds', name: 'All That Glitters', s: 'Turn 200 enemies to gold as Midas Well', ic: 'goldhand', need: 200, val: s => s.gilds, coin: 60 },
   { id: 'charm', name: 'Fan Service', s: 'Charm 100 monsters as Hiss Majesty', ic: 'swoon', need: 100, val: s => s.charm, coin: 60 },
@@ -147,7 +149,7 @@ function goodRun(r) { // ván lưu phải khớp với luật hiện tại, thi�
     if (r.fight && !(r.fight.p?.hp > 0 && r.fight.foes.every(e => FOES[e.id] && isFinite(e.x + e.y + e.hp)) && FROZEN_LISTS.every(k => Array.isArray(r.fight[k])))) delete r.fight;
     goodGangs(r.fight); goodFin(r.fight); goodHol(r.fight); goodCrowd(r.fight); goodCrew(r.fight); goodSec(r.fight); goodWalls(r.fight); goodMoon(r); goodRoom(r); if (r.tour !== undefined && !goodTour(r)) return null; if (!HOLS[r.hol]) delete r.hol; if (r.gk) r.gk = Array.isArray(r.gk) ? r.gk.filter(k => GANGS[k]) : []; for (const e of r.fight?.foes || []) { if (e.tp && !(TELE[e.id] && isFinite(e.tp.t + e.tp.ax + e.tp.ay + e.tp.bx + e.tp.by + e.tp.d))) { e.tp = 0; e.down = 0; } if (e.mut && !MUTS[e.mut]) delete e.mut; if (e.guns && !(goodGuns(e.guns) && (!e.hero || CHARS[e.hero]))) { delete e.guns; delete e.hero; } }
     if (r.haunt && !goodPast(r.haunt)) delete r.haunt; if (r.sold && !goodGuns(r.sold)) delete r.sold; if (r.heir && !goodGuns([r.heir])) delete r.heir; if (!r.haunt) for (const w in r.omens) if (r.omens[w] === 'past') delete r.omens[w];
-    const num = [r.wave, r.cash, r.kills, r.deaths, r.coins].every(n => typeof n === 'number' && isFinite(n) && n >= 0), gun = w => WEAPONS[w.id] && [1, 2, 3, 4].includes(w.lv); goodSticks(r); goodLoot(r); goodBuddy(r); goodRares(r); goodFan(r); goodFrank(r); goodDish(r); goodSky(r); goodEvo(r); goodSplits(r); goodPins(r); goodNemRun(r); if (r.won && !(r.wave === LAST && plain(r) && !r.endless && !r.vil)) delete r.won; for (const k of ['hearts', 'spent']) if (!(r[k] >= 0 && isFinite(r[k]))) delete r[k];
+    const num = [r.wave, r.cash, r.kills, r.deaths, r.coins].every(n => typeof n === 'number' && isFinite(n) && n >= 0), gun = w => WEAPONS[w.id] && [1, 2, 3, 4].includes(w.lv); goodSticks(r); goodLoot(r); goodBuddy(r); goodRares(r); goodFan(r); goodFrank(r); if (isHyde(r)) hydSort(r); else for (const w of r.weapons) delete w.hy; goodDish(r); goodSky(r); goodEvo(r); goodSplits(r); goodPins(r); goodNemRun(r); if (r.won && !(r.wave === LAST && plain(r) && !r.endless && !r.vil)) delete r.won; for (const k of ['hearts', 'spent']) if (!(r[k] >= 0 && isFinite(r[k]))) delete r[k];
     return num && (r.endless || r.wave <= LAST) && CHARS[r.char] && r.weapons.every(gun) && Object.keys(r.items).every(i => ITEMS[i]) && Object.entries(r.skills).every(([i, n]) => SKILLS[i] && [1, 2, 3].includes(n)) && r.talents.every(t => CHARS[r.char].tal[t])
       && r.offers.every(o => goods(o) && isFinite(o.price)) && (!r.wave || r.offers.length) && goodRelics(r) && (r.pick !== 'skill' || r.choices?.length && r.choices.every(k => SKILLS[k])) ? r : null;
   } catch { return null; }

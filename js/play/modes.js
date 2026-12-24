@@ -83,7 +83,7 @@ const TALL = [
   { name: 'One Last Dance', char: 'seoul', map: 'sky', from: 8, n: 1, guns: ['bumer4', 'cards4', 'dan4', 'chakram3', 'dieu3', 'phitieu3'], tw: ['move'], cash: 420, tal: [0, 1], sk: { bolt: 3, guard: 3, vamp: 2, stone: 2 }, coin: 180 },
 ];
 const tallWon = i => !!META.st.tall?.[i], tallOpen = i => i <= Object.keys(META.st.tall || {}).length, tallCount = () => TALL.filter((t, i) => tallWon(i)).length;
-const maxGuns = (r = G.run) => hasTwist('two', r) ? 2 : 6, slotList = r => Array.from({ length: maxGuns(r) }, (_, i) => i);
+const maxGuns = (r = G.run) => hasTwist('two', r) ? 2 : 6, slotList = r => isHyde(r) ? hydSlots(r) : Array.from({ length: maxGuns(r) }, (_, i) => i);
 const isTall = r => Number.isInteger(r?.tall) && !!TALL[r.tall], tallEnd = r => TALL[r.tall].from + TALL[r.tall].n - 1;
 const gunsRest = () => dareOn('late') && W.time < DARE_LATE || !!G.run.tw && (hasTwist('still') ? W.p.still < .12 : hasTwist('move') ? !W.p.moving : false);
 function potLuck(r) { if (hasTwist('pot', r)) { const L = shuffled(BASE_GUNS); r.weapons = r.weapons.map((w, i) => ({ ...w, id: L[i], lv: Math.min(3, w.lv) })); } }

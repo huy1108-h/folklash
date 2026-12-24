@@ -5,7 +5,7 @@ const QUIPS = {
   lucha: ['The mask stays on.', 'From the top rope!'], robin: ['Is that your wallet?', 'It was mine already.'], gorgon: ['Eyes up here. Actually, no.', 'Bad hair century.'], dracula: ['I only want a snack.', 'Garlic bread? Rude.'],
   piper: ['Cash first, then rats.', 'They just follow me.'], baba: ['My house has bird legs.', 'Taste this. Quickly.'], anansi: ['I spin. You trip.', 'Every story is mine.'], cuoi: ['The rent on the moon is free.', 'Do not let go of the tree.'],
   sisy: ['Almost at the top!', 'See you at the bottom.'], pino: ['I have never told a lie.', 'My nose is normal. Ow.'],
-  son: ['The river keeps trying.', 'Nine tusks. I counted.'], thumb: ['Down here!', 'Giddy up, ugly.'], bom: ['No deal.', 'Is that sticky rice?'], frank: ['Friend? No friend.', 'This hand is new. Hi, hand.'],
+  son: ['The river keeps trying.', 'Nine tusks. I counted.'], thumb: ['Down here!', 'Giddy up, ugly.'], bom: ['No deal.', 'Is that sticky rice?'], cupid: ['I aim for the heart. Mostly.', 'The blindfold is a style choice.'], hyde: ['I am perfectly calm.', 'HE IS NOT.'], frank: ['Friend? No friend.', 'This hand is new. Hi, hand.'],
   curu: ['Have we done this before?', 'Have we done this before?'], rip: ['Five more years, please.', 'Is the war over?'], midas: ['Handshake? No? Smart.', 'The ears stay between us.'], zade: ['And then... no, tomorrow.', 'Chapter one: you poked me.'], seoul: ['Five, six, seven, eight!', 'My hat hits harder than me.'], charm: ['He bites. The hat, too.', 'My fans are monsters.'],
 };
 let crewNow = CREW.slice();

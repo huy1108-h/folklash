@@ -74,6 +74,8 @@ folklash/
 │   │   ├── fan.js          Fan Favorite (thằng Bờm) và phú ông xin đổi quạt
 │   │   ├── moonlight.js    Moonlighting: tám nghề tay trái mua bằng Hush Money
 │   │   ├── frank.js        Let's Be Frank: khâu bộ phận quái lên người, người giao hàng Igor Beaver
+│   │   ├── cupid.js        Stupid Cupid: ghép đôi quái, chia đau, vỡ tim
+│   │   ├── hyde.js         Hyde and Seek: hai mặt đổi vai, mỗi mặt ba vũ khí
 │   │   ├── classes.js      Năm lớp tướng, 15 kỹ năng riêng của lớp, nút lọc
 │   │   └── ranks.js        Hạng của tướng: mốc wave, tài năng thứ tư, màn ra sân
 │   │

@@ -32,6 +32,8 @@ const FOURTH = {
   son: ['High Ground', 'Each step of the hill adds 4% more damage', { k: { hillPow: .04 } }, 'i_dmg'],
   thumb: ['Get Off My Horse', 'Every fall off a mount heals 2 HP', { k: { offHeal: 2 } }, 'i_regen'],
   frank: ['Body of Work', '+5% damage for each different monster he is made of', { k: { mash: .05 } }, 'grave'],
+  cupid: ['Plenty of Fish', 'The heartbroken fall for the next monster right away', { k: { fish: 1 } }, 'carp'],
+  hyde: ['Beside Himself', 'The best resting weapon keeps attacking', { k: { beside: 1 } }, 'facehyd'],
   bom: ['Windfall', 'A gust that hits 5 or more monsters drops a gem', { k: { windfall: 1 } }, 'ngoc'],
 };
 const FOURTH_NIGHT = {

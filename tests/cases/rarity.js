@@ -18,7 +18,7 @@ const { chromium } = require('playwright'); (async () => {
     const z = JSON.parse(JSON.stringify(r)); z.weapons = [{ id: 'katana', lv: 2, ra: 9, q: 'katana' }, { id: 'sung', lv: 1, ra: 1, q: 'constructor' }, { id: 'sung', lv: 1, ra: 3, q: 'zzz' }]; z.gearR = { hat: 7, top: 'x', boot: 2 }; const h = goodRun(z); o.dirty = [h.weapons.some(w => w.ra || w.q), h.gearR]; const old = JSON.parse(JSON.stringify(r)); delete old.gearR; for (const w of old.weapons) { delete w.ra; delete w.q; } o.old = !!goodRun(old);
     return o;
   });
-  console.log(JSON.stringify(a)); bad('so', a.n.join() === '12,12,28,8' && !a.art.length && !a.dup.length, [a.n, a.art, a.dup]); bad('boc', a.roll[0][2] === 0 && a.roll[0][3] === 0 && a.roll[1][3] === 0 && a.roll[1][2] > 0 && a.roll[2][3] > 0 && a.roll[2][1] > a.roll[2][2] && a.roll[2][2] > a.roll[2][3], a.roll);
+  console.log(JSON.stringify(a)); bad('so', a.n.join() === '12,12,30,8' && !a.art.length && !a.dup.length, [a.n, a.art, a.dup]); bad('boc', a.roll[0][2] === 0 && a.roll[0][3] === 0 && a.roll[1][3] === 0 && a.roll[1][2] > 0 && a.roll[2][3] > 0 && a.roll[2][1] > a.roll[2][2] && a.roll[2][2] > a.roll[2][3], a.roll);
   bad('mua', a.buy.id === 'sung' && a.buy.ra === 2 && a.buy.q === 'pop', a.buy); bad('ghep', a.merge.join('|') === '1,2,1,hop|1,2,2,boss|1,2,1,run|1,3,3,katana' && a.name.join() === 'Edge Lord,my_katana', [a.merge, a.name]); bad('luu', a.save[0][0].ra === 3 && a.save[0][1].q === 'bank' && a.save[1].hat === 2 && a.save[1].top === 1 && !a.dirty[0] && !Object.keys(a.dirty[1]).length && a.old, [a.save, a.dirty, a.old]);
 
   const c = await p.evaluate(() => { // trong trận: mọi tật, mọi món Myth, giáp Legend, tài năng thứ tư
