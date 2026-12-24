@@ -12,7 +12,7 @@ function chapter(n, pow = 1) {
 function stepStory(dt) {
   const k = W.k; if (!k.story) return; W.rocs ||= []; if (W.over) { W.rocs = []; return; } W.chap ??= 0; W.chapN ??= 0; W.chapT ??= 1.5; W.djinn = Math.max(0, (W.djinn || 0) - dt);
   if (!W.ult && (W.chapT -= dt) <= 0) {
-    if (!foesIn(430).length) W.chapT = .3; else { const n = W.chapN % 5; W.chapN = n + 1; W.chap = Math.min(5, W.chap + 1); W.chapT = k.story; act(W.p, 'song', .5); say(W.p.x, W.p.y - 62, CHAPS[n], '#ffd23f', 1); chapter(n); if (k.taleTwo) W.sequel = { n, t: .7 }; }
+    if (!foesIn(430).length) W.chapT = .3; else { const n = W.chapN % 5; W.chapN = n + 1; W.chap = Math.min(5, W.chap + 1); W.chapT = k.story; act(W.p, 'song', .5); say(W.p.x, W.p.y - 62, CHAPS[n], '#ffd23f', 1); chapter(n); spellOn(); if (k.taleTwo) W.sequel = { n, t: .7 }; }
   }
   const q = W.sequel; if (q && (q.t -= dt) <= 0) { W.sequel = null; chapter(q.n, .5); }
   for (const b of W.rocs) { b.t += dt; b.x += 760 * dt; if (b.n < 5 && b.x > b.cx - 130 + b.n * 65) { boom(b.x, b.y + 30 + (b.n % 2 ? 26 : -26), 78, b.d, { c: '#e8d8b8' }); b.n++; jolt(3); } } W.rocs = W.rocs.filter(b => b.t < 1.3);

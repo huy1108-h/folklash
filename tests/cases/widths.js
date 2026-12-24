@@ -13,9 +13,9 @@ const SIZES = [[340, 640], [360, 740], [390, 844], [430, 932], [520, 800], [640,
         g.selectNodeContents(n); const r = g.getBoundingClientRect(), q = box.getBoundingClientRect(); if (!r.width) continue;
         const over = Math.round(Math.max(q.left - r.left, r.right - q.right, r.right - innerWidth, -r.left)); if (over > 1) out.push(`${box.className || box.tagName} "${n.data.trim().slice(0, 20)}" ${over}px`);
       }
-      for (const e of document.querySelectorAll('button')) { // nút bị nút khác đè lên (thanh .foot dính đáy, trang cuộn dưới nó thì được)
+      for (const e of document.querySelectorAll('button')) { // nút bị nút khác đè lên (thanh .foot dính đáy và nút lọc lớp dính mép trái: trang cuộn dưới nó thì được)
         if (e.disabled || !e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) || e.closest('[inert]')) continue; const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) continue;
-        const t = document.elementFromPoint(x, y), o = t && !e.contains(t) && t.closest('button'); if (o && !o.closest('.foot') && !document.querySelector('.veil:not([hidden])')) out.push(`nút "${(e.getAttribute('aria-label') || e.textContent).trim().slice(0, 24)}" bị "${(o.getAttribute('aria-label') || o.textContent).trim().slice(0, 20)}" che 1px`);
+        const t = document.elementFromPoint(x, y), o = t && !e.contains(t) && t.closest('button'); if (o && !o.closest('.foot,.clsq') && !document.querySelector('.veil:not([hidden])')) out.push(`nút "${(e.getAttribute('aria-label') || e.textContent).trim().slice(0, 24)}" bị "${(o.getAttribute('aria-label') || o.textContent).trim().slice(0, 20)}" che 1px`);
       } return out;
     });
     const on = async (name, f, a) => { await p.evaluate(f, a); for (const [w, h] of SIZES.filter((_, i) => i % 4 === part)) { await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(20); for (const t of await look()) (bad[name + ': ' + t.replace(/ \d+px$/, '')] ||= []).push(`${w}x${h} ${t.match(/\d+px$/)[0]}`); } };

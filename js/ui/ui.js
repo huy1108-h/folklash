@@ -61,7 +61,7 @@ function menuKeys(e) {
   if (!$('daily').hidden) { if (e.code === 'Escape') { closeDaily(); return true; } return false; }
   if (!$('start').hidden) { if (enter && !on) { $('start').querySelector('.go').click(); return true; } return false; }
   if (e.code === 'Escape' && !$('ach').hidden) { if (tab === 'book' && page !== 'top') toCover(); else openStart(); return true; } if (!$('maps').hidden) { if (e.code === 'Escape') { openMenu(); return true; } if (enter && document.activeElement?.dataset.map === spot) { embark(); return true; } }
-  if ($('menu').hidden) return false; const k = Object.keys(CHARS), s = { ArrowLeft: -1, ArrowRight: 1, KeyA: -1, KeyD: 1 }[e.code];
+  if ($('menu').hidden) return false; const k = clsHeroes(), s = { ArrowLeft: -1, ArrowRight: 1, KeyA: -1, KeyD: 1 }[e.code];
   if (s) { $('menu').querySelector(`[data-char=${k[(k.indexOf(chosen) + s + k.length) % k.length]}]`).click(); return true; } if (e.code === 'Escape') { openStart(); return true; }
   if (enter && (!on || document.activeElement.dataset.char)) { pickHero(); return true; } return false;
 }
@@ -81,13 +81,14 @@ function takeStart(g) {
   store.set({ guns: { ...store.get().guns, [chosen]: g } }); S.buy(); const t = $('menu').scrollTop; drawMenu(); $('menu').scrollTop = t; $('menu').querySelector(`[data-start=${g}]`).focus({ preventScroll: true });
 }
 function drawMenu() {
+  if (clsOn && classOf(chosen) !== clsOn) clsOn = '';
   const was = $('menu').querySelector('.chars')?.scrollLeft, moon = nightOn(chosen), c = moon ? NIGHTS[chosen] : CHARS[chosen], won = META.st.hero || {};
   $('menu').innerHTML = `<header>${backBtn('home', 'Back to start menu')}<h1>Choose a hero</h1>${purse()}</header>
   <section class="hero"><button class="big" data-info="c:${chosen}" aria-label="Details: ${c.name}"></button><button class="petb ${petNow() ? '' : 'none'}" data-act="pets">${img('pet_' + (petNow() || 'cat'), 100)}Pets</button><button class="petb fitb" data-act="fits">${img(nightKey(chosen), 100)}Outfits</button><button class="petb campb" data-act="camp">${img('hoama', 100)}Camp${campSum() ? `<small>${campSum()}/18</small>` : ''}</button>${nightBtn(chosen)}${pinBtn()}
-    <div class="tx"><small>${moon ? c.job : c.from}</small><h2>${moon ? c.title : c.name}</h2><p>${c.s}</p>${gunRow()}<div class="chips">${chips(c.st)}${(c.ex || []).map(([i, t]) => chip(i, t, 'neg')).join('')}</div>
+    <div class="tx"><small>${moon ? c.job : c.from}${clsTag(chosen)}</small><h2>${moon ? c.title : c.name}</h2><p>${c.s}</p>${gunRow()}<div class="chips">${chips(c.st)}${(c.ex || []).map(([i, t]) => chip(i, t, 'neg')).join('')}</div>
     <div class="row">${ownsHero(chosen) ? `<button class="gold go" data-act="start">${PLAY}Choose</button>` : `<button class="gold go" data-act="start" aria-label="Unlock ${c.name} for ${HERO_PRICE[chosen]} coins" ${coins() < HERO_PRICE[chosen] ? 'disabled' : ''}>Unlock ${ic('coin')}${HERO_PRICE[chosen]}</button>`}<button class="more" data-info="c:${chosen}" aria-label="Details: ${c.name}">?</button><button class="more try" data-act="gym" aria-label="Practice with ${c.name}">Try</button></div></div></section>
-  <section class="chars">${Object.entries(CHARS).map(([id, q]) => `<button class="char${ownsHero(id) ? '' : ' locked'}${rarCls({ ra: heroRank(id) })}" data-char="${id}" aria-label="${q.name}${ownsHero(id) ? '' : ', locked'}" aria-pressed="${id === chosen}">${img(id, 100)}${rarPips({ ra: heroRank(id) })}${won[id] ? `<i>${ic('i_check', 'Won')}</i>` : ''}${ownsHero(id) ? '' : `<em>${ic('coin')}${HERO_PRICE[id]}</em>`}</button>`).join('')}</section>`;
-  const L = $('menu').querySelector('.chars'), on = L.querySelector('[aria-pressed=true]'); to = on.offsetLeft - L.offsetLeft - L.clientWidth / 2 + on.offsetWidth / 2; if (was === undefined || calm) L.scrollLeft = to; else { L.scrollLeft = was; L.scrollTo({ left: to, behavior: 'smooth' }); } // dải vuốt ngang: tướng đang chọn nằm giữa
+  ${clsNav()}<section class="chars ${clsOn ? 'few' : ''}">${clsTurn()}${clsHeroes().map(id => [id, CHARS[id]]).map(([id, q]) => `<button class="char${ownsHero(id) ? '' : ' locked'}${rarCls({ ra: heroRank(id) })}" data-char="${id}" aria-label="${q.name}${ownsHero(id) ? '' : ', locked'}" aria-pressed="${id === chosen}">${img(id, 100)}${rarPips({ ra: heroRank(id) })}${won[id] ? `<i>${ic('i_check', 'Won')}</i>` : ''}${ownsHero(id) ? '' : `<em>${ic('coin')}${HERO_PRICE[id]}</em>`}<s>${clsIc(id, 0)}</s></button>`).join('')}</section>`;
+  const L = $('menu').querySelector('.chars'), on = L.querySelector('[aria-pressed=true]'); to = on.offsetLeft - L.offsetLeft - L.clientWidth / 2 + on.offsetWidth / 2; if (was === undefined || calm || clsOn) L.scrollLeft = to; else { L.scrollLeft = was; L.scrollTo({ left: to, behavior: 'smooth' }); } // dải vuốt ngang: tướng đang chọn nằm giữa
 }
 /* ---------- chọn map ---------- */
 let spot = 'drum';
@@ -181,7 +182,7 @@ function drawShop() {
 function openInfo(k) {
   const [t, v, u] = k.split(':'), r = G.run; let h = '';
   const gun = (id, lv, more, own) => { const w = WEAPONS[id], sp = own && splitOf(own); return `<div class="ia">${img(own ? gunPic(own) : id, 130)}<h2>${own ? gunName(own) : w.name}</h2><div class="chips">${chip('s_' + w.set, SETS[w.set].name, w.set)}${w.set2 && w.set2 !== w.set ? chip('s_' + w.set2, SETS[w.set2].name, w.set2) : ''}${gunChips(id, lv, own ? stickSt(own) : 0)}</div>${own && splits(own) && (sp || swappable(r, own)) ? forkHTML(own, r.weapons.indexOf(own), swappable(r, own)) : `<p>${w.desc}</p>`}${more ? `<div class="do">${more}</div>` : ''}</div><div class="ib">${own ? quirkNote(own) + stickNote(own) : ''}${w.fx ? note(FXS[w.fx[0]][1], `${FXS[w.fx[0]][0]} ${Math.round(w.fx[1] * 100)}%`, FXS[w.fx[0]][2]) : ''}${note(SETS[w.set].crit[1], SETS[w.set].crit[0], SETS[w.set].crit[2])}${reactNote(id)}${sp ? '' : `<p class="up ${lv >= 3 ? 'on' : ''}">${stars(3)}<span>${w.up}</span></p>`}${lv < SP_LV ? forkRow(id) : ''}${recipe(id)}</div>`; };
-  if (t === 'c') { const mo = G.phase === 'menu' ? nightOn(v) : r?.char === v && !!nightOf(r), c = mo ? NIGHTS[v] : CHARS[v], U = mo && ULTS[v + '~'] || ULTS[v]; h = `${img(mo ? v + '~' : v, 130)}<h2>${mo ? c.title : c.name}</h2><p><b>${c.perk}.</b> ${c.desc}</p><p class="bad">${c.bad}</p><p class="ultp">${img(U.ic, 100)}<span><b>${U.name}</b>${U.s}</span></p>${G.phase === 'menu' ? rankRow(v) : ''}${evoRow(v)}${bestieRow(v)}${talList(c, v)}`; }
+  if (t === 'c') { const mo = G.phase === 'menu' ? nightOn(v) : r?.char === v && !!nightOf(r), c = mo ? NIGHTS[v] : CHARS[v], U = mo && ULTS[v + '~'] || ULTS[v]; h = `${img(mo ? v + '~' : v, 130)}<h2>${mo ? c.title : c.name}</h2>${clsTag(v)}<p><b>${c.perk}.</b> ${c.desc}</p><p class="bad">${c.bad}</p><p class="ultp">${img(U.ic, 100)}<span><b>${U.name}</b>${U.s}</span></p>${G.phase === 'menu' ? rankRow(v) : ''}${evoRow(v)}${bestieRow(v)}${talList(c, v)}`; }
   if (t === 'z') h = vilInfo(v); if (t === 'n') h = nightInfo(v); if (t === 'b') h = doorInfo(v);
   if (t === 'o') { const o = r.offers[+v]; h = o.gear ? gearInfo(r, o.id, o) : o.gun ? gun(o.id, o.lv, '', o) : item(o.id); }
   if (t === 'e') { if (!r.gear?.[v]) return closeInfo(); h = gearInfo(r, `${r.gear[v]}_${v}`); }
@@ -198,7 +199,7 @@ function openInfo(k) {
   if (t === 'q') h = `${img(v, 130)}<h2>${RELICS[v].name}</h2><p>${RELICS[v].s}</p>`;
   if (t === 'r') h = v.startsWith('my_') ? mythInfo(v.slice(3)) : albumInfo(v);
   if (t === 'l') { const q = who(r).tal[+v]; h = `${img(q[3], 130)}<h2>${q[0]}</h2><p>${q[1]}</p>`; }
-  if (t === 'rx') h = reactInfo(v);
+  if (t === 'rx') h = reactInfo(v); if (t === 'cl') h = clsInfo(v);
   if (t === 'p') { const q = SKILLS[v], n = r.skills[v]; h = `${img(q.ic, 130)}<h2>${q.name}</h2><ul class="tier">${q.v.map((x, i) => `<li class="${n === i + 1 ? 'on' : ''}"><b>Level ${i + 1}</b><span>${q.t(x)}</span></li>`).join('')}</ul>`; }
   if (t === 't') { const q = SETS[v], m = setTier(setCount(r)[v] || 0); h = `${img('s_' + v, 130)}<h2>${q.name} set</h2><ul class="tier">${q.v.map((x, i) => `<li class="${m === i + 1 ? 'on' : ''}"><b>${(i + 1) * 2} weapons</b>${chip(STAT[q.stat][0], num(x, '%'), '', STAT[q.stat][1])}</li>`).join('')}</ul>${note(q.crit[1], q.crit[0], q.crit[2])}<div class="with">${BASE_GUNS.filter(w => WEAPONS[w].set === v).map(w => ic(w, WEAPONS[w].name)).join('')}</div>`; }
   $('news').classList.remove('on'); if (!info) back = document.activeElement?.dataset?.k; info = k; $('info').innerHTML = `<div class="card ${fresh ? 'fresh' : ''} ${fresh === 3 || fresh === 'fuse' || fresh === 'suit' ? 'ult' : ''}" role="dialog" aria-modal="true">${fresh === 3 ? '<p class="ultt">Ultimate!</p>' : fresh === 'fuse' ? '<p class="ultt">Fusion!</p>' : fresh === 'suit' ? '<p class="ultt">Full set!</p>' : ''}<button class="x" data-act="close" aria-label="Close">${XX}</button>${h}</div>`; $('info').hidden = false; fresh = 0; $('info').querySelector('[data-act=close]').focus({ preventScroll: true }); if ($('info').querySelector('[data-demo]')) playDemos();
@@ -219,12 +220,13 @@ function patchUp() { const r = G.run, c = patchCost(); if (r.cash < c || !canHea
 
 /* ---------- tài năng riêng và kỹ năng chung ---------- */
 function rollSkills(run) { // 3 kỹ năng khác nhau, chưa đầy cấp; đang yếu máu thì chắc chắn có một món hồi phục
-  const pool = Object.keys(SKILLS).filter(k => (run.skills[k] || 0) < 3 && !(k === 'regen' && kit(run).noRegen)).sort(() => Math.random() - .5), out = pool.slice(0, 3);
+  const pool = Object.keys(SKILLS).filter(k => (run.skills[k] || 0) < 3 && !(k === 'regen' && kit(run).noRegen) && skillFits(k, run)).sort(() => Math.random() - .5), out = pool.slice(0, 3);
+  if (!Object.keys(run.skills).some(k => SKILLS[k].cl) && !out.some(k => SKILLS[k].cl)) { const c = pool.find(k => SKILLS[k].cl); if (c) out[0] = c; } // chưa có kỹ năng của lớp thì luôn được mời một cái
   if (run.hp < run.max * .5 && !out.some(k => SKILLS[k].kind === 'heal')) { const h = pool.find(k => SKILLS[k].kind === 'heal'); if (h) out[2] = h; } run.choices = out;
 }
 function openTalent() {
   const r = G.run, c = who(r), skill = r.pick === 'skill'; G.phase = 'talent'; $('toast').classList.remove('on'); syncHp(r);
-  const cards = skill ? r.choices.map((k, i) => { const q = SKILLS[k], n = r.skills[k] || 0; return `<button data-skill="${k}" class="${q.kind}">${img(q.ic, 130)}<b>${q.name}</b><span>${q.t(q.v[n])}</span><em>${n ? 'Level ' + (n + 1) : 'New'}</em><kbd>${i + 1}</kbd></button>`; })
+  const cards = skill ? r.choices.map((k, i) => { const q = SKILLS[k], n = r.skills[k] || 0; return `<button data-skill="${k}" class="${q.kind}">${img(q.ic, 130)}<b>${q.name}</b><span>${q.t(q.v[n])}</span><em>${q.cl ? ic(CLASSES[q.cl].ic, CLASSES[q.cl].name) : ''}${n ? 'Level ' + (n + 1) : 'New'}</em><kbd>${i + 1}</kbd></button>`; })
     : c.tal.map((t, i) => r.talents.includes(i) || !talOpen(r, i) ? '' : `<button data-tal="${i}">${img(t[3], 130)}<b>${t[0]}</b><span>${t[1]}</span></button>`);
   const rest = canHeal(r) ? Math.min(r.max - r.hp, Math.round(r.max * CFG.rest)) : 0;
   $('talent').innerHTML = `${homeBtn()}<div class="tal-wrap">${img(meKey(r), 200)}<h2>${skill ? 'Choose a skill' : `Choose ${c.name}'s talent`}</h2>${lifeHTML('')}<div class="tals">${cards.join('')}</div><div class="passes">${skill ? `<button class="rest" data-act="rest" ${rest > 0 ? '' : 'disabled'}>${ic('timmau')}Rest instead: +${rest} HP</button>` : ''}${SKIP}</div></div>`;
@@ -340,6 +342,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset, r = G.run; wakeAudio(); if (b.id === 'pauseBtn') return pauseGame(true);
   if (d.set) return takeSet(d.set); if (d.tale) { S.buy(); return openTall(); } if (d.tall) { S.buy(); return openTallOne(+d.tall); } if (d.telltall) return playTall(+d.telltall); if (storyTap(d) || tourTap(d)) return; if (d.night) return takeNight(d.night); if (d.room) return playRoom(d.room); if (d.info) return openInfo(d.info); if (d.gym) return openGym(d.gym); if (gymHeld && gymTap(d)) return; if (d.act === 'close') return closeInfo();
   if (d.relic) return takeRelic(d.relic); if (d.pet) return takePet(d.pet); if (d.fit) return takeFit(+d.fit); if (d.camp) return takeCamp(d.camp); if (d.start) return takeStart(d.start);
+  if (d.cls !== undefined) return takeCls(d.cls, d.turn);
   if (d.char) { chosen = d.char; S.buy(); const t = $('menu').scrollTop; drawMenu(); setStage('pick', chosen); $('menu').scrollTop = t; $('menu').querySelector(`[data-char=${chosen}]`).focus({ preventScroll: true }); return; }
   if (bookTap(d)) return; if (d.tip) { if (askTip(d.tip)) { S.buy(); drawSecrets(); ($('ach').querySelector('[data-tip]') || $('ach').querySelector('.back')).focus({ preventScroll: true }); } return; }
   if (d.map) return takeMap(d.map);

@@ -845,3 +845,22 @@ Chủ dự án có Scaraken 2 sao và Shuriken 2 sao: bên Scaraken có nút Mer
 - Món gốc đang được một món hợp thể chờ ăn thì có mũi tên ở góc và nút Merge kèm hình món sẽ lên sao. Bấm bên nào cũng ra một kết quả, và đúng cây vừa bấm được dùng.
 - Có nhiều nút quá thì hàng nút tự xuống dòng, không đè lên nhau.
 - Bài `fusions` có thêm phần này.
+
+## Đợt 135: Class Act
+
+27 tướng chia thành 5 lớp theo cách đánh của chính nội tại tướng (vũ khí đã có bốn hệ riêng, không đụng nhau). Lớp **không cộng chỉ số nào**, chỉ mở ra kỹ năng riêng.
+
+| Lớp | Lối chơi | Tướng | Ba kỹ năng riêng |
+|---|---|---|---|
+| In Your Face | áp sát | Sprout, Rebloom, Grudgebeard, Luchadoom, Count Snackula, Midas Well, Son of a Peak, Rule of Thumb | Crowd Pleaser, Back Off, Hug It Out |
+| Long Shot | đánh xa | Sixshot, Robbin' Hood, Sisyphew, Pinocchi-Oh-No, Fan Favorite | Safe Distance, Room to Breathe, Exit Strategy |
+| Spellbound | phép theo giờ | Strumjack, Gorgonna, Baba Yoga, Cliffhanger | Fast Forward, Afterglow, Side Effects |
+| Squad Goals | có đồng bọn | Swarmhotep, Mobkey, Paid Piper, Branch Manager, Hiss Majesty | Team Effort, Bring a Friend, Moral Support |
+| Perfect Timing | canh nhịp, canh chỗ | Stillblade, Spin Doctor, Rewilder, Seoul Survivor, Rip Van Wrinkle | On the Dot, Near Miss, Not a Scratch |
+
+- Kỹ năng của lớp chỉ hiện với tướng lớp đó. Chưa có cái nào thì mỗi lần chọn luôn được mời ít nhất một cái. Bring a Friend mỗi tướng một kiểu (thêm chuột, cây lớn sẵn, phân thân ở lâu hơn…).
+- **Màn chọn tướng:** icon lớp nhỏ trên từng thẻ, hàng nút lọc theo lớp (trỏ chuột hiện tên và lối chơi); điện thoại thì một nút dính ở đầu dải tướng, bấm để đổi lớp. Máy tính xếp thẻ thành hai hàng, mặt tướng to gấp đôi trước.
+- Bấm vào tên lớp để xem ba kỹ năng. Trang Heroes trong Book xếp theo lớp.
+- Trong trận, vòng nhỏ dưới chân cho biết sức mạnh nào đang bật; On the Dot có vòng khép dần báo sắp tới nhịp.
+
+File mới: `js/heroes/classes.js`. Bài mới: `class-act`.

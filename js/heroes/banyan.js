@@ -1,6 +1,6 @@
 // Branch Manager (chú Cuội): cứ vài giây lại trồng một cây đa. Rễ đa quất quái đứng gần, quái ngã gần cây thì cây lớn thêm.
 const TREE_MAX = 8, treeR = t => W.k.treeR * (1 + t.g * .055);
-function plantTree() { const p = W.p, L = W.trees ||= []; while (L.length >= W.k.treeN) { const o = L.shift(); puff(o.x, o.y - 20, '#7fc24a', 10); } const q = { x: p.x, y: p.y + 6, t: W.k.treeT, in: .4, g: 0, cd: .5, n: 0 }; keep(q, 40); L.push(q); act(p, 'rise', .4); puff(q.x, q.y + 14, '#8a5a34', 9); if (!quiet('plant', .1)) { tone(240, 520, .16, 'triangle', .06); noise(700, 300, .12, .08, .8); } }
+function plantTree() { const p = W.p, L = W.trees ||= []; while (L.length >= W.k.treeN) { const o = L.shift(); puff(o.x, o.y - 20, '#7fc24a', 10); } const q = { x: p.x, y: p.y + 6, t: W.k.treeT, in: .4, g: Math.min(TREE_MAX, W.k.treeG || 0), cd: .5, n: 0 }; keep(q, 40); L.push(q); act(p, 'rise', .4); puff(q.x, q.y + 14, '#8a5a34', 9); if (!quiet('plant', .1)) { tone(240, 520, .16, 'triangle', .06); noise(700, 300, .12, .08, .8); } }
 function stepTrees(dt) {
   if (!W.trees) W.perkT = Math.min(W.perkT, .6); const L = W.trees ||= [], k = W.k, p = W.p; if (W.over) { L.length = 0; return; } if (W.perkT <= 0) { W.perkT = k.tree; plantTree(); }
   for (const t of L) {

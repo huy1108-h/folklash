@@ -129,7 +129,7 @@ function logoURL() {
 const stage = { mode: '', id: '', t: 0, n: 0, born: 0, blink: 2, fx: [], base: null };
 function lay() { // cỡ điểm ảnh, chỗ đứng và mặt đất tính theo màn hình
   const vw = innerWidth, vh = innerHeight, start = stage.mode === 'start', tall = vw <= 640, wide = Math.round(vw / 340), S = start ? Math.max(2, Math.min(wide - (!tall && vw / wide < 310), Math.round(vh / 190))) : Math.max(3, Math.min(Math.round(vw / (tall ? 100 : 190)), Math.round(vh / (tall ? 185 : 142))));
-  const W = Math.ceil(vw / S), H = Math.ceil(vh / S); return { S, W, H, start, tall, x: start || tall ? W >> 1 : Math.round(W * .68), y: Math.round(H * (start ? tall ? .72 : .78 : tall ? .39 : .64)) };
+  const W = Math.ceil(vw / S), H = Math.ceil(vh / S); return { S, W, H, start, tall, x: start || tall ? W >> 1 : Math.round(W * .68), y: Math.round(!start && !tall && vh > 480 ? Math.max(H * .44, Math.min(H * .64, (vh - 244) / S - 21)) : H * (start ? tall ? .72 : .78 : tall ? .39 : .64)) }; // máy tính: đứng trên hàng thẻ tướng
 }
 function setStage(mode, id = '') { if (mode === 'pick') id = nightKey(id); stage.mode = mode; if (!mode) { sc.hidden = true; return; } if (id !== stage.id) stage.born = stage.t; stage.id = id; stage.base = null; sc.hidden = false; }
 function build() {
