@@ -792,3 +792,5 @@ Hai chỗ chủ dự án gặp lúc chơi.
 - **Hạ trùm xong lỡ bấm nút khác là mất ván.** Trước đây thắng là xoá ván lưu, chỉ còn đúng nút Keep going để đánh tiếp. Giờ ván vẫn được giữ: ra màn chính thấy Continue (Boss beaten), bấm vào thì đi tiếp wave 10, máu và đồ y như lúc thắng, không thưởng hai lần. Đóng trang rồi mở lại, hay qua máy khác, cũng còn. Chỉ mất khi bắt đầu ván mới (có báo trước) hoặc đánh tiếp rồi thua.
 
 Màn ngang thấp thì thẻ thắng trùm bỏ hàng nhiệm vụ để đủ chỗ. Bài `ultimates` và `continue-run` kiểm thêm các chỗ này.
+
+Vá thêm cùng ngày, theo ảnh chủ dự án gửi: bảng của bốn bộ vũ khí (Magic, Heavy…) bị kéo ngang vì mỗi bộ giờ có 9 món nằm chung một hàng. Giờ các món tự xuống hàng, màn ngang thấp thì vẫn một hàng. Bài `info-dialogs` mở mọi bảng của bộ, đồ và tướng ở bốn cỡ màn hình để không bảng nào rộng hơn khung nữa.
