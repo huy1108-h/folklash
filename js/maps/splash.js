@@ -1,6 +1,6 @@
 // Map 12: Splash Hit, sân khấu múa rối nước. Cứ một lúc lại sang tiết mục mới: rồng bơi ngang sân, lùa vịt thành hàng, tranh cầu.
 // Trùm là chú Tễu, anh dẫn chuyện của múa rối nước. Quái riêng: rối que (chết một lần còn ra chào lại) và ếch gỗ (lặn rồi trồi lên).
-MAPS.splash = { name: 'Splash Hit', s: 'The acts keep changing', ic: 'ballp', boss: 'teu', foe: 'stick', foe2: 'croak', hp: 1.52, dmg: 1.27, bhp: 1.15, bdmg: 1.03, coin: 6, price: 1800, after: 'court', out: '#12282c', show: 1, land: 'splash' };
+MAPS.splash = { name: 'Splash Hit', s: 'The acts keep changing', ic: 'ballp', boss: 'teu', foe: 'stick', foe2: 'croak', hp: 1.3, dmg: 1.03, bhp: 1.15, bdmg: 1.03, coin: 6, price: 1800, after: 'court', out: '#12282c', show: 1, land: 'splash' };
 BOSS.teu = { say: 'The show must go on!', acts: ['cage', 'fan', 'cue', 'ring', 'cage', 'charge', 'call'], b: 'p_quat', call: ['stick', 4, 'croak'], c: '#ffb04a' };
 Object.assign(FOES, {
   stick: { name: 'Stick Figure', s: 'Always comes back for an encore', hp: 13, spd: 82, dmg: 5.5, r: 18, size: 64, cash: 2, mind: 'sway', again: 1, dip: 1, k: 1.1 },

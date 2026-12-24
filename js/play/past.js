@@ -71,7 +71,7 @@ ACH.push({ id: 'ghosts', name: 'Closure', s: 'Defeat 3 of your own ghosts', ic: 
 function soldOff(r, w) { if (r.rush || !w) return; r.sold = [...(r.sold || []), gunCopy(w)].slice(-2); }
 function stepSold() {
   const r = G.run, p = W.p; if (!r.sold?.length || W.boss || W.over || W.gym || W.time < 3.5 + 6 * (W.soldN || 0) || W.t < 8) return;
-  const e = W.foes.filter(e => !e.dead && !(e.down > 0) && !e.f.elite && !e.f.prize && !e.f.steal && !e.f.split && !e.f.heals && !e.f.guard && !e.f.egg && !e.guns && !e.want && !e.mut && e.id !== 'mochi0' && !e.st && !(e.air > 0) && hyp(e.x - p.x, e.y - p.y) > 150).sort((a, b) => b.hp0 - a.hp0)[0]; if (!e) return;
+  const e = W.foes.filter(e => !e.dead && !(e.down > 0) && !e.f.elite && !e.f.prize && !e.f.steal && !e.f.split && !e.f.odd && !e.f.heals && !e.f.guard && !e.f.egg && !e.guns && !e.want && !e.mut && e.id !== 'mochi0' && !e.st && !(e.air > 0) && hyp(e.x - p.x, e.y - p.y) > 150).sort((a, b) => b.hp0 - a.hp0)[0]; if (!e) return;
   const w = r.sold.shift(); if (!r.sold.length) delete r.sold; W.soldN = (W.soldN || 0) + 1; e.guns = armOf([w]); e.back = sellPrice(w); e.hp0 *= 2.4; e.hp = e.hp0; ring(e.x, e.y, 90, '#b9a6ff', .5); say(e.x, e.y - e.f.size * .7, 'Mine now!', '#d8ccff', 1); toast(`Someone bought your ${gunName(w)}!`);
 }
 function soldFall(e) {

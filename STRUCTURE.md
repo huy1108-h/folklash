@@ -23,6 +23,7 @@ folklash/
 │   ├── art/            HÌNH VẼ
 │   │   ├── icons.js        Vũ khí, đồ, biểu tượng
 │   │   ├── beasts.js       Quái và trùm
+│   │   ├── crew.js         41 quái đặc trưng của các map (đợt 133)
 │   │   └── scenes.js       Cảnh nền: màn hình chính, quê của từng tướng
 │   │
 │   ├── play/           LUẬT CHƠI VÀ NỘI DUNG
@@ -81,7 +82,8 @@ folklash/
 │   │   ├── court.js        Checkmate Court
 │   │   ├── splash.js       Splash Hit
 │   │   ├── doors.js        Off the Map: 12 cánh cửa giấu, 12 căn phòng và trò chơi, chủ nhà
-│   │   └── locals.js       Quái địa phương thứ hai của 7 map
+│   │   ├── locals.js       Quái địa phương thứ hai của 7 map
+│   │   └── casts.js        ★ Đội quái của từng map: con nào, từ wave nào; chiêu của 41 quái đặc trưng
 │   │
 │   └── ui/             GIAO DIỆN
 │       ├── ui.js           Menu, shop, bảng chi tiết, tạm dừng, cuối ván, phím bấm
@@ -118,7 +120,9 @@ Cột "Tìm chữ" là chữ để tìm (Ctrl+F) trong file đó.
 | Độ khó Danger 1–5: tên từng bậc | `js/play/data.js` | `const DANGER` |
 | Danger cộng bao nhiêu máu, sát thương, số quái | `js/engine/game.js` | `const tough` |
 | Đầu ván nhẹ, cuối ván nặng tới đâu | `js/engine/game.js` | `const SWELL` |
-| Quái nào ra từ wave mấy | `js/engine/game.js` | `pool = [` |
+| Map nào có quái nào, từ wave mấy | `js/maps/casts.js` | `const CASTS` |
+| Máu, tốc độ, sát thương 41 quái đặc trưng | `js/maps/casts.js` | `const NEWMEN` |
+| Quái tăng máu theo wave | `js/play/data.js` | `hp: w =>` |
 | Sát thương, tốc độ, giá một vũ khí | `js/play/data.js`, món về sau ở `js/play/weapons.js` | tên vũ khí |
 | Vũ khí khởi đầu của tướng | `js/play/data.js` | `STARTERS` |
 | Món đồ: tác dụng, giá, mô tả | `js/play/data.js` | `const ITEMS` |
@@ -154,7 +158,7 @@ Cột "Tìm chữ" là chữ để tìm (Ctrl+F) trong file đó.
 | Máu, chiêu của trùm | file map trong `js/maps/` | `BOSS` |
 | Trùm dịch chuyển: nhanh chậm, chỗ hiện ra, hình của từng con | `js/maps/maps.js` | `TP_OUT`, `landing`, `const TELE` |
 | Chiêu trùm khi còn nửa máu | `js/play/ult.js`, hoặc file map | `WRATH` |
-| Hình quái, trùm | `js/art/beasts.js`, hoặc file map | `BEAST` |
+| Hình quái, trùm | `js/art/beasts.js`, `js/art/crew.js`, hoặc file map | `BEAST` |
 | Nhạc | `js/engine/music.js` | `SONGS` |
 
 ### Hệ thống trong ván

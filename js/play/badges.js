@@ -37,7 +37,7 @@ const RARE = new Set(['toad', 'vip']), foeSteps = id => { const f = FOES[id]; re
 const foeLv = id => { const n = slain(id); return foeSteps(id).filter(k => n >= k).length; };
 
 /* ---------- thành tựu mới ---------- */
-const NATIVES = Object.values(MAPS).flatMap(m => [m.foe, m.foe2]).filter(Boolean), overLv = n => PAGES.filter(k => foeLv(k) >= n).length;
+const NATIVES = Object.values(CASTS).flatMap(C => [...C.men.map(q => q[0]), C.big]).filter(k => !k.endsWith('0')), overLv = n => PAGES.filter(k => foeLv(k) >= n).length;
 const hero = (id, name, s, ic, need, k) => ({ id, name, s, ic, need, val: q => q[k || id], coin: 40 });
 ACH.push(
   { id: 'teu', name: 'Cut the Strings', s: 'Beat Teu Much', ic: 'teu', need: 1, val: s => s.boss?.teu, coin: 300 },

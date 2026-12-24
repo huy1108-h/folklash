@@ -1,6 +1,6 @@
 // Map 9: Floating Market, chợ nổi miền Tây. Ghe chở trái cây trôi ngang sân: nhảy lên thì được chở đi và được cho quà, quái đứng cản thì bị húc.
 // Trùm là ông Năm Chèo, con sấu năm chân sứt xích trong truyền thuyết Thất Sơn. Quái riêng là ma da, dùng tóc ướt kéo người.
-MAPS.market = { name: 'Floating Market', s: 'Hop on a boat for free fruit', ic: 'sampan', boss: 'croc', foe: 'mada', hp: 1.74, dmg: 1.5, bhp: 1.3, bdmg: 1.12, coin: 4.5, price: 1200, after: 'woods', out: '#3a3a28', boats: 1, land: 'market' };
+MAPS.market = { name: 'Floating Market', s: 'Hop on a boat for free fruit', ic: 'sampan', boss: 'croc', foe: 'mada', hp: 1.64, dmg: 1.4, bhp: 1.3, bdmg: 1.12, coin: 4.5, price: 1200, after: 'woods', out: '#3a3a28', boats: 1, land: 'market' };
 BOSS.croc = { say: 'The chain snaps!', acts: ['chomp', 'charge', 'rocks', 'chomp', 'gap', 'charge', 'call'], b: 'p_drop', call: ['mada', 4, 'chantinh'], c: '#8fd86a' };
 FOES.mada = { name: 'Bad Hair Day', s: 'Grabs you with wet hair and reels you in', hp: 23, spd: 84, dmg: 7, r: 19, size: 62, cash: 2, drag: 1, k: 1.1 };
 FOES.croc = { name: 'Old Fiveoars', s: 'Five legs, one broken chain, no table manners', hp: 1, spd: 96, dmg: 15, r: 58, size: 204, cash: 0, boss: true };

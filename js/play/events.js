@@ -35,7 +35,7 @@ function stepWanted(dt) {
   if (!W.wantN && wave >= 1 && !isElite(wave) && !omenIs('toads')) { // mỗi wave tối đa một lần, vào lúc nào thì bốc từ đầu wave
     W.wantAt ??= Math.random() < .6 ? rnd(8, Math.max(9, W.t * .5)) : 999;
     if (W.time > W.wantAt && W.t > WANT_T + 2) {
-      const p = W.p, L = W.foes.filter(e => !e.dead && !(e.down > 0) && !e.f.elite && !e.f.boss && !e.f.prize && !e.f.steal && !e.f.split && e.id !== 'mochi0' && !e.st && hyp(e.x - p.x, e.y - p.y) > 130).sort((a, b) => hyp(a.x - p.x, a.y - p.y) - hyp(b.x - p.x, b.y - p.y)), e = L[0];
+      const p = W.p, L = W.foes.filter(e => !e.dead && !(e.down > 0) && !e.f.elite && !e.f.boss && !e.f.prize && !e.f.steal && !e.f.split && !e.f.odd && !e.seg && !(e.air > 0) && !(e.tied > 0) && e.id !== 'mochi0' && !e.st && hyp(e.x - p.x, e.y - p.y) > 130).sort((a, b) => hyp(a.x - p.x, a.y - p.y) - hyp(b.x - p.x, b.y - p.y)), e = L[0];
       if (e) { W.wantN = 1; e.want = WANT_T; e.hp = e.hp0 = e.hp0 * 3; if (e.f.sneak) e.hid = 0; /* bỏ chạy thì phải chui ra khỏi chum */ toast('Wanted!'); ring(e.x, e.y, 90, '#ffd23f', .5); if (!G.manual) [392, 523, 392, 659].forEach((f, i) => tone(f, f, .12, 'square', .035, i * .1)); }
     }
   }

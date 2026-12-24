@@ -794,3 +794,31 @@ Hai chỗ chủ dự án gặp lúc chơi.
 Màn ngang thấp thì thẻ thắng trùm bỏ hàng nhiệm vụ để đủ chỗ. Bài `ultimates` và `continue-run` kiểm thêm các chỗ này.
 
 Vá thêm cùng ngày, theo ảnh chủ dự án gửi: bảng của bốn bộ vũ khí (Magic, Heavy…) bị kéo ngang vì mỗi bộ giờ có 9 món nằm chung một hàng. Giờ các món tự xuống hàng, màn ngang thấp thì vẫn một hàng. Bài `info-dialogs` mở mọi bảng của bộ, đồ và tướng ở bốn cỡ màn hình để không bảng nào rộng hơn khung nữa.
+
+## Đợt 133: mỗi map một đội quái riêng, quái trâu hơn về sau
+
+Theo ý chủ dự án: map nào ra quái đặc trưng của map đó, không trộn ngẫu nhiên như trước, và quái ở các round sau phải nhiều máu hơn. Mỗi map giờ có 4 đến 8 loại quái thường, một con to và hai tinh anh riêng. 41 loại quái mới (có hình, chiêu và câu chuyện riêng trong Book), xếp chung với quái cũ theo văn hoá từng nơi. Dấu * là quái mới.
+
+| Map | Đội quái | Con to |
+|---|---|---|
+| Bronze Drum | Hopping Zombie, Will-o'-wisp, Part-Time Lion, Magpie, Easy Tiger*, Moon Rabbit, Clay Soldier, Dokkaebi | Ogre |
+| Frozen Fjord | Frost Wolf, Huffin' Puffin*, Oar Else*, Snow Problem, Brr-serker* | Troll Toll* |
+| Cursed Sands | Mummy, Dung Ho*, Asp Me Later*, Schrodinger's Cat, Sand Witch* | Sphinx Twice* |
+| Dragon Crater | Lava Imp, Rise and Shine*, Slow Burn, Dino-Might*, Blew Its Top* | T. Wrecks* |
+| Storm Lagoon | Kappa, So Jelly*, Crab Rave, Blown Out of Proportion*, Sea Sharp* | Get Kraken* |
+| Sky Temple | Alebrije, Sugar Rush*, Free Hugs*, Passive-Aggressive Piñata, Axolotl Questions* | Roll Model* |
+| Sesame Vault | Jar Thief, Loose Change*, Cutting Edge*, Rug Pull, Skeleton Key* | Roc and Roll* |
+| Toadstool Woods | Grumpshroom, Full of Herself*, Jack-o'-lantern, Stump Speech, Banshee | Mobile Home* |
+| Floating Market | Bad Hair Day, Buzz Kill*, Going Bananas*, Catfishing, Something Fishy* | No Bull* |
+| Torii Story | Tea-nuki, Umbrella Ghost, Mochi, Neck and Neck, Wanyudo, Fall Guy* | Oni Joking* |
+| Checkmate Court | Pawn Star, Tempest in a Teapot*, Drop of a Hat*, Knight Shift, Grin Reaper* | All Cracked Up* |
+| Splash Hit | Stick Figure, Carpe Diem*, Strings Attached*, Croak Monsieur, Fan Mail* | What a Drag* |
+
+- **Máu quái.** Bốn wave đầu gần như cũ, sau đó tăng dần: wave 6 thêm 22%, wave 9 thêm 29%. Endless mỗi wave nhân 1,34 (trước là 1,3).
+- **Endless** không còn bốc quái bừa: đội của map thuộc trùm sắp tới kéo qua chơi chung với đội nhà.
+- **Mọi thứ khác theo đội nhà:** đội quái đi theo nhóm (Bad Company), wave Small Fry, wave ogre (đổi tên thành Large Order), trùm gọi lính, quái truy nã, quái nhặt vũ khí bạn bán.
+- **Hiệu ứng mới của quái** đều có icon nhỏ ở góc như cũ: lạnh, dính bết, độc, bị ôm, bị cột dây, bị thổi, chậm đòn vì nốt cao, chậm đòn vì mùi, khoá vũ khí.
+- **Màn chọn map** cho xem đội quái của map. **Sổ quái** xếp theo map.
+- Đã đo bằng bot trước và sau, ở Danger 1, 3, 5. Lần đo đầu Cursed Sands và Sky Temple khó quá tay, đã làm nhẹ mấy con gây ra (Asp Me Later, Dung Ho, Sphinx Twice, Roll Model); Torii Story và Checkmate Court cũng được chỉnh.
+
+File mới: `js/art/crew.js` (hình), `js/maps/casts.js` (đội quái, chiêu, vũng nước trên sân). Bài mới: `monsters-cast`.

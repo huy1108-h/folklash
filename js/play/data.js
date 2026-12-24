@@ -1,7 +1,7 @@
 // Số liệu cân bằng. Muốn thêm nhân vật, vũ khí, kỹ năng hay đồ thì bắt đầu ở đây. Chữ hiện trong game là tiếng Anh.
 const CFG = {
   waves: [25, 25, 30, 30, 35, 35, 40, 40],
-  spawn: w => 1.5 + .36 * w, hp: w => 1 + .42 * w + .16 * Math.max(0, w - 3), dmg: w => 1.1 + .155 * w + .07 * Math.max(0, w - 3), // từ wave 5 có bảo vật nên quái dày hơn
+  spawn: w => 1.5 + .36 * w, hp: w => 1 + .42 * w + .16 * Math.max(0, w - 3) + .25 * Math.max(0, w - 2), dmg: w => 1.1 + .155 * w + .07 * Math.max(0, w - 3), // từ wave 5 có bảo vật nên quái dày hơn
   baseHp: 60, heart: .009, heartHp: 5,       // máu gốc; tỉ lệ rơi tim và mỗi tim hồi bao nhiêu
   talentAt: [2, 5],                         // hết wave 2 và wave 5 thì chọn tài năng riêng, các wave khác chọn kỹ năng
   rest: .3, patch: .2, patchPrice: (w, n) => Math.round((10 + 4 * w) * (1 + .6 * n)), // nghỉ thay vì học kỹ năng; mua hồi máu trong shop
@@ -16,8 +16,8 @@ const DANGER = [['Normal', 'i_check'], ['Tougher monsters', 'timmau'], ['Monster
 const OMENS = {
   moon: { name: 'Blood Moon', s: 'Faster monsters, +50% gems', ic: 'o_moon', gem: 1.5 },
   toads: { name: 'Golden Toads', s: 'Catch them before they hop away', ic: 'toad' },
-  wisps: { name: 'Wisp Night', s: 'Only wisps, but so many', ic: 'matroi' },
-  ogres: { name: 'Ogre Party', s: 'Few guests, all of them huge', ic: 'chantinh', gem: 1.4 },
+  wisps: { name: 'Small Fry', s: 'Only little ones, but so many', ic: 'matroi' },
+  ogres: { name: 'Large Order', s: 'Few guests, all of them huge', ic: 'chantinh', gem: 1.4 },
   stars: { name: 'Falling Stars', s: 'Stars hurt everyone they hit', ic: 'o_star', gem: 1.2 },
   fog: { name: 'Thick Fog', s: 'You cannot see far, +40% gems', ic: 'o_fog', gem: 1.4 },
   feast: { name: 'Lantern Festival', s: 'Monsters drop a lot of hearts', ic: 'den' },

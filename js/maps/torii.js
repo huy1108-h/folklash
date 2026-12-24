@@ -1,6 +1,6 @@
 // Map 10: Torii Story, vườn đá Nhật ban đêm. Bước vào cổng torii thì chui ra ở cổng cùng màu phía bên kia, quái đứng gần bị hất văng.
 // Trùm là gashadokuro, bộ xương khổng lồ. Quái riêng là con lửng biến thành ấm trà rồi sôi trào.
-MAPS.torii = { name: 'Torii Story', s: 'Gates lead to gates', ic: 'gate', boss: 'gasha', foe: 'tanuki', hp: 1.66, dmg: 1.36, bhp: 1.36, bdmg: 1.2, coin: 5, price: 1400, after: 'market', out: '#1c1836', gates: 1, land: 'torii' };
+MAPS.torii = { name: 'Torii Story', s: 'Gates lead to gates', ic: 'gate', boss: 'gasha', foe: 'tanuki', hp: 1.5, dmg: 1.18, bhp: 1.36, bdmg: 1.2, coin: 5, price: 1400, after: 'market', out: '#1c1836', gates: 1, land: 'torii' };
 BOSS.gasha = { say: 'Bone appetit!', acts: ['clap', 'fan', 'bones', 'clap', 'rocks', 'ring', 'call'], b: 'p_bone', call: ['tanuki', 4, 'chantinh'], c: '#c8b0ff' };
 FOES.tanuki = { name: 'Tea-nuki', s: 'Turns into a kettle and boils over', hp: 24, spd: 92, dmg: 7, r: 20, size: 62, cash: 2, mind: 'kettle', k: 1.1 };
 FOES.gasha = { name: 'Big Boned', s: 'A giant skeleton. Please do not bring up the weight', hp: 1, spd: 80, dmg: 15, r: 58, size: 210, cash: 0, boss: true };

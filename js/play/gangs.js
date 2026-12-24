@@ -8,7 +8,6 @@ const GANGS = {
   wall: { name: 'Wall Street', s: 'Shields in front, shooters behind. Go around', ic: 'g_shield', from: 4, out: 'Market crash!' },
   vip: { name: 'Very Important Prey', s: 'Guards take every hit. Catch him before he leaves', ic: 'vip', from: 4, out: 'Jackpot!' },
 };
-const GANG_MEN = { drum: 'cuongthi', fjord: 'wolf', sands: 'mummy', crater: 'imp', lagoon: 'kappa', sky: 'alebrije', vault: 'jarman', woods: 'puffy', market: 'mada', torii: 'tanuki', court: 'pawn', splash: 'stick' }; // lính của đội là quái của chính map đó
 FOES.vip = { name: 'Very Important Prey', s: 'His guards take every hit for him', hp: 44, spd: 84, dmg: 0, r: 20, size: 70, cash: 0, vip: 1, k: 1.1 };
 
 /* ---------- ra sân ---------- */
@@ -22,12 +21,12 @@ function pickGang(r) { // ưu tiên kiểu chưa gặp trong ván
   const L = Object.keys(GANGS).filter(k => r.wave >= GANGS[k].from || hasTwist('mob')), old = r.gk || [], fresh = L.filter(k => !old.includes(k)), k = pick(fresh.length ? fresh : L); r.gk = fresh.length ? [...old, k] : [k]; return k;
 }
 function callGang(k) {
-  const p = W.p, r = G.run, man = GANG_MEN[r.map] || 'cuongthi', a = Math.atan2(-p.y, -p.x) + rnd(-1, 1), g = { id: W.gangN = (W.gangN || 0) + 1, k, x: p.x + Math.cos(a) * 360, y: p.y + Math.sin(a) * 360, a: a + Math.PI, dir: Math.random() < .5 ? 1 : -1 }, L = [];
+  const p = W.p, r = G.run, man = crewOf(r.map).men[0][0], back = crewOf(r.map).back, a = Math.atan2(-p.y, -p.x) + rnd(-1, 1), g = { id: W.gangN = (W.gangN || 0) + 1, k, x: p.x + Math.cos(a) * 360, y: p.y + Math.sin(a) * 360, a: a + Math.PI, dir: Math.random() < .5 ? 1 : -1 }, L = [];
   if (k === 'quartet') { g.x = p.x; g.y = p.y; g.a = rnd(TAU); keep(g, 250); } else keep(g, 110);
   if (k === 'conga') { g.path = []; for (let i = 0; i < 7; i++) L.push([man, g.x - Math.cos(g.a) * i * 44, g.y - Math.sin(g.a) * i * 44, 'm']); }
   if (k === 'potato') for (let i = 0; i < 4; i++) L.push([man, g.x + Math.cos(i / 4 * TAU) * 60, g.y + Math.sin(i / 4 * TAU) * 60, 'm']);
   if (k === 'quartet') for (let i = 0; i < 4; i++) L.push([man, g.x + Math.cos(g.a + i / 4 * TAU) * 300, g.y + Math.sin(g.a + i / 4 * TAU) * 300, 'm']);
-  if (k === 'wall') { const c = Math.cos(g.a), s = Math.sin(g.a); for (let i = 0; i < 3; i++) L.push([man, g.x + c * 34 - s * (i - 1) * 46, g.y + s * 34 + c * (i - 1) * 46, 's']); for (const i of [-.5, .5]) L.push(['duyeu', g.x - c * 34 - s * i * 50, g.y - s * 34 + c * i * 50, 'g']); }
+  if (k === 'wall') { const c = Math.cos(g.a), s = Math.sin(g.a); for (let i = 0; i < 3; i++) L.push([man, g.x + c * 34 - s * (i - 1) * 46, g.y + s * 34 + c * (i - 1) * 46, 's']); for (const i of [-.5, .5]) L.push([back, g.x - c * 34 - s * i * 50, g.y - s * 34 + c * i * 50, 'g']); }
   if (k === 'vip') { L.push(['vip', g.x, g.y, 'v']); for (let i = 0; i < 4; i++) L.push([man, g.x + Math.cos(i / 4 * TAU) * 58, g.y + Math.sin(i / 4 * TAU) * 58, 'g']); }
   L.forEach(([id, x, y, role], i) => { const o = { id, x, y, t: 1.1, g: g.id, slot: i, role }; keep(o, 24); W.marks.push(o); }); (W.gangs ||= []).push(g); W.spawnT = Math.max(W.spawnT, 2.6); toast(GANGS[k].name + '!'); if (!quiet('gang', .3)) [330, 392, 330, 262].forEach((f, i) => tone(f, f, .14, 'square', .03, i * .11)); return g;
 }

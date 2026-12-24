@@ -97,10 +97,10 @@ function drawNpcs() { const got = META.st.met || {}; $('ach').innerHTML = `${boo
 const npcInfo = k => { const on = META.st.met?.[k], q = MEETS[k]; return on ? `${img('m_' + k, 130)}<h2>${q.name}</h2><p class="quote">“${typeof q.say === 'string' ? q.say : 'Answer me this.'}”</p><p>${WHO[k]}</p>` : `<span class="tl dark big">${img('m_' + k, 130)}</span><h2>???</h2><p>Strangers stop by between waves</p>`; };
 function drawFoes() { // con nào chưa hạ thì chỉ thấy bóng; viền đồng, bạc, vàng theo cấp hiểu biết
   const card = k => { const n = slain(k); return tile('x:' + k, img(k, 100), n, n ? FOES[k].name : '???', n ? `<small>×${n > 9999 ? Math.floor(n / 1000) + 'k' : n}</small>` : '', foeLv(k) ? 'lv' + foeLv(k) : ''); }, part = (h, f) => tiles(h, PAGES.filter(f).map(card));
-  $('ach').innerHTML = `${bookTop()}${part('Monsters', k => !FOES[k].boss && !FOES[k].champ && !FOES[k].tale)}${part('Champions', k => FOES[k].champ && !FOES[k].tale)}${part('Bosses', k => FOES[k].boss && !FOES[k].tale)}${part('From the Missing Pages', k => FOES[k].tale)}<section class="achs foes">${mutHTML()}${gangHTML()}</section>`;
+  $('ach').innerHTML = `${bookTop()}${Object.keys(CASTS).map(m => part(MAPS[m].name, k => homies(m).includes(k) && !FOES[k].boss)).join('')}${part('Everywhere', k => !FOES[k].boss && !FOES[k].champ && !FOES[k].tale && !homeOf(k))}${part('Champions', k => FOES[k].champ && !FOES[k].tale)}${part('Bosses', k => FOES[k].boss && !FOES[k].tale)}${part('From the Missing Pages', k => FOES[k].tale)}<section class="achs foes">${mutHTML()}${gangHTML()}</section>`;
 }
 function foeInfo(k) {
-  const n = slain(k), f = FOES[k], home = Object.values(MAPS).find(m => m.boss === k || m.foe === k || m.foe2 === k)?.name || (f.tale || k === 'wyrm' || k === 'editor' ? 'The Missing Pages' : ''); if (!n) return `<span class="tl dark big">${img(k, 130)}</span><h2>???</h2><p>${home || 'Not met yet'}</p>`;
+  const n = slain(k), f = FOES[k], home = homeOf(k) || (f.tale || k === 'wyrm' || k === 'editor' ? 'The Missing Pages' : ''); if (!n) return `<span class="tl dark big">${img(k, 130)}</span><h2>???</h2><p>${home || 'Not met yet'}</p>`;
   const lv = foeLv(k), st = foeSteps(k), next = st[lv], line = (i, t) => `<div class="${lv > i ? 'ok' : ''}"><i class="m${i + 1}"></i><span>${lv > i ? t : `${ic('i_lock')}Defeat ${st[i].toLocaleString('en-US')}`}</span></div>`;
   return `<div class="binfo"><span class="tl big lv${lv}">${img(k, 130)}</span><h2>${f.name}</h2><p>${f.s}</p>${rows([['i_dmg', 'Defeated', n], ['stamp', 'Lives in', home]])}${next ? `<span class="bar"><i style="width:${n / next * 100}%"></i><q>${n.toLocaleString('en-US')}/${next.toLocaleString('en-US')}</q></span>` : ''}<div class="trs">${line(0, LORE[k][0])}${line(1, LORE[k][1])}${line(2, 'Gold card')}</div>${META.st.enc?.[k] ? `<p class="note">${ic('f_rose')}<span><b>Encore.</b> ${FINALES[k].name}</span></p>` : ''}</div>`;
 }
@@ -171,6 +171,47 @@ const LORE = {
   stump: ['The roots come in a line. Walk across the line, not along it.', 'Has been talking since the last ice age. No time for questions.'],
   bait: ['A gem lying all alone is bait. Keep your distance or hit it first.', 'Deep-sea fish. Shallow personality.'],
   neck: ['The bite is one long line after a short pause. Step out of it.', 'Normal all day. At night the neck goes for a walk without her.'],
+  ptiger: ['Poke it hard once. After that it is just paper.', 'Folded for the Mid-Autumn parade. Still waiting for its big moment.'],
+  puffin: ['They cannot brake. Step aside and let the whole train slide past.', 'Blows the house down on weekends.'],
+  oar: ['It needs almost a second to swing. Stay out of its reach.', 'Rowed all the way to Valhalla. Forgot to get out.'],
+  chill: ['It hardly fights, it just slows you down. Take it out from outside the ring.', 'Got so angry he froze. Has been simmering at −40 ever since.'],
+  troll: ['Do not let it touch you. Your gems come back when it falls.', 'Three goats crossed his bridge for free. Never again.'],
+  dung: ['The bigger the ball, the sooner the kick. Hit it while the ball is small.', 'Egyptians thought a beetle rolled the sun across the sky. This one is in training.'],
+  asp: ['It aims at where you are going. Turn around and the puddle lands behind you.', 'Cleopatra never left a review.'],
+  sandw: ['Find her first. Monsters you ran away from come back right next to you.', 'Comes with ham, cheese and a curse.'],
+  sphinx: ['The second beam goes where you ran after the first one. Turn back.', 'Asked one riddle for a thousand years. Someone finally googled it.'],
+  chick: ['Smash the egg within three seconds. It cannot come back a third time.', 'A phoenix is reborn every 500 years. A chick has no patience.'],
+  volc: ['Four rocks land around you, one after another. Walk out between two rings.', 'Counts to ten. Never gets past four.'],
+  dino: ['The front is all horns. It turns slowly, so walk around and hit the back.', 'Carries dynamite on its back. Nobody asked why.'],
+  trex: ['After the roar every monster near it runs faster. Keep it away from a crowd.', 'The arms are short. The reviews are shorter.'],
+  jelly: ['The wire only burns half of the time. Cross while it is dotted, or drop one of them.', 'No brain, no heart, two hundred followers.'],
+  siren: ['Her notes swing from side to side. Stand between two of them.', 'Sailors crashed for her song. Critics called it a hit.'],
+  blow: ['It grows with every hit and then spits ten spikes. Finish it fast or back off.', 'Takes everything personally.'],
+  kraken: ['Three arms, and each one aims again. Keep walking to one side.', 'Two of the eight arms are on vacation.'],
+  skull: ['The faster it runs, the worse it turns. Let it get dizzy, then hit it.', 'Made of sugar for the Day of the Dead. Ate the leftovers.'],
+  cact: ['It opens its arms before it jumps. Leave a gap and it hugs the air.', 'Just wants to connect.'],
+  axo: ['Leave it alone and it heals. Pick one and finish it.', 'Can grow back a leg, a tail and a bad mood.'],
+  arma: ['Weapons bounce off the ball. After the third bounce it is dizzy and soft.', 'Children in Brazil kicked him around once. He learned the rules.'],
+  change: ['The coins stack up again after three seconds. Catch one and the stack is smaller.', 'Lives between the sofa cushions of a sultan.'],
+  blade: ['It flies the red curve and comes back. Stand inside the curve.', 'Left the army to work on itself.'],
+  skey: ['Walk out of the ring before the padlock lands, or a weapon goes quiet.', 'Opens every door in the vault. Closes them behind you.'],
+  rocky: ['It flies right over you and drops rocks on its way. Step off the line.', 'Sindbad once rode on her leg. She still charges for the trip.'],
+  doll: ['Three dolls, each one smaller and faster. Save a wide swing for the last.', 'Has a lot going on inside.'],
+  mobil: ['Two more come out every time she sits down. Knock while the door is shut.', 'Belongs to a witch who lost the lease.'],
+  mosq: ['After a bite it flies off with a full tank. Swat it on the way in.', 'Never invited. Always there first.'],
+  nana: ['Watch the floor, not the banana. One peel sends you sliding.', 'Fell for its own trick twice.'],
+  fishy: ['Your attacks slow down inside the smell. Hit it from outside or be quick.', 'Pickled for eleven months. Proud of every one.'],
+  buff: ['It turns while it charges. Wait for it to come close, then step aside.', 'Plowed the same field for nine years. Asked for a day off once.'],
+  fallg: ['Count to four. It gets back up three times.', '“Fall seven times, get up eight.” He stopped at three. Knees.'],
+  oni: ['The first circle is a joke, the second one hurts. Save your legs for it.', 'Gets chased out with beans every February. Laughs about it all year.'],
+  tea: ['The tea flies out in a spiral. Walk around the pot with it.', 'Six o’clock forever. Nobody washes the cups.'],
+  hatt: ['Only the real hat grows rabbit ears when it throws. Hit that one.', 'One size fits all. Three sizes fit nobody.'],
+  grin: ['When only the smile is left, it is on its way behind you. Turn around.', 'The cat left. The smile had other plans.'],
+  humpty: ['Three hops, three puddles. After the last one he sits there dizzy.', 'All the king’s horses tried to fix him. Horses.'],
+  carpe: ['It lands on the other side of you. Do not walk under it.', 'Carps that jump the gate become dragons. This one is on attempt forty.'],
+  strng: ['You cannot walk away from him, so walk around him. The string snaps in five seconds.', 'The puppets on this stage work for him. He says.'],
+  fanfa: ['The wind only blows one way. Step to the side.', 'Reads every letter. Answers all of them with wind.'],
+  dragp: ['Do not cross its body. Only the head takes hits.', 'It takes six dancers to walk it. They voted left, right and lunch.'],
   vip: ['The guards near him take his hits. Clear them first.', 'Famous for being guarded. Nobody knows what he does.'],
   typo: ['Always in a hurry, always in a crowd. One wide swing clears a line.', 'Was meant to be “hero”. Came out “hreo”.'],
   nibble: ['It eats loose pages. Squash it and they fall out.', 'Finished 300 novels. Only liked the glue.'],

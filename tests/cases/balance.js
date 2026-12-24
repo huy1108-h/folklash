@@ -16,7 +16,7 @@ const r=await p.evaluate(()=>{G.manual=true;const bad=[],ok=(v,t)=>{if(!v)bad.pu
  const A=burst(2),A2=burst(2),B=burst(5);ok(A[0]===4,'bí đầu ván '+A[0]);ok(B[0]===6,'bí cuối ván '+B[0]);ok(A[1]!==A2[1],'hướng tia lửa phải đổi');ok(near(A[2],.5),'sát thương tia '+A[2]);
  newRun('thumb','drum',0);G.run.wave=5;G.run.omens={};startFight();W.guns=[];W.foes=[];W.bad=[];spawnFoe('cuongthi',W.p.x,W.p.y);hopOn(W.foes[0]);ok(!!W.ride,'Rule of Thumb phải cưỡi được');spawnFoe('bingo',W.p.x+40,W.p.y);hurtFoe(W.foes[0],1e6);ok(!W.bad.length,'bí bị giẫm vẫn nổ');spawnFoe('bingo',W.p.x+300,W.p.y);hurtFoe(W.foes.find(e=>!e.dead),1e6);ok(W.bad.length===6,'bí ở xa phải nổ '+W.bad.length);
  // wave 4 có tinh anh nên chưa ra Dokkaebi
- newRun('giong','drum',3);G.run.wave=3;G.run.omens={};startFight();W.guns=[];const seen=new Set();for(let i=0;i<2600;i++){W.p.hp=W.s.hp;W.t=9;W.spawnT=0;W.foes=W.foes.slice(-3);step(1/40);for(const m of W.marks)seen.add(m.id)}ok(!seen.has('dokk'),'Dokkaebi ra sớm');ok(seen.has('bingo'),'wave 4 vẫn có bí');
+ newRun('giong','drum',3);G.run.wave=3;G.run.omens={};startFight();W.guns=[];const seen=new Set();for(let i=0;i<2600;i++){W.p.hp=W.s.hp;W.t=9;W.spawnT=0;W.foes=W.foes.slice(-3);step(1/40);for(const m of W.marks)seen.add(m.id)}ok(!seen.has('dokk'),'Dokkaebi ra sớm');ok(seen.has('tho'),'wave 4 có thỏ');
  // số trong câu mô tả
  const num=(id,re)=>+(CHARS[id].desc+' '+CHARS[id].bad).match(re)?.[1];
  ok(num('robin',/Every (\d+) gems/)===CHARS.robin.k.gold,'Robin: số ngọc');ok(+CHARS.robin.tal[0][1].match(/(\d+) gems/)[1]===CHARS.robin.k.gold+CHARS.robin.tal[0][2].k.gold,'Robin: tài năng');

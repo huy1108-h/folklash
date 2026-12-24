@@ -3,7 +3,7 @@ const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(
 const L=await p.evaluate(()=>{G.manual=true;G.mute=true;META.st.waves=99;const bad=[],ok=(c,m)=>{if(!c)bad.push(m)};
  const st=(k,map='drum',wave=4)=>{newRun('viking',map);const r=G.run;r.omens={};r.meets={};r.wave=wave;rollOffers(r);syncHp(r);startFight();W.guns=[];W.foes=[];W.marks=[];W.t=60;W.spawnT=1e9;W.jarT=99;W.wantN=W.shrineN=9;delete W.gangAt;W.p.inv=1e9;W.pet=null;const g=k&&callGang(k);if(k){for(let i=0;i<90;i++){W.spawnT=1e9;step(1/60)}}return g},run=(n,f)=>{for(let i=0;i<n;i++){f?.(i);W.spawnT=1e9;step(1/60)}},men=g=>gangMen(g);
  // dữ liệu
- for(const k in GANGS){const q=GANGS[k];ok(q.s.length<=60&&(ART[q.ic]||BEAST[q.ic])&&GANG_STEP[k]&&GANG_HP[k],'thieu '+k)}for(const m in MAPS)ok(FOES[GANG_MEN[m]]&&BEAST[GANG_MEN[m]],'map thieu linh '+m);
+ for(const k in GANGS){const q=GANGS[k];ok(q.s.length<=60&&(ART[q.ic]||BEAST[q.ic])&&GANG_STEP[k]&&GANG_HP[k],'thieu '+k)}for(const m in MAPS)ok([crewOf(m).men[0][0],crewOf(m).back].every(k=>FOES[k]&&BEAST[k]),'map thieu linh '+m);
  // đội nào cũng ra đủ quân ở mọi map, không ra khỏi sân
  for(const m in MAPS)for(const k in GANGS){const g=st(k,m),n={conga:7,potato:4,quartet:4,wall:5,vip:5}[k];ok(men(g).length===n&&men(g).every(e=>hyp(e.x,e.y)<=R+2&&isFinite(e.gx)),'ra san '+m+' '+k+' '+men(g).length)}
  // conga: đi thành hàng, cắt còn hai con thì tan

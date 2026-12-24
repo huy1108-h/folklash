@@ -42,7 +42,7 @@ const nestPay = r => 30 + 36 * Math.min(r.wave, 14), duelPay = r => 20 + 20 * Ma
 // Việc cũng là một điềm, nhưng giấu khỏi danh sách để không bị bốc ngẫu nhiên
 for (const k in JOBS) Object.defineProperty(OMENS, k, { enumerable: false, value: JOBS[k] });
 const CALM = { name: 'Quiet Road', s: 'Nothing strange. Rest a little', ic: 'calmroad', prize: ['timmau', '+12% HP'] };
-const nestKids = () => { const m = MAPS[G.run.map], w = G.run.wave; return ['cuongthi', 'matroi', 'bingo', ...(w > 4 ? ['mochi', 'dokk'] : []), ...(m.foe ? [m.foe, m.foe] : [])]; };
+const nestKids = () => castMen(G.run, Math.min(G.run.wave, 7)).map(q => q[0]).filter(k => !FOES[k].steal && !FOES[k].max && !FOES[k].odd);
 const cartAt = q => { const u = q.u, b = Math.sin(u * Math.PI * 2) * 70, dx = q.x1 - q.x0, dy = q.y1 - q.y0, l = hyp(dx, dy) || 1; return { x: q.x0 + dx * u - dy / l * b, y: q.y0 + dy * u + dx / l * b }; };
 const jobNow = () => W.omen && !W.boss ? Object.keys(JOBS).find(k => JOBS[k] === W.omen) : '';
 

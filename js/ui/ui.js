@@ -94,7 +94,7 @@ let spot = 'drum';
 function openMaps() { G.phase = 'menu'; const m = store.get().map; spot = MAPS[m] ? m : 'drum'; drawMaps(); show('maps'); $('maps').scrollTop = 0; $('maps').querySelector('.go').focus({ preventScroll: true }); }
 // Trên là map đang chọn (tướng của mình đứng trước trùm), dưới là 12 ô nhỏ, cuối là độ khó và nút Play: điện thoại nhìn một lần là hết
 function drawMaps() {
-  const m = MAPS[spot], open = mapOpen(spot), win = stampOf(spot), poor = !open && coins() < m.price, live = [m.foe, m.foe2, m.boss].filter(Boolean);
+  const m = MAPS[spot], open = mapOpen(spot), win = stampOf(spot), poor = !open && coins() < m.price, live = homies(spot);
   const mark = (on, icon, tip) => `<i class="${on ? 'on' : ''}" title="${tip}" role="img" aria-label="${tip}">${icon}</i>`;
   $('maps').innerHTML = `<header>${backBtn('menu', 'Back to heroes')}<h1>Choose a map</h1>${purse()}</header><section class="atlas"><div class="spot ${open ? '' : 'locked'}"><div class="vs"><img class="view" src="${mapWide(spot)}" alt="${FOES[m.boss].name}">${img(nightKey(chosen), 130)}<div class="marks">${mark(win, win > 1 ? ic('i_skull') + (win - 1) : ic('i_check'), win > 1 ? `Won at Danger ${win - 1}` : win ? 'Won' : 'Not won yet')}${mark(lootOpen(m.boss), ic(TROPHY[m.boss]), lootOpen(m.boss) ? ITEMS[TROPHY[m.boss]].name : 'Beat the boss for its trophy')}${inOnIt() ? mark(doorSeen(spot), ic('door'), doorSeen(spot) ? ROOMS[spot].name : 'Something is hidden here') : ''}</div></div>
     <div class="about"><h2>${m.name}</h2><em>${ic('coin', 'Coins')}×${m.coin}</em><p>${m.s}</p><div class="lives" aria-label="Who lives here">${live.map(k => `<span class="${slain(k) ? '' : 'dark'}" title="${slain(k) ? FOES[k].name : '???'}">${img(k, 60)}</span>`).join('')}</div></div></div>
@@ -257,8 +257,17 @@ const ILLS = {
   grab: { name: 'Grabbed', s: 'Wet hair reels you in. Kill it or run', ic: 'x_grab', on: () => W.foes.some(e => e.pull > 0 && !e.dead) },
   gale: { name: 'Pulled in', s: 'A whirlwind or a drain is dragging you', ic: 'x_gale', on: p => finIs('tide') || (W.winds || []).some(w => !(w.w > 0) && w.t > 0 && hyp(w.x - p.x, w.y - p.y) < WINDR) },
   wave: { name: 'Swept', s: 'The wave pushes you along', ic: 'p_drop', on: p => !!W.surf && !(W.surf.t > 0) && surfIn(p, W.surf) },
-  rob: { name: 'Robbed', s: 'A magpie has your gems. Catch it', ic: 'magpie', on: () => W.foes.some(e => e.sack > 0 && !e.dead) },
+  rob: { name: 'Robbed', s: 'Someone here has your gems. Catch them', ic: 'ngoc', on: () => W.foes.some(e => e.sack > 0 && !e.dead) },
   toss: { name: 'Knocked', s: 'You were thrown off your feet', ic: 'e_stun', on: () => !!W.toss && !(W.hop > 0) },
+  cold: { name: 'Chilled', s: 'Too close to a Brr-serker: −28% move speed', ic: 'chill', on: () => sapped('cold') },
+  goo: { name: 'Stuck', s: 'Mud or yolk: −38% move speed', ic: 'e_slow', on: () => sapped('goo') },
+  ven: { name: 'Venom', s: 'Step out of the green puddle', ic: 'p_ven', on: () => sapped('ven') },
+  hug: { name: 'Hugged', s: 'You cannot walk for a moment', ic: 'cact', on: () => sapped('hug') },
+  tied: { name: 'Tied up', s: 'You cannot walk away from the puppet', ic: 'strng', on: () => W.foes.some(e => e.tied > 0 && !e.dead) },
+  gust: { name: 'Blown back', s: 'Step out of the wind', ic: 'fanfa', on: () => sapped('gust') },
+  lag: { name: 'Off beat', s: '−35% attack speed', ic: 'p_note', on: () => sapped('lag') },
+  reek: { name: 'Stinky', s: 'Too close to Something Fishy: −20% attack speed', ic: 'fishy', on: () => sapped('reek') },
+  lock: { name: 'Locked', s: 'One weapon is padlocked for a moment', ic: 'p_lock', on: () => sapped('lock') },
   mud: { name: 'Slowed', s: 'Quicksand: −45% move speed', ic: 'e_slow', on: p => MAPS[G.run.map].terra === 'mud' && W.terra.length > 0 && !!inTerra(p) },
   ice: { name: 'Slippery', s: 'Ice: hard to stop or turn', ic: 'j_ice', on: p => finIs('jotun') || MAPS[G.run.map].terra === 'ice' && W.terra.length > 0 && !!inTerra(p) },
   out: { name: 'Get inside', s: 'It hurts outside the ring', ic: 'tw_ring', on: p => (finIs('quetz') || finIs('dragon')) && FINALES[W.fin.k].zone(W.fin, p.x, p.y) || hasTwist('ring') && hyp(p.x, p.y) > ringR() },
