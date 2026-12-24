@@ -837,3 +837,11 @@ File mới: `js/art/crew.js` (hình), `js/maps/casts.js` (đội quái, chiêu, 
 - Đã đo bằng bot trên bốn map: Danger 1 bot hạ được CEO 86/93 lần; Danger 3 hạ được 53/66 lần, và tỉ lệ thắng cả ván từ 88% xuống 75%.
 
 File mới: `js/play/nemesis.js`. Bài mới: `nemesis`. Bot có thêm `PATCH="window.NEM=2"` để ván nào cũng gặp kẻ thù chức đó.
+
+## Vá sau đợt 134: món gốc cũng có nút Merge
+
+Chủ dự án có Scaraken 2 sao và Shuriken 2 sao: bên Scaraken có nút Merge, bên Shuriken thì không, dễ tưởng nó hết xài rồi đem bán. Luật ghép không đổi (món hợp thể ăn một món gốc cùng số sao để lên sao), chỉ sửa chỗ hiển thị.
+
+- Món gốc đang được một món hợp thể chờ ăn thì có mũi tên ở góc và nút Merge kèm hình món sẽ lên sao. Bấm bên nào cũng ra một kết quả, và đúng cây vừa bấm được dùng.
+- Có nhiều nút quá thì hàng nút tự xuống dòng, không đè lên nhau.
+- Bài `fusions` có thêm phần này.
