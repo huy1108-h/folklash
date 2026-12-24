@@ -4,8 +4,8 @@
 // run.dish = [{ k, lv }], tối đa DISH_MAX món; run.cooked = lần ghé shop đã nấu. Trong trận mọi thứ nằm ở W.dish (chỉ số và chuỗi).
 const FLAVOR = { hot: ['Spicy', 'fl_hot'], sweet: ['Sweet', 'fl_sweet'], zest: ['Zesty', 'fl_zest'], funk: ['Funky', 'fl_funk'] }, DISH_MAX = 3;
 const TASTE = {}; for (const [f, L] of Object.entries({
-  hot: 'ta ot gang mong hai daruma domino beaker matna', sweet: 'pho banhchung keodeo lunch dough banhquy dream lixi heo',
-  zest: 'cafe hia veso spritz popcorn denroi medal chuoihat matkinh', funk: 'khien namcham cobonla nocran canoc matxanh meo mamtom banxoay sumo' })) for (const k of L.split(' ')) TASTE[k] = f;
+  hot: 'ta ot gang mong hai daruma domino beaker matna', sweet: 'nimbus pho banhchung keodeo lunch dough banhquy dream lixi heo',
+  zest: 'cafe hia veso spritz popcorn denroi medal chuoihat matkinh', funk: 'rcoat khien namcham cobonla nocran canoc matxanh meo mamtom banxoay sumo' })) for (const k of L.split(' ')) TASTE[k] = f;
 const pcd = v => Math.round(v * 100) + '%';
 // v: độ mạnh ba cấp. Số sát thương nhân với chỉ số và wave qua ultD(), câu mô tả ghi con số gốc đã nhân (dishText)
 const DISH = {

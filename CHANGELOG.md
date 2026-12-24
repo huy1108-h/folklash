@@ -908,3 +908,17 @@ Map thứ 13, thành ốc Cổ Loa (2.000 xu, hoặc thắng ở Splash Hit).
 - Đo bằng bot ở Danger 3: khoảng 60% (mức chung 62%).
 
 File mới: `js/maps/loa.js`. Bài mới: `map-loa`.
+
+## Đợt 139: Under the Weather (24/12/2026)
+
+Gần như wave nào cũng có một kiểu trời, và shop báo trước để còn lựa đồ.
+
+- **Ô thời tiết** nhỏ trên đầu shop, bấm vào xem lợi, hại, phản ứng nào mạnh hơn và trời của hai wave kế.
+- **Sáu kiểu trời**: Raining Cats and Dogs (điện giật lan thêm 2 con, chó mèo rơi trúng quái, lửa mau tắt), Snow Way Out (làm chậm lâu gấp đôi, choáng lâu hơn, nhưng sân trơn), Gone with the Wind (đạn nào cũng cong, bay xuôi gió thì đau hơn 30%, độc lan), Hot Mess (lửa lan và nóng hơn, làm chậm mau tan), Bolt from the Blue (sét đánh vào các vòng tròn, trúng ai nấy chịu), Over the Rainbow (tới chân cầu vồng lấy hũ ngọc; hay có sau mưa).
+- Mỗi kiểu trời nâng một cấp cho ba phản ứng của Bad Chemistry. Mỗi map có khí hậu riêng: Frozen Fjord hay có tuyết, Storm Lagoon hay có sét.
+- **Toad You So**: con cóc là cậu ông Trời. Trả ít ngọc, cóc nghiến răng là đổi trời, mỗi shop một lần.
+- Hai món đồ: Rain or Shine (áo mưa: hết trơn, hết bị gió cản, sét không trúng) và Foul-Weather Friend (đám mây nhỏ đánh giúp theo trời).
+- Ba huy hiệu: Weather or Not, Lightning Strikes Twice, Pot Committed. Phòng tập có nút đổi trời.
+- Chỉ có ở ván thường và Endless. Người mới chơi dưới 8 wave thì trời luôn quang. Wave trùm cũng vậy.
+
+File mới: `js/play/weather.js`. Bài mới: `sky`.

@@ -58,7 +58,7 @@ ART.iceblock = [['#7fcfee', 'M-44 -34L-32 -46H46V34L34 46H-44Z', 7], ['#c8f2ff',
 
 /* ---------- cấp: cộng dồn mọi ván, gây ra càng nhiều thì càng mạnh ---------- */
 const rxN = k => META.st.rxn?.[k] || (META.st.react?.[k] ? 1 : 0), rxRank = k => RX_AT.filter(n => rxN(k) >= n).length;
-const rxLv = k => { const r = G.run; return !r || r.vil || r.daily || isTale(r) || isStory(r) ? 1 : Math.max(1, rxRank(k)); }; // ván có đề sẵn thì ai cũng như ai
+const rxLv = k => { const r = G.run; return !r || r.vil || r.daily || isTale(r) || isStory(r) ? 1 : Math.min(3, Math.max(1, rxRank(k)) + (skyRx(k) ? 1 : 0)); }; // ván có đề sẵn thì ai cũng như ai
 function reacted(e, k) {
   const q = RXALL[k], s = META.st, was = rxRank(k), first = !s.react?.[k]; flag('react', k); const n = s.rxn ||= {}; n[k] = (n[k] || (first ? 0 : 1)) + 1; const now = rxRank(k);
   if (first) { toast(`New reaction: ${q.name}`); S.up(); } else if (now > was) { toast(`${q.name}: level ${now}!`); S.up(); }
@@ -73,7 +73,7 @@ function react(e, q) { // q: hiệu ứng vừa dính. Nhiều phản ứng cùn
   if (rxHas(e, 'burn') && rxHas(e, 'poison')) { reacted(e, 'boom'); REACT.boom.go(e, REACT.boom.v[rxLv('boom') - 1], m); return; } // nổ độc thì không cần nghỉ
   if (e.rxT > W.time) return; let b = '', bt = 1e9;
   for (const k of RX_OF[q]) { const x = REACT[k], t = at[k] ?? -99; if (t < bt && W.time - t >= (x.gap || .1) && rxHas(e, x.a, x.two) && rxHas(e, x.b, x.two) && (!x.can || x.can(e))) { b = k; bt = t; } }
-  if (!b) return; const x = REACT[b]; at[b] = W.time; if (x.go(e, x.v[rxLv(b) - 1], m) === false) return; e.rxT = W.time + 1.1; reacted(e, b);
+  if (!b) return; const x = REACT[b]; at[b] = W.time; if (x.go(e, x.v[rxLv(b) - 1], m + (skyRx(b) && rxRank(b) > 2 ? .3 : 0)) === false) return; e.rxT = W.time + 1.1; reacted(e, b);
 }
 function critical(e, L, m) { // ba thứ cùng lúc: nổ một vòng lớn ba màu, ai trúng cũng dính cả ba
   W.massT = W.time + MASS_GAP; e.mix = {}; const v = MASS.v[rxLv('mass') - 1], r = 250, H = foesIn(r, e.x, e.y).slice(0, 40); reacted(e, 'mass');

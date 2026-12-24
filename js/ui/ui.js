@@ -116,7 +116,7 @@ const refreshMeta = () => { if (!$('start').hidden) drawStart(); else if (!$('me
 function newRun(char, map = G.run?.map || 'drum', danger = Math.min(dangerMax(), store.get().danger || 0), tale = null, rush = null) {
   wakeAudio(); if (!tale) store.set(rush ? { char } : { char, map }); tally('runs'); logAdd(char, 'r');
   G.run = { char, map, danger, seed: Math.floor(Math.random() * 3), omens: drawOmens(), meets: drawMeets(), coins: 0, healed: 0, wave: 0, cash: startGems() + (tale ? 0 : campLv('gem') * 8), relics: [], weapons: [{ id: tale ? CHARS[char].gun : startGun(char), lv: 1 }], items: {}, talents: [], deaths: 0, kills: 0, rerolls: 0, offers: [], skills: {}, patches: 0, ...(rush ? { rush } : {}), pet: tale ? '' : petNow(), ...(tale ? {} : { pins: pinsNow() }), ...(!tale && nightOn(char) ? { moon: 1 } : {}), ...(tale ? { daily: tale.day, tw: tale.tw } : {}) };
-  if (!tale && !rush) bookHol(G.run); if (!tale) { bookGhost(G.run); bookNem(G.run); } if (hasTwist('payday')) G.run.cash += 50; if (hasTwist('armed')) G.run.weapons.push(...tale.guns.map(id => ({ id, lv: 1 }))); if (!rush) go();
+  if (!tale && !rush) bookHol(G.run); if (!tale) { bookGhost(G.run); bookNem(G.run); rollSky(G.run); } if (hasTwist('payday')) G.run.cash += 50; if (hasTwist('armed')) G.run.weapons.push(...tale.guns.map(id => ({ id, lv: 1 }))); if (!rush) go();
 }
 
 /* ---------- luật shop ---------- */
@@ -162,7 +162,7 @@ function drawShop() {
   syncHp(G.run); noteShop(G.run); const r = G.run, s = stats(r), n = setCount(r), rc = rerollCost(), pp = patchCost(), last = isBoss(r.wave), key = document.activeElement?.dataset?.k;
   const om = omenOf(r), foe = last ? bossOf(r) : isElite(r.wave) ? champOf(r) : '';
   const have = fxHave(r), line = [['hp', s.hp], ['dmg', num(s.dmg - 1, '%')], ['as', num(s.as - 1, '%')], ['crit', Math.round(s.crit * 100) + '%'], ['armor', s.armor], ['range', num(s.range - 1, '%')], ['spd', num(s.spd - 1, '%')], ['regen', String(Math.round(s.regen * 100) / 100)]];
-  $('shop').innerHTML = `<header class="top">${pipsHTML(r.wave)}${lifeHTML(`<button class="patch" data-k="hp" data-act="patch" aria-label="Heal ${pc(CFG.patch)}, ${pp} gems" ${!canHeal(r) || r.cash < pp ? 'disabled' : ''}>+${pc(CFG.patch)}${ic('ngoc')}${pp}</button>`)}<span class="purse">${ic('ngoc', 'Gems')}${r.cash}</span>${homeBtn()}</header>
+  $('shop').innerHTML = `<header class="top">${pipsHTML(r.wave)}${skyTile(r)}${lifeHTML(`<button class="patch" data-k="hp" data-act="patch" aria-label="Heal ${pc(CFG.patch)}, ${pp} gems" ${!canHeal(r) || r.cash < pp ? 'disabled' : ''}>+${pc(CFG.patch)}${ic('ngoc')}${pp}</button>`)}<span class="purse">${ic('ngoc', 'Gems')}${r.cash}</span>${homeBtn()}</header>
   <section class="offers">${r.offers.map((o, i) => { const d = goods(o), nm = o.gun ? gunName(o) : d.name, ge = o.gear && offerGear(r, o), full = !canHold(o), up = o.gun && !o.sold && r.weapons.some(q => grows(q, o)), mix = o.gun && !o.sold && !up && r.weapons.some(q => fusionOf(q.id, o.id)), rx = o.gun && !o.sold && !up && !mix && newReacts(o.id, have).sort((a, b) => rxRank(a) - rxRank(b));
     return `<article class="offer lv${o.lv}${rarCls(o)} ${o.sold ? 'sold' : ''} ${d.curse ? 'curse' : d.boss ? 'loot' : o.heir ? 'heir' : ge ? 'suit' : ''}"${ge ? ` style="--sc:${ARMOR[d.suit].c}"` : ''}>
       <button class="face" data-k="f${i}" data-info="o:${i}" aria-label="Details: ${nm}">${img(o.gun ? gunPic(o) : o.id, 100)}${rarPips(o)}${o.gun ? setBadge(d.set) + stars(o.lv) : ''}${up ? `<span class="upb">${ic('i_up', 'Can merge')}</span>` : mix ? `<span class="upb">${ic('i_fuse', 'Can fuse')}</span>` : ge?.old && !o.sold ? `<span class="upb old" title="Replaces ${GEARS[ge.old].name}">${ic(ge.old, 'Replaces ' + GEARS[ge.old].name)}</span>` : rx?.length ? `<span class="upb rx ${rxRank(rx[0]) ? '' : 'new'}">${ic('i_react', 'Reactions: ' + rx.map(k => REACT[k].name).join(', '))}</span>` : !o.gun && !o.sold && !potDone(r) && mixWith(r, o.id) ? `<span class="upb">${ic('i_pot', 'Completes a recipe')}</span>` : ''}<h3>${nm}</h3>
@@ -199,7 +199,7 @@ function openInfo(k) {
   if (t === 'q') h = `${img(v, 130)}<h2>${RELICS[v].name}</h2><p>${RELICS[v].s}</p>`;
   if (t === 'r') h = v.startsWith('my_') ? mythInfo(v.slice(3)) : albumInfo(v);
   if (t === 'l') { const q = who(r).tal[+v]; h = `${img(q[3], 130)}<h2>${q[0]}</h2><p>${q[1]}</p>`; }
-  if (t === 'pot') { if (potN(r) < 3 && !potDone(r)) return closeInfo(); h = potInfo(r); } if (t === 'ds') { const q = dishesOf(r)[+v]; if (!q) return closeInfo(); h = dishInfo(q, r); } if (t === 'dk') h = dishPage(v);
+  if (t === 'pot') { if (potN(r) < 3 && !potDone(r)) return closeInfo(); h = potInfo(r); } if (t === 'ds') { const q = dishesOf(r)[+v]; if (!q) return closeInfo(); h = dishInfo(q, r); } if (t === 'dk') h = dishPage(v); if (t === 'sky') { if (!r?.sky) return closeInfo(); h = skyInfo(r); }
   if (t === 'rx') h = reactInfo(v); if (t === 'cl') h = clsInfo(v); if (t === 'fr') h = partInfo(+v);
   if (t === 'p') { const q = SKILLS[v], n = r.skills[v]; h = `${img(q.ic, 130)}<h2>${q.name}</h2><ul class="tier">${q.v.map((x, i) => `<li class="${n === i + 1 ? 'on' : ''}"><b>Level ${i + 1}</b><span>${q.t(x)}</span></li>`).join('')}</ul>`; }
   if (t === 't') { const q = SETS[v], m = setTier(setCount(r)[v] || 0); h = `${img('s_' + v, 130)}<h2>${q.name} set</h2><ul class="tier">${q.v.map((x, i) => `<li class="${m === i + 1 ? 'on' : ''}"><b>${(i + 1) * 2} weapons</b>${chip(STAT[q.stat][0], num(x, '%'), '', STAT[q.stat][1])}</li>`).join('')}</ul>${note(q.crit[1], q.crit[0], q.crit[2])}<div class="with">${BASE_GUNS.filter(w => WEAPONS[w].set === v).map(w => ic(w, WEAPONS[w].name)).join('')}</div>`; }
@@ -280,12 +280,13 @@ const ILLS = {
   cut: { name: 'Crossed out', s: 'A weapon fell on the stage. Pick it up', ic: 'x_cut', on: () => !!W.ed?.cut },
   mirror: { name: 'Reversed', s: 'Your controls are flipped', ic: 'tw_mirror', on: () => hasTwist('mirror') },
   meat: { name: 'Well fed', s: 'Steak makes you attack faster', ic: 'steak', good: 1, on: () => W.meatT > 0 }
-}, illTip = { k: '', end: 0 }; // ô đang được trỏ (chuột: tới khi rời ra) hoặc vừa chạm (điện thoại: 2,5 giây)
+}, illTip = { k: '', end: 0 }; for (const k in WX) ILLS['wx_' + k] = { name: WX[k].name, s: WX[k].s, ic: WX[k].ic, sky: 1, on: () => skyIs(k) }; // trời đang thế nào cũng là một ô nhỏ
+// illTip: ô đang được trỏ (chuột: tới khi rời ra) hoặc vừa chạm (điện thoại: 2,5 giây)
 function hudIlls() {
   const T = W.ills ||= {}, box = $('ills'); if (W.over || illTip.end && performance.now() > illTip.end) { illTip.k = ''; illTip.end = 0; }
   const L = Object.keys(ILLS).map(k => { if (!W.over && ILLS[k].on(W.p)) T[k] = W.time + .7; const live = !W.over && T[k] > W.time; return [k, live, illTip.k === k]; }), s = L.map(q => +q[1] + 2 * q[2]).join(''); if (seen.ills === s) return;
   seen.ills = s; if (!box.firstChild) box.innerHTML = L.map(([k]) => `<span data-ill="${k}" role="img" aria-label="${ILLS[k].name}" hidden>${ic(ILLS[k].ic)}<em><b>${ILLS[k].name}</b>${ILLS[k].s}</em></span>`).join('');
-  L.forEach(([, live, tip], i) => { const q = box.children[i]; q.hidden = !live && !tip; q.className = (tip ? 'tip ' : '') + (ILLS[L[i][0]].good ? 'good ' : '') + (live ? '' : 'gone'); }); // đang trỏ mà hết dính thì giữ lại, mờ đi
+  L.forEach(([, live, tip], i) => { const q = box.children[i]; q.hidden = !live && !tip; q.className = (tip ? 'tip ' : '') + (ILLS[L[i][0]].good ? 'good ' : ILLS[L[i][0]].sky ? 'sky ' : '') + (live ? '' : 'gone'); }); // đang trỏ mà hết dính thì giữ lại, mờ đi
 }
 // Thanh máu trên đầu màn hình: trùm, tinh anh, bóng ma ván trước. Nhiều con thì mỗi con một thanh, tối đa ba.
 function hudBoss() {
@@ -305,7 +306,7 @@ function hud() {
 }
 function go(fight) {
   const r = G.run; document.activeElement?.blur(); if (!fight) secretGo(); startFight(); if (fight) thawFight(fight); keepFight(); rankIn(!fight); $('pips').innerHTML = pipsHTML(r.wave); $('cashIc').src = iconURL('ngoc', 44); $('perkIc').src = iconURL(who(r).ic, 44); $('perkIc').alt = who(r).perk; $('ultIc').src = iconURL(ultOf(r).ic, 100); $('ultBtn').setAttribute('aria-label', 'Ultimate: ' + ultOf(r).name); seen.u = -1;
-  $('hint').hidden = r.wave > 0; $('hud').classList.toggle('vil', !!r.vil); show('hud'); if (r.room) return; if (isStory(r)) tellScene(); toast(isStory(r) ? sceneTip(r).name : isTall(r) && r.wave === TALL[r.tall].from ? TWISTS[r.tw[0]].name + '!' : W.boss ? bossMaps(r).map(m => FOES[MAPS[m].boss].name).join(' & ') : W.omen ? W.omen.name : isTour(r) && !(r.wave % 2) ? MAPS[r.map].name : `Wave ${r.wave + 1}`);
+  $('hint').hidden = r.wave > 0; $('hud').classList.toggle('vil', !!r.vil); show('hud'); if (r.room) return; if (isStory(r)) tellScene(); toast(isStory(r) ? sceneTip(r).name : isTall(r) && r.wave === TALL[r.tall].from ? TWISTS[r.tw[0]].name + '!' : W.boss ? bossMaps(r).map(m => FOES[MAPS[m].boss].name).join(' & ') : W.omen ? W.omen.name : W.sky ? WX[W.sky.k].name : isTour(r) && !(r.wave % 2) ? MAPS[r.map].name : `Wave ${r.wave + 1}`);
 }
 
 /* ---------- tạm dừng, kết thúc ---------- */
@@ -353,7 +354,7 @@ document.addEventListener('click', e => {
     if (d.split) { const [i, n] = d.split.split(':').map(Number); pickSplit(i, n); drawShop(); openInfo('g:' + i); return $('info').querySelector('.fk.on')?.focus({ preventScroll: true }); }
     if (d.merge) { const w = r.weapons[+d.merge]; merge(w, r.weapons[d.with]); drawShop(); return openInfo('g:' + r.weapons.indexOf(w)); }
     if (d.fuse) { const g = fuse(r.weapons[+d.fuse]); drawShop(); return g && openInfo('g:' + r.weapons.indexOf(g)); }
-    if (d.act === 'cook') return potCook(); if (d.pot || d.unpot) return potTap(d); if (d.act === 'pack') return openPack(); if (d.stk) return takeSticker(d.stk); if (d.put) return stickOn(...d.put.split(',').map(Number)); if (d.peel) return peelOff(+d.peel);
+    if (d.act === 'cook') return potCook(); if (d.act === 'croak') { if (croak()) { drawShop(); openInfo('sky'); } return; } if (d.pot || d.unpot) return potTap(d); if (d.act === 'pack') return openPack(); if (d.stk) return takeSticker(d.stk); if (d.put) return stickOn(...d.put.split(',').map(Number)); if (d.peel) return peelOff(+d.peel);
     if (d.strip) { sellPiece(d.strip); closeInfo(); return drawShop(); }
     if (d.give) { if (giveGun(+d.give)) { closeInfo(); drawShop(); openInfo('m:0'); } return; } if (d.take) { if (takeBack(+d.take)) { drawShop(); hands(r).length ? openInfo('m:0') : closeInfo(); } else toast('Your bag is full'); return; }
     if (d.sell) { if (r.weapons.length < 2 && tapRun('last', 5000) < 2) return void (b.textContent = 'Your last one?'); r.cash += sellPrice(r.weapons[+d.sell]); soldOff(r, r.weapons[+d.sell]); keepSticker(r.weapons[+d.sell]); r.weapons.splice(+d.sell, 1); tally('sold'); S.coin(); closeInfo(); return drawShop(); }

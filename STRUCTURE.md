@@ -57,6 +57,7 @@ folklash/
 │   │   ├── evolve.js       Plot Twist: 8 tướng đầu tiến hoá giữa ván, kèm hình 8 dạng mới
 │   │   ├── split.js        Split Decision: 24 vũ khí cấp 4 chọn 1 trong 2 kiểu đánh, kèm cảnh diễn trên thẻ
 │   │   ├── rarity.js       Độ hiếm: 12 tật, 12 vũ khí Myth, tỉ lệ ra hàng, khung màu và hình
+│   │   ├── weather.js      Under the Weather: sáu kiểu trời, khí hậu từng map, dự báo trong shop, con cóc đổi trời
 │   │   ├── cook.js         Too Many Cooks: nồi nấu trong shop, vị của từng món đồ, 17 món ăn và sức mạnh của chúng
 │   │   └── buddy.js        Bạn đồng hành, Sir Plus, cặp bạn thân, vũ khí đưa cho bạn, tuyệt chiêu đôi
 │   │
@@ -184,6 +185,7 @@ Cột "Tìm chữ" là chữ để tìm (Ctrl+F) trong file đó.
 | Giáp hiếm thêm bao nhiêu chỉ số, chiêu của bộ Legend | `js/play/gear.js` | `GEAR_UP`, `LEGEND_SUIT` |
 | Món ăn: vị, công thức, chỉ số, độ mạnh ba cấp | `js/play/cook.js` | `const TASTE`, `const DISH` |
 | Ngã ba và phần thưởng | `js/play/roads.js` | `JOBS` |
+| Thời tiết: lợi hại từng kiểu, map nào hay gặp gì | `js/play/weather.js` | `const WX`, `const CLIMATE` |
 | Điềm lạ của wave | `js/play/data.js` | `const OMENS` |
 | Nhiệm vụ nhỏ, lời thách | `js/play/events.js` | `QUESTS`, `DARES` |
 | Tall Tales, luật lạ | `js/play/modes.js` | `TALL`, `TWISTS` |

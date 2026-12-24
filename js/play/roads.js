@@ -22,7 +22,7 @@ const JOBS = {
   fire: { name: 'Keep It Lit', s: 'Stand by the fire. Fallen monsters feed it', ic: 'bonfire', prize: ['timmau', '+10 max HP'],
     start() { let x = 0, y = 0; for (let i = 0; i < 20; i++) { const a = rnd(TAU), l = rnd(60, 200); x = Math.cos(a) * l; y = Math.sin(a) * l; if (!shrineBusy(x, y)) break; } return { x, y, f: 70 }; },
     step(q, dt) {
-      const p = W.p; q.on = hyp(q.x - p.x, q.y - p.y) < FIRE_R; q.f = clamp(q.f + dt * (q.on ? 9 : -6.5), 0, 100);
+      const p = W.p; q.on = hyp(q.x - p.x, q.y - p.y) < FIRE_R; q.f = clamp(q.f + dt * (q.on ? 9 : -6.5 * (W.sky && WX[W.sky.k].wet ? 1.4 : skyIs('heat') ? .6 : 1)), 0, 100);
       if ((q.hot = (q.hot || 0) - dt) <= 0) { q.hot = .5; for (const e of foesIn(44, q.x, q.y)) { e.burn = Math.max(e.burn, 2); e.burnD = Math.max(e.burnD || 0, 9 * ultD()); } }
       if (q.f <= 25 && !quiet('ember', 1)) tone(300, 240, .12, 'sine', .05);
       if (q.f <= 0) { jobLost('The fire went out'); puff(q.x, q.y - 10, '#6a6470', 18); }
