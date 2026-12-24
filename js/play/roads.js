@@ -4,7 +4,7 @@
 const JOB_NEAR = 185, FIRE_R = 135, NESTS = 3;
 const JOBS = {
   cargo: { name: 'Precious Cargo', s: 'Stay near the cart until it is home', ic: 'cargo', prize: ['i_gift', 'Free item'],
-    start() { const a = rnd(TAU), T = W.t; return { x0: -Math.cos(a) * 300, y0: -Math.sin(a) * 300, x1: Math.cos(a) * (R - 85), y1: Math.sin(a) * (R - 85), u: 0, v: 1 / (T * .56), roll: 0 }; },
+    start() { const a = rnd(TAU), T = W.t; if (MAPS[G.run.map].walls) return { a0: a, da: pick([-1, 1]) * 2.1, u: 0, v: 1 / (T * .56), roll: 0 }; return { x0: -Math.cos(a) * 300, y0: -Math.sin(a) * 300, x1: Math.cos(a) * (R - 85), y1: Math.sin(a) * (R - 85), u: 0, v: 1 / (T * .56), roll: 0 }; },
     step(q, dt) {
       const o = cartAt(q), p = W.p, near = hyp(o.x - p.x, o.y - p.y) < JOB_NEAR, n = foesIn(46, o.x, o.y).length; q.on = near; if (!near) return;
       const k = Math.max(.3, 1 - .2 * n); q.u = Math.min(1, q.u + q.v * k * dt); q.roll += k * dt * 4; if (!calm && Math.random() < dt * 5) puff(o.x, o.y + 22, '#d8b98a', 1);
@@ -12,7 +12,7 @@ const JOBS = {
     },
     show: q => Math.floor(q.u * 100) + '%', pay(r) { const id = freeItem(r); return [id, ITEMS[id].name]; } },
   nests: { name: 'Nest Egg', s: `Break all ${NESTS} nests to finish early`, ic: 'nest0', get prize() { return ['ngoc', '+' + nestPay(G.run)]; },
-    start() { const a = rnd(TAU); for (let i = 0; i < NESTS; i++) { const b = a + i * TAU / NESTS, x = Math.cos(b) * R * .58, y = Math.sin(b) * R * .58; spawnFoe('nest0', x, y); const e = W.foes[W.foes.length - 1]; Object.assign(e, { nx: x, ny: y, t: .8 + i * .5 }); e.hp = e.hp0 *= .35 + .3 * Math.min(G.run.wave, 14); } return { n: 0 }; },
+    start() { const a = rnd(TAU); for (let i = 0; i < NESTS; i++) { const b = a + i * TAU / NESTS, r = MAPS[G.run.map].walls ? 387 : R * .58, x = Math.cos(b) * r, y = Math.sin(b) * r; spawnFoe('nest0', x, y); const e = W.foes[W.foes.length - 1]; Object.assign(e, { nx: x, ny: y, t: .8 + i * .5 }); e.hp = e.hp0 *= .35 + .3 * Math.min(G.run.wave, 14); } return { n: 0 }; },
     step(q, dt) {
       const L = W.foes.filter(e => e.id === 'nest0' && !e.dead); q.n = NESTS - L.length;
       for (const e of L) { e.x = e.nx; e.y = e.ny; e.kx = e.ky = 0; if (e.ice > 0 || e.t > 0 || W.foes.length > CFG.maxFoes * .6) continue; e.t = NESTS * 1.15 / CFG.spawn(Math.min(G.run.wave, 7)) / tough(G.run).crowd * rnd(.8, 1.2); e.hatch = .3; const a = Math.atan2(W.p.y - e.y, W.p.x - e.x) + pick([-1, 1]) * rnd(.7, 2); spawnFoe(pick(nestKids()), e.x + Math.cos(a) * 40, e.y + Math.sin(a) * 40); const k = W.foes[W.foes.length - 1]; k.kx = Math.cos(a) * 220; k.ky = Math.sin(a) * 220; mutate(k); puff(e.x, e.y - 10, '#fff3da', 4); }
@@ -43,7 +43,7 @@ const nestPay = r => 30 + 36 * Math.min(r.wave, 14), duelPay = r => 20 + 20 * Ma
 for (const k in JOBS) Object.defineProperty(OMENS, k, { enumerable: false, value: JOBS[k] });
 const CALM = { name: 'Quiet Road', s: 'Nothing strange. Rest a little', ic: 'calmroad', prize: ['timmau', '+12% HP'] };
 const nestKids = () => castMen(G.run, Math.min(G.run.wave, 7)).map(q => q[0]).filter(k => !FOES[k].steal && !FOES[k].max && !FOES[k].odd);
-const cartAt = q => { const u = q.u, b = Math.sin(u * Math.PI * 2) * 70, dx = q.x1 - q.x0, dy = q.y1 - q.y0, l = hyp(dx, dy) || 1; return { x: q.x0 + dx * u - dy / l * b, y: q.y0 + dy * u + dx / l * b }; };
+const cartAt = q => { if (q.a0 !== undefined) return { x: Math.cos(q.a0 + q.u * q.da) * 387, y: Math.sin(q.a0 + q.u * q.da) * 387 }; const u = q.u, b = Math.sin(u * Math.PI * 2) * 70, dx = q.x1 - q.x0, dy = q.y1 - q.y0, l = hyp(dx, dy) || 1; return { x: q.x0 + dx * u - dy / l * b, y: q.y0 + dy * u + dx / l * b }; };
 const jobNow = () => W.omen && !W.boss ? Object.keys(JOBS).find(k => JOBS[k] === W.omen) : '';
 
 /* ---------- ngã ba ---------- */

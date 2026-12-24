@@ -6,8 +6,8 @@ const PART_OF = { // quái mới thì thêm vào đây, không có thì Igor b�
   wolf: 'run', puffin: 'wing', oar: 'fist', snow: 'toss', chill: 'horn', troll: 'fist', rider: 'stomp', cerb: 'jaw', mummy: 'grab', dung: 'shell', asp: 'jaw', scat: 'run', sandw: 'toss', sphinx: 'eye', moai: 'shell',
   imp: 'horn', chick: 'run', sala: 'slime', dino: 'spike', volc: 'toss', trex: 'jaw', kappa: 'shell', jelly: 'grab', crab: 'claw', blow: 'spike', siren: 'slime', kraken: 'eye', alebrije: 'wing', skull: 'jaw', cact: 'spike', pinata: 'stomp', axo: 'slime', arma: 'shell',
   jarman: 'run', change: 'toss', blade: 'claw', carpet: 'wing', skey: 'eye', rocky: 'wing', puffy: 'toss', doll: 'shell', bingo: 'jaw', stump: 'stomp', banshee: 'wing', mobil: 'run', mada: 'grab', mosq: 'wing', nana: 'run', bait: 'eye', fishy: 'slime', buff: 'horn',
-  tanuki: 'stomp', duyeu: 'shell', mochi: 'fist', neck: 'eye', wheel: 'jaw', fallg: 'shell', oni: 'horn', pawn: 'stomp', tea: 'toss', hatt: 'grab', knave: 'run', grin: 'jaw', humpty: 'shell', stick: 'fist', carpe: 'slime', strng: 'grab', croak: 'jaw', fanfa: 'wing', dragp: 'spike',
-  holy: 'eye', jotun: 'fist', anubis: 'jaw', dragon: 'wing', quetz: 'wing', tide: 'shell', ifrit: 'fist', kosch: 'horn', croc: 'jaw', gasha: 'claw', queen: 'toss', teu: 'fist',
+  tanuki: 'stomp', duyeu: 'shell', mochi: 'fist', neck: 'eye', wheel: 'jaw', fallg: 'shell', oni: 'horn', pawn: 'stomp', tea: 'toss', hatt: 'grab', knave: 'run', grin: 'jaw', humpty: 'shell', stick: 'fist', carpe: 'slime', strng: 'grab', croak: 'jaw', fanfa: 'wing', dragp: 'spike', clayp: 'wing', goose: 'stomp', snail: 'shell', wallf: 'toss', roost: 'claw', spyy: 'run', rampg: 'horn',
+  holy: 'eye', jotun: 'fist', anubis: 'jaw', dragon: 'wing', quetz: 'wing', tide: 'shell', ifrit: 'fist', kosch: 'horn', croc: 'jaw', gasha: 'claw', queen: 'toss', teu: 'fist', kimquy: 'shell',
 };
 const LVP = [1, 1.45, 1.95, 2.5, 3.1], PMAX = LVP.length, SPOTS = { arm: 2, leg: 1, back: 1, head: 1 }, pcf = v => Math.round(v * 100) + '%';
 // d: sát thương gốc, cd: mấy giây một lần, v: chỉ số theo cấp, go: ra đòn, trả về false là chưa có ai để đánh

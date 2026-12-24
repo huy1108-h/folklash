@@ -892,3 +892,19 @@ File mới: `js/heroes/frank.js`. Bài mới: `hero-frank`.
 - Đo bằng bot ở Danger 3: có nấu thắng 80%, không nấu thắng 73%.
 
 File mới: `js/play/cook.js`. Bài mới: `cook`.
+
+## Đợt 138: Shell Shocked
+
+Map thứ 13, thành ốc Cổ Loa (2.000 xu, hoặc thắng ở Splash Hit).
+
+- **Ba vòng tường** lồng nhau. Cứ chừng 8 giây tường lại xoay, cổng đổi chỗ (có vạch xanh báo trước chỗ cổng sẽ tới). Tường chặn chân chứ không chặn đạn. Con nào kẹt ở mép cổng lúc tường xoay thì bị nghiền.
+- **Nỏ thần** ở giữa thành: đứng vào một chút là nạp xong 12 mũi, mỗi mũi xuyên cả sân.
+- **7 loại quái mới**: Clay Pigeon, Goose Bumps, Snail Mail (thư biết đuổi theo, nhưng núp sau tường thì thoát), Wallflower (mọc trên tường, xoay theo tường), Cock-a-Doodle-Doom (gáy một tiếng là tường xoay), Inside Job (trộm lẫy nỏ, hạ nó thì nỏ dùng lại), tinh anh Rampage (húc thủng tường).
+- **Trùm Turtle Eclipse** (Rùa Vàng): rút vào mai lăn dội tường theo đường vẽ sẵn, nhảy dậm tạo sóng đất (núp sau tường thì khỏi), điều khiển nỏ thần bắn mình (chạy vào đứng trên nỏ thì giành lại được). Nổi giận thì che mặt trời. Màn cuối Mind the Gap: hai lối cháy đỏ, phải chui cổng có mũi tên xanh sang lối bên cạnh.
+- Chiến lợi phẩm Claw and Order: cứ 25 phát trúng thì nỏ vàng bắn một loạt 5 mũi xuyên mọi thứ.
+- Căn phòng giấu Turtle Commute: nhảy trên lưng rùa qua hào, đem về ba cọng lông ngỗng.
+- Ba huy hiệu mới: Slow and Steady Loses, Crunch Time, Hold the Fort. Home and Away có thêm 6 tướng hợp và 7 tướng kỵ map này.
+- Màn chọn map xếp 5 cột để 13 map vẫn vừa một màn hình ở mọi cỡ.
+- Đo bằng bot ở Danger 3: khoảng 60% (mức chung 62%).
+
+File mới: `js/maps/loa.js`. Bài mới: `map-loa`.

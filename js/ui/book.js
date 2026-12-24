@@ -232,6 +232,14 @@ const LORE = {
   gasha: ['The closing ribs leave one way out, toward the middle.', 'Made from the bones of people who starved. Not big boned. Many boned.'],
   queen: ['One color of tile blows up, then the other. Cross over after the first.', 'Shouted “Off with their heads!” all day. In the book nobody ever lost one.'],
   teu: ['The cage of poles always has a door. Look for it right away.', 'Opens every water puppet show with a joke. The same one for 900 years.'],
+  clayp: ['It circles, freezes for a moment, then dives straight. Step sideways.', 'Baked by a potter who missed the message about real pigeons.'],
+  goose: ['After every bump it runs off to sulk. Hit it then.', 'Princess My Chau left goose feathers behind to mark her way. The goose never got them back.'],
+  snail: ['Stand behind a wall and the mail bounces.', 'The citadel is shaped like a snail shell. He says the king owes him a royalty.'],
+  wallf: ['It cannot leave its wall. Stand far away or wait for the turn.', 'Came to the party in 208 BC. Has not talked to anyone yet.'],
+  roost: ['It stops for a second before crowing. One big hit keeps the walls still.', 'The spirit of a white rooster kept knocking down the citadel at night. Now he does mornings.'],
+  spyy: ['Catch the thief and the crossbow works again. The arrow shows you where.', 'Trong Thuy stole the magic trigger for his father. This one is still waiting for a thank you.'],
+  rampg: ['Let it charge past you. It leaves a hole in the wall, and you can use it too.', 'Was hired to test the walls. The report was very short.'],
+  kimquy: ['The path glows before the shell rolls. Quakes stop at walls, so hide behind one.', 'Lent a claw to King An Duong Vuong and a sword to King Le Loi. Got one of them back.'],
   editor: ['When he crosses out a weapon, pick it up off the floor.', 'Cut his own life story down to one word: “No.”'],
 };
 // Tướng: chuyện gốc, viết ngắn và đúng tích

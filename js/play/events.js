@@ -71,7 +71,7 @@ function drawRecords() {
 const WISHES = [['dmg', .05, 'i_dmg'], ['hp', 6, 'timmau'], ['as', .05, 'i_as'], ['armor', 1, 'i_armor'], ['crit', .04, 'i_crit'], ['spd', .04, 'hia'], ['regen', .12, 'i_regen']];
 const PRAY_T = 4.5, PRAY_LIFE = 20, PRAY_R = 88;
 const wishText = q => { const [k, v] = WISHES[q.w]; return `+${STAT[k][2] === '%' ? Math.round(v * 100) + '%' : v} ${STAT[k][1]}`; };
-const shrineBusy = (x, y) => { const m = MAPS[G.run.map]; return (m.gates ? GATES : m.shroom ? SHROOMS : []).some(g => hyp(g.x - x, g.y - y) < 135); }; // đừng mọc đè lên cổng hay nấm bật
+const shrineBusy = (x, y) => { const m = MAPS[G.run.map], d = hyp(x, y); return m.walls && (d < 100 || WALLS.some(w => Math.abs(d - w.r) < 55)) || (m.gates ? GATES : m.shroom ? SHROOMS : []).some(g => hyp(g.x - x, g.y - y) < 135); }; // đừng mọc đè lên cổng hay nấm bật
 function raiseShrine() {
   const p = W.p; let q; for (let i = 0; i < 16 && !q; i++) { const a = rnd(TAU), l = rnd(250, 350), x = p.x + Math.cos(a) * l, y = p.y + Math.sin(a) * l; if (hyp(x, y) < R - 130 && !shrineBusy(x, y)) q = { x, y }; } if (!q) return;
   W.shrine = { ...q, w: Math.floor(Math.random() * WISHES.length), t: PRAY_LIFE, got: 0, in: .5 }; toast('A shrine!'); if (!G.manual) [659, 784, 988].forEach((f, i) => tone(f, f, .3, 'sine', .06, i * .12));
@@ -110,7 +110,7 @@ const JAR_LIFE = 11, STREAK_T = 1.7;
 const jarBag = () => Object.keys(JARS).flatMap(k => Array(k === 'heart' ? W.p.hp < W.s.hp * .55 ? 4 : 0 : k === 'mag' && W.boss || (k === 'gem' || k === 'mag') && G.run.vil ? 0 : JARS[k].w).fill(k));
 function dropJar() {
   const p = W.p, bag = jarBag(); let q;
-  for (let i = 0; i < 12; i++) { const a = rnd(TAU), l = rnd(130, 230); q = { x: p.x + Math.cos(a) * l, y: p.y + Math.sin(a) * l }; if (hyp(q.x, q.y) < R - 60 && !W.foes.some(e => hyp(e.x - q.x, e.y - q.y) < e.r + 30)) break; q = null; }
+  for (let i = 0; i < 12; i++) { const a = rnd(TAU), l = rnd(130, 230); q = { x: p.x + Math.cos(a) * l, y: p.y + Math.sin(a) * l }; if (hyp(q.x, q.y) < R - 60 && !(W.walls && WALLS.some(w => Math.abs(hyp(q.x, q.y) - w.r) < 36)) && !W.foes.some(e => hyp(e.x - q.x, e.y - q.y) < e.r + 30)) break; q = null; }
   if (!q) return false; W.jars.push({ ...q, id: pick(bag), t: JAR_LIFE, in: .35 }); return true;
 }
 function stepJars(dt) {

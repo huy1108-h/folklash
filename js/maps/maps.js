@@ -128,7 +128,7 @@ function bossTurn(e, a, low) {
   if (act === 'twist') for (let i = 0; i < (low ? 4 : 3); i++) { const q = a + (i - 1) * 1.1 + rnd(-.2, .2), o = { x: e.x + Math.cos(q) * 130, y: e.y + Math.sin(q) * 130 }; keep(o, 50); addWind(o.x, o.y, { a: q, v: 128, t: 5.5, w: .8, hunt: 1, dmg: d }); }
   if (act === 'bones') boneLines(e, a, low, d); if (act === 'tiles') queenTiles(e, low, d); if (act === 'lanes') queenLanes(low, d); if (act === 'cage') poleCage(e, low, d); if (act === 'cue') cueWyrm(e, low, d);
   if (EDITS[act] && e.id === 'editor') { scold(e, act); EDITS[act](e, a, low, d); } else if (e.id === 'editor') scold(e, act);
-  if (act === 'chomp') chomp(e, a, low, d); if (act === 'clap') clap(e, a, low, d);
+  if (act === 'chomp') chomp(e, a, low, d); if (act === 'clap') clap(e, a, low, d); if (act === 'roll' || act === 'slam' || act === 'claw') shellAct(e, act, a, low, d);
   if (act === 'coins') coinRoll(e, a + Math.PI / 2, low, d);
   if (act === 'fan') for (let i = -4; i <= 4; i++) shoot(e, a + i * .17, 240, B.b, d);
   if (act === 'charge') { e.st = 1; e.t = .75; e.vx = Math.cos(a); e.vy = Math.sin(a); }

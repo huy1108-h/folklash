@@ -13,6 +13,7 @@ const CASTS = {
   torii: { men: [['tanuki', 0, 2], ['duyeu', 0, 1.7], ['mochi', 1, 2], ['neck', 2, 2], ['wheel', 3, 2], ['fallg', 4, 1.7]], big: 'oni', small: 'tanuki', back: 'duyeu', champs: ['golem', 'rider'] },
   court: { men: [['pawn', 0, 3], ['tea', 0, 1.5], ['hatt', 1, 1.2], ['knave', 2, 2], ['grin', 3, 2]], big: 'humpty', small: 'pawn', back: 'tea', champs: ['nhannguu', 'rider'] },
   splash: { men: [['stick', 0, 3], ['carpe', 0, 2], ['strng', 1, 1.3], ['croak', 2, 2], ['fanfa', 3, 1.5]], big: 'dragp', small: 'stick', back: 'fanfa', champs: ['moai', 'golem'] },
+  loa: { men: [['goose', 0, 3], ['clayp', 0, 1.2], ['snail', 1, 1.6], ['wallf', 2, 1.3], ['roost', 3, .8], ['spyy', 3, .7]], big: 'rampg', small: 'clayp', back: 'snail', champs: ['cerb', 'nhannguu'] },
 };
 // odd: con này biến hình hay có đồng bọn riêng nên không bị truy nã, không nhặt vũ khí, không bị dời đi. fit: vẫn có thể mang biến dị. max: cùng lúc nhiều nhất mấy con. flock: ra sân cả bầy. meek: chạm vào không đau.
 const NEWMEN = {
@@ -57,6 +58,13 @@ const NEWMEN = {
   strng: ['Strings Attached', 'Ties you to it for a while', 21, 72, 6, 19, 70, 3, { odd: 1, max: 2 }, '#3aa06a'],
   fanfa: ['Fan Mail', 'Blows you away', 22, 62, 5, 20, 68, 3, { fit: 1, max: 4 }, '#ff7a9a'],
   dragp: ['What a Drag', 'A very long dragon. Every part hurts', 94, 84, 9, 30, 98, 6, { elite: 1, tell: 330 }, '#3ab86a'],
+  clayp: ['Clay Pigeon', 'Flies over walls, then dives', 9, 104, 5, 15, 48, 1, { flock: 2, fit: 1, tell: 190 }, '#d8794a'],
+  goose: ['Goose Bumps', 'Bumps you far away. Honks about it', 16, 98, 6, 18, 62, 2, { fit: 1 }, '#fbf6ea'],
+  snail: ['Snail Mail', 'Its letters find you, but not through walls', 24, 52, 6, 20, 66, 3, { fit: 1, max: 3 }, '#7aa8ec'],
+  wallf: ['Wallflower', 'Grows on the walls and rides along', 20, 0, 6, 18, 60, 2, { odd: 1, still: 1, max: 5 }, '#ff9ac8'],
+  roost: ['Cock-a-Doodle-Doom', 'One crow and all the walls turn', 26, 74, 6, 20, 68, 3, { fit: 1, max: 2 }, '#fffaf0'],
+  spyy: ['Inside Job', 'Steals the trigger of the great crossbow', 22, 102, 5, 18, 66, 3, { odd: 1, meek: 1, guide: 1, max: 1 }, '#4a4a74'],
+  rampg: ['Rampage', 'Charges right through the walls', 90, 60, 10, 33, 116, 6, { elite: 1, breach: 1, tell: 440 }, '#8a92a8'],
 };
 for (const [id, [name, s, hp, spd, dmg, r, size, cash, o, c]] of Object.entries(NEWMEN)) { FOES[id] = { name, s, hp, spd, dmg, r, size, cash, k: 1.1, mind: id, ...o }; FOECOL[id] = c; }
 

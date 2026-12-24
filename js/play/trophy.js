@@ -1,7 +1,7 @@
 // Chiến lợi phẩm (trophy): mỗi trùm giữ một món. Hạ trùm đó một lần thì món của nó bày bán trong shop mãi mãi.
 // Món nào cũng chỉ mang được một cái. Trạng thái giữa trận nằm hết trong W.tro (có lưu cùng ván).
 const TROPHY = {
-  holy: 't_fox', jotun: 't_cold', anubis: 't_scale', dragon: 't_lamp', tide: 't_conch', quetz: 't_plume', ifrit: 't_genie', kosch: 't_yolk', croc: 't_jaw', gasha: 't_bone', queen: 't_heart', teu: 't_doll',
+  holy: 't_fox', jotun: 't_cold', anubis: 't_scale', dragon: 't_lamp', tide: 't_conch', quetz: 't_plume', ifrit: 't_genie', kosch: 't_yolk', croc: 't_jaw', gasha: 't_bone', queen: 't_heart', teu: 't_doll', kimquy: 't_claw',
 };
 Object.assign(ITEMS, {
   t_fox: { name: 'Cloud Nine', s: '9 kills light 9 fox fires', price: 36, desc: 'Every 9 monsters you beat light 9 fox fires that hunt down the others.', st: { crit: .04 } },
@@ -16,6 +16,7 @@ Object.assign(ITEMS, {
   t_bone: { name: 'Bone to Pick', s: 'First hits always crit', price: 36, desc: 'Your first hit on every monster is always a critical hit.', st: { critD: .25 } },
   t_heart: { name: 'Heart Attack', s: 'Healing hurts everyone else', price: 32, desc: 'Every 5 HP you heal, even at full health, bursts into a blast around you.', st: { hp: 6 } },
   t_doll: { name: 'Puppet Regime', s: 'A puppet draws the crowd', price: 34, desc: 'Every 10 seconds a puppet of you drops in. Monsters chase it for 4 seconds, then it goes bang.', st: { as: .05 } },
+  t_claw: { name: 'Claw and Order', s: 'Every 25 hits, a golden volley', price: 35, desc: 'Every 25 hits with your weapons, a golden crossbow fires 5 bolts that go through everything.', st: { range: .05 } },
 });
 for (const b in TROPHY) Object.assign(ITEMS[TROPHY[b]], { boss: b, max: 1 });
 const lootOpen = b => !!TROPHY[b] && !!META.st.boss?.[b], owns = k => !!G.run?.items[k], lootHeld = r => Object.values(TROPHY).filter(k => r.items[k]).length;
@@ -45,6 +46,10 @@ function lootKill(e) {
   if (W.over || !owns('t_fox') || ++tro().fox < 9) return; W.tro.fox = 0; const p = W.p; say(p.x, p.y - 62, 'Nine!', '#ffb06a', 1); if (!quiet('nine', .3)) [660, 880, 1100].forEach((f, i) => tone(f, f * 1.3, .16, 'sine', .05, i * .05));
   for (let i = 0; i < 9 && W.shots.length < 120; i++) { const a = i / 9 * TAU; shot({ id: 'foxfire', x: p.x + Math.cos(a) * 30, y: p.y + Math.sin(a) * 30, vx: Math.cos(a) * 300, vy: Math.sin(a) * 300, v: 380, home: 1, t: 3, dmg: 12 * ultD(), size: 30, r: 13, o: { burn: 1 } }); }
 }
+function clawHit() { // đủ 25 phát trúng thì nỏ thần bắn một loạt; tên của nó không tự đếm thêm
+  if (!owns('t_claw') || W.over) return; const L = tro(), p = W.p; if ((L.claw = (L.claw || 0) + 1) < 25) return; const e = nearest(p.x, p.y, 520); if (!e) return; L.claw = 0; L.bow = .4; const a = L.bowA = Math.atan2(e.y - p.y, e.x - p.x);
+  for (const k of [-.26, -.13, 0, .13, .26]) shot({ id: 'p_bolt', x: p.x + Math.cos(a + k) * 30, y: p.y + Math.sin(a + k) * 30, vx: Math.cos(a + k) * 860, vy: Math.sin(a + k) * 860, t: .75, dmg: 17 * ultD(), pierce: 99, size: 46, r: 17, hi: 1, o: { dot: 1, big: 1, c: '#ffe15a' } }); jolt(3); if (!quiet('twang', .06)) { tone(420, 90, .16, 'sawtooth', .07); noise(2600, 900, .08, .1, 1.2); }
+}
 const pickBone = e => !e.bone && owns('t_bone') && !!(e.bone = 1);
 function weigh(e) { // cán cân: yếu quá mức thì gục luôn
   if (!owns('t_scale') || e.f.boss || e.f.egg || e.hp <= 0 || e.hp >= e.hp0 * (e.f.champ || e.f.elite ? .08 : .18)) return; e.hp = 0; W.fx.push({ k: 'slit', x: e.x, y: e.y, a: 0, r: e.r * 1.6, c: '#ffd86a', t: .18, T: .18 }); if (Math.random() < .3) say(e.x, e.y - e.r - 16, 'Guilty!', '#ffd86a');
@@ -67,7 +72,7 @@ const lootAs = () => W.tro?.fury > 0 ? .5 : 0;
 // Con rối đứng ra cho quái đuổi; tinh anh và trùm thì không bị lừa
 const fooled = e => { const d = W.tro?.d; return d && d.t > 0 && !e.f.elite && !e.f.boss && !e.f.prize && hyp(e.x - d.x, e.y - d.y) < 420 ? d : null; };
 function stepLoot(dt) {
-  if (W.over || !lootHeld(G.run)) { if (W.tro?.d) W.tro.d = null; W.crest = null; W.jaw = null; return; } const p = W.p, L = tro(); L.cold = Math.max(0, L.cold - dt); L.fury = Math.max(0, L.fury - dt); L.wob = Math.max(0, (L.wob || 0) - dt); W.beat = Math.max(0, (W.beat || 0) - dt); if (W.wish && (W.wish.t -= dt) <= 0) W.wish = null;
+  if (W.over || !lootHeld(G.run)) { if (W.tro?.d) W.tro.d = null; W.crest = null; W.jaw = null; return; } const p = W.p, L = tro(); L.cold = Math.max(0, L.cold - dt); L.fury = Math.max(0, L.fury - dt); L.wob = Math.max(0, (L.wob || 0) - dt); W.beat = Math.max(0, (W.beat || 0) - dt); if (L.bow > 0) L.bow -= dt; if (W.wish && (W.wish.t -= dt) <= 0) W.wish = null;
   if (owns('t_lamp') && (L.lava -= dt) <= 0) { const e = crowdSpot(400, 90); if (!e) L.lava = .3; else { L.lava = 5; const t = .5; shot({ id: 'lavablob', x: p.x, y: p.y - 20, vx: (e.x - p.x) / t, vy: (e.y - p.y + 20) / t, t, T: t, lob: 1, up: 1, dmg: 6 * ultD(), size: 30, spin: 6, o: {} }); if (!quiet('blob', .2)) tone(220, 520, .2, 'sine', .08); } }
   if (owns('t_conch') && !W.crest && (L.sea -= dt) <= 0) { if (!foesIn(SEAR).length && !W.bad.some(b => hyp(b.x - p.x, b.y - p.y) < SEAR)) L.sea = .2; else { L.sea = SEA; W.crest = { x: p.x, y: p.y, r: 20, hit: new Set() }; if (!quiet('sea', .5)) { noise(300, 1500, .6, .32, .7); tone(140, 90, .4, 'sine', .08); } } }
   if (owns('t_rub')) stepRub(L, dt); const c = W.crest; if (c) { c.r += 460 * dt; for (const e of W.foes) { const l = hyp(e.x - c.x, e.y - c.y) || 1; if (e.dead || e.down > 0 || c.hit.has(e) || l > c.r + e.r * .5) continue; c.hit.add(e); hurtFoe(e, 23 * ultD(), (e.x - c.x) / l * 460, (e.y - c.y) / l * 460, { dot: 1, c: '#9fe8ff' }); if (e.dead) continue; afflict(e, 'slow'); if (!e.f.boss) { const m = e.f.elite || e.f.champ ? .3 : 1; e.kx += (e.x - c.x) / l * 460 * m; e.ky += (e.y - c.y) / l * 460 * m; } } for (const b of W.bad) if (b.t > 0 && hyp(b.x - c.x, b.y - c.y) < c.r) { b.t = 0; puff(b.x, b.y, '#bff0ff', 3); } if (c.r >= SEAR) W.crest = null; }
@@ -89,7 +94,7 @@ function drawLootLow() { // sóng tràn trên mặt sân
   for (const [col, w, o] of [['#2f8fc0', 13, -9], ['#7fdcf0', 9, -2], ['#ffffff', 5, 4]]) { cx.globalAlpha = Math.min(1, (1 - u) * 1.8); cx.strokeStyle = col; cx.lineWidth = w; cx.beginPath(); for (let i = 0; i <= 120; i++) { const a = i / 120 * TAU, r = Math.max(4, c.r + o + Math.sin(a * 14 + c.r * .05) * 5); cx.lineTo(c.x + Math.cos(a) * r, c.y + Math.sin(a) * r); } cx.stroke(); } cx.globalAlpha = 1;
 }
 function drawLootTop() {
-  const p = W.p, L = W.tro; if (!L || W.lost) return; if (L.rubS) drawSwipesTop(L.rubS); const bob = calm ? 0 : Math.sin(W.time * 3) * 3;
+  const p = W.p, L = W.tro; if (!L || W.lost) return; if (L.rubS) drawSwipesTop(L.rubS); if (L.bow > 0) { const f = Math.cos(L.bowA) < 0 ? -1 : 1; put('bowp', 74, p.x + Math.cos(L.bowA) * 26, p.y + Math.sin(L.bowA) * 26 - 6, { flip: f, rot: f > 0 ? L.bowA : L.bowA - Math.PI, a: Math.min(1, L.bow * 5) }); } const bob = calm ? 0 : Math.sin(W.time * 3) * 3;
   if (owns('t_yolk') && L.yolk > 0) { const q = L.yolk / (W.s.hp * YOLK), n = q > .66 ? 0 : q > .33 ? 1 : 2; put('eggy' + n, 27, p.x - p.face * 31, p.y - 24 + bob, { rot: L.wob > 0 && !calm ? Math.sin(L.wob * 60) * .3 : 0 }); }
   if (L.fury > 0) { cx.globalAlpha = Math.min(.45, L.fury); cx.strokeStyle = '#ff8a4a'; cx.lineWidth = 4; cx.beginPath(); cx.ellipse(p.x, p.y + 28, 36, 14, 0, -Math.PI / 2, -Math.PI / 2 + TAU * L.fury / 8); cx.stroke(); cx.globalAlpha = 1; }
   if (W.beat > 0) put('timmau', 30 + (1 - W.beat / .3) * 26, p.x, p.y - 58, { a: W.beat / .3 });

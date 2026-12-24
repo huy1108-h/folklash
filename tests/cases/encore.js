@@ -11,7 +11,7 @@ const L=await p.evaluate(()=>{G.manual=true;G.mute=true;META.st.waves=99;const b
   G.manual=false;keepFight();const r=goodRun(RUN.run);ok(r?.fight?.fin?.k===k,'luu mat man '+k);enterRun(r);G.manual=true;W.p.inv=0;W.guns=[];ok(W.fin?.k===k&&boss().length,'vao lai mat man '+k);hurt=0;
   run(900,i=>{input.x=Math.cos(i/40);input.y=Math.sin(i/55);if(i%150===0)draw()});ok(W.fin&&hurt>0,'dien 15 giay khong dau ai '+k);ok([W.p.x,W.p.y,...W.foes.flatMap(e=>[e.x,e.y,e.hp]),...Object.values(W.fin).filter(v=>typeof v==='number')].every(Number.isFinite),'hong so '+k);
   input.x=input.y=0;W.p.inv=1e9;const n=META.st.encore||0,c=G.run.coins;if(!W.fin)continue;boss()[0].hp=1;W.fin.res=1;for(let i=0;i<20&&boss().length;i++)fall();ok(W.won&&!W.fin&&META.st.encore===n+1&&META.st.enc[k]&&G.run.coins>=c+15,'ha xong khong ghi '+k);draw();run(150);}
- ok(cnt(META.st.enc)===12,'so trum da dien '+cnt(META.st.enc));
+ ok(cnt(META.st.enc)===13,'so trum da dien '+cnt(META.st.enc));
  st('drum',3);fall();ok(W.won&&!W.fin,'Danger 3 cung dien');
  st('drum',5);ok(boss().length===2,'Danger 5 khong du hai trum');fall();ok(!W.fin&&boss().length===1,'dien khi con trum kia');W.p.inv=1e9;run(60);fall();ok(W.fin&&boss().length===1,'trum cuoi khong dien');
  newRush('viking');G.run.danger=4;ok(!finOn(G.run),'Boss Rush cung dien');

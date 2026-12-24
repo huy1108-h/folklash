@@ -117,6 +117,15 @@ const FINALES = {
     hot: q => q.L.filter(b => b.st === 2).map(b => [b.x, b.y, b.r - 2]),
     low(q) { for (const b of q.L) if (b.st === 1) { const u = 1 - b.c / .95; cx.save(); cx.translate(b.x, b.y); cx.rotate(b.d); cx.globalAlpha = .28 + u * .25; cx.fillStyle = '#e02a2a'; cx.fillRect(0, -26, 620, 52); cx.globalAlpha = .9; cx.strokeStyle = '#ffdf6a'; cx.lineWidth = 4; cx.setLineDash([22, 14]); cx.lineDashOffset = calm ? 0 : -W.time * 160; cx.beginPath(); cx.moveTo(30, 0); cx.lineTo(620, 0); cx.stroke(); cx.setLineDash([]); cx.restore(); cx.globalAlpha = 1; } },
     top(q) { for (const b of q.L) { shadow(b.x, b.y + 22, 24); put(b.st === 2 ? 'f_hog' : 'f_hog0', 62, b.x + (b.st === 1 && !calm ? rnd(-2, 2) : 0), b.y, { rot: b.st === 2 ? b.a * 1.4 : 0, flip: b.st === 1 && Math.cos(b.d) < 0 ? -1 : 1 }); } } },
+  kimquy: { name: 'Mind the Gap', sting: .8, // tường xoay mãi không nghỉ; hai lối nằm cách nhau sáng lên rồi cháy, phải chui cổng sang lối bên cạnh
+  go(q) { q.st = 0; q.c = 1.4; q.z = 0; if (W.walls) W.walls.hold = 0; },
+  step(q, e, dt, p) {
+    if ((q.c -= dt) > 0) return; if (q.st === 0) { const z = q.z = laneOf(p.x, p.y), a = Math.atan2(p.y, p.x), far = Math.min(...[z - 1, z].filter(i => i >= 0 && i < wallsUp()).flatMap(i => gatesOf(i).map(([g]) => Math.abs(wrapA(g - a)) * WALLS[i].r)), 200); q.st = 1; q.T = q.c = clamp(1.5 + far / 165, 2.1, 4.2); if (!quiet('lane', .3)) [440, 554, 659].forEach((f, i) => tone(f, f, .14, 'triangle', .07, i * .1)); }
+    else if (q.st === 1) { q.st = 2; q.c = .8; jolt(9); S.big(); } else { q.st = 0; q.c = 1.1; }
+  },
+  hush: q => q.st > 0, zone: (q, x, y) => q.st === 2 && laneOf(x, y) % 2 === q.z % 2,
+  low(q) { if (!q.st) return; const u = q.st === 1 ? 1 - q.c / q.T : 1; for (let z = q.z % 2; z < 4; z += 2) { const a = z ? WALLS[z - 1].r : 0, b = z < 3 ? WALLS[z].r : R; cx.globalAlpha = q.st === 2 ? .8 : .26 + u * .3 + (calm ? 0 : Math.sin(W.time * 9) * .07); cx.fillStyle = q.st === 2 ? '#fff0a0' : '#f0281e'; cx.beginPath(); cx.arc(0, 0, b, 0, TAU); if (a) cx.arc(0, 0, a, 0, TAU, true); cx.fill(); if (q.st === 1) { cx.globalAlpha = .8; cx.strokeStyle = '#ffe15a'; cx.lineWidth = 7; cx.beginPath(); cx.arc(0, 0, (a + b) / 2 || 40, -TAU / 4, -TAU / 4 + TAU * u); cx.stroke(); } }
+    cx.globalAlpha = 1; const z = laneOf(W.p.x, W.p.y); if (q.st === 1 && z % 2 === q.z % 2 && W.walls) for (const [i, d] of [[z - 1, -1], [z, 1]]) if (WALLS[i]) for (const [g] of gatesOf(i)) { const r = WALLS[i].r + d * (calm ? 0 : W.time * 60 % 22 - 11); cx.save(); cx.rotate(g); cx.translate(r, 0); cx.scale(d, 1); cx.lineCap = cx.lineJoin = 'round'; for (const [c, w] of [[INK, 17], ['#7dffa0', 9]]) { cx.strokeStyle = c; cx.lineWidth = w; cx.beginPath(); cx.moveTo(-8, -20); cx.lineTo(12, 0); cx.lineTo(-8, 20); cx.stroke(); } cx.restore(); } } }, // mũi tên xanh ở cổng: chạy lối này
   teu: { name: 'Duck Crossing', // vịt bơi thành hàng ngang sân, hàng này sang trái, hàng kia sang phải
     go(q) { q.s = 0; }, lanes: [-480, -360, -240, -120, 0, 120, 240, 360, 480],
     step(q, e, dt) { q.s += dt * Math.min(1, q.t * .6); },
@@ -140,7 +149,7 @@ FOES.fox0 = { name: 'Nine-Tailed Fake', s: '', hp: 60, spd: 90, dmg: 10, r: 50, 
 function finFall(e) { if (e.f.fake && W.fin) { say(e.x, e.y - 60, 'Fake!', '#ffb070', 1); danger(e.x, e.y, 110, .8, W.fin.d, { c: '#ff8a3a', by: 'holy' }); W.fin.more = Math.max(W.fin.more, 5); } }
 ACH.push(
   { id: 'enc1', name: 'Curtain Call', s: 'Beat a boss that came back for an encore', ic: 'f_rose', need: 1, val: s => s.encore, coin: 60 },
-  { id: 'enc12', name: 'Tough Critic', s: 'Sit through the encore of all 12 bosses', ic: 'f_scale', need: 12, val: s => cnt(s.enc), coin: 300, gem: 12 },
+  { id: 'enc12', name: 'Tough Critic', s: 'Sit through the encore of all 13 bosses', ic: 'f_scale', need: 13, val: s => cnt(s.enc), coin: 300, gem: 12 },
 );
 Object.assign(ART, {
   f_rose: [['#3f9a4a', 'M-3 4L3 4L6 46L-1 46Z', 5], ['#3f9a4a', 'M4 26Q22 12 28 22Q20 36 5 34Z', 5], ['#e0284e', 'M-26 -20Q-30 -42 -8 -40Q0 -50 12 -40Q32 -40 26 -18Q22 8 0 10Q-22 8 -26 -20Z', 7], ['#ff7a94', 'M-12 -22Q-10 -34 2 -32Q14 -30 10 -18Q4 -8 -6 -12Q0 -16 2 -22Q-4 -26 -12 -22Z', 0]],

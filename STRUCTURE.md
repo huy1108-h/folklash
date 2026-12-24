@@ -85,7 +85,8 @@ folklash/
 │   │   ├── torii.js        Torii Story
 │   │   ├── court.js        Checkmate Court
 │   │   ├── splash.js       Splash Hit
-│   │   ├── doors.js        Off the Map: 12 cánh cửa giấu, 12 căn phòng và trò chơi, chủ nhà
+│   │   ├── loa.js          Shell Shocked: ba vòng tường xoay, nỏ thần, đường đi qua cổng (gateway), trùm Turtle Eclipse
+│   │   ├── doors.js        Off the Map: 13 cánh cửa giấu, 13 căn phòng và trò chơi, chủ nhà
 │   │   ├── locals.js       Quái địa phương thứ hai của 7 map
 │   │   └── casts.js        ★ Đội quái của từng map: con nào, từ wave nào; chiêu của 41 quái đặc trưng
 │   │
