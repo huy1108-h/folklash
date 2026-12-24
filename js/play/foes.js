@@ -117,7 +117,7 @@ Object.assign(ART, {
   m_medic: [['#4fbf6a', 'M-14 -42H14V-14H42V14H14V42H-14V14H-42V-14H-14Z', 7], ['#c4f0c8', 'M-6 -34H2V-6H-34V2H-36V-8H-8Z', 0]],
   m_bomb: [['#3a3040', 'M-6 -20A32 32 0 1 1 -7 -20Z', 7], ['#7a6a88', 'M-20 -4C-16 -12 -10 -12 -6 -10C-14 -6 -16 0 -18 6Z', 0], ['#c89a5a', 'M8 -24L20 -40L28 -34L16 -16Z', 5], ['#ffd23f', 'M26 -46L32 -38L42 -38L36 -30L38 -20L28 -26L20 -22L22 -32Z', 4]],
 });
-const mutF = e => { const f = foeKind(e.id), k = e.mut === 'big' ? 1.5 : e.mini ? .72 : 1; const z = e.sz || 1; return k === 1 && z === 1 ? f : { ...f, size: f.size * k * z, r: f.r * (k > 1 ? 1.4 : k < 1 ? .8 : 1) * z }; };
+const mutF = e => { if (e.nem) return nemF(e); const f = foeKind(e.id), k = e.mut === 'big' ? 1.5 : e.mini ? .72 : 1; const z = e.sz || 1; return k === 1 && z === 1 ? f : { ...f, size: f.size * k * z, r: f.r * (k > 1 ? 1.4 : k < 1 ? .8 : 1) * z }; };
 function mutChance(r) { const w = r.wave; return W.boss ? 0 : hasTwist('freaks') ? .8 : Math.min(.2, (w >= 3 ? .03 : 0) + (w >= 1 ? r.danger * .012 : 0) + (r.endless ? Math.max(0, w - LAST) * .02 : 0)); }
 function mutate(e, id) {
   const f = e.f; if (!id && (e.mut || Math.random() >= mutChance(G.run) || W.foes.filter(q => q.mut).length > (hasTwist('freaks') ? 40 : 5))) return; if (f.boss || f.elite || f.champ || f.prize || f.steal || f.split || f.mind && !f.fit || f.guard || f.egg || e.id === 'mochi0') return;

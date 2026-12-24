@@ -17,11 +17,12 @@ function stepPals(dt) {
     e.t -= dt; e.cd -= dt; e.pop = Math.max(0, (e.pop || 0) - dt); let b = null, bl = 1e9; for (const q of W.foes) if (!q.dead && !(q.down > 0)) { const l = hyp(q.x - e.x, q.y - e.y) - q.r; if (l < bl) { bl = l; b = q; } }
     const to = b || p, dx = to.x - e.x, dy = to.y - e.y, l = hyp(dx, dy) || 1, near = b ? e.r + 6 : 90, v = Math.max(150, e.f.spd * 1.5); if (Math.abs(dx) > 4) e.face = Math.sign(dx); if ((b ? bl : l) > near) { e.x += dx / l * v * dt; e.y += dy / l * v * dt; } for (const q of L) if (q !== e) { const ax = e.x - q.x, ay = e.y - q.y, al = hyp(ax, ay) || 1, w = (e.r + q.r) * .8; if (al < w) { e.x += ax / al * (w - al) * .5; e.y += ay / al * (w - al) * .5; } } keep(e, e.r);
     if (b && bl < near + 8 && e.cd <= 0) { e.cd = .5; e.pop = .16; const pd = k.palDmg || 4.6; hurtFoe(b, (pd + e.f.dmg * pd * .1) * ultD() * (b.f.boss ? .8 : 1), dx / l * 190, dy / l * 190, { c: '#ffb0e0' }); if (e.own === 1 && !b.dead) afflict(b, 'poison', 5 * ultD()); if (!quiet('palhit', .08)) noise(900, 300, .07, .07, 1.2); }
-    if (e.t <= 0) { e.bye = 1; palBye(e); }
+    if (e.hire) hireAct(e, b, dt); if (e.t <= 0) { e.bye = 1; palBye(e); }
   }
   W.pals = W.pals.filter(e => !e.bye);
 }
 function drawPal(e) {
+  if (e.hire) return drawHire(e);
   const fr = calm ? 0 : Math.floor(W.time * 7 + e.wob) % 4, id = isBeast(e.id) ? `${e.id}@${fr}${e.pop > 0 ? 'a' : ''}` : e.id, w = calm ? 0 : Math.sin(W.time * 7 + e.wob) * .09, u = clamp(e.t / e.T, 0, 1), y = e.y - e.f.size * .62 + (calm ? 0 : Math.sin(W.time * 5 + e.wob) * 3), k = e.t < 1.2 && !calm && Math.sin(W.time * 24) > 0;
   shadow(e.x, e.y + e.f.size * .44, e.f.size * .38); cx.strokeStyle = '#ff7ac8'; cx.lineWidth = 3.5; cx.globalAlpha = .35; cx.beginPath(); cx.ellipse(e.x, e.y + e.f.size * .44, e.r + 9, (e.r + 9) * .4, 0, 0, TAU); cx.stroke(); cx.globalAlpha = 1; cx.beginPath(); cx.ellipse(e.x, e.y + e.f.size * .44, e.r + 9, (e.r + 9) * .4, 0, -Math.PI / 2, -Math.PI / 2 + TAU * u); cx.stroke();
   put(id, e.f.size, e.x, e.y, { flip: e.face, rot: w, sx: 1 + (e.pop || 0) }); if (!e.own) put(id, e.f.size, e.x, e.y, { flip: e.face, rot: w, sx: 1 + (e.pop || 0), white: '#ff7ac8', a: k ? .55 : .2 }); put('swoon', 22, e.x, y);

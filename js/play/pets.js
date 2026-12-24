@@ -76,7 +76,8 @@ const SKINS = [{ name: 'Classic', at: 0 }, { name: 'Remix', at: 15 }, { name: 'M
   { name: 'Incognito', gift: 'sec', tint: (h, s, l) => s > .62 && l > .4 && l < .75 ? fromHsl(0, 0, .78) : fromHsl(240, .05, l > .8 ? .62 : .07 + l * .3) },
   { name: 'First Edition', gift: 'hero', tint: (h, s, l) => l < .32 ? fromHsl(24, .45, .1 + l * .5) : s > .55 && (h < 22 || h > 335) ? fromHsl(8, .62, .2 + l * .42) : fromHsl(40, .52, .46 + l * .46) },
   { name: 'Blueprint', gift: 'gun', tint: (h, s, l) => l > .6 || s > .7 && l > .45 ? fromHsl(204, .75, .5 + l * .44) : fromHsl(216, .72, .16 + l * .5) },
-  { name: 'Ghosted', gift: 'npc', tint: (h, s, l) => fromHsl(188 + l * 30, .4, .4 + l * .56) }];
+  { name: 'Ghosted', gift: 'npc', tint: (h, s, l) => fromHsl(188 + l * 30, .4, .4 + l * .56) },
+  { name: 'Business Casual', gift: 'nem', tint: (h, s, l) => s > .6 && l > .4 && l < .72 ? fromHsl(356, .74, .24 + l * .4) : l > .68 ? fromHsl(212, .3, .5 + l * .47) : fromHsl(222, .24, .12 + l * .5) }];
 const skinOpen = (id, i) => SKINS[i].gift ? giftGot(SKINS[i].gift) > 1 : SKINS[i].gold ? !!META.st.gold?.[id] : heroWaves(id) >= SKINS[i].at;
 function skinNow(id) { try { const i = store.get().skin?.[id] || 0; return SKINS[i] && ownsHero(id) && skinOpen(id, i) ? i : 0; } catch { return 0; } }
 const toHsl = ([r, g, b]) => { r /= 255; g /= 255; b /= 255; const a = Math.max(r, g, b), z = Math.min(r, g, b), d = a - z, l = (a + z) / 2; return [d ? 60 * (a === r ? ((g - b) / d + 6) % 6 : a === g ? (b - r) / d + 2 : (r - g) / d + 4) : 0, d ? d / (1 - Math.abs(2 * l - 1)) : 0, l]; };

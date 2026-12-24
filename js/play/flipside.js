@@ -97,7 +97,7 @@ function spawnHero(who, x, y, k = 1) { spawnFoe('hero0', x, y); const e = W.foes
 // Dân làng không chết: bỏ chạy ra khỏi sân, đôi khi la một câu
 const RUN_CRY = ['Aaah!', 'My hat!', 'Mommy!', 'Not worth it!', 'I have a family!', 'Retreat!', 'Nope!', 'My tomatoes!', 'Tell my goat I love her!'];
 function fleeAway(e) {
-  const l = hyp(e.x, e.y) || 1, dx = e.x - W.p.x, dy = e.y - W.p.y, d = hyp(dx, dy) || 1, x = dx / d + e.x / l * .7, y = dy / d + e.y / l * .7, n = hyp(x, y) || 1, hero = e.f.cast && e.hero; if (W.fx.length < 260) W.fx.push({ k: 'flee', id: hero || e.id, run: hero ? 1 : 0, size: e.f.size, x: e.x, y: e.y, vx: x / n * 390, vy: y / n * 390, flip: x < 0 ? -1 : 1, t: e.f.champ ? 1.8 : 1.05, T: e.f.champ ? 1.8 : 1.05 });
+  const l = hyp(e.x, e.y) || 1, dx = e.x - W.p.x, dy = e.y - W.p.y, d = hyp(dx, dy) || 1, x = dx / d + e.x / l * .7, y = dy / d + e.y / l * .7, n = hyp(x, y) || 1, hero = e.f.cast && e.hero; if (W.fx.length < 260) W.fx.push({ k: 'flee', id: hero || e.look || e.id, run: hero ? 1 : 0, size: e.f.size, x: e.x, y: e.y, vx: x / n * 390, vy: y / n * 390, flip: x < 0 ? -1 : 1, t: e.f.champ ? 1.8 : 1.05, T: e.f.champ ? 1.8 : 1.05 });
   if (e.id === 'hero0') say(e.x, e.y - 60, RIVAL[e.hero]?.bye || 'To be continued!', '#ffe15a', 1); else if (!quiet('cry', .75)) say(e.x, e.y - 36, pick(RUN_CRY), '#fff', 0);
 }
 function vilFall(e, o) { // móc trong killFoe: thay cho xác ngã

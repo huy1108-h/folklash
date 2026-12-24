@@ -3,15 +3,15 @@
 // Nguyên tắc: trên màn chỉ có hình nhỏ, bấm vào mới hiện chữ.
 let tab = 'ach', page = 'top';
 const BOOK = {
-  hero: ['Heroes', 'giong', () => [Object.keys(CHARS).filter(heroWaves).length, Object.keys(CHARS).length]], gun: ['Weapons', 'katana', () => [gunsSeen().length, Object.keys(WEAPONS).length]], item: ['Items', 'pho', () => [Object.keys(META.st.it || {}).filter(k => ITEMS[k]).length, Object.keys(ITEMS).length]],
-  foe: ['Monsters', 'cuongthi', () => [PAGES.filter(slain).length, PAGES.length]], npc: ['Strangers', 'm_genie', () => [Object.keys(META.st.met || {}).filter(k => MEETS[k]).length, Object.keys(MEETS).length]],
+  hero: ['Heroes', 'giong', () => [Object.keys(CHARS).filter(heroWaves).length, Object.keys(CHARS).length]], gun: ['Weapons', 'katana', () => [gunsSeen().length, Object.keys(WEAPONS).length]], item: ['Items', 'pho', () => [Object.keys(META.st.it || {}).filter(k => ITEMS[k] && !ITEMS[k].ceo).length, Object.keys(ITEMS).filter(k => !ITEMS[k].ceo).length]],
+  foe: ['Monsters', 'cuongthi', () => [PAGES.filter(slain).length, PAGES.length]], nem: ['Nemeses', 'n_mug', () => [nemBeat(), JOBT.length]], npc: ['Strangers', 'm_genie', () => [Object.keys(META.st.met || {}).filter(k => MEETS[k]).length, Object.keys(MEETS).length]],
   mix: ['Recipes', 'i_fuse', () => [cnt(META.st.fuse) + cnt(META.st.react), FUSED.length + Object.keys(RXALL).length]], rel: ['Relics', 'r_goose', () => [cnt(META.st.relics), Object.keys(RELICS).length]], suit: ['Armor', 'metal_hat', () => [cnt(META.st.gear), Object.keys(GEARS).length]], stk: ['Stickers', 'st_hot', () => [cnt(META.st.stk), Object.keys(STICKS).length]],
   rec: ['Passport', 'stamp', () => [stampCount(), Object.keys(MAPS).length]], sec: ['Secrets', 'i_secret', () => [secretCount(), Object.keys(SECRETS).length]],
 };
 const pageRate = k => { const [n, all] = BOOK[k][2](); return Math.min(1, n / all); }, pageName = k => k === 'sec' ? secretTab() : BOOK[k][0];
 
 /* ---------- quà của từng trang: nửa trang được xu, trọn trang được một món không mua được ---------- */
-const GIFTS = { mix: 'skin', foe: 'zombie', rel: 'skin', suit: 'skin', stk: 'skin', rec: 'skin', sec: 'skin', hero: 'skin', gun: 'skin', item: 'bag', npc: 'skin' }, PAGE_COIN = 60; // chữ skin là trang phục, còn lại là tên thú cưng
+const GIFTS = { mix: 'skin', foe: 'zombie', nem: 'skin', rel: 'skin', suit: 'skin', stk: 'skin', rec: 'skin', sec: 'skin', hero: 'skin', gun: 'skin', item: 'bag', npc: 'skin' }, PAGE_COIN = 60; // chữ skin là trang phục, còn lại là tên thú cưng
 const giftLv = k => { const r = pageRate(k); return r >= 1 ? 2 : r >= .5 ? 1 : 0; }, giftGot = k => META.got['p_' + k] || 0, giftDue = k => giftLv(k) > giftGot(k), giftsDue = () => Object.keys(BOOK).filter(giftDue).length;
 const pagePay = () => Object.keys(BOOK).filter(giftGot).length * PAGE_COIN;
 const giftSkin = k => SKINS.findIndex(q => q.gift === k), giftName = k => GIFTS[k] === 'skin' ? SKINS[giftSkin(k)].name : PETS[GIFTS[k]].name;
@@ -72,7 +72,7 @@ function drawCover() {
 function openBook() { G.phase = 'menu'; tab = 'book'; $('news').classList.remove('on'); drawAch(); show('ach'); $('ach').scrollTop = 0; turnPage(); }
 const turnPage = () => { const b = $('ach').querySelector('.tabs [aria-pressed=true]') || $('ach').querySelector('.bpages button') || $('ach').querySelector('.back'), n = b.parentElement; if (n.className === 'tabs') n.scrollLeft = b.offsetLeft - n.clientWidth / 2 + b.offsetWidth / 2; b.focus({ preventScroll: true }); }; // hàng trang vuốt ngang: trang đang mở nằm giữa
 function toCover() { const was = page; page = 'top'; drawAch(); $('ach').scrollTop = 0; $('ach').querySelector(`[data-page=${was}]`)?.focus({ preventScroll: true }); }
-const PAGE_DRAW = { top: () => drawCover(), hero: () => drawHeroes(), gun: () => drawGunPage(), item: () => drawItems(), npc: () => drawNpcs(), foe: () => drawFoes(), rel: () => drawRelicBook(), suit: () => drawWardrobe(), stk: () => drawAlbum(), rec: () => drawRecords(), sec: () => drawSecrets(), mix: () => drawMix() };
+const PAGE_DRAW = { top: () => drawCover(), hero: () => drawHeroes(), gun: () => drawGunPage(), item: () => drawItems(), npc: () => drawNpcs(), foe: () => drawFoes(), nem: () => drawNems(), rel: () => drawRelicBook(), suit: () => drawWardrobe(), stk: () => drawAlbum(), rec: () => drawRecords(), sec: () => drawSecrets(), mix: () => drawMix() };
 const drawBook = () => { (PAGE_DRAW[page] || PAGE_DRAW.top)(); const n = $('ach').querySelector('.tabs'), b = n?.querySelector('[aria-pressed=true]'); if (b) n.scrollLeft = b.offsetLeft - n.clientWidth / 2 + b.offsetWidth / 2; };
 
 /* ---------- các trang dạng ô nhỏ ---------- */
@@ -90,14 +90,18 @@ function drawGunPage() {
 }
 function drawItems() {
   const got = META.st.it || {}, K = Object.keys(ITEMS), part = (h, f) => tiles(h, K.filter(f).map(k => tile((got[k] ? 'i:' : 'u:') + k, img(k, 100), got[k], got[k] ? ITEMS[k].name : '???', got[k] > 1 ? `<small>×${got[k]}</small>` : '')));
-  $('ach').innerHTML = `${bookTop()}${part('', k => !ITEMS[k].curse && !ITEMS[k].boss)}${part('Trophies', k => ITEMS[k].boss)}${part('Cursed', k => ITEMS[k].curse)}`;
+  $('ach').innerHTML = `${bookTop()}${part('', k => !ITEMS[k].curse && !ITEMS[k].boss && !ITEMS[k].ceo)}${part('Trophies', k => ITEMS[k].boss)}${part('Cursed', k => ITEMS[k].curse)}`;
 }
-const shyInfo = k => { const q = ITEMS[k], b = Object.keys(TROPHY).find(f => TROPHY[f] === k); return `<span class="tl dark big">${img(k, 130)}</span><h2>???</h2><p>${q.curse ? 'Something in the shop looks cursed' : b && !slain(b) ? 'A boss is holding on to this one' : 'Buy it once to fill this in'}</p>`; };
+const shyInfo = k => { const q = ITEMS[k], b = Object.keys(TROPHY).find(f => TROPHY[f] === k); return `<span class="tl dark big">${img(k, 130)}</span><h2>???</h2><p>${q.ceo ? 'Only a CEO has one of these' : q.curse ? 'Something in the shop looks cursed' : b && !slain(b) ? 'A boss is holding on to this one' : 'Buy it once to fill this in'}</p>`; };
 function drawNpcs() { const got = META.st.met || {}; $('ach').innerHTML = `${bookTop()}${tiles('', Object.keys(MEETS).map(k => tile('s:' + k, img('m_' + k, 100), got[k], got[k] ? MEETS[k].name : '???')))}`; }
 const npcInfo = k => { const on = META.st.met?.[k], q = MEETS[k]; return on ? `${img('m_' + k, 130)}<h2>${q.name}</h2><p class="quote">“${typeof q.say === 'string' ? q.say : 'Answer me this.'}”</p><p>${WHO[k]}</p>` : `<span class="tl dark big">${img('m_' + k, 130)}</span><h2>???</h2><p>Strangers stop by between waves</p>`; };
 function drawFoes() { // con nào chưa hạ thì chỉ thấy bóng; viền đồng, bạc, vàng theo cấp hiểu biết
   const card = k => { const n = slain(k); return tile('x:' + k, img(k, 100), n, n ? FOES[k].name : '???', n ? `<small>×${n > 9999 ? Math.floor(n / 1000) + 'k' : n}</small>` : '', foeLv(k) ? 'lv' + foeLv(k) : ''); }, part = (h, f) => tiles(h, PAGES.filter(f).map(card));
   $('ach').innerHTML = `${bookTop()}${Object.keys(CASTS).map(m => part(MAPS[m].name, k => homies(m).includes(k) && !FOES[k].boss)).join('')}${part('Everywhere', k => !FOES[k].boss && !FOES[k].champ && !FOES[k].tale && !homeOf(k))}${part('Champions', k => FOES[k].champ && !FOES[k].tale)}${part('Bosses', k => FOES[k].boss && !FOES[k].tale)}${part('From the Missing Pages', k => FOES[k].tale)}<section class="achs foes">${mutHTML()}${gangHTML()}</section>`;
+}
+function drawNems() { // ảnh từng kẻ thù, bốn chức đã hạ, đồ của CEO
+  const got = META.st.it || {}, beat = META.st.nemr || {}, L = [...foesNow(), ...nems().filter(q => q.st)], shot = q => `<button class="pola r${q.rk} ${q.st ? 'quit' : ''}" data-k="nem${q.id}" data-info="nem:${q.id}" aria-label="${nemFull(q)}, ${JOBT[q.rk].name}${q.st ? ', retired' : ''}"><span style="background:${MAPS[q.map].out}">${img(lookNem(q), 100)}${ic('n_r' + q.rk)}${q.st ? '<u>Quit</u>' : ''}</span><b>${nemName(q)}</b><em>${ic('i_skull', 'Beat you')}${q.up}${ic('i_dmg', 'You beat it')}${q.dn}</em></button>`;
+  $('ach').innerHTML = `${bookTop()}<section class="jobs">${JOBT.map((J, i) => `<span class="${beat[i] ? 'ok' : ''}">${ic('n_r' + i)}<b>${J.name}</b>${beat[i] ? ic('i_check', 'Beaten') : ''}</span>`).join('')}</section>${L.length ? `<section class="polas">${L.map(shot).join('')}</section>` : `<p class="lone">${ic('n_mug')}<span>Nobody holds a grudge yet. The next monster that beats you will.</span></p>`}${tiles('CEO perks', PERKS.map(k => tile((got[k] ? 'i:' : 'u:') + k, img(k, 100), got[k], got[k] ? ITEMS[k].name : '???')))}`;
 }
 function foeInfo(k) {
   const n = slain(k), f = FOES[k], home = homeOf(k) || (f.tale || k === 'wyrm' || k === 'editor' ? 'The Missing Pages' : ''); if (!n) return `<span class="tl dark big">${img(k, 130)}</span><h2>???</h2><p>${home || 'Not met yet'}</p>`;

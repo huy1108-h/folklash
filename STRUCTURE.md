@@ -49,6 +49,7 @@ folklash/
 │   │   ├── gym.js          Practice (sân tập)
 │   │   ├── badges.js       Huy hiệu: thành tựu mới, bậc đồng bạc vàng, kệ, sức mạnh khi ghim, bộ đếm trong trận
 │   │   ├── past.js         Bóng ma ván trước, vũ khí đã bán, đồ nguyền rủa
+│   │   ├── nemesis.js      ★ Nothing Personal: kẻ thù có tên và chức, chiêu công sở, mũ chống đòn, đồ của CEO, thuê CEO
 │   │   ├── roads.js        Ngã ba và bốn việc trên đường
 │   │   ├── gear.js         Bộ giáp
 │   │   ├── stickers.js     Sticker dán vũ khí
@@ -193,6 +194,10 @@ Cột "Tìm chữ" là chữ để tìm (Ctrl+F) trong file đó.
 | Lưu diễn: độ khó từng chặng, sao, xu, đổi phe khán giả | `js/play/tour.js` | `STOPS`, `GRADE`, `FAN_NEED` |
 | Mũ lễ: tên và hình | `js/play/holiday.js` | `HATS`, `SUIT_ART.h_…`, `ART.h_…` |
 | Đồ nguyền rủa | `js/play/past.js` | `CURSED` |
+| Kẻ thù riêng: chức, máu, xu, câu nói | `js/play/nemesis.js` | `const JOBT` |
+| Kẻ thù riêng: tên | `js/play/nemesis.js` | `const NEMS` |
+| Kẻ thù riêng: chống đòn bao nhiêu, máu gốc, nhiều nhất mấy đứa, hẹn ở wave nào | `js/play/nemesis.js` | `PROOF`, `NEM_HP`, `NEM_MAX`, `NEM_AT` |
+| Bốn món của CEO | `js/play/nemesis.js` | `const PERKS` |
 | Chiến lợi phẩm trùm | `js/play/trophy.js` | `TROPHY` |
 | Bạn đồng hành: vai, cặp bạn thân, giá thuê | `js/play/buddy.js` | `ROLES`, `DUOS`, `hirePrice` |
 | Vũ khí đưa cho bạn đồng hành (Hand-Me-Downs) | `js/play/buddy.js` | `HANDS`, `handMul`, `giveGun` |

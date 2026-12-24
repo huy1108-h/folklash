@@ -292,7 +292,7 @@ function crewGuard(e, d, o) { // nhân sát thương với số trả về
 }
 function castFall(e) { // con mới vừa gục
   if (e.id === 'hatt') for (const q of W.foes) if (q.id === 'hatt0' && q.kin === e.kin && !q.dead) { q.dead = true; puff(q.x, q.y, '#c8f0c8', 8); }
-  if (e.pal || W.over) return; const w = e.gm || 1; // đang đi theo đội thì máu gấp mấy lần, con sinh ra không được hưởng
+  if (e.pal || W.over || e.nem) return; const w = e.gm || 1; // đang đi theo đội thì máu gấp mấy lần, con sinh ra không được hưởng
   if (e.id === 'chick' && (e.eggs || 0) < 2 && !e.want) { const q = birth('chick0', e.x, e.y, { t: 3, eggs: (e.eggs || 0) + 1, full: e.full || e.hp0 / w }); q.hp = q.hp0 = q.full; }
   if (e.id === 'change' && roomy(4)) { const kin = Math.ceil(rnd(1e9)); for (let i = 0; i < 4; i++) { const a = i / 4 * TAU + e.wob; birth('change0', e.x + Math.cos(a) * 10, e.y + Math.sin(a) * 10, { kin, last: e.last || 0, kx: Math.cos(a) * 330, ky: Math.sin(a) * 330, wob: a }); } }
   if (e.id === 'doll' || e.id === 'doll0' && !e.lay) { const q = birth('doll0', e.x, e.y, { down: .22, rose: 1, lay: e.id === 'doll' ? 0 : 1 }); if (q.lay) { q.hp0 = q.hp *= .6; resize(q, .68); } }

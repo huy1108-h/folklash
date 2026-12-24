@@ -822,3 +822,18 @@ Theo ý chủ dự án: map nào ra quái đặc trưng của map đó, không t
 - Đã đo bằng bot trước và sau, ở Danger 1, 3, 5. Lần đo đầu Cursed Sands và Sky Temple khó quá tay, đã làm nhẹ mấy con gây ra (Asp Me Later, Dung Ho, Sphinx Twice, Roll Model); Torii Story và Checkmate Court cũng được chỉnh.
 
 File mới: `js/art/crew.js` (hình), `js/maps/casts.js` (đội quái, chiêu, vũng nước trên sân). Bài mới: `monsters-cast`.
+
+## Đợt 134: Nothing Personal
+
+Ý chủ dự án duyệt: con quái hạ được bạn không biến mất nữa, nó thành kẻ thù riêng.
+
+- **Có kẻ thù khi nào.** Thua một ván thì con hạ bạn được ghi tên. Con nào cắn bạn mất từ 30% máu trở lên mà hết wave vẫn còn sống thì cười rồi chạy, cũng thành kẻ thù (từ wave 3). Mỗi ván thêm nhiều nhất một đứa, giữ nhiều nhất ba đứa, mỗi map một đứa.
+- **Tên và chức.** 20 cái tên (Kevin, Brenda, Teo, Lan…). Chức đi từ Intern, Employee of the Month, Manager tới CEO; mỗi lần nó thắng bạn thì lên một chức, trâu hơn, đánh đau hơn và thêm một chiêu: ném cà phê, làm thêm giờ (lao tới), họp gấp (gọi quái nhỏ), đuổi việc bạn (giấy bay vòng tròn); từ Manager thì ném ba ly một lúc và lao hai lần liền. Không cú nào lấy quá 6% máu của nó, nên nó luôn kịp đánh lại.
+- **Nhớ đòn.** Bạn đánh bằng hệ nào nhiều nhất thì lần sau nó đội đúng món chống hệ đó, đòn hệ đó chỉ còn 45%. Sáu món: mũ lính cứu hoả, mũ trùm độc, mũ hiệp sĩ, mũ công trường, mũ lính, nón giấy bạc.
+- **Hẹn gặp.** Chỉ đợi ở map cũ. Màn chọn map có icon nhỏ ở map nó đang đợi, trỏ vào thì hiện tên và chức. Shop báo trước wave nào. Tới wave đó thì chọn **Settle it** hoặc **Not today** (không mất gì).
+- **Phần thưởng.** Xu theo chức và một món giáp Legend miễn phí nằm sẵn trong shop kế. Hạ được CEO thì chọn thêm: lấy một trong bốn món riêng (Golden Parachute, Corner Office, Company Card, Red Stapler) hoặc **You're hired**, nó đánh giúp bạn tới hết ván.
+- **Trang Nemeses trong Book** (trang thứ 12): ảnh, chức, thắng thua, đứa nào nghỉ việc thì đóng dấu QUIT. Trọn trang được bộ Business Casual. Hai huy hiệu mới: Nothing Personal, Hostile Takeover.
+- Chỉ có ở ván thường và Endless. Daily, Boss Rush, Tall Tales, truyện, Home and Away và Practice không có.
+- Đã đo bằng bot trên bốn map: Danger 1 bot hạ được CEO 86/93 lần; Danger 3 hạ được 53/66 lần, và tỉ lệ thắng cả ván từ 88% xuống 75%.
+
+File mới: `js/play/nemesis.js`. Bài mới: `nemesis`. Bot có thêm `PATCH="window.NEM=2"` để ván nào cũng gặp kẻ thù chức đó.
