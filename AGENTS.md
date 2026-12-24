@@ -28,7 +28,7 @@ Giữa các ván, xu dùng để mở tướng, map, thú cưng, Campfire. Trong
 
 ## 2. Đang ở đâu, làm gì tiếp
 
-Xong đợt 120 (23/12/2026). Đợt 111–120 đã làm hết, theo danh sách chủ dự án chọn: đội quái, màn Encore, 24 vũ khí hai kiểu đánh, đồ đưa cho bạn đồng hành, truyện và trùm cuối, dịp lễ, Home and Away, hai đợt soát lỗi. Loạt này không thêm tướng hay map mới, theo lời chủ dự án. **Bây giờ dừng, đợi chủ dự án chơi thử và nói làm gì tiếp.** Chỉ push khi được duyệt.
+Xong đợt 127 (24/12/2026). Đợt 121–127 làm trong một đêm theo lời chủ dự án: ra chiêu mượt hơn (121), thành tựu bí mật và Hush Money (122), nghề tay trái (123), cánh cửa giấu trên 12 map (124), truyện kể từ phía trùm (125), giao diện mới (126), cân bằng (127). Loạt này không thêm tướng, map hay vũ khí mới. **Bây giờ dừng, đợi chủ dự án chơi thử và duyệt.** Chỉ push khi được duyệt.
 
 Muốn biết phần nào đã lên GitHub thì so `git log origin/main..main`.
 
@@ -128,6 +128,7 @@ Mỗi khung hình: `frame()` gọi `turn()` (trong đó có `step(dt)`, mô ph�
 25. **Đừng cho sân đứng im.** Cần nhấn mạnh một đòn thì đặt `W.stop`/`W.slowT` hoặc gọi `freeze()`; `tempo()` biến nó thành chạy rất chậm rồi nhanh dần. Khung hình đứng im nhìn y như bị giật.
 26. **Hình trong giao diện lấy qua `img()` hoặc `ic()`**, đừng ghép `iconURL()` vào chuỗi HTML của màn có nhiều hình. Hai hàm kia vẽ dần (`iconSrc`, `fillIcons` trong `icons.js`), còn `iconURL` vẽ ngay và làm khựng máy yếu. Tranh map trong danh sách thì để `<img data-art="<id map>">` rồi gọi `hangArt()`.
 27. **Màn chính, màn chọn map và màn cuối ván phải vừa một khung hình ở mọi cỡ.** Thêm nút hay thêm dòng vào đó thì chạy bài `home-shelf` và `danger-levels`. Chế độ mới thì thêm một ô `tile` trong `shelfHTML()`, đừng giấu nó vào tab của bảng khác.
+28. **Độ khó của ván thường đi theo đường dốc `SWELL`** (`game.js`): phần khó thêm của map và Danger chỉ tính một nửa ở wave 1, đủ ở wave 5, hơn mức gốc ở wave 6–8, về mức gốc ở trận trùm. Chế độ có thang riêng (Boss Rush, Tall Tales, truyện, Home and Away) thì không, vì chúng hỏi `plain(run)`. Thêm chế độ mới thì quyết định nó thuộc bên nào.
 
 ## 8. Thêm nội dung
 
@@ -199,7 +200,7 @@ node tests/run.js fuzz 60            # chơi ngẫu nhiên 60 giây, bắt lỗi
 node tests/run.js monkey 60          # bấm loạn mọi nút trên 4 cỡ màn hình, bắt lỗi, kẹt màn hình, chữ tràn nút
 PICS=1 node tests/run.js map-court   # chụp thêm ảnh soi hình, bài nào có hỗ trợ
 node tests/run.js bot giong 10 drum 0   # bot đánh 10 ván, in tỉ lệ thắng (tướng, số ván, map, Danger)
-MODE=rush node tests/run.js bot giong 10       # bot chạy Boss Rush; MODE=endless thì chơi tiếp sau khi thắng, MODE=tall thì thay tên tướng bằng số thứ tự truyện (0–17), MODE=tour thì chạy Home and Away
+MODE=rush node tests/run.js bot giong 10       # bot chạy Boss Rush; MODE=endless thì chơi tiếp sau khi thắng, MODE=tall thì thay tên tướng bằng số thứ tự truyện (0–17), MODE=story thì thay bằng số chương truyện (0–12, trang của trùm là 13–25), MODE=tour thì chạy Home and Away
 ```
 
 - Các bài thường chạy như ngày không có lễ (`run.js` thêm `?plain`), để Giáng Sinh hay Tết không làm lệch kết quả. Bài `holiday`, `fuzz`, `monkey`, `bot` theo ngày thật. Cửa giấu (Off the Map) cũng không tự mở trong các bài thường, trừ bài `doors`.
@@ -214,4 +215,4 @@ Sửa giao diện thì chạy bài `widths` (21 cỡ khung, bắt chữ tràn v�
 
 - Chủ dự án chơi thử trên điện thoại thật. Lỗi mất hình ở đợt 93 chỉ tái hiện được bằng cách xoá kho hình, chưa thấy tận mắt trên máy thật. Tay cầm thật thì chưa thử.
 - Nhạc và tiếng chưa được chỉnh theo tai người nghe.
-- Độ khó được đo bằng bot, chưa phải bằng người chơi. Đo ở đợt 120: mức thường khó nhất là Checkmate Court và Torii Story, từ Danger 3 trở lên là Splash Hit, Toadstool Woods và Torii Story.
+- Độ khó được đo bằng bot, chưa phải bằng người chơi. Đo ở đợt 127 (mỗi mức 324 ván): thắng 82% ở mức thường, 67% ở Danger 3, 53% ở Danger 5. Khó nhất: mức thường là Floating Market, Danger 3 là Splash Hit và Sky Temple, Danger 5 là Floating Market. Dễ nhất ở mọi mức là Bronze Drum. Số của từng tướng chỉ có 12 ván mỗi mức nên lệch 15% là chuyện thường. Rebloom thắng nhiều (khoảng 90% ở mức thường và Danger 3), cố ý để vậy vì chủ dự án từng chê yếu.

@@ -658,3 +658,34 @@ Không thêm trò mới, chỉ làm cho tìm và bấm dễ hơn. Mọi màn dư
 
 - Tay cầm: bấm A lần nữa vào map đang chọn là vào trận.
 - Bỏ được khoảng 12 KB CSS cũ. Bài mới: `home-shelf`; `widths` soi thêm các màn mới.
+
+## Đợt 127: cân bằng lại tướng và quái
+
+Không thêm gì mới. Bot chơi hơn 3.500 ván với cả 27 tướng trên 12 map để tìm chỗ lệch, sửa, rồi đo lại.
+
+**Đường dốc độ khó.** Trước đây phần khó thêm của map và của Danger đổ xuống ngay từ wave 1, lúc người chơi mới có một hai món. Ở Danger 3, gần một nửa số ván thua là chết ở wave 3–4; qua được chỗ đó thì về sau lại nhẹ. Giờ phần khó thêm chỉ tính một nửa ở wave 1, đủ ở wave 5, và vượt mức cũ ở wave 6–8. Wave 8, wave cuối trước trùm, đông thêm 20%. Trùm của ván thường nhiều hơn 30% máu, vì trước đó bot hạ trùm chỉ trong khoảng 10 giây. Boss Rush, Tall Tales, truyện và Home and Away giữ thang riêng, không đổi.
+
+Bù lại, ở ván thường mỗi bậc Danger cộng thêm nhiều máu và sát thương hơn cho quái, để Danger 3 không bị nhẹ đi gần bằng mức thường.
+
+| Bot thắng (324 ván mỗi mức) | Trước | Sau |
+|---|---|---|
+| Mức thường | 84% (đợt 120) | 82% |
+| Danger 3 | 60% | 67% |
+| Danger 5 | 54% (đợt 120) | 53% |
+| Danger 3, ván chết ngay ở wave 3–4 | 19% | 8% |
+| Danger 3, từ map khó nhất tới map dễ nhất (trừ Bronze Drum) | 41–80% | 58–78% |
+
+**Quái.** Quả bí Jack-o'-lantern một mình gây 17% tổng sát thương vì nổ ra sáu tia lửa ngay sát người. Tia lửa nhẹ đi, ở wave 1–4 chỉ có bốn tia, và hướng tia đổi mỗi lần. Mô tả của nó cũng nói rõ là nó nổ. Dokkaebi ra từ wave 5 thay vì wave 4, vì wave 4 đã có tinh anh. Trùm của Sky Temple đánh nhẹ hơn một chút.
+
+**Tướng.** Chỉ nâng những người đuối, không ai bị giảm:
+
+- Robbin' Hood: mũi tên vàng mỗi 5 ngọc (trước là 6), mạnh hơn, thêm sát thương.
+- Rule of Thumb: thêm máu và giáp. Bí bị giẫm bẹp thì không nổ vào mặt người cưỡi nữa.
+- Fan Favorite: gió mạnh hơn, chỉ còn −5% sát thương vũ khí, thêm máu.
+- Paid Piper: chỉ còn −6% sát thương, chuột cắn đau hơn.
+- Pinocchi-Oh-No: mũi dài nhanh hơn, đâm đau hơn, thêm giáp.
+- Sisyphew, Swarmhotep: thêm máu; tảng đá nặng đòn hơn. Gorgonna: thêm sát thương, mảnh đá văng đau hơn.
+
+**Sửa lỗi.** Kẻ trộm trong chum bị treo Wanted thì bỏ chạy mà vẫn vẽ là cái chum, nhìn như chum tự trượt. Giờ nó nhảy ra rồi mới chạy.
+
+Bài mới: `balance` kiểm đường dốc, máu trùm, tia lửa, và mọi con số trong mô tả tướng phải khớp số thật. Sửa ba bài hay báo sai (`armor`, `map-vault`, và `secrets` cứ chạy lúc 1–4 giờ sáng là hỏng).

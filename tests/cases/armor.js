@@ -22,7 +22,7 @@ const o=await p.evaluate(()=>{G.manual=true;const SO=Math.round(GEARS.air_hat.pr
  // chiêu
  const play=(s,wave,f,t=14)=>{newRun('giong',wave===8?'fjord':'drum',0);const r=G.run;r.wave=wave;r.omens={};r.gear=s?full(s):{};r.weapons=[{id:'katana',lv:2},{id:'no',lv:1}];startFight();show('hud');const q={};for(let i=0;i<t*40&&!W.over;i++){W.p.hp=Math.max(W.p.hp,W.s.hp*.8);if(!W.boss)W.t=30;input.x=Math.cos(i/40);input.y=Math.sin(i/40);f(q,i);step(1/40);if(i%40===0){draw();hud()}if(i===222){const z=freezeFight(),k=[W.gearT,W.gearN,W.gearOn].join();startFight();thawFight(z);if(k!=='')say('song sot '+s,Math.abs((W.gearN||0)-(z.gearN||0))<.01&&(W.gearOn||0)===(z.gearOn||0)&&W.suit===s)}}input.x=input.y=0;return q};
  let q=play('metal',3,q=>{if(W.breath&&!q.on)q.n=(q.n||0)+1;q.on=!!W.breath;if(q.on&&W.foes.some(e=>e.burn>0))q.burn=1});say('phun lua '+JSON.stringify(q),q.n>=2&&q.burn);
- q=play('shell',3,(q,i)=>{if(W.gearOn){W.p.inv=0;const h=W.p.hp;hurtMe(20,'cuongthi');q.n=(q.n||0)+1;if(W.p.hp<h)q.mat=1;W.p.inv=0;hurtMe(5,'cuongthi');if(W.p.hp>=h)q.lai=1}});say('chan don '+JSON.stringify(q),q.n>=1&&!q.mat&&!q.lai);
+ q=play('shell',3,(q,i)=>{W.foes=[];W.bad=[];if(W.gearOn){W.p.inv=0;const h=W.p.hp;hurtMe(20,'cuongthi');q.n=(q.n||0)+1;if(W.p.hp<h)q.mat=1;W.p.inv=0;hurtMe(5,'cuongthi');if(W.p.hp>=h)q.lai=1}});say('chan don '+JSON.stringify(q),q.n>=1&&!q.mat&&!q.lai);
  q=play('air',3,q=>{const g=W.shots.filter(s=>s.id==='gust').length;if(g>(q.g||0))q.n=(q.n||0)+1;q.g=g});say('gio '+JSON.stringify(q),q.n>=3);
  q=play('paper',3,q=>{if(W.shots.some(s=>s.id==='crane'))q.n=1});say('hac',q.n);
  q=play('bear',3,q=>{if(W.gearOn>0){q.n=1;q.as=bearAs()}});if(!q.n){for(let i=0;i<15;i++)gearKill({x:0,y:0});q.n=W.gearOn===5;q.as=bearAs()}say('gau',q.n&&q.as===.6);

@@ -44,7 +44,7 @@ const CHARS = {
     st: { hp: -6 }, k: { six: 6, sixMul: 2.5, pierce: 0, melee: -.3 }, tal: [
       ['Custom Cylinder', 'Every 4th shot instead', { k: { six: -2 } }, 'sung'], ['Through the Apple', 'Shots pierce 1 more enemy', { k: { pierce: 1 } }, 'ten'], ['Bounty', '+35% gems', { st: { cash: .35 } }, 'ngoc']] },
   xacuop: { name: 'Swarmhotep', s: 'The dead become scarabs', ic: 'bohung', from: 'Egypt', gun: 'bohung', perk: 'Scarab Army', desc: 'Every kill has a 30% chance to become a scarab that hunts other enemies. Hitting a boss raises them too.', bad: '−8% move speed.',
-    st: { spd: -.08, hp: 6 }, k: { swarm: .3, swarmDmg: 18, curse: 0 }, tal: [
+    st: { spd: -.08, hp: 16 }, k: { swarm: .3, swarmDmg: 18, curse: 0 }, tal: [
       ['Swarm', 'Twice as many scarabs', { k: { swarm: .3 } }, 'bohung'], ['Solid Gold Scarabs', 'Scarabs bite ×2.5 harder', { k: { swarmDmg: 27 } }, 'i_dmg'], ['Curse', 'Your hits slow enemies', { k: { curse: 1 } }, 'xacuop']] },
   ngokhong: { name: 'Mobkey', s: 'Summons clones to fight', ic: 'ngokhong', from: 'China', gun: 'gay', perk: 'Clones', desc: 'Every 9 seconds he summons a clone with all your weapons for 4 seconds. Clones deal half damage.', bad: '−1 armor.',
     st: { armor: -1, spd: .05, hp: 32 }, k: { clone: 9, cloneT: 4, cloneN: 1 }, tal: [
@@ -53,18 +53,18 @@ const CHARS = {
   lucha: { name: 'Luchadoom', s: 'Runs people over', ic: 'gang', from: 'Mexico', gun: 'banhmi', perk: 'Bulldozer', desc: 'Keep moving for 1 second to build momentum. Then he rams anyone in his way and small enemies cannot hurt him by touch.', bad: '−10% range.',
     st: { range: -.1, hp: 18 }, k: { ram: 1, ramDmg: 30, ramArm: 0 }, tal: [
       ['Warm-Up', 'Build momentum twice as fast', { k: { ram: -.5 } }, 'hia'], ['Flying Elbow', 'Ram 80% harder', { k: { ramDmg: 24 } }, 'gang'], ['Iron Mask', '+6 armor while charging', { k: { ramArm: 6 } }, 'i_armor']] },
-  robin: { name: 'Robbin\' Hood', s: 'Gems become golden arrows', ic: 'ten', from: 'England', gun: 'no', perk: 'Finders Keepers', desc: 'Every 6 gems he picks up fire a golden arrow that pierces everything. He also picks the pockets of bosses.', bad: '−6 max HP.',
-    st: { hp: -6, pick: .2 }, k: { gold: 6, goldDmg: 34 }, tal: [
-      ['Tax the Rich', 'An arrow every 4 gems', { k: { gold: -2 } }, 'ngoc'], ['Bullseye Champion', 'Golden arrows hit 80% harder', { k: { goldDmg: 27 } }, 'i_crit'], ['Merry Men', '+30% gems, +10% move speed', { st: { cash: .3, spd: .1 } }, 'hia']] },
+  robin: { name: 'Robbin\' Hood', s: 'Gems become golden arrows', ic: 'ten', from: 'England', gun: 'no', perk: 'Finders Keepers', desc: 'Every 5 gems he picks up fire a golden arrow that pierces everything. He also picks the pockets of bosses.', bad: '−6 max HP.',
+    st: { hp: -6, pick: .2, dmg: .1 }, k: { gold: 5, goldDmg: 40 }, tal: [
+      ['Tax the Rich', 'An arrow every 3 gems', { k: { gold: -2 } }, 'ngoc'], ['Bullseye Champion', 'Golden arrows hit 80% harder', { k: { goldDmg: 32 } }, 'i_crit'], ['Merry Men', '+30% gems, +10% move speed', { st: { cash: .3, spd: .1 } }, 'hia']] },
   gorgon: { name: 'Gorgonna', s: 'Turns enemies to stone', ic: 'gaze', from: 'Greece', gun: 'dan', perk: 'Stone Gaze', desc: 'Every 5 seconds the 3 nearest enemies turn to stone. Break them and the shards hurt everyone nearby. Bosses do not freeze, but they crack.', bad: '−4 max HP.',
-    st: { hp: -4, dmg: .12 }, k: { gaze: 5, gazeN: 3, gazeT: 2.5, shard: 34 }, tal: [
-      ['Wide Eyes', 'Petrify 3 more enemies', { k: { gazeN: 3 } }, 'gaze'], ['Shrapnel', 'Shards hit twice as hard', { k: { shard: 34 } }, 'i_dmg'], ['Snake Hair', '20% chance to poison', { st: { poison: .2 } }, 'e_poison']] },
+    st: { hp: -4, dmg: .18 }, k: { gaze: 5, gazeN: 3, gazeT: 2.5, shard: 42 }, tal: [
+      ['Wide Eyes', 'Petrify 3 more enemies', { k: { gazeN: 3 } }, 'gaze'], ['Shrapnel', 'Shards hit twice as hard', { k: { shard: 42 } }, 'i_dmg'], ['Snake Hair', '20% chance to poison', { st: { poison: .2 } }, 'e_poison']] },
   dracula: { name: 'Count Snackula', s: 'Always hungry for blood', ic: 'k_vamp', from: 'Transylvania', gun: 'phitieu', perk: 'Midnight Snack', desc: 'Kills have an 18% chance to heal 1 HP. While above 80% HP he deals 25% more damage.', bad: 'Loses 1 HP every 3 seconds while above 30% HP.',
     st: { hp: 8 }, k: { thirst: 3, bite: .18, full: .25 }, tal: [
       ['Big Appetite', 'Heal twice as often', { k: { bite: .18 } }, 'k_vamp'], ['Well Fed', '+35% more damage above 80% HP', { k: { full: .35 } }, 'i_dmg'], ['Bat Form', '+12% speed, +12% attack speed', { st: { spd: .12, as: .12 } }, 'i_as']] },
-  piper: { name: 'Paid Piper', s: 'His rats bite and fetch gems', ic: 'rat', from: 'Germany', gun: 'phao', perk: 'Rat Race', desc: 'Three loyal rats run around biting enemies. Every third rat would rather fetch gems.', bad: '−12% damage.',
-    st: { dmg: -.12 }, k: { rats: 3, ratDmg: 8, ratSlow: 0 }, tal: [
-      ['Plus Ones', '3 more rats', { k: { rats: 3 } }, 'rat'], ['Say Cheese', 'Rats bite twice as hard', { k: { ratDmg: 7 } }, 'i_dmg'], ['Earworm', 'Rat bites slow, +12% attack speed', { k: { ratSlow: 1 }, st: { as: .12 } }, 'flute']] },
+  piper: { name: 'Paid Piper', s: 'His rats bite and fetch gems', ic: 'rat', from: 'Germany', gun: 'phao', perk: 'Rat Race', desc: 'Three loyal rats run around biting enemies. Every third rat would rather fetch gems.', bad: '−6% damage.',
+    st: { dmg: -.06 }, k: { rats: 3, ratDmg: 9, ratSlow: 0 }, tal: [
+      ['Plus Ones', '3 more rats', { k: { rats: 3 } }, 'rat'], ['Say Cheese', 'Rats bite twice as hard', { k: { ratDmg: 9 } }, 'i_dmg'], ['Earworm', 'Rat bites slow, +12% attack speed', { k: { ratSlow: 1 }, st: { as: .12 } }, 'flute']] },
   baba: { name: 'Baba Yoga', s: 'Throws bubbling brews', ic: 'brew', from: 'Slavic woods', gun: 'den', perk: 'Bubble Trouble', desc: 'Every 3 seconds she throws a brew at the biggest crowd. The puddle hurts, slows and poisons every enemy in it.', bad: '−6% move speed.',
     st: { spd: -.06, hp: 22 }, k: { brew: 3, brewN: 1, brewR: 98, brewDmg: 11, tea: 0 }, tal: [
       ['Double Batch', 'Throw 2 brews at once', { k: { brewN: 1 } }, 'brew'], ['Extra Spicy', 'Brews hurt twice as much', { k: { brewDmg: 11 } }, 'ot'], ['Herbal Tea', 'Stand in a puddle to heal', { k: { tea: 1.2 } }, 'i_regen']] },
@@ -208,7 +208,7 @@ const FOES = {
   cuongthi: { name: 'Hopping Zombie', s: 'Hops at you, step by step', hp: 12, spd: 76, dmg: 5, r: 19, size: 58, cash: 1 },
   matroi: { name: 'Will-o\'-wisp', s: 'Weak but very quick', hp: 7, spd: 132, dmg: 4, r: 15, size: 46, cash: 1 },
   duyeu: { name: 'Umbrella Ghost', s: 'Keeps away and shoots', hp: 16, spd: 60, dmg: 5, r: 19, size: 58, cash: 2, shoot: 2.8 },
-  bingo: { name: 'Jack-o\'-lantern', s: 'Runs straight at you', hp: 24, spd: 92, dmg: 7, r: 21, size: 58, cash: 2 },
+  bingo: { name: 'Jack-o\'-lantern', s: 'Bursts into sparks when it falls', hp: 24, spd: 92, dmg: 7, r: 21, size: 58, cash: 2 },
   wolf: { name: 'Frost Wolf', s: 'Stops, then leaps in a line', hp: 15, spd: 104, dmg: 6, r: 19, size: 58, cash: 2, dash: [210, .5, 430, .42, 1.6], k: 1.1 },
   mummy: { name: 'Mummy', s: 'Gets up once after falling', hp: 15, spd: 62, dmg: 6, r: 19, size: 62, cash: 2, again: 1 },
   imp: { name: 'Lava Imp', s: 'Blows up when it dies', hp: 11, spd: 112, dmg: 5, r: 18, size: 56, cash: 2 },

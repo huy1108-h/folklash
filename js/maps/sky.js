@@ -1,5 +1,5 @@
 // Map 6: Sky Temple, đền bậc thang trên mây kiểu Mexico. Lốc xoáy đi lang thang, hút mọi thứ rồi hất ra.
-MAPS.sky = { name: 'Sky Temple', s: 'Whirlwinds toss everyone', ic: 'k_wind', boss: 'quetz', foe: 'alebrije', hp: 1.45, dmg: 1.31, bhp: 1.21, bdmg: 1.2, coin: 3, price: 600, after: 'lagoon', out: '#5a4a9a', wind: 1, land: 'sky' };
+MAPS.sky = { name: 'Sky Temple', s: 'Whirlwinds toss everyone', ic: 'k_wind', boss: 'quetz', foe: 'alebrije', hp: 1.45, dmg: 1.31, bhp: 1.21, bdmg: 1.12, coin: 3, price: 600, after: 'lagoon', out: '#5a4a9a', wind: 1, land: 'sky' };
 BOSS.quetz = { say: 'The serpent rides the wind!', acts: ['twist', 'fan', 'charge', 'spiral', 'twist', 'ring', 'call'], b: 'p_feather', call: ['alebrije', 4, 'chantinh'], c: '#5fe0a0' };
 
 /* ---------- hình vẽ ---------- */

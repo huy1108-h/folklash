@@ -110,7 +110,10 @@ Cột "Tìm chữ" là chữ để tìm (Ctrl+F) trong file đó.
 | Muốn sửa | File | Tìm chữ |
 |---|---|---|
 | Độ dài từng wave, số quái, máu trùm, máu gốc của tướng | `js/play/data.js` | `const CFG` |
-| Độ khó Danger 1–5 | `js/play/data.js` | `const DANGER` |
+| Độ khó Danger 1–5: tên từng bậc | `js/play/data.js` | `const DANGER` |
+| Danger cộng bao nhiêu máu, sát thương, số quái | `js/engine/game.js` | `const tough` |
+| Đầu ván nhẹ, cuối ván nặng tới đâu | `js/engine/game.js` | `const SWELL` |
+| Quái nào ra từ wave mấy | `js/engine/game.js` | `pool = [` |
 | Sát thương, tốc độ, giá một vũ khí | `js/play/data.js`, món về sau ở `js/play/weapons.js` | tên vũ khí |
 | Vũ khí khởi đầu của tướng | `js/play/data.js` | `STARTERS` |
 | Món đồ: tác dụng, giá, mô tả | `js/play/data.js` | `const ITEMS` |
@@ -124,7 +127,7 @@ Cột "Tìm chữ" là chữ để tìm (Ctrl+F) trong file đó.
 | Muốn sửa | File | Tìm chữ |
 |---|---|---|
 | Chỉ số, mô tả, tài năng của 15 tướng đầu | `js/play/data.js` | tên tướng |
-| Chỉ số, mô tả, tài năng của 11 tướng sau | file của tướng đó trong `js/heroes/` | `CHARS` |
+| Chỉ số, mô tả, tài năng của 12 tướng sau | file của tướng đó trong `js/heroes/` | `CHARS` |
 | Tiến hoá (Plot Twist): việc phải làm, sức mạnh, hình dạng mới | `js/play/evolve.js` | `const EVO` |
 | Kiểu đánh của vũ khí cấp 4 (Split Decision) | `js/play/split.js` | `const SPLIT` |
 | Tuyệt chiêu | `js/play/ult.js`; năm tướng cuối ở `boulder.js`, `peak.js`, `fan.js` | `ULTS` |

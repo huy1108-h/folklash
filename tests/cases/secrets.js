@@ -3,10 +3,12 @@ const { chromium } = require('playwright'); (async () => {
   const b = await chromium.launch(), errs = [], bad = (n, c, x = '') => { if (!c) console.log('SAI', n, JSON.stringify(x)); }, p = await b.newPage({ viewport: { width: 390, height: 844 } }); p.on('pageerror', e => errs.push(e.message));
   await p.goto(process.env.GAME_URL); await p.waitForTimeout(500);
   const a = await p.evaluate(() => {
+    let hour = 12; Date.prototype.getHours = () => hour; // giữ giờ trưa, không thì chạy lúc 1–4 giờ sáng là bí mật 'night' tự mở
     G.manual = true; const o = {}, found = () => Object.keys(META.st.secret || {}).join(), wipe = () => { META.st.secret = {}; }, L = Object.values(SECRETS), run = s => { for (let i = 0; i < s * 60; i++) step(1 / 60); };
     o.shape = L.every(q => q.name && q.h && q.s && ART[q.ic] || BEAST[q.ic]) && new Set(L.map(q => q.name)).size === L.length && L.every(q => q.pay >= 1 && q.pay <= 3 && q.h.length < 72 && q.s.length < 62); o.n = L.length; o.sum = L.reduce((n, q) => n + q.pay, 0);
     const st = (w = 3, map = 'drum') => { wipe(); newRun('giong', map); const r = G.run; r.omens = {}; r.meets = {}; r.pick = 0; r.wave = w; rollOffers(r); startFight(); W.foes = []; W.marks = []; W.spawnT = 1e9; W.job = null; W.wantN = 9; W.shrineN = 9; W.jarT = 1e9; W.p.inv = 1e9; return r; };
     st(3); run(1); endWave(); o.still = found(); st(3); input.x = 1; run(.4); input.x = 0; endWave(); o.moved = found();
+    for (const [k, h] of [['night', 2], ['day', 4]]) { hour = h; st(3); W.sec = { mv: 1, a: 0, s: 0, on: 0 }; endWave(); o[k] = found(); } hour = 12;
     let r = st(3); W.p.x = 560; W.p.y = 0; stepSecrets(.016); for (let i = 1; i <= 420; i++) { const q = i / 400 * TAU; W.p.x = Math.cos(q) * 560; W.p.y = Math.sin(q) * 560; stepSecrets(.016); if (i === 380) o.lap0 = found(); } o.lap = found();
     st(3); for (let i = 0; i < 900; i++) { const q = Math.sin(i / 40) * 2.4; W.p.x = Math.cos(q) * 560; W.p.y = Math.sin(q) * 560; stepSecrets(.016); } o.back = found();
     r = st(3); r.weapons = []; startFight(); W.sec = { mv: 1, a: 0, s: 0, on: 0 }; W.t = .05; run(.2); o.bare = found(); r = st(3); W.sec = { mv: 1, a: 0, s: 0, on: 0 }; r.gear = { hat: 'metal', top: 'bear', boot: 'paper' }; endWave(); o.clash = found(); r.gear.top = 'metal'; wipe(); W.over = 0; endWave(); o.match = found();
@@ -26,7 +28,7 @@ const { chromium } = require('playwright'); (async () => {
     const m0 = JSON.stringify(META.st.secret); openGym?.(); secret('six'); o.gym = !foundSecret('six'); return o;
   });
   console.log(JSON.stringify(a)); const eq = (k, v) => bad(k, a[k] === v, a[k]);
-  bad('hình và chữ', a.shape && a.n === 20 && a.sum >= 30, a); for (const [k, v] of Object.entries({ still: 'still', moved: '', lap0: '', lap: 'lap', back: '', bare: 'bare', clash: 'clash', match: '', bagel0: '', bagel: 'bagel', hoard0: '', hoard: 'hoard', crowd: 'crowd', shadow: 'shadow', seen: '', pulse: 'pulse', fit: '', solo: 'solo', keep: 'keep', picky: 'picky', rush: '', zero: 'zero', six: 'six', browse: 'browse', bought: '', plain: '', rest0: '', rest: 'rest', thaw: 3, hold: 3, hush: 4 })) eq(k, v);
+  bad('hình và chữ', a.shape && a.n === 20 && a.sum >= 30, a); for (const [k, v] of Object.entries({ still: 'still', moved: '', night: 'night', day: '', lap0: '', lap: 'lap', back: '', bare: 'bare', clash: 'clash', match: '', bagel0: '', bagel: 'bagel', hoard0: '', hoard: 'hoard', crowd: 'crowd', shadow: 'shadow', seen: '', pulse: 'pulse', fit: '', solo: 'solo', keep: 'keep', picky: 'picky', rush: '', zero: 'zero', six: 'six', browse: 'browse', bought: '', plain: '', rest0: '', rest: 'rest', thaw: 3, hold: 3, hush: 4 })) eq(k, v);
   bad('bán món cuối', a.ask1.join() === '1,Your last one?,0,fight', a.ask1); bad('bản lưu', a.cut, a.cut); bad('hỏi nhỏ', a.ask.join() === 'true,false,false,40,true' && !a.poor && a.click === 2, a.ask); bad('trang', a.page.join() === '20,2,17,4,true', a.page); bad('phòng tập', a.gym);
   // gõ tên game, chọc tướng, vuốt con thú: bấm thật
   await p.evaluate(() => { location.hash = ''; localStorage.clear(); }); await p.reload(); await p.waitForTimeout(700);

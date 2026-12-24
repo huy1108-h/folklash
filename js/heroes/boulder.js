@@ -46,10 +46,10 @@ Object.assign(ART, {
 });
 Object.assign(CHARS, {
   sisy: { name: 'Sisyphew', s: 'Kicks a boulder. It comes back.', ic: 'rock', from: 'Corinth', gun: 'riu', perk: 'On the Rocks', desc: 'Run into the boulder to kick it at your enemies: it flattens everyone in its way. When it stops, it rolls back to him, as always, and runs people over on the way.', bad: '−8% weapon damage.',
-    st: { dmg: -.08, armor: 2, hp: 6 }, k: { rock: 1, rockR: 30, rockDmg: 34, kick: 1, rollBack: 1, backMul: .7, shield: 0 }, tal: [
-      ['Uphill Battle', 'A bigger boulder that hits 40% harder', { k: { rockR: 10, rockDmg: 14 } }, 'rock'], ['All Downhill From Here', 'The boulder comes back 70% faster and hits as hard as a kick', { k: { rollBack: .7, backMul: .4 } }, 'hia'], ['Rock Solid', 'The boulder stops enemy shots, +4 armor', { st: { armor: 4 }, k: { shield: 1 } }, 'khien']] },
+    st: { dmg: -.08, armor: 2, hp: 14 }, k: { rock: 1, rockR: 30, rockDmg: 38, kick: 1, rollBack: 1, backMul: .7, shield: 0 }, tal: [
+      ['Uphill Battle', 'A bigger boulder that hits 40% harder', { k: { rockR: 10, rockDmg: 15 } }, 'rock'], ['All Downhill From Here', 'The boulder comes back 70% faster and hits as hard as a kick', { k: { rollBack: .7, backMul: .4 } }, 'hia'], ['Rock Solid', 'The boulder stops enemy shots, +4 armor', { st: { armor: 4 }, k: { shield: 1 } }, 'khien']] },
   pino: { name: 'Pinocchi-Oh-No', s: 'His nose grows until he gets hit', ic: 'longnose', from: 'Italy', gun: 'no', perk: 'Nose Growth', desc: 'His wooden nose turns to the nearest enemy and pokes everyone in its way. It keeps growing, and a longer nose hits harder. Getting hurt snaps it short again.', bad: '−5 max HP.',
-    st: { hp: -5 }, k: { nose: 170, noseUp: 13, noseDmg: 12.5, noseKeep: 0, splint: 0 }, tal: [
+    st: { hp: -5, armor: 1 }, k: { nose: 170, noseUp: 14, noseDmg: 14, noseKeep: 0, splint: 0 }, tal: [
       ['White Lie', 'A hit only snaps half of the nose', { k: { noseKeep: .5 } }, 'i_armor'], ['Tall Story', 'The nose grows 50% longer and faster', { k: { nose: 85, noseUp: 8 } }, 'longnose'], ['Chip Off the Old Block', 'At full length the nose shoots splinters', { k: { splint: 1 } }, 'splint']] } });
 SKIN.sisy = '#d89a6a'; SKIN.pino = '#e8b478'; STARTERS.sisy = ['riu', 'durian', 'anvil']; STARTERS.pino = ['no', 'yoyo', 'stack'];
 HERO.sisy = (p, o) => { // râu quai nón, băng trán, áo lệch vai, tay trần cuồn cuộn, mồ hôi

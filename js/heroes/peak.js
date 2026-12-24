@@ -26,6 +26,7 @@ function hopOn(e) { // quái vừa chạm vào mình
 function buckOff() { // xuống ngựa: con quái ngã nhào, đất rung
   const p = W.p, k = W.k, e = W.ride?.e; W.ride = null; W.rideCd = k.rideCd; if (!e) return; p.inv = Math.max(p.inv, 1); p.leap = .36; act(p, 'spin', .34); boom(p.x, p.y + 6, 92 + e.r, k.slam * ultD() * (.75 + e.f.size / 200), { big: 1, c: '#ffe9c0' }); Object.assign(e, { x: p.x, y: p.y, rose: 1, hx: 0, hy: 0 }); killFoe(e);
 }
+const hoofed = e => W.k.ride && (W.ride || W.p.leap > 0) && hyp(e.x - W.p.x, e.y - W.p.y) < 130; // bị giẫm bẹp thì quả bí hết nổ, không thì tia lửa bắn ngay vào mặt người cưỡi
 const rideBlock = () => { if (!W.ride) return false; say(W.p.x, W.p.y - 60, 'Whoa!', '#ffb84d', 1); buckOff(); return true; }; // đang cưỡi mà trúng đòn thì chỉ ngã ngựa
 const footing = () => (W.ride ? W.ride.v : 1) * (W.k.mane ? 1 + W.k.mane * hillLv() : 1);
 function stepRide(dt) {
@@ -62,7 +63,7 @@ Object.assign(CHARS, {
     st: { spd: -.08, hp: 4 }, k: { hill: 1, hillMax: 5, hillUp: 1.7, hillPow: .05, hillDmg: 11, riseDmg: 6, tusk: 0, spur: 0, mane: 0 }, tal: [
       ['Nine Tusks', 'Landslides hit 45% harder and stun', { k: { hillDmg: 5, tusk: 1 } }, 'tusks'], ['Nine Spurs', 'Every landslide throws 9 spurs', { k: { spur: 9 } }, 'spur'], ['Nine Manes', 'The hill grows 2 steps higher, and each step adds 4% speed', { k: { hillMax: 2, hillUp: .6, mane: .04 } }, 'hia']] },
   thumb: { name: 'Rule of Thumb', s: 'Hops on monsters and rides them', ic: 'hopboot', from: 'France', gun: 'banhmi', perk: 'High Horse', desc: 'When a monster runs into him, he hops on its back and rides it for 5 seconds: he is faster and tramples everyone. A hit only throws him off, and the mount falls with a bang. He climbs bosses and stabs them on the head. Ready again after 2 seconds, or 6 after a boss.', bad: '−5% weapon damage.',
-    st: { dmg: -.05, hp: 6 }, k: { ride: 1, rideT: 5, rideCd: 2, rideDmg: 22, slam: 46, climb: 1, stab: 8, rideBig: 0, tiny: .84 }, tal: [
+    st: { dmg: -.05, hp: 16, armor: 1 }, k: { ride: 1, rideT: 5, rideCd: 2, rideDmg: 22, slam: 46, climb: 1, stab: 8, rideBig: 0, tiny: .84 }, tal: [
       ['Giddy Up', 'Rides last 2.5 seconds longer and hit 30% harder', { k: { rideT: 2.5, rideDmg: 7 } }, 'hia'], ['The Bigger They Are', 'Can ride ogres, and falling mounts hit 70% harder', { k: { rideBig: 1, slam: 32 } }, 'chantinh'], ['Seven-League Boots', 'Ready again 1 second sooner, +10% speed', { st: { spd: .1 }, k: { rideCd: -1 } }, 'hopboot']] } });
 SKIN.son = '#c8895a'; SKIN.thumb = '#f6c89c'; STARTERS.son = ['riu', 'bua', 'lao']; STARTERS.thumb = ['banhmi', 'lao', 'snip'];
 HERO.son = (p, o) => { // búi tóc nhọn như ngọn núi phủ tuyết, vai đá mọc cỏ, ngực xăm trống đồng, vòng ngà voi, khố rêu
