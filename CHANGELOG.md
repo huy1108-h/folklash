@@ -782,3 +782,13 @@ Trước đây sáu hiệu ứng ghép ra 15 cặp mà chỉ 6 cặp có phản 
 **Đo bằng bot**, 27 tướng trên bốn map, 216 ván mỗi nhánh. Danger 3: bản này thắng 69%, bản trước 68%. Danger 5: 60% và 57%; nếu mọi phản ứng đã lên cấp 3 thì 65%. Một ván có chừng 8 lần Critical Mass. Lúc 55 quái dính phản ứng liên tục, một khung hình tốn 2,8 mili giây (bản trước 2,2).
 
 Code phản ứng dời từ `ult.js` sang `react.js`. Bài mới: `bad-chemistry`.
+
+## Vá sau đợt 132: ngựa của Sprout, và lỡ tay sau khi hạ trùm
+
+Hai chỗ chủ dự án gặp lúc chơi.
+
+- **Ngựa sắt lúc có lúc không.** Chiêu của Sprout tên Iron Horse mà chỉ biến to, không có ngựa. Ba con ngựa chạy băng qua sân là của chiêu đôi với Son of a Peak, mỗi wave một lần, nên lần tung thứ hai không thấy nữa, và bạn đó gục rồi thì mất hẳn. Giờ lần nào tung chiêu Sprout cũng cưỡi một con ngựa sắt khổng lồ, đi một mình hay có bạn đều vậy; người to ra bao nhiêu thì ngựa to theo bấy nhiêu. Sức mạnh của chiêu giữ nguyên.
+- **Chiêu đôi còn hay hết.** Mặt bạn đồng hành ở nút tuyệt chiêu trước đây biến mất sau khi diễn chung. Giờ nó xám đi, wave sau sáng lại.
+- **Hạ trùm xong lỡ bấm nút khác là mất ván.** Trước đây thắng là xoá ván lưu, chỉ còn đúng nút Keep going để đánh tiếp. Giờ ván vẫn được giữ: ra màn chính thấy Continue (Boss beaten), bấm vào thì đi tiếp wave 10, máu và đồ y như lúc thắng, không thưởng hai lần. Đóng trang rồi mở lại, hay qua máy khác, cũng còn. Chỉ mất khi bắt đầu ván mới (có báo trước) hoặc đánh tiếp rồi thua.
+
+Màn ngang thấp thì thẻ thắng trùm bỏ hàng nhiệm vụ để đủ chỗ. Bài `ultimates` và `continue-run` kiểm thêm các chỗ này.

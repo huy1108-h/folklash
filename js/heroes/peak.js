@@ -43,7 +43,7 @@ function stepRide(dt) {
 /* Vẽ: đứng cao bao nhiêu, và thứ gì ở dưới chân */
 const perch = p => horseUp() + (W.k.hill && W.hill > .15 ? hillTall(W.hill) : 0) + (W.ride ? W.ride.e.f.size * .52 : 0) + (p.climb ? (W.foes.find(e => e.clm > 0)?.f.size || 100) * .56 : 0) + (p.leap > 0 ? Math.sin(p.leap / .36 * Math.PI) * 46 : 0);
 function drawPerch(p) {
-  if (W.k.mount) drawHorse(p);
+  if (onHorse()) drawHorse(p);
   if (W.k.hill && W.hill > .15) { const [id, z] = hillArt(W.hill), s = .55 + .09 * W.hill, w = W.hillT > .8 && !calm ? Math.sin(W.time * 50) * 1.5 : 0; put(id, z, p.x + w, p.y + 37 - z * .36 * s, { sx: .8 + .06 * W.hill, sy: s }); }
   if (W.ride) { const e = W.ride.e, fr = calm ? 0 : Math.floor(W.time * 9) % 4, u = W.ride.t < 1 && !calm ? Math.sin(W.time * 34) * .1 : p.moving && !calm ? Math.sin(p.walk) * .08 : 0; if (e.mut) drawMutUnder(e); put(isBeast(e.id) ? `${e.id}@${fr}` : e.id, e.f.size, p.x, p.y + 28 - e.f.size * .44, { flip: p.face, rot: u }); }
 }

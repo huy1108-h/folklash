@@ -85,8 +85,9 @@ function evoSwarm() {
 function evoStaff(c) { if (!W.k.drop || W.over || c.clay) return; let b = null, n = 0; for (const e of foesIn(300, c.x, c.y)) { const q = foesIn(110, e.x, e.y).length + (e.f.boss ? 5 : 0); if (q > n) { n = q; b = e; } } if (b) (W.staffs ||= []).push({ x: b.x, y: b.y, t: .5 }); }
 
 /* ---------- phần nhìn trong trận ---------- */
-const horseUp = () => W.k.mount ? 40 : 0, riderBig = () => W.k.mount ? .86 : 1;
-function drawHorse(p) { const fr = calm ? 0 : p.moving ? Math.floor(W.time * 10) % 4 : 0, b = p.moving && !calm ? Math.sin(p.walk) * .05 : 0; put(`ironhorse@${fr}`, 38, p.x + p.face * 7, p.y + 11, { flip: p.face, sx: 1.55, sy: 1.55, rot: b }); }
+// Có ngựa khi đã đổi dạng, hoặc trong lúc tung tuyệt chiêu (ride). Người to ra bao nhiêu thì ngựa to theo bấy nhiêu.
+const onHorse = () => !!(W.k.mount || W.ult && ultOf(G.run).ride), horseUp = () => onHorse() ? 40 * ultLook().size : 0, riderBig = () => onHorse() ? .86 : 1;
+function drawHorse(p) { const z = 1.55 * ultLook().size, fr = calm ? 0 : p.moving ? Math.floor(W.time * 10) % 4 : 0, b = p.moving && !calm ? Math.sin(p.walk) * .05 : 0; put(`ironhorse@${fr}`, 38, p.x + p.face * 4.5 * z, p.y + 30 - 12.3 * z, { flip: p.face, sx: z, sy: z, rot: b }); }
 function drawEvoLow() { // dưới chân: tia sáng báo món đồ sắt, dây đàn, đường chém sắp đứt
   const p = W.p, r = G.run; if (!EVO[r.char]) return; const q = W.iron;
   if (q) { const u = clamp(q.t, 0, 1); cx.globalAlpha = .34 - u * .1; cx.fillStyle = '#dfeaff'; cx.fillRect(q.x - 26, q.y - 460, 52, 470); cx.globalAlpha = 1; shadow(q.x, q.y + 22, 26 * (1 - u * .6)); cx.strokeStyle = '#ffe9a8'; cx.lineWidth = 4; cx.beginPath(); cx.ellipse(q.x, q.y + 20, 44 + (calm ? 0 : Math.sin(W.time * 5) * 4), 17, 0, 0, TAU); cx.stroke(); put(PIECES[q.i], 62, q.x, q.y - u * 420 - (calm || u ? 0 : Math.abs(Math.sin(W.time * 3)) * 6)); if (hyp(q.x - p.x, q.y - p.y) > 170) wayTo(q.x, q.y, '#c8d8f0'); }

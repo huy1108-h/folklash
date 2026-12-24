@@ -28,7 +28,7 @@ Giữa các ván, xu dùng để mở tướng, map, thú cưng, Campfire. Trong
 
 ## 2. Đang ở đâu, làm gì tiếp
 
-Xong đợt 132 (24/12/2026): Bad Chemistry, cặp hiệu ứng nào cũng có phản ứng, phản ứng lên cấp, bảng ghép trong Book; kèm hai chỗ sửa ở Awards. Đợt 131 là độ hiếm cho vũ khí, sticker, giáp, và hạng cho tướng, theo ý chủ dự án. Các đợt sau chủ dự án đã nghe tên và chờ gọi: Second Shift (nghề đêm cho 11 tướng còn thiếu, bị dời lại), 133 Nothing Personal (con quái hạ bạn được thăng chức rồi quay lại), 134 Too Many Cooks (nấu ba món đồ thành một món ăn), 135 Loose Ends (chỉ sửa lỗi và cân bằng). Đợt 130 làm Awards thành tủ huy hiệu, ghim huy hiệu, Book có bìa, thêm bốn trang, sổ quái có cấp, quà trọn trang. Đợt 121–130 đã được duyệt và lên GitHub: ra chiêu mượt hơn (121), thành tựu bí mật và Hush Money (122), nghề tay trái (123), cánh cửa giấu trên 12 map (124), truyện kể từ phía trùm (125), giao diện mới (126), cân bằng (127). Đợt 128 sửa hoạt ảnh trùm dịch chuyển, đợt 129 cho tướng đang khóa cũng hiện nút Night job, cả hai theo phản hồi của chủ dự án. **Bây giờ dừng, đợi chủ dự án gọi đợt mới.** Mỗi đợt mới chỉ push khi được duyệt.
+Xong đợt 132 (24/12/2026): Bad Chemistry, cặp hiệu ứng nào cũng có phản ứng, phản ứng lên cấp, bảng ghép trong Book; kèm hai chỗ sửa ở Awards. Sau đó vá hai lỗi chủ dự án báo: chiêu của Sprout không có ngựa, và hạ trùm rồi lỡ tay là mất ván. Đợt 131 là độ hiếm cho vũ khí, sticker, giáp, và hạng cho tướng, theo ý chủ dự án. Các đợt sau chủ dự án đã nghe tên và chờ gọi: Second Shift (nghề đêm cho 11 tướng còn thiếu, bị dời lại), 133 Nothing Personal (con quái hạ bạn được thăng chức rồi quay lại), 134 Too Many Cooks (nấu ba món đồ thành một món ăn), 135 Loose Ends (chỉ sửa lỗi và cân bằng). Đợt 130 làm Awards thành tủ huy hiệu, ghim huy hiệu, Book có bìa, thêm bốn trang, sổ quái có cấp, quà trọn trang. Đợt 121–130 đã được duyệt và lên GitHub: ra chiêu mượt hơn (121), thành tựu bí mật và Hush Money (122), nghề tay trái (123), cánh cửa giấu trên 12 map (124), truyện kể từ phía trùm (125), giao diện mới (126), cân bằng (127). Đợt 128 sửa hoạt ảnh trùm dịch chuyển, đợt 129 cho tướng đang khóa cũng hiện nút Night job, cả hai theo phản hồi của chủ dự án. **Bây giờ dừng, đợi chủ dự án gọi đợt mới.** Mỗi đợt mới chỉ push khi được duyệt.
 
 Muốn biết phần nào đã lên GitHub thì so `git log origin/main..main`.
 
@@ -49,6 +49,7 @@ Chủ dự án từng hỏi về database. Câu trả lời lúc đó: chưa c�
 - Giữ bản web. Đừng đổi sang engine, framework hay công cụ build nếu chủ dự án không yêu cầu.
 - Máu giữ nguyên từ wave này sang wave sau. Đây là chủ ý, không phải lỗi.
 - Thoát giữa trận rồi Continue thì vào lại đúng chỗ đang đánh, không được đánh lại wave từ đầu.
+- Hạ trùm xong ván vẫn được giữ (`run.won`, kèm trận vừa đóng băng): Continue ở màn chính thì đi tiếp như nút Keep going, không thưởng lại. Boss Rush, Tall Tales, truyện và chuyến Home and Away thì hết là hết.
 - Màn chọn nào cũng phải có cách bỏ qua để đi tiếp.
 - Khi có lỗi khó, đưa giải pháp cho chủ dự án duyệt trước rồi mới làm.
 
