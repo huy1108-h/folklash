@@ -948,3 +948,22 @@ Vũ khí mới, giáp mới, và hai cách ghép mới.
 - Hai huy hiệu: Duct Tales, Triple Threat. Book có mục Triple Threats.
 
 File mới: `js/play/tape.js`. Bài mới: `duct-tales`.
+
+## Đợt 142: Cryptid Currency (24/12/2026)
+
+Tám sinh vật bí ẩn thỉnh thoảng băng qua sân chừng 18 giây, tối đa ba lần mỗi ván. Chúng không đánh và không trúng đòn, mỗi con một kiểu bắt:
+
+- **Loch Ness Mobster** (Scotland): lặn, đuổi theo bọt nước rồi chạm lúc nó nổi lên.
+- **Sasquatch Out** (Bắc Mỹ): rón rén sau lưng, nó quay lại thì đứng im.
+- **Chupacabernet** (Puerto Rico): chạy rất nhanh, chỉ bắt được lúc nó đang uống máu quái.
+- **Man of the Moth** (West Virginia): đứng dưới cột đèn cho đèn sáng, nó tự bay tới.
+- **Yeti or Not** (Himalaya): năm đống tuyết, nó ló đầu ở đống nào thì chạm đống đó.
+- **Antler Management** (Wyoming): thỏ có sừng nhảy hoài, đứng chờ ở chỗ nó sắp đáp.
+- **Fat Chance** (Nhật): ăn ngọc trên sân, càng ăn càng chậm, bắt được thì nhả gấp đôi.
+- **Three Bags Full** (ông Ba Bị): chạm ba lần, mỗi lần rơi một cái bao.
+
+Bắt được thì có một tấm hình và một **đồng xu bí ẩn** (giữ tối đa ba): trong shop, bấm đồng xu cạnh giá tiền để lấy món đó không tốn ngọc. Lần đầu bắt mỗi con được 25 xu.
+
+Book có trang thứ 13: hình bóng đen khi chưa gặp, hình nhoè khi mới thấy, hình rõ khi đã bắt. Trọn trang thì được thú cưng **Loch Ness Floatie**. Hai huy hiệu: Blurry Evidence, Coin of the Realm.
+
+File mới: `js/play/cryptids.js`. Bài mới: `cryptids`.

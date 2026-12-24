@@ -6,12 +6,12 @@ const BOOK = {
   hero: ['Heroes', 'giong', () => [Object.keys(CHARS).filter(heroWaves).length, Object.keys(CHARS).length]], gun: ['Weapons', 'katana', () => [gunsSeen().length, Object.keys(WEAPONS).length]], item: ['Items', 'pho', () => [Object.keys(META.st.it || {}).filter(k => ITEMS[k] && !ITEMS[k].ceo).length, Object.keys(ITEMS).filter(k => !ITEMS[k].ceo).length]],
   foe: ['Monsters', 'cuongthi', () => [PAGES.filter(slain).length, PAGES.length]], nem: ['Nemeses', 'n_mug', () => [nemBeat(), JOBT.length]], npc: ['Strangers', 'm_genie', () => [Object.keys(META.st.met || {}).filter(k => MEETS[k]).length, Object.keys(MEETS).length]],
   mix: ['Recipes', 'i_fuse', () => [cnt(META.st.fuse) + cnt(META.st.react) + cnt(META.st.dish), FUSED.length + Object.keys(RXALL).length + Object.keys(DISH).length]], rel: ['Relics', 'r_goose', () => [cnt(META.st.relics), Object.keys(RELICS).length]], suit: ['Armor', 'metal_hat', () => [cnt(META.st.gear), Object.keys(GEARS).length]], stk: ['Stickers', 'st_hot', () => [cnt(META.st.stk), Object.keys(STICKS).length]],
-  rec: ['Passport', 'stamp', () => [stampCount(), Object.keys(MAPS).length]], sec: ['Secrets', 'i_secret', () => [secretCount(), Object.keys(SECRETS).length]],
+  cry: ['Cryptids', 'c_ness', () => [cnt(META.st.cryc), CRYS.length]], rec: ['Passport', 'stamp', () => [stampCount(), Object.keys(MAPS).length]], sec: ['Secrets', 'i_secret', () => [secretCount(), Object.keys(SECRETS).length]],
 };
 const pageRate = k => { const [n, all] = BOOK[k][2](); return Math.min(1, n / all); }, pageName = k => k === 'sec' ? secretTab() : BOOK[k][0];
 
 /* ---------- quà của từng trang: nửa trang được xu, trọn trang được một món không mua được ---------- */
-const GIFTS = { mix: 'skin', foe: 'zombie', nem: 'skin', rel: 'skin', suit: 'skin', stk: 'skin', rec: 'skin', sec: 'skin', hero: 'skin', gun: 'skin', item: 'bag', npc: 'skin' }, PAGE_COIN = 60; // chữ skin là trang phục, còn lại là tên thú cưng
+const GIFTS = { mix: 'skin', foe: 'zombie', nem: 'skin', rel: 'skin', suit: 'skin', stk: 'skin', rec: 'skin', sec: 'skin', hero: 'skin', gun: 'skin', item: 'bag', npc: 'skin', cry: 'floatie' }, PAGE_COIN = 60; // chữ skin là trang phục, còn lại là tên thú cưng
 const giftLv = k => { const r = pageRate(k); return r >= 1 ? 2 : r >= .5 ? 1 : 0; }, giftGot = k => META.got['p_' + k] || 0, giftDue = k => giftLv(k) > giftGot(k), giftsDue = () => Object.keys(BOOK).filter(giftDue).length;
 const pagePay = () => Object.keys(BOOK).filter(giftGot).length * PAGE_COIN;
 const giftSkin = k => SKINS.findIndex(q => q.gift === k), giftName = k => GIFTS[k] === 'skin' ? SKINS[giftSkin(k)].name : PETS[GIFTS[k]].name;
@@ -72,7 +72,7 @@ function drawCover() {
 function openBook() { G.phase = 'menu'; tab = 'book'; $('news').classList.remove('on'); drawAch(); show('ach'); $('ach').scrollTop = 0; turnPage(); }
 const turnPage = () => { const b = $('ach').querySelector('.tabs [aria-pressed=true]') || $('ach').querySelector('.bpages button') || $('ach').querySelector('.back'), n = b.parentElement; if (n.className === 'tabs') n.scrollLeft = b.offsetLeft - n.clientWidth / 2 + b.offsetWidth / 2; b.focus({ preventScroll: true }); }; // hàng trang vuốt ngang: trang đang mở nằm giữa
 function toCover() { const was = page; page = 'top'; drawAch(); $('ach').scrollTop = 0; $('ach').querySelector(`[data-page=${was}]`)?.focus({ preventScroll: true }); }
-const PAGE_DRAW = { top: () => drawCover(), hero: () => drawHeroes(), gun: () => drawGunPage(), item: () => drawItems(), npc: () => drawNpcs(), foe: () => drawFoes(), nem: () => drawNems(), rel: () => drawRelicBook(), suit: () => drawWardrobe(), stk: () => drawAlbum(), rec: () => drawRecords(), sec: () => drawSecrets(), mix: () => drawMix() };
+const PAGE_DRAW = { top: () => drawCover(), hero: () => drawHeroes(), gun: () => drawGunPage(), item: () => drawItems(), npc: () => drawNpcs(), foe: () => drawFoes(), nem: () => drawNems(), cry: () => drawCryBook(), rel: () => drawRelicBook(), suit: () => drawWardrobe(), stk: () => drawAlbum(), rec: () => drawRecords(), sec: () => drawSecrets(), mix: () => drawMix() };
 const drawBook = () => { (PAGE_DRAW[page] || PAGE_DRAW.top)(); const n = $('ach').querySelector('.tabs'), b = n?.querySelector('[aria-pressed=true]'); if (b) n.scrollLeft = b.offsetLeft - n.clientWidth / 2 + b.offsetWidth / 2; };
 
 /* ---------- các trang dạng ô nhỏ ---------- */
