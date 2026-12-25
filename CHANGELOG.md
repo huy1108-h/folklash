@@ -1133,3 +1133,13 @@ Vũ khí có linh hồn sau hai lần Fuse hoặc đạt Forbidden IV. Tám tín
 - Gom nút **Black Bazaar** và **Bounties** ngoài màn chính thành một nút **Market** duy nhất với biểu tượng sạp hàng riêng.
 - Bên trong Market chia theo từng tab (**Bazaar**, **Bounties**), nhớ tab mở gần nhất và sẵn chỗ nối thêm các quầy ngoài ván về sau.
 - Đã kiểm tra lại giao diện ở 5 cỡ khung Chromium, `widths` (21 cỡ màn hình), `home-shelf`, `bounty-office`, `wild-fusion`, `book-arsenal`, `round-100`, cùng `monkey` (938 lượt bấm) và `fuzz` (88 ván), đều sạch.
+
+## Blurry Mart — Quầy Cryptids trong Market (đợt 156, 25/12/2026)
+
+- **Tích Xu Cryptid (kiểu B):** Bắt được sinh vật bí ẩn trong trận cộng ngay **+1 Xu Cryptid** vào quỹ Market; đồng xu còn giữ chưa tiêu tới hết ván (thắng hay thua) sẽ tự động bỏ ống đem về thêm **+1 xu mỗi đồng** (có báo ở màn cuối ván, không cộng lặp khi Continue sang Endless).
+- **Tab Cryptids (Blurry Mart)** trong Market gồm hai kệ:
+  - *Souvenirs & keepsakes* (mua 1 lần): **Blurry Photo** (đạn địch chậm 28%, +6% né), **Foil Cap** (chặn 1 đòn mỗi 12 giây và giật quái xung quanh), **Porch Light** (cứ 11 giây thả đèn dụ quái thường rồi chớp choáng), **Fourth Sack** (tăng trần giữ xu trong ván lên 4, mỗi lần bắt rơi thêm ngọc và tim) mở khóa vào shop ván thường & Endless (viền tím, có mục riêng trong Book → Items); cùng **Gold Film** (khung vàng cho trang Cryptids trong Book và tấm ảnh chụp trong trận).
+  - *Field gear* (đồ nghề tiêu hao, trang bị tối đa 1 món cho ván thường kế tiếp): **Cryptid Bait** (chắc chắn gặp ở wave 2, ưu tiên con chưa bắt), **Flash Bulb** (chụp bắt được thì chớp choáng quái xung quanh 2,5 giây và hút hết ngọc), **Double Print** (lần bắt đầu tiên trong ván rơi 2 đồng xu cả trong ván lẫn Market).
+- Sửa kèm lỗi nhãn thưởng trên màn cuối ván ép hẹp nút "sắp mở" khi xoay ngang điện thoại (do `monkey` bắt được).
+- Bot Samurai ở Bronze Drum, Danger 3 (12 ván mỗi bên): không mở kỷ vật thắng 67% (8/12), mở đủ 4 kỷ vật thắng 67% (8/12).
+- Bài mới: `blurry-mart`; chạy qua 9/9 bài liên quan (`blurry-mart`, `cryptids`, `bounty-office`, `wild-fusion`, `cook`, `round-100`, `round-130`, `home-shelf`, `widths` 21 cỡ), soi 5 cỡ ảnh Chromium, `fuzz` 87 ván và `monkey` 942 lượt bấm đều sạch.

@@ -20,7 +20,7 @@ Object.assign(ITEMS, {
 });
 for (const b in TROPHY) Object.assign(ITEMS[TROPHY[b]], { boss: b, max: 1 });
 const lootOpen = b => !!TROPHY[b] && !!META.st.boss?.[b], owns = k => !!G.run?.items[k], lootHeld = r => Object.values(TROPHY).filter(k => r.items[k]).length;
-const common = k => !ITEMS[k]?.curse && !ITEMS[k]?.boss && !ITEMS[k]?.ceo; // món hay ra bình thường; đồ nguyền rủa và chiến lợi phẩm có đường riêng
+const common = k => !ITEMS[k]?.curse && !ITEMS[k]?.boss && !ITEMS[k]?.ceo && !ITEMS[k]?.cry; // món hay ra bình thường; đồ nguyền rủa, chiến lợi phẩm và kỷ vật có đường riêng
 // Bày bán: món vừa giành được thì chắc chắn có ở shop kế, còn lại thỉnh thoảng chen vào một ô đồ
 function dealLoot(r) {
   const L = Object.keys(TROPHY).filter(lootOpen).map(b => TROPHY[b]).filter(k => !r.items[k]), won = L.includes(r.prize) && r.prize, free = o => !o.lock && !o.sold; let i = r.offers.findIndex(o => free(o) && !o.gun && !o.gear && !ITEMS[o.id].curse); if (i < 0 && won) i = r.offers.findLastIndex(free);

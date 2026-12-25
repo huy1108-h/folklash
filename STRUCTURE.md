@@ -61,7 +61,7 @@ folklash/
 │   │   ├── rarity.js       Black Bazaar, Forbidden, nhiệm vụ thức tỉnh và độ hiếm: 12 tật, 12 vũ khí Myth, tỉ lệ ra hàng, khung màu và hình
 │   │   ├── tape.js         Blind Date, đột biến, linh hồn vũ khí, băng keo và món phụ, ghép ba, các nút Fuse và Merge trong bảng vũ khí
 │   │   ├── weather.js      Under the Weather: sáu kiểu trời, khí hậu từng map, dự báo trong shop, con cóc đổi trời
-│   │   ├── cryptids.js     Cryptid Currency: tám sinh vật bí ẩn, cách bắt từng con, đồng xu trong shop, trang Book
+│   │   ├── cryptids.js     Cryptid Currency & Blurry Mart: tám sinh vật bí ẩn, đồng xu trong shop và quỹ ngoài ván, 4 kỷ vật, Gold Film, 3 đồ nghề săn, trang Book
 │   │   ├── cook.js         Too Many Cooks: nồi nấu trong shop, vị của từng món đồ, 17 món ăn và sức mạnh của chúng
 │   │   └── buddy.js        Bạn đồng hành, Sir Plus, cặp bạn thân, vũ khí đưa cho bạn, tuyệt chiêu đôi
 │   │
@@ -195,7 +195,7 @@ Cột "Tìm chữ" là chữ để tìm (Ctrl+F) trong file đó.
 | Món ăn: vị, công thức, chỉ số, độ mạnh ba cấp | `js/play/cook.js` | `const TASTE`, `const DISH` |
 | Ngã ba và phần thưởng | `js/play/roads.js` | `JOBS` |
 | Thời tiết: lợi hại từng kiểu, map nào hay gặp gì | `js/play/weather.js` | `const WX`, `const CLIMATE` |
-| Sinh vật bí ẩn: cách bắt, bao lâu gặp một lần, đồng xu | `js/play/cryptids.js` | `const CRY`, `cryTime`, `payCry` |
+| Sinh vật bí ẩn: cách bắt, đồng xu, quầy Blurry Mart, kỷ vật & đồ nghề | `js/play/cryptids.js` | `const CRY`, `CRY_GOODS`, `cryShopHTML`, `stepCryFx`, `payCry` |
 | Điềm lạ của wave | `js/play/data.js` | `const OMENS` |
 | Nhiệm vụ nhỏ, lời thách | `js/play/events.js` | `QUESTS`, `DARES` |
 | Tall Tales, luật lạ | `js/play/modes.js` | `TALL`, `TWISTS` |

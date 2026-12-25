@@ -91,52 +91,211 @@ const CRYS = Object.keys(CRY); for (const k of CRYS) CRY[k].home = CRY[k].home.s
 
 /* ---------- khi nào gặp, gặp con nào ---------- */
 function cryTime() { // giây thứ mấy trong wave thì có con băng qua; 999 là wave này không có
-  const r = G.run, w = r.wave; if (!plainRun(r) || r.vil || w < 1 || isBoss(w) || isElite(w) || W.job || omenIs('toads') || (META.st.waves || 0) < 5) return 999;
-  const q = r.cry; if (r.endless && w > LAST ? w - (q?.w || 0) < 3 : (q?.n || 0) >= 3) return 999; if (Math.random() > (q?.n ? .4 : .3 + w * .09)) return 999; W.wantN = 1; return rnd(5, Math.max(6, W.t - 21)); // một wave chỉ một chuyện, có nó thì thôi truy nã
+  const r = G.run, w = r.wave; if (!plainRun(r) || r.vil || w < 1 || isBoss(w) || isElite(w) || W.job || omenIs('toads')) return 999;
+  const bait = r.cryGear === 'bait' && !r.cry?.baited;
+  if (!bait && (META.st.waves || 0) < 5) return 999;
+  const q = r.cry; if (!bait && (r.endless && w > LAST ? w - (q?.w || 0) < 3 : (q?.n || 0) >= 3)) return 999;
+  if (!bait && Math.random() > (q?.n ? .4 : .3 + w * .09)) return 999;
+  W.wantN = 1; return rnd(5, Math.max(6, W.t - 21)); // một wave chỉ một chuyện, có nó thì thôi truy nã
 }
 function cryWho() { // con ở đúng map quê nhà hay gặp hơn, con chưa bắt cũng vậy
-  const r = G.run, L = CRYS.map(k => [k, (CRY[k].home.includes(r.map) ? 4 : 1) * (META.st.cryc?.[k] ? 1 : 2.5) * (k === 'yeti' && skyIs('snow') || k === 'ness' && skyIs('rain') ? 2 : 1) * (r.cry?.l === k ? .1 : 1)]); let n = Math.random() * L.reduce((a, q) => a + q[1], 0); return L.find(q => (n -= q[1]) < 0)?.[0] || L[0][0];
+  const r = G.run;
+  if (r.cryGear === 'bait' && !r.cry?.baited) { const fresh = CRYS.filter(k => !META.st.cryc?.[k]); if (fresh.length) return pick(fresh); }
+  const L = CRYS.map(k => [k, (CRY[k].home.includes(r.map) ? 4 : 1) * (META.st.cryc?.[k] ? 1 : 2.5) * (k === 'yeti' && skyIs('snow') || k === 'ness' && skyIs('rain') ? 2 : 1) * (r.cry?.l === k ? .1 : 1)]); let n = Math.random() * L.reduce((a, q) => a + q[1], 0); return L.find(q => (n -= q[1]) < 0)?.[0] || L[0][0];
 }
 function cryCome(k = cryWho()) {
-  const r = G.run, c = r.cry ||= { n: 0, w: 0, c: [] }; c.n++; c.w = r.wave; c.l = k; const [x, y] = crySpot(200, 270), q = W.cry = { k, t: CRY[k].T, x, y, f: 1, s: 0, u: 0, n: 0, a: 0, b: 0, v: 0, L: [], got: 0 };
+  const r = G.run, c = r.cry ||= { n: 0, w: 0, c: [] }; c.n++; c.w = r.wave; c.l = k; if (r.cryGear === 'bait') c.baited = 1;
+  const [x, y] = crySpot(200, 270), q = W.cry = { k, t: CRY[k].T, x, y, f: 1, s: 0, u: 0, n: 0, a: 0, b: 0, v: 0, L: [], got: 0 };
   CRY[k].start(q, W.p); flag('crys', k); ring(q.x, q.y, 120, '#c8b0ff', .6); toast(CRY[k].name + '!'); say(W.p.x, W.p.y - 66, CRY[k].tip, '#e0ccff', 1); if (!G.manual) [659, 622, 659, 988].forEach((f, i) => tone(f, f, .16, 'triangle', .06, i * .13)); return q;
 }
 function stepCry(dt) {
+  stepCryFx(dt);
   const q = W.cry; if (!q) { if (W.over || W.boss) return; W.cryAt ??= cryTime(); if (W.time > W.cryAt && W.t > 12) { W.cryAt = 999; cryCome(); } return; }
   if (q.got > 0) { if ((q.got -= dt) <= 0) W.cry = null; return; } if (W.over) return cryLeave(q);
   const z = CRY[q.k].step(q, dt, W.p); if (z === 1) return crySnap(q); if (z === 2 || (q.t -= dt) <= 0) cryLeave(q);
 }
 function cryLeave(q) { CRY[q.k].gone?.(q); for (const e of W.foes) e.sip = 0; W.cry = null; puff(q.x, q.y, '#c8b0ff', 14); say(q.x, q.y - 40, 'Gone!', '#fff', 1); }
-function crySnap(q) { // tách một cái: có hình, có xu
-  const r = G.run, k = q.k, c = META.st.cryc ||= {}, neu = !c[k]; c[k] = (c[k] || 0) + 1; q.got = 1.5; ring(q.x, q.y, 150, '#ffffff', .4); puff(q.x, q.y, '#ffe9a0', 12); W.fx.push({ k: 'flash', x: q.x, y: q.y, r: 90, t: .16, T: .16 }); if (!G.manual) { noise(4200, 1600, .07, .3, 1); tone(1568, 2093, .16, 'triangle', .08, .1); }
-  if (r.cry.c.length < CRY_MAX) { r.cry.c.push(k); toast('Cryptid coin!'); } else { const v = 12 + 4 * r.wave; r.cash += v; W.got += v; toast(`+${v} gems`); } if (neu) earn(CRY_COIN); checkAch();
+const cryCap = r => r?.items?.cr_sack ? 4 : CRY_MAX;
+function crySnap(q) { // tách một cái: có hình, có xu (kiểu B: +1 xu ngoài ngay, xu chưa tiêu đem về cuối ván)
+  const r = G.run, k = q.k, c = META.st.cryc ||= {}, neu = !c[k]; c[k] = (c[k] || 0) + 1; q.got = 1.5;
+  const dbl = r.cryGear === 'print' && !r.cry.dp, n = dbl ? 2 : 1; if (dbl) r.cry.dp = 1;
+  ring(q.x, q.y, 150, '#ffffff', .4); puff(q.x, q.y, '#ffe9a0', 12); W.fx.push({ k: 'flash', x: q.x, y: q.y, r: 90, t: .16, T: .16 });
+  if (!G.manual) { noise(4200, 1600, .07, .3, 1); tone(1568, 2093, .16, 'triangle', .08, .1); }
+  tally('cryTokens', n); saveMeta();
+  let got = 0, gems = 0;
+  for (let i = 0; i < n; i++) {
+    if (r.cry.c.length < cryCap(r)) { r.cry.c.push(k); got++; }
+    else { const v = 12 + 4 * r.wave; r.cash += v; W.got += v; gems += v; }
+  }
+  if (r.items?.cr_sack) { // Fourth Sack: rơi thêm ngọc và tim mỗi lần bắt
+    for (let i = 0; i < 6; i++) W.drops.push({ id: 'ngoc', x: q.x, y: q.y, v: 1.5 + .4 * r.wave, vx: Math.cos(i / 6 * TAU) * 160, vy: Math.sin(i / 6 * TAU) * 160, t: 0 });
+    W.drops.push({ id: 'timmau', x: q.x, y: q.y, v: CFG.heartHp, vx: 0, vy: 0, t: 0 });
+  }
+  if (r.cryGear === 'flash') { // Flash Bulb: đèn flash làm choáng quái quanh sân và kéo hết ngọc về
+    ring(q.x, q.y, 260, '#fff8c0', .45); W.fx.push({ k: 'flash', x: q.x, y: q.y, r: 220, t: .22, T: .22 });
+    for (const e of foesIn(260, q.x, q.y)) { if (e.f.boss) e.slow = Math.max(e.slow || 0, 2.5); else { e.ice = Math.max(e.ice || 0, 2.5); e.star = 1; } }
+    for (const d of W.drops) if (d.id === 'ngoc') d.pull = true;
+    say(q.x, q.y - 54, 'Flash!', '#fff3a0', 1);
+  }
+  toast(got > 1 ? '2 Cryptid coins!' : got ? 'Cryptid coin!' : `+${gems} gems`);
+  if (neu) earn(CRY_COIN); checkAch();
 }
 
 /* ---------- vẽ ---------- */
-function drawCryLow() { const q = W.cry; if (q && !(q.got > 0)) CRY[q.k].low?.(q); }
+function drawCryLow() { drawCryFxLow(); const q = W.cry; if (q && !(q.got > 0)) CRY[q.k].low?.(q); }
 function drawCryTop() {
+  drawCryFxTop();
   const q = W.cry; if (!q) return; const c = CRY[q.k];
-  if (q.got > 0) { // tấm hình bay lên
-    const u = 1.5 - q.got, z = calm ? 1 : Math.min(1, u * 5) * (1 + Math.max(0, .25 - u) * 1.2), y = q.y - 40 - Math.min(1, u * 2) * 26; cx.save(); cx.globalAlpha = Math.min(1, q.got * 4); cx.translate(q.x, y); cx.rotate(-.07); cx.scale(z, z); cx.fillStyle = INK; cx.fillRect(-45, -51, 90, 104); cx.fillStyle = '#fffdf4'; cx.fillRect(-41, -47, 82, 96); cx.fillStyle = '#8fb8d8'; cx.fillRect(-34, -40, 68, 66); put(c.ic + '@0', 46, 0, -6); put('cryp', 30, 26, 32); cx.restore(); return;
+  if (q.got > 0) { // tấm hình bay lên (Gold Film đổi sang khung vàng)
+    const u = 1.5 - q.got, z = calm ? 1 : Math.min(1, u * 5) * (1 + Math.max(0, .25 - u) * 1.2), y = q.y - 40 - Math.min(1, u * 2) * 26, gold = !!cryBought('film');
+    cx.save(); cx.globalAlpha = Math.min(1, q.got * 4); cx.translate(q.x, y); cx.rotate(-.07); cx.scale(z, z); cx.fillStyle = INK; cx.fillRect(-45, -51, 90, 104); cx.fillStyle = gold ? '#ffd23f' : '#fffdf4'; cx.fillRect(-41, -47, 82, 96); cx.fillStyle = gold ? '#fff4c4' : '#8fb8d8'; cx.fillRect(-34, -40, 68, 66); put(c.ic + '@0', 46, 0, -6); put('cryp', 30, 26, 32); cx.restore(); return;
   }
   c.top(q); const [x, y] = c.pin ? c.pin(q) : [q.x, q.y]; drawLead({ x, y, f: { size: 72 } }, clamp(q.t / c.T, 0, 1), q.t < 4, 'c_cam');
 }
 
-/* ---------- đồng xu trong shop ---------- */
+/* ---------- đồng xu trong shop & quầy Blurry Mart ngoài ván ---------- */
+const CRY_GOODS = {
+  cr_photo: { name: 'Blurry Photo', ic: 'cr_photo', price: 3, item: 1, s: 'Unlocks in shop: slows enemy shots and adds +6% dodge.' },
+  cr_foil: { name: 'Foil Cap', ic: 'cr_foil', price: 4, item: 1, s: 'Unlocks in shop: blocks one hit every 12s and zaps nearby foes.' },
+  cr_lamp: { name: 'Porch Light', ic: 'cr_lamp', price: 5, item: 1, s: 'Unlocks in shop: drops a lamp that lures and stuns foes.' },
+  cr_sack: { name: 'Fourth Sack', ic: 'cr_sack', price: 5, item: 1, s: 'Unlocks in shop: hold 4 cryptid coins; catches drop gems and a heart.' },
+  film: { name: 'Gold Film', ic: 'cr_film', price: 6, s: 'Gold frames on your Cryptids page and golden catch photos.' },
+  bait: { name: 'Cryptid Bait', ic: 'cr_bait', price: 1, tool: true, s: 'Guarantees a cryptid at wave 2, preferring ones you have not caught.' },
+  flash: { name: 'Flash Bulb', ic: 'cr_flash', price: 1, tool: true, s: 'Catching a cryptid stuns nearby foes for 2.5s and pulls all gems.' },
+  print: { name: 'Double Print', ic: 'cr_print', price: 2, tool: true, s: 'First cryptid catch of the run drops 2 coins (in run and Market).' },
+};
+Object.assign(ITEMS, {
+  cr_photo: { name: 'Blurry Photo', s: 'Slows enemy shots, +6% dodge', price: 32, desc: 'Monsters struggle to focus on you. Enemy shots fly 28% slower and you gain +6% dodge.', st: { spd: .04 }, cry: 1, max: 1 },
+  cr_foil: { name: 'Foil Cap', s: 'Blocks a hit every 12s', price: 34, desc: 'A shiny foil dome blocks one incoming hit every 12 seconds and zaps nearby monsters.', st: { armor: 1 }, cry: 1, max: 1 },
+  cr_lamp: { name: 'Porch Light', s: 'Lamp lures and stuns foes', price: 35, desc: 'Every 11 seconds drops a glowing lamp. Nearby monsters crowd around it before it flashes and stuns them.', st: { range: .05 }, cry: 1, max: 1 },
+  cr_sack: { name: 'Fourth Sack', s: 'Hold 4 cryptid coins + catch loot', price: 33, desc: 'Carry up to 4 cryptid coins per run. Every cryptid you catch spills gems and a heart.', st: { cash: .1 }, cry: 1, max: 1 },
+});
+const CRY_ITEMS = Object.keys(CRY_GOODS).filter(k => CRY_GOODS[k].item);
+const cryBought = k => META.st.cryBought?.[k] || 0;
+const isCryTool = k => Object.hasOwn(CRY_GOODS, k) && !!CRY_GOODS[k].tool;
+const cryStock = k => Math.max(0, cryBought(k) - (META.st.cryUsed?.[k] || 0));
+const cryBank = () => Math.max(0, (META.st.cryTokens || 0) - Object.entries(CRY_GOODS).reduce((n, [k, q]) => n + cryBought(k) * q.price, 0));
+const cryGearNow = () => { const k = store.get().cryGear; return isCryTool(k) && cryStock(k) ? k : ''; };
+function cryShopHTML() {
+  const balance = cryBank(), eq = cryGearNow();
+  const goods = tool => Object.entries(CRY_GOODS).filter(([, q]) => !!q.tool === tool).map(([k, q]) => {
+    const owned = !tool && cryBought(k), st = tool ? cryStock(k) : 0, on = tool && eq === k;
+    const stock = tool ? `<small>${st} in stock${on ? ' · Equipped' : ''}</small>` : '';
+    const eqBtn = tool && st ? `<button class="${on ? 'gold' : ''}" data-cry-equip="${k}" aria-pressed="${on}" aria-label="${on ? 'Unequip ' + q.name : 'Equip ' + q.name}">${on ? 'On' : 'Equip'}</button>` : '';
+    return `<article class="bountyGood">${img(q.ic, 100)}<div><h3>${q.name}</h3><p>${q.s}</p>${stock}</div>
+      <div class="cryActs"><button data-cry-buy="${k}" aria-label="${owned ? q.name + ', owned' : 'Buy ' + q.name + ' for ' + q.price + ' Cryptid ' + (q.price > 1 ? 'Coins' : 'Coin')}" ${owned || balance < q.price ? 'disabled' : ''}>${owned ? 'Owned' : ic('cryp') + q.price}</button>${eqBtn}</div>
+    </article>`;
+  }).join('');
+  return `<div class="bountyOffice cryShop"><div class="bountyHead"><h2>Blurry Mart</h2><b>${ic('cryp')} ${balance} Cryptid ${balance === 1 ? 'Coin' : 'Coins'}</b></div>
+    <p class="bountyLead">Catch cryptids (+1 coin). Unspent coins at run end bank +1 more.</p>
+    <section><h3>Souvenirs &amp; keepsakes</h3>${goods(false)}</section>
+    <section><h3>Field gear</h3>${goods(true)}<p class="bountyLead">Equip one gear for your next standard run. Used when the run starts.</p></section>
+  </div>`;
+}
+function cryBuy(k) {
+  const q = Object.hasOwn(CRY_GOODS, k) && CRY_GOODS[k];
+  if (!q || $('start').hidden || $('info').hidden || info !== 'cryshop' || (!q.tool && cryBought(k)) || cryBank() < q.price) return;
+  (META.st.cryBought ||= {})[k] = cryBought(k) + 1;
+  if (q.tool && !cryGearNow()) store.set({ cryGear: k });
+  saveMeta(); S.buy(); openInfo('cryshop');
+  const button = $('info').querySelector(`[data-cry-buy="${k}"]`);
+  if (button && !button.disabled) button.focus();
+}
+function cryEquip(k) {
+  if ($('start').hidden || $('info').hidden || info !== 'cryshop' || !isCryTool(k) || !cryStock(k)) return;
+  store.set({ cryGear: cryGearNow() === k ? '' : k });
+  S.buy(); openInfo('cryshop');
+  $('info').querySelector(`[data-cry-equip="${k}"]`)?.focus();
+}
+function packCryGear(r) { // mang 1 món đồ nghề đã chọn vào ván thường
+  const k = cryGearNow(); if (!plainRun(r) || !k) return;
+  const u = META.st.cryUsed ||= {}; u[k] = (u[k] || 0) + 1;
+  r.cryGear = k; if (!cryStock(k)) store.set({ cryGear: '' }); saveMeta();
+}
+function bankCry(r) { // hết ván: xu Cryptid chưa tiêu tự động bỏ ống đem ra Market
+  if (!plainRun(r) || r.vil || !r.cry?.c?.length) return 0;
+  const n = r.cry.c.length; r.cry.c = []; tally('cryTokens', n); return n;
+}
+function dealCryLoot(r) { // bày bán kỷ vật đã mở khóa từ Blurry Mart trong shop ván thường
+  const L = CRY_ITEMS.filter(k => cryBought(k) && !r.items[k]); if (!L.length || r.wave < 2 || Math.random() > .22) return;
+  if (r.offers.some(o => ITEMS[o.id]?.cry || ITEMS[o.id]?.boss)) return;
+  const i = r.offers.findIndex(o => !o.lock && !o.sold && !o.gun && !o.gear && !ITEMS[o.id]?.curse);
+  if (i < 0) return; const id = pick(L);
+  r.offers[i] = { id, gun: false, lv: 1, price: Math.round(ITEMS[id].price * (1 + .1 * r.wave) * 1.1 ** deep(r.wave)) };
+}
+
+/* ---------- sức mạnh kỷ vật Cryptid trong trận (lưu ở W.cryFx trong FROZEN) ---------- */
+const hasCryItem = k => !!G.run?.items?.[k];
+const cryFx = () => W.cryFx ||= { foil: 0, lamp: 4, L: null };
+const cryShotSlow = () => hasCryItem('cr_photo') ? .72 : 1;
+function cryDodge() {
+  if (!hasCryItem('cr_photo') || Math.random() >= .06) return false;
+  const p = W.p; p.inv = .4; puff(p.x, p.y, '#c8b0ff', 7); say(p.x, p.y - 44, 'Blurry!', '#e0ccff', 1); return true;
+}
+function cryFoilBlock() {
+  if (!hasCryItem('cr_foil')) return false; const q = cryFx(); if (q.foil > 0) return false;
+  const p = W.p; q.foil = 12; p.inv = .6; ring(p.x, p.y, 165, '#c8d8ff', .4); sparks(p.x, p.y, rnd(TAU), 10, '#e8f4ff'); say(p.x, p.y - 44, 'Blocked!', '#d8e8ff', 1);
+  if (!quiet('foil', .2)) { tone(1320, 660, .14, 'triangle', .07); noise(3200, 1400, .08, .12, 2); }
+  for (const e of foesIn(165)) { const l = hyp(e.x - p.x, e.y - p.y) || 1; hurtFoe(e, 20 * ultD(), (e.x - p.x) / l * 220, (e.y - p.y) / l * 220, { dot: 1, c: '#c8d8ff' }); }
+  return true;
+}
+const cryLured = e => { const L = W.cryFx?.L; return L && L.t > 0 && !e.f.boss && !e.f.elite && !e.f.prize && !e.f.egg && hyp(e.x - L.x, e.y - L.y) < 340 ? L : null; };
+function stepCryFx(dt) {
+  if (W.over || (!hasCryItem('cr_foil') && !hasCryItem('cr_lamp'))) { if (W.cryFx?.L) W.cryFx.L = null; return; }
+  const q = cryFx(), p = W.p;
+  if (q.foil > 0) q.foil = Math.max(0, q.foil - dt);
+  if (hasCryItem('cr_lamp')) {
+    if (q.L) {
+      q.L.t -= dt;
+      if (q.L.t <= 0) {
+        const L = q.L; q.L = null;
+        ring(L.x, L.y, 165, '#ffe89a', .4); W.fx.push({ k: 'flash', x: L.x, y: L.y, r: 120, t: .14, T: .14 }); puff(L.x, L.y, '#fff3b0', 12);
+        if (!quiet('lamp', .2)) { tone(980, 1480, .12, 'triangle', .06); noise(2800, 900, .08, .12, 1.5); }
+        for (const e of foesIn(165, L.x, L.y)) { hurtFoe(e, 24 * ultD(), 0, 0, { dot: 1, c: '#ffe89a' }); if (!e.dead) afflict(e, 'stun'); }
+      }
+    } else if ((q.lamp -= dt) <= 0) {
+      if (!foesIn(380).length) q.lamp = .3;
+      else { q.lamp = 11; const a = rnd(TAU), o = { x: p.x + Math.cos(a) * 95, y: p.y + Math.sin(a) * 95, t: 2.8 }; keep(o, 44); q.L = o; ring(o.x, o.y, 55, '#ffe89a', .3); }
+    }
+  }
+}
+function drawCryFxLow() {
+  const L = W.cryFx?.L; if (!L || W.lost) return;
+  cx.save(); cx.globalAlpha = .22; cx.fillStyle = '#ffe89a'; cx.beginPath(); cx.ellipse(L.x, L.y, 95, 68, 0, 0, TAU); cx.fill();
+  cx.globalAlpha = .75; cx.lineWidth = 3; cx.strokeStyle = '#ffd23f'; cx.beginPath(); cx.ellipse(L.x, L.y, 95, 68, 0, -TAU / 4, -TAU / 4 + TAU * clamp(L.t / 2.8, 0, 1)); cx.stroke(); cx.restore();
+}
+function drawCryFxTop() {
+  if (W.lost) return;
+  const L = W.cryFx?.L;
+  if (L) { shadow(L.x, L.y + 18, 16); put('cr_lamp', 52, L.x, L.y - 16 + (calm ? 0 : Math.sin(W.time * 6) * 2)); }
+  if (hasCryItem('cr_foil') && !(W.cryFx?.foil > 0)) {
+    const p = W.p; cx.save(); cx.globalAlpha = .45 + (calm ? 0 : Math.sin(W.time * 4) * .12); cx.strokeStyle = '#c8d8ff'; cx.lineWidth = 3; cx.beginPath(); cx.arc(p.x, p.y - 8, 30, 0, TAU); cx.stroke(); cx.restore();
+  }
+}
+
 const cryCoins = r => r.cry?.c || [];
 const cryTile = r => { const L = cryCoins(r); return L.length ? `<button class="it cryc" data-k="cry" data-info="C:" aria-label="Cryptid coins, ${L.length}">${img('cryp', 100)}${L.length > 1 ? `<b>${L.length}</b>` : ''}</button>` : ''; };
+const cryGearTile = r => r.cryGear && isCryTool(r.cryGear) ? `<button class="it cryg" data-k="cg" data-info="cg:" aria-label="${CRY_GOODS[r.cryGear].name}">${img(CRY_GOODS[r.cryGear].ic, 100)}</button>` : '';
+const cryGearInfo = r => { const q = CRY_GOODS[r.cryGear]; return q ? `${img(q.ic, 130)}<h2>${q.name}</h2><p>${q.s}</p>` : ''; };
 const cryPay = (r, o, i) => cryCoins(r).length && !o.sold && priceOf(r, o) && canHold(o) ? `<button class="cpay" data-k="cp${i}" data-cpay="${i}" title="Pay with a cryptid coin" aria-label="Pay with a cryptid coin">${img('cryp', 60)}</button>` : '';
 function payCry(i) { const r = G.run, o = r.offers[i]; if (!o || o.sold || !priceOf(r, o) || !canHold(o) || !cryCoins(r).length) return; r.cry.c.pop(); o.price = 0; tally('cryp'); S.coin(); return buy(i); }
-const cryInfo = r => `${img('cryp', 130)}<h2>Cryptid coin${cryCoins(r).length > 1 ? ` ×${cryCoins(r).length}` : ''}</h2><div class="cface">${cryCoins(r).map(k => ic(CRY[k].ic, CRY[k].name)).join('')}</div><p>${G.phase === 'shop' ? 'Pays for any one thing on the shelf. Tap the coin next to a price.' : 'Pays for any one thing in the shop'}</p>`;
+const cryInfo = r => `${img('cryp', 130)}<h2>Cryptid coin${cryCoins(r).length > 1 ? ` ×${cryCoins(r).length}` : ''}</h2><div class="cface">${cryCoins(r).map(k => ic(CRY[k].ic, CRY[k].name)).join('')}</div><p>${G.phase === 'shop' ? 'Pays for any one thing on the shelf, or leave unspent to bank +1 for Market at run end.' : 'Pays for any one thing in the shop, or banks +1 for Market at run end.'}</p>`;
 function goodCry(r) {
+  if (r.cryGear && !isCryTool(r.cryGear)) delete r.cryGear;
+  if (r.fight?.cryFx) {
+    const q = r.fight.cryFx, L = q.L;
+    if (!(Number.isFinite(q.foil) && q.foil >= 0 && Number.isFinite(q.lamp) && q.lamp >= 0)) r.fight.cryFx = null;
+    else if (L && !(Number.isFinite(L.x) && Number.isFinite(L.y) && Number.isFinite(L.t))) q.L = null;
+  }
   if (r.fight?.cry) { const q = r.fight.cry, num = ['t', 'x', 'y', 'f', 's', 'u', 'n', 'a', 'b', 'v', 'got'].every(k => Number.isFinite(q[k])); if (!CRY[q.k] || !num || !Array.isArray(q.L) || !q.L.every(o => Array.isArray(o) && o.every(Number.isFinite)) || q.k === 'yeti' && !(q.L.length === 5 && q.L[q.v]) || q.k === 'jack' && !q.L.length) r.fight.cry = null; }
-  const c = r.cry; if (!c) return; if (!(c.n >= 0 && c.w >= 0 && Array.isArray(c.c))) { delete r.cry; return; } c.c = c.c.filter(k => CRY[k]).slice(0, CRY_MAX);
+  const c = r.cry; if (!c) return; if (!(c.n >= 0 && c.w >= 0 && Array.isArray(c.c))) { delete r.cry; return; } c.c = c.c.filter(k => CRY[k]).slice(0, cryCap(r));
 }
 
 /* ---------- trang Cryptids trong Book: chưa gặp thì tối, mới thấy thì hình nhoè, bắt được mới rõ ---------- */
 const crySeen = k => META.st.cryc?.[k] ? 2 : META.st.crys?.[k] ? 1 : 0;
 function drawCryBook() {
-  $('ach').innerHTML = `${bookTop()}<section class="polas cry">${CRYS.map(k => { const n = crySeen(k), c = CRY[k]; return `<button class="pola v${n}" data-k="cr${k}" data-info="cr:${k}" aria-label="${n ? c.name : 'Not seen yet'}${n === 1 ? ', blurry' : ''}"><span style="background:${MAPS[c.home[0]].out}">${img(c.ic, 100)}</span><b>${n ? c.name : '???'}</b><em>${n > 1 ? `${ic('cryp', 'Caught')}${META.st.cryc[k]}` : n ? 'Blurry' : ic('i_lock', 'Not seen yet')}</em></button>`; }).join('')}</section>`;
+  const gold = !!cryBought('film');
+  $('ach').innerHTML = `${bookTop()}<section class="polas cry">${CRYS.map(k => { const n = crySeen(k), c = CRY[k]; return `<button class="pola v${n}${gold && n > 1 ? ' cryGold' : ''}" data-k="cr${k}" data-info="cr:${k}" aria-label="${n ? c.name : 'Not seen yet'}${n === 1 ? ', blurry' : ''}"><span style="background:${MAPS[c.home[0]].out}">${img(c.ic, 100)}</span><b>${n ? c.name : '???'}</b><em>${n > 1 ? `${ic('cryp', 'Caught')}${META.st.cryc[k]}` : n ? 'Blurry' : ic('i_lock', 'Not seen yet')}</em></button>`; }).join('')}</section>`;
 }
 function cryPage(k) {
   const n = crySeen(k), c = CRY[k], homes = `<div class="chome">${c.home.map(m => `<span title="${MAPS[m].name}"><img data-art="${m}" alt="">${MAPS[m].name}</span>`).join('')}</div>`;
@@ -152,6 +311,14 @@ Object.assign(ART, {
   c_lampon: [['#3a4058', 'M-5 -20H5V42H-5Z', 6], ['#4a5270', 'M-14 40H14V49H-14Z', 6], ['#4a5270', 'M-9 24H9V30H-9Z', 5], ['#ffd23f', 'M-15 -22L-11 -44H11L15 -22Z', 6], ['#fffbe0', 'M-8 -41H8L10 -26H-10Z', 0], ['#3a4058', 'M-17 -44L0 -54L17 -44Z', 5]],
   c_pile: [['#e8f4ff', 'M-46 34C-50 14 -34 8 -30 4C-26 -18 -6 -22 2 -20C18 -24 30 -8 30 4C44 6 52 22 46 34C20 42 -22 42 -46 34Z', 7], ['#ffffff', 'M-26 8C-24 -10 -8 -16 2 -14C-8 -8 -16 -2 -18 10Z', 0], ['#b8d4f0', 'M-42 30C-20 36 20 36 43 29C30 40 -26 41 -42 30Z', 0], ['#b8d4f0', 'M10 12C18 10 24 14 26 20C20 18 14 18 8 20Z', 0]],
   c_sack: [['#c89a5a', 'M-14 -26C-44 -10 -48 40 -26 44C-8 48 16 48 28 44C48 38 42 -10 14 -26Z', 7], ['#e0b878', 'M-22 -8C-34 6 -34 26 -28 34C-24 16 -20 4 -12 -8Z', 0], ['#a87840', 'M-16 -26C-26 -36 -18 -46 -10 -40C-4 -48 6 -48 10 -40C20 -46 26 -34 16 -26Z', 6], ['#d8322a', 'M-18 -29H18V-22H-18Z', 5], ['#fffaf0', el(-12, 8, 9), 5], ['#fffaf0', el(14, 6, 9), 5], ['#fffaf0', el(-2, 28, 8), 5], ['#fffaf0', el(19, 27, 7), 5], [INK, el(-9, 9, 4), 0], [INK, el(17, 7, 4), 0], [INK, el(1, 29, 4), 0], [INK, el(21, 28, 3.4), 0]],
+  cr_photo: [['#fffdf4', rr(-38, -44, 76, 88, 4), 6], ['#8fb8d8', rr(-30, -36, 60, 52, 2), 4], ['#5a7a9a', 'M-30 4Q-12 -10 4 0Q18 -8 30 4V16H-30Z', 0], ['#3a2a42', 'M-14 14C-16 -6 -6 -22 4 -22C14 -22 18 -6 14 14Z', 0], ['#3a2a42', el(2, -24, 9), 0], ['#c8b0ff', el(0, -10, 20, 14), 0], ['#8fb8d8', 'M-24 -28H24V-24H-24ZM-24 -12H24V-8H-24Z', 0]],
+  cr_foil: [['#c8d6e4', 'M-42 28C-40 -4 -18 -28 0 -44C18 -28 40 -4 42 28Q0 38 -42 28Z', 6], ['#eef6ff', 'M-28 22C-24 -2 -10 -20 0 -36C-4 -10 -8 8 -14 26Z', 0], ['#8fa4bc', 'M8 -32C22 -14 34 4 36 24Q20 30 12 28C16 8 14 -12 8 -32Z', 0], [N, 'M0 -44Q-8 -52 6 -48Q16 -44 8 -36', 4, '#eef6ff'], ['#ffd23f', el(0, -45, 5), 3]],
+  cr_lamp: [['#3a4058', 'M-18 -42H18L24 -26H-24Z', 6], ['#ffe88a', 'M-24 -26H24L32 14H-32Z', 6], ['#fffbe0', 'M-14 -22H14L18 10H-18Z', 0], ['#3a4058', rr(-26, 14, 52, 12, 4), 6], ['#5a4e74', 'M-44 -6C-36 -18 -24 -14 -24 -2C-24 8 -36 10 -44 -6ZM44 2C36 -10 24 -6 24 6C24 16 36 18 44 2Z', 3], ['#ff5a4a', el(-30, -4, 2.5), 0], ['#ff5a4a', el(30, 4, 2.5), 0]],
+  cr_sack: [['#7d5898', 'M-14 -26C-44 -10 -48 40 -26 44C-8 48 16 48 28 44C48 38 42 -10 14 -26Z', 7], ['#a67cc4', 'M-22 -8C-34 6 -34 26 -28 34C-24 16 -20 4 -12 -8Z', 0], ['#5a3a74', 'M-16 -26C-26 -36 -18 -46 -10 -40C-4 -48 6 -48 10 -40C20 -46 26 -34 16 -26Z', 6], ['#ffd23f', 'M-18 -29H18V-22H-18Z', 5], [N, 'M-10 2Q-10 -12 2 -12Q14 -12 14 -2Q14 6 2 10V18', 7, '#ffe89a'], ['#ffe89a', el(2, 30, 4.5), 0]],
+  cr_film: [['#ffd23f', rr(-40, -34, 80, 68, 6), 6], ['#fff4c4', rr(-28, -22, 56, 44, 3), 4], ['#8a5210', rr(-36, -28, 6, 8, 1), 0], ['#8a5210', rr(-36, -12, 6, 8, 1), 0], ['#8a5210', rr(-36, 4, 6, 8, 1), 0], ['#8a5210', rr(-36, 20, 6, 8, 1), 0], ['#8a5210', rr(30, -28, 6, 8, 1), 0], ['#8a5210', rr(30, -12, 6, 8, 1), 0], ['#8a5210', rr(30, 4, 6, 8, 1), 0], ['#8a5210', rr(30, 20, 6, 8, 1), 0], ['#ffe15a', star(4, 16, 6, 0, 0), 3]],
+  cr_bait: [['#d88a3a', rr(-30, -10, 60, 46, 8), 6], ['#ffd23f', rr(-22, 4, 44, 18, 3), 4], ['#e8483a', 'M-12 -10C-12 -32 12 -32 12 -10Z', 5], ['#a868c8', el(0, 13, 6), 0], [N, 'M-16 -24Q-24 -36 -14 -44M16 -24Q24 -36 14 -44', 4, '#c8b0ff']],
+  cr_flash: [['#fff8c8', star(8, 44, 20, 0, -4), 6], ['#ffe15a', el(0, -4, 18), 4], ['#ffffff', el(-5, -9, 6), 0], ['#5a5270', rr(-14, 24, 28, 18, 4), 5]],
+  cr_print: [['#fffdf4', rr(-40, -34, 52, 62, 4), 5], ['#8fb8d8', rr(-34, -28, 40, 36, 2), 3], ['#fffdf4', rr(-12, -20, 52, 62, 4), 5], ['#ffd23f', rr(-6, -14, 40, 36, 2), 3], ['#8a4a10', el(14, 4, 10), 0], ['#ffd23f', el(14, 4, 5), 0]],
 });
 Object.assign(BEAST, {
   c_ness: { w: 66, h: 66, foot: 62, draw(p, o) { // Nessie làm trùm xã hội đen: mũ phớt, cà vạt đỏ, cổ dài, ngậm tăm

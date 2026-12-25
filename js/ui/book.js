@@ -3,7 +3,7 @@
 // Nguyên tắc: trên màn chỉ có hình nhỏ, bấm vào mới hiện chữ.
 let tab = 'ach', page = 'top';
 const BOOK = {
-  hero: ['Heroes', 'giong', () => [Object.keys(CHARS).filter(heroWaves).length, Object.keys(CHARS).length]], gun: ['Weapons', 'katana', () => [gunsSeen().length, Object.keys(WEAPONS).length]], item: ['Items', 'pho', () => [Object.keys(META.st.it || {}).filter(k => ITEMS[k] && !ITEMS[k].ceo).length, Object.keys(ITEMS).filter(k => !ITEMS[k].ceo).length]],
+  hero: ['Heroes', 'giong', () => [Object.keys(CHARS).filter(heroWaves).length, Object.keys(CHARS).length]], gun: ['Weapons', 'katana', () => [gunsSeen().length, Object.keys(WEAPONS).length]], item: ['Items', 'pho', () => [Object.keys(META.st.it || {}).filter(k => ITEMS[k] && !ITEMS[k].ceo && !ITEMS[k].cry).length, Object.keys(ITEMS).filter(k => !ITEMS[k].ceo && !ITEMS[k].cry).length]],
   foe: ['Monsters', 'cuongthi', () => [PAGES.filter(slain).length, PAGES.length]], nem: ['Nemeses', 'n_mug', () => [nemBeat(), JOBT.length]], npc: ['Strangers', 'm_genie', () => [Object.keys(META.st.met || {}).filter(k => MEETS[k]).length, Object.keys(MEETS).length]],
   mix: ['Recipes', 'i_fuse', () => [cnt(META.st.fuse) + cnt(META.st.react) + cnt(META.st.dish), FUSED.length + Object.keys(RXALL).length + Object.keys(DISH).length]], rel: ['Relics', 'r_goose', () => [cnt(META.st.relics), Object.keys(RELICS).length]], suit: ['Armor', 'metal_hat', () => [cnt(META.st.gear), Object.keys(GEARS).length]], stk: ['Stickers', 'st_hot', () => [[0, 1, 2, 3].reduce((n, tr) => n + foundTier(tr), 0), Object.keys(STICKERS).length]],
   cry: ['Cryptids', 'c_ness', () => [cnt(META.st.cryc), CRYS.length]], rec: ['Passport', 'stamp', () => [stampCount(), Object.keys(MAPS).length]], sec: ['Secrets', 'i_secret', () => [secretCount(), Object.keys(SECRETS).length]],
@@ -188,9 +188,9 @@ function drawGunPage() {
 }
 function drawItems() {
   const got = META.st.it || {}, K = Object.keys(ITEMS), part = (h, f) => tiles(h, K.filter(f).map(k => tile((got[k] ? 'i:' : 'u:') + k, img(k, 100), got[k], got[k] ? ITEMS[k].name : '???', got[k] > 1 ? `<small>×${got[k]}</small>` : '')));
-  $('ach').innerHTML = `${bookTop()}${part('', k => !ITEMS[k].curse && !ITEMS[k].boss && !ITEMS[k].ceo)}${part('Trophies', k => ITEMS[k].boss)}${part('Cursed', k => ITEMS[k].curse)}`;
+  $('ach').innerHTML = `${bookTop()}${part('', k => !ITEMS[k].curse && !ITEMS[k].boss && !ITEMS[k].ceo && !ITEMS[k].cry)}${part('Trophies', k => ITEMS[k].boss)}${part('Cryptids', k => ITEMS[k].cry)}${part('Cursed', k => ITEMS[k].curse)}`;
 }
-const shyInfo = k => { const q = ITEMS[k], b = Object.keys(TROPHY).find(f => TROPHY[f] === k); return `<span class="tl dark big">${img(k, 130)}</span><h2>???</h2><p>${q.ceo ? 'Only a CEO has one of these' : q.curse ? 'Something in the shop looks cursed' : b && !slain(b) ? 'A boss is holding on to this one' : 'Buy it once to fill this in'}</p>`; };
+const shyInfo = k => { const q = ITEMS[k], b = Object.keys(TROPHY).find(f => TROPHY[f] === k); return `<span class="tl dark big">${img(k, 130)}</span><h2>???</h2><p>${q.cry ? 'Unlock this souvenir at Market → Cryptids' : q.ceo ? 'Only a CEO has one of these' : q.curse ? 'Something in the shop looks cursed' : b && !slain(b) ? 'A boss is holding on to this one' : 'Buy it once to fill this in'}</p>`; };
 function drawNpcs() { const got = META.st.met || {}; $('ach').innerHTML = `${bookTop()}${tiles('', Object.keys(MEETS).map(k => tile('s:' + k, img('m_' + k, 100), got[k], got[k] ? MEETS[k].name : '???')))}`; }
 const npcInfo = k => { const on = META.st.met?.[k], q = MEETS[k]; return on ? `${img('m_' + k, 130)}<h2>${q.name}</h2><p class="quote">“${typeof q.say === 'string' ? q.say : 'Answer me this.'}”</p><p>${WHO[k]}</p>` : `<span class="tl dark big">${img('m_' + k, 130)}</span><h2>???</h2><p>Strangers stop by between waves</p>`; };
 function drawFoes() { // con nào chưa hạ thì chỉ thấy bóng; viền đồng, bạc, vàng theo cấp hiểu biết
