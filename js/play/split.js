@@ -220,7 +220,7 @@ ACH.push(
 );
 
 // One Good Turn: trạng thái của tám kiểu đánh kéo dài được giữ giữa trận.
-const TURN_SPAN = { anchor: 1.08, sling: .48, bridge: 2.9, marcher: 2.6, streak: 1.7, popper: .85, links: 1.35, pinata: 1.38 };
+const TURN_SPAN = { anchor: 1.08, sling: .48, bridge: 2.9, marcher: 2.6, streak: 1.7, popper: .85, links: 1.35, pinata: 1.38, spire: 2.35, deck: 2.15, traffic: .78, magnet: .86, tackle: .55, lure: 1.42 };
 function turnWork(c, k, more = {}) {
   const run = W.turnWork ||= { n: 0, L: [] };
   const t = TURN_SPAN[k], q = { k, t, ox: c.o.x, oy: c.o.y, x: c.e.x, y: c.e.y, a: c.a, d: c.d, op: c.op, slot: spiritSlot(c), tick: 0, mine: c.mine, ...more };
@@ -298,6 +298,88 @@ Object.assign(SPLIT, {
       go(c) { turnWork(c, 'pinata', { ids: [] }); },
       demo(u) { return [['voodoo', 104, 48, 30 + 6 * u], ['o', 104, 48, 39 * seg(u, .6, 1)]]; } },
   ],
+  // Đợt 158: thêm 4 cặp Split Decision (brolly, cards, anvil, reel)
+  brolly: [
+    { name: 'Gust Front', s: 'Swats shots and fires a wide gale through crowds',
+      go(c) {
+        c.g.swing = c.g.T = .24; if (c.mine) kick(c.a, 2.2);
+        W.fx.push({ k: 'arc', x: c.o.x, y: c.o.y, r: c.rg * 1.1, a: c.a, h: 1.35, t: .22, T: .22, c: '#ffe89ac0' });
+        c.cone(1.35); swat(c.o.x, c.o.y, c.rg * 1.25, c.a, 9, { d: c.d * 1.1, op: c.op });
+        c.go('gust', 520, .48, { size: 56, r: 28, pierce: 9, kb: .9, dmg: c.d * .75 }, c.a);
+      },
+      demo(u) {
+        const x = HX + 18 + u * 86;
+        return [['brolly', HX + 14, HY, 30, -1 + u * 2], ['gust', x, HY, 34, 0], ['o', HX + 10, HY, 24 * seg(u, 0, .45)]];
+      } },
+    { name: 'Storm Spire', s: 'Plants the brolly to draw lightning bolts down',
+      go(c) {
+        const L = (W.turnWork?.L || []).filter(q => q.k === 'spire'); if (L.length >= 2) L[0].t = 0;
+        const pos = { x: c.e.x, y: c.e.y }; keep(pos, 32);
+        turnWork(c, 'spire', pos);
+      },
+      demo(u) {
+        const [tx, ty] = FOE2[Math.floor(u * 3) % 3];
+        return [['brolly', 92, 46, 28, -1.57], ['|', 92, 34, 34 * seg(u, 0, .5)], ['~', 92, 44, 5, tx, ty, Math.floor(u * 4)]];
+      } },
+  ],
+  cards: [
+    { name: 'Stacked Deck', s: 'Deals five cards with a guaranteed Ace crit in front',
+      go(c) {
+        const S = ['cd', 'ch', 'cs', 'cc', 'cd'];
+        for (let i = 0; i < 5; i++) {
+          const k = S[i], ace = i === 2, b = c.a + (i - 2) * .13;
+          const s = c.go(k, 640, .56, { size: ace ? 36 : 30, r: 14, spin: 14, pierce: k === 'cd' ? 9 : 0, dmg: ace ? c.d * 1.75 : c.d * .92 }, b);
+          s.o = ace ? { ...c.op, crit: 1 } : k === 'cc' ? { ...c.op, daze: 1 } : k === 'ch' ? { ...c.op, feed: .15 } : c.op;
+        }
+      },
+      demo(u) {
+        return ['cd', 'ch', 'cs', 'cc', 'cd'].map((k, i) => [k, HX + 10 + u * 96, HY + (i - 2) * 14 * u, i === 2 ? 24 : 18, spinAt(u, 2)]);
+      } },
+    { name: 'Orbiting Deck', s: 'Four cards orbit you, then fling outward at the end', mid: 1,
+      go(c) {
+        const L = (W.turnWork?.L || []).filter(q => q.k === 'deck' && q.mine === c.mine); if (L.length >= 2) L[0].t = 0;
+        turnWork(c, 'deck', { n: 4 });
+      },
+      demo(u) {
+        return SUITS.map((k, i) => { const a = u * TAU + i * TAU / 4; return [k, MX + Math.cos(a) * 36, MY + Math.sin(a) * 28, 19, a]; });
+      } },
+  ],
+  anvil: [
+    { name: 'Heavy Traffic', s: 'Drops three rapid anvils in a line ahead',
+      go(c) {
+        const a = Math.atan2(c.e.y - c.o.y, c.e.x - c.o.x);
+        turnWork(c, 'traffic', { a, n: 0, dx: c.e.x, dy: c.e.y });
+      },
+      demo(u) {
+        return [0, 1, 2].flatMap(i => { const v = seg(u, i * .26, i * .26 + .34), x = 84 + i * 24, y = 46 + (i - 1) * 12; return v <= 0 ? [] : v < .8 ? [['anvil', x, y - (1 - v) * 42, 22]] : [['anvil', x, y, 22], ['o', x, y, 18 * (v - .75) * 4]]; });
+      } },
+    { name: 'Iron Magnet', s: 'Pulls nearby foes together before a giant drop',
+      go(c) {
+        const e = crowdIn(c.o, c.rg, 120) || c.e, pos = { x: e.x, y: e.y }; keep(pos, 36);
+        turnWork(c, 'magnet', pos);
+      },
+      demo(u) {
+        const drop = seg(u, .62, .9);
+        return u < .65 ? [['o', 106, 48, 34 * (1 - u / .65)], ['anvil', 106, 16, 22]] : [['anvil', 106, 16 + 32 * drop, 28], ['o', 106, 48, 32 * seg(u, .82, 1)]];
+      } },
+  ],
+  reel: [
+    { name: 'Tackle Box', s: 'Casts three lines at once to shock a crowd',
+      go(c) { turnWork(c, 'tackle', { a: c.a, dx: Math.min(c.rg * 1.05, 320), dy: 0 }); },
+      demo(u) {
+        const v = seg(u, 0, .55);
+        return [...FOE2.map(([x, y]) => ['=', HX, HY, 3, HX + (x - HX) * v, HY + (y - HY) * v]), ...(u > .45 ? [['~', FOE2[0][0], FOE2[0][1], 5, FOE2[1][0], FOE2[1][1], 1], ['~', FOE2[1][0], FOE2[1][1], 5, FOE2[2][0], FOE2[2][1], 2]] : [])];
+      } },
+    { name: 'Sinker Swinger', s: 'Whirls a heavy lure all around you through crowds', mid: 1,
+      go(c) {
+        const L = (W.turnWork?.L || []).filter(q => q.k === 'lure' && q.mine === c.mine); if (L.length >= 2) L[0].t = 0;
+        turnWork(c, 'lure', { a: c.a, dx: clamp(c.rg * .55, 105, 155), dy: 0 });
+      },
+      demo(u) {
+        const a = u * TAU * 1.5, x = MX + Math.cos(a) * 42, y = MY + Math.sin(a) * 32;
+        return [['=', MX, MY, 3, x, y], ['reel', x, y, 22, a], ...(u > .82 ? [['o', x, y, 22 * seg(u, .82, 1)]] : [])];
+      } },
+  ],
 });
 
 function goodTurnWork(f) {
@@ -306,10 +388,11 @@ function goodTurnWork(f) {
   if (Number.isInteger(q.n) && q.n >= 0 && Array.isArray(q.L) && q.L.length <= 48 && q.L.every(o =>
     o && TURN_SPAN[o.k] && ['t','x','y','ox','oy','a','d','tick'].every(k => Number.isFinite(o[k])) &&
     o.t <= TURN_SPAN[o.k] && o.t > 0 && WEAPONS[o.op?.w] &&
-    (!['sling','bridge','streak'].includes(o.k) || Number.isFinite(o.dx) && Number.isFinite(o.dy)) &&
+    (!['sling','bridge','streak','traffic','tackle','lure'].includes(o.k) || Number.isFinite(o.dx) && Number.isFinite(o.dy)) &&
     (!['links','pinata'].includes(o.k) || Array.isArray(o.ids) && o.ids.every(i => Number.isInteger(i) && i > 0 && i <= q.n)) &&
     (o.k !== 'sling' || Number.isInteger(o.id) && o.id > 0 && o.id <= q.n) &&
-    (o.k !== 'popper' || Number.isInteger(o.n) && o.n >= 0 && o.n <= 3))) return;
+    (!['popper','traffic'].includes(o.k) || Number.isInteger(o.n) && o.n >= 0 && o.n <= 3) &&
+    (o.k !== 'deck' || Number.isInteger(o.n) && o.n >= 1 && o.n <= 6))) return;
   delete f.turnWork;
   for (const e of f.foes || []) if (e.turnHeld) { delete e.turnHeld; delete e.held; }
 }
@@ -373,6 +456,62 @@ function turnWorkStep(dt) {
         const a = q.a + i * TAU / q.ids.length;
         shot({ id:'phitieu', x:q.x, y:q.y, vx:Math.cos(a)*330, vy:Math.sin(a)*330, rot:a, t:.38, dmg:q.d*.5, r:13, size:22, o:q.op });
       }
+    } else if (q.k === 'spire') {
+      swat(q.x, q.y, 68, 0, 9, { d: q.d * .8, op: q.op });
+      if (q.tick <= 0) {
+        q.tick = .45;
+        const L = foesIn(195 * area(), q.x, q.y).slice(0, 2);
+        if (L.length) {
+          W.fx.push({ k: 'zap', pts: [[q.x + 18, q.y - 260], [q.x - 10, q.y - 130], [q.x, q.y - 26]], x: q.x, y: q.y, t: .18, T: .18 });
+          for (const e of L) { bolt(q.x, q.y - 24, e, q.d * .72, q.op); if (!e.dead) afflict(e, 'shock'); }
+        }
+      }
+    } else if (q.k === 'deck') {
+      const r = 92;
+      if (q.tick <= 0) {
+        q.tick = .2;
+        for (let i = 0; i < q.n; i++) {
+          const ang = q.a + u * TAU * 2.2 + i * TAU / q.n, cx0 = o.x + Math.cos(ang) * r, cy0 = o.y + Math.sin(ang) * r;
+          for (const e of foesIn(34, cx0, cy0)) hurtFoe(e, q.d * .95, Math.cos(ang) * 90, Math.sin(ang) * 90, i === 0 ? { ...q.op, crit: 1 } : q.op);
+        }
+      }
+      if (!q.t) {
+        for (let i = 0; i < q.n; i++) {
+          const ang = q.a + TAU * 2.2 + i * TAU / q.n, cx0 = o.x + Math.cos(ang) * r, cy0 = o.y + Math.sin(ang) * r;
+          shot({ id: SUITS[i % 4], x: cx0, y: cy0, vx: Math.cos(ang) * 520, vy: Math.sin(ang) * 520, rot: ang, spin: 14, t: .38, dmg: q.d * 1.15, r: 15, size: 30, pierce: 2, o: q.op });
+        }
+      }
+    } else if (q.k === 'traffic' && q.n < 3 && q.tick <= 0) {
+      q.tick = .18;
+      const pos = { x: q.dx + Math.cos(q.a) * q.n * 72, y: q.dy + Math.sin(q.a) * q.n * 72 }; keep(pos, 32);
+      const t = nearest(pos.x, pos.y, 95) || pos;
+      dropAnvil({ x: t.x, y: t.y }, q.d * 1.15, q.op, 92 * area()); q.n++;
+    } else if (q.k === 'magnet') {
+      suck(q.x, q.y, 175 * area(), dt, 220);
+      if (!q.t) {
+        const br = 118 * area();
+        boom(q.x, q.y, br, q.d * 1.65, { ...q.op, big: 1 });
+        for (const e of foesIn(br, q.x, q.y)) if (!e.dead && !e.f.boss) afflict(e, 'stun');
+        jolt(6); if (!quiet('clank', .08)) { tone(1250, 1180, .22, 'square', .035); tone(330, 90, .16, 'triangle', .12); }
+      }
+    } else if (q.k === 'tackle' && q.tick <= 0) {
+      q.tick = 9;
+      const hooked = [];
+      for (const b of [-.36, 0, .36]) {
+        const ang = q.a + b, tip = { x: o.x + Math.cos(ang) * q.dx, y: o.y + Math.sin(ang) * q.dx };
+        turnLine(o, tip, 24, q.d * 1.45, q.op);
+        const f = foesIn(q.dx, o.x, o.y).find(e => !hooked.includes(e) && offLine(e.x, e.y, o.x, o.y, tip.x, tip.y) <= 28 + e.r);
+        if (f) { hooked.push(f); if (!f.f.boss && !f.f.elite) { f.x += (o.x - f.x) * .28; f.y += (o.y - f.y) * .28; } if (!f.dead) afflict(f, 'shock'); }
+      }
+      for (let i = 0; i < hooked.length - 1; i++) bolt(hooked[i].x, hooked[i].y, hooked[i + 1], q.d * 1.15, q.op);
+    } else if (q.k === 'lure') {
+      const ang = q.a + u * TAU * 1.5, tip = { x: o.x + Math.cos(ang) * q.dx, y: o.y + Math.sin(ang) * q.dx };
+      if (q.tick <= 0) {
+        q.tick = .1;
+        turnLine(o, tip, 16, q.d * .45, q.op);
+        for (const e of foesIn(48, tip.x, tip.y)) hurtFoe(e, q.d * 1.15, -Math.sin(ang) * 260, Math.cos(ang) * 260, q.op);
+      }
+      if (!q.t) pop(tip.x, tip.y, 88 * area(), q.d * 1.65, q.op, '#8fd8ff');
     }
   }
   W.turnWork.L = L.filter(q => q.t > 0);
@@ -402,5 +541,21 @@ function drawTurnWork() {
       for (const e of L) line(q, e, '#d7a1eb', 3);
       put('voodoo', 37, q.x, q.y - 8);
     } else if (q.k === 'pinata') put('voodoo', 48 + q.ids.length * 6, q.x, q.y - 12, { rot:calm ? 0 : Math.sin(W.time*7)*.18 });
+    else if (q.k === 'spire') { shadow(q.x, q.y + 12, 16); put('brolly', 52, q.x, q.y - 16, { rot: -Math.PI / 2, a: Math.min(1, q.t * 3) }); }
+    else if (q.k === 'deck') {
+      const o = turnOwner(q);
+      for (let i = 0; i < q.n; i++) { const ang = q.a + u * TAU * 2.2 + i * TAU / q.n; put(SUITS[i % 4], 30, o.x + Math.cos(ang) * 92, o.y + Math.sin(ang) * 92, { rot: ang }); }
+    } else if (q.k === 'magnet') {
+      const r = 175 * area() * (1 - u * .65);
+      cx.save(); cx.globalAlpha = .35 + u * .35; cx.strokeStyle = '#ffd23f'; cx.lineWidth = 3; cx.beginPath(); cx.arc(q.x, q.y, r, 0, TAU); cx.stroke(); cx.restore();
+      put('anvil', 66, q.x, q.y - 18 - (1 - u) * (1 - u) * 320, { rot: (1 - u) * .4 });
+    } else if (q.k === 'tackle') {
+      const o = turnOwner(q);
+      for (const b of [-.36, 0, .36]) line(o, { x: o.x + Math.cos(q.a + b) * q.dx, y: o.y + Math.sin(q.a + b) * q.dx }, '#9fd8ff', 2.5);
+    } else if (q.k === 'lure') {
+      const o = turnOwner(q), ang = q.a + u * TAU * 1.5, tip = { x: o.x + Math.cos(ang) * q.dx, y: o.y + Math.sin(ang) * q.dx };
+      line(o, tip, '#f4dead', 3.5);
+      put('reel', 44, tip.x, tip.y, { rot: ang });
+    }
   }
 }

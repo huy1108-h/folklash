@@ -436,9 +436,13 @@ Object.assign(ART, {
   lamp: [['#c8842a', 'M-26 32H22L28 42H-32Z', 5], ['#ffd23f', 'M-44 -4C-30 -6 -24 4 -14 4C-2 -10 24 -10 34 8C42 6 48 12 44 22C38 30 28 30 22 30C12 38 -10 38 -20 26C-30 18 -36 10 -44 -4Z', 6], ['#fff2a8', 'M-12 8C-2 0 12 0 22 8C10 10 -2 12 -12 18Z', 0], ['#9fd8ff', 'M-32 -8C-44 -20 -32 -36 -18 -38C-12 -46 6 -44 6 -30C-4 -26 -16 -24 -24 -12Z', 4]],
   clashfan: [['#ffd23f', 'M-40 28L-20 -38Q16 -48 44 -14L20 36Q-10 42 -40 28Z', 6], ['#ff8a2e', 'M-20 -38Q16 -48 44 -14L34 0Q10 -26 -14 -20Z', 0], ['#ffe89a', el(6, 2, 18), 5], ['#c8322a', el(6, 2, 7), 3], [N, 'M-28 24L-8 -28M-10 28L18 -24', 3, '#8a4a10']],
   smokemir: [['#3a3052', 'M-32 0C-20 -26 20 -26 32 0C20 26 -20 26 -32 0Z', 6], ['#ff7a2e', 'M-20 -12Q0 -20 20 -12V12Q0 20 -20 12Z', 4], ['#ffe88a', el(0, 0, 8), 3], [N, 'M-46 0H-32M32 0H46', 6, '#ffd23f'], ['#ff9a3a', 'M-26 -24Q0 -46 28 -26Q10 -30 -4 -18Z', 3]],
+  thunderclap: [['#3a9a4a', 'M-46 -6H46V6H-46Z', 6], ['#e8b83a', el(-20, 0, 22, 32), 6], ['#ffe07a', el(-20, 0, 9, 13), 4], ['#d89e28', el(20, 0, 22, 32), 6], ['#ffe07a', el(20, 0, 9, 13), 4], ['#fff37a', 'M6 -44L-10 -6H4L-8 44L20 -2H6Z', 5]],
+  fanfare: [['#e8313a', 'M-38 28L-18 -38Q18 -48 44 -12L20 36Q-8 42 -38 28Z', 6], ['#ffd23f', 'M-18 -38Q18 -48 44 -12L34 2Q10 -26 -14 -20Z', 0], ['#ff8a2e', star(8, 18, 8, 6, -4), 4], ['#fff3da', el(6, -4, 6), 0], [N, 'M-26 24L-8 -28M-8 28L18 -22', 3, '#7a2018']],
+  loomdoom: [['#ffd23f', 'M-34 0C-22 -24 22 -24 34 0C22 24 -22 24 -34 0Z', 6], ['#ff6a2e', 'M-20 -14Q0 -22 20 -14V14Q0 22 -20 14Z', 4], ['#fff8ea', el(0, 0, 9), 4], ['#e8313a', 'M-14 -38H14L10 -18H-10Z', 5], [N, 'M-46 0H-34M34 0H46', 6, '#ffe88a']],
+  geniepot: [['#3a3052', 'M-32 -8H32Q38 36 0 42Q-38 36 -32 -8Z', 7], ['#5a4a7a', 'M-24 0H-10Q-12 28 -4 34Q-22 30 -24 0Z', 0], ['#ffd23f', 'M-36 -14H36V-4H-36Z', 5], ['#ff7a2e', 'M-28 -14C-34 -34 -12 -46 0 -36C12 -48 34 -34 26 -14Z', 5], ['#ffe88a', el(0, -24, 10), 0], ['#9fd8ff', 'M-12 -42C-6 -54 12 -54 16 -40C8 -36 -4 -36 -12 -42Z', 3]],
 });
-Object.assign(POSE, { cymbal: 'slam', pfan: 'slash', spindle: 'cast', lamp: 'throw', clashfan: 'slam', smokemir: 'cast' });
-Object.assign(FIRE, { cymbal: FIRE.bua, pfan: FIRE.nonla, spindle: FIRE.no, lamp: FIRE.den, clashfan: FIRE.bua, smokemir: FIRE.phao });
+Object.assign(POSE, { cymbal: 'slam', pfan: 'slash', spindle: 'cast', lamp: 'throw', clashfan: 'slam', smokemir: 'cast', thunderclap: 'slam', fanfare: 'slash', loomdoom: 'throw', geniepot: 'cast' });
+Object.assign(FIRE, { cymbal: FIRE.bua, pfan: FIRE.nonla, spindle: FIRE.no, lamp: FIRE.den, clashfan: FIRE.bua, smokemir: FIRE.phao, thunderclap: FIRE.bua, fanfare: FIRE.phao, loomdoom: FIRE.dep, geniepot: FIRE.den });
 
 const tradeOp = op => { const o = { w: op.w, crit: op.crit || 0 }; for (const k of ['st', 'sd', 'q', 'qv', 'pal', 'cl']) if (op[k] !== undefined) o[k] = op[k]; return o; };
 const tradeWork = () => W.trade ||= { lines: [], clouds: [], claps: [] };
@@ -519,6 +523,37 @@ Object.assign(MORE, {
     const q = tradeWork(); if (q.lines.length >= 6) q.lines.shift();
     q.lines.push({ x0: c.o.x, y0: c.o.y, x1: end.x, y1: end.y, d: c.d, op: tradeOp(c.op), t: 5.2, T: 5.2, arm: .38, up: c.up ? 1 : 0, fire: 1 });
   },
+  thunderclap(c) {
+    c.g.swing = c.g.T = .32; if (c.mine) jolt(3);
+    ring(c.o.x, c.o.y, c.rg, '#ffe89a', .26);
+    for (const q of W.foes) { const l = hyp(q.x - c.o.x, q.y - c.o.y) || 1; if (l < c.rg + q.r) hurtFoe(q, c.d * .85, (q.x - c.o.x) / l * 320, (q.y - c.o.y) / l * 320, c.op); }
+    const L = foesIn(420 * area(), c.o.x, c.o.y).sort((u, v) => hyp(v.x - c.o.x, v.y - c.o.y) - hyp(u.x - c.o.x, u.y - c.o.y));
+    const q = tradeWork(), n = c.up ? 4 : 2;
+    for (let i = 0; i < n && i < L.length; i++) {
+      if (q.claps.length >= 8) q.claps.shift();
+      q.claps.push({ x: L[i].x, y: L[i].y, r: (c.up ? 105 : 88) * area(), d: c.d * .9, op: tradeOp(c.op), t: .22 + i * .06, T: .22 + i * .06, echo: 0, gold: 1, bolt: 1 });
+    }
+  },
+  fanfare(c) {
+    const a = Math.atan2(c.e.y - c.o.y, c.e.x - c.o.x), half = c.up ? .95 : .76;
+    c.g.swing = c.g.T = .26;
+    W.fx.push({ k: 'arc', x: c.o.x, y: c.o.y, a, h: half, r: c.rg * .7, c: '#ffe89a', t: .22, T: .22 });
+    reflectFan(c.o, a, half, c.rg * .78, c.d, c.op);
+    for (const b of c.up ? [-.42, -.21, 0, .21, .42] : [-.25, 0, .25]) c.go('dan1', 680, c.rg / 680, { size: 26, r: 12, end: 'boom', pop: c.up ? 2 : 1, dmg: c.d * (c.up ? .78 : .95) }, a + b);
+  },
+  loomdoom(c) {
+    c.go('loomdoom', 640, c.rg / 640, { size: 40, r: 17, spin: 20, kb: .22, bounce: c.up ? 5 : 3, flare: 1 });
+    const q = tradeWork(), L = foesIn(c.rg, c.o.x, c.o.y), p1 = c.e, p2 = L.find(e => e !== p1 && hyp(e.x - p1.x, e.y - p1.y) > 40);
+    const addLine = (a, b) => { if (q.lines.length >= 6) q.lines.shift(); q.lines.push({ x0: a.x, y0: a.y, x1: b.x, y1: b.y, d: c.d * .95, op: tradeOp(c.op), t: 4.8, T: 4.8, arm: .32, up: c.up ? 1 : 0, fire: 1 }); };
+    addLine(c.o, p1);
+    if (c.up && p2) addLine(p1, p2);
+  },
+  geniepot(c) {
+    const e = crowdIn(c.o, c.rg, 120) || c.e, r = (c.up ? 148 : 120) * area(), q = tradeWork();
+    if (q.clouds.length >= 5) q.clouds.shift();
+    q.clouds.push({ x: e.x, y: e.y, r, d: c.d, op: tradeOp(c.op), t: 1.2, T: 1.2, up: c.up ? 1 : 0, genie: 1 });
+    puff(e.x, e.y, '#ff9a3a', 10);
+  },
 });
 
 function stepTrade(dt) {
@@ -526,10 +561,16 @@ function stepTrade(dt) {
   const p = W.p;
   for (const c of q.claps) {
     c.t -= dt; if (c.t > 0) continue;
+    const hit = [];
     for (const e of foesIn(c.r, c.x, c.y)) {
       const l = hyp(e.x - c.x, e.y - c.y) || 1;
       hurtFoe(e, c.d, -(e.x - c.x) / l * 140, -(e.y - c.y) / l * 140, { ...c.op, big: 1, c: c.gold ? '#ffe89a' : '#ffd23f' });
-      if (!e.dead) afflict(e, 'stun');
+      if (!e.dead) afflict(e, c.bolt ? 'shock' : 'stun');
+      hit.push(e);
+    }
+    if (c.bolt) {
+      W.fx.push({ k: 'zap', pts: [[c.x + 26, c.y - 280], [c.x - 14, c.y - 140], [c.x, c.y]], x: c.x, y: c.y, t: .2, T: .2 });
+      for (const e of hit.slice(0, 2)) { const t = nearest(e.x, e.y, 210, new Set([e])); if (t) bolt(e.x, e.y, t, c.d * .55, c.op); }
     }
     ring(c.x, c.y, c.r, c.gold ? '#ffe89a' : '#ffd23f', .3); puff(c.x, c.y, '#ffe89a', 9); jolt(3.5);
     if (!quiet('cymbal', .08)) { noise(3400, 1400, .14, .22, 1.2); tone(920, 620, .14, 'triangle', .07); }
@@ -538,11 +579,19 @@ function stepTrade(dt) {
   q.claps = q.claps.filter(c => c.t > 0);
   for (const c of q.clouds) {
     c.t -= dt;
-    suck(c.x, c.y, c.r, dt, c.up ? 210 : 165);
+    suck(c.x, c.y, c.r, dt, c.genie ? 235 : c.up ? 210 : 165);
+    if (c.genie && (c.tick = (c.tick || 0) - dt) <= 0) {
+      c.tick = .3;
+      for (const e of foesIn(c.r * .85, c.x, c.y)) hurtFoe(e, c.d * .22, 0, 0, { ...c.op, dot: 1, c: '#ff9a3a' });
+    }
     if (c.t <= 0) {
       const br = c.r * (c.up ? 1.12 : .95);
-      boom(c.x, c.y, br, c.d * (c.up ? 1.55 : 1.3), { ...c.op, big: 1, c: '#ff8a3a' });
+      boom(c.x, c.y, br, c.d * (c.genie ? 1.5 : c.up ? 1.55 : 1.3), { ...c.op, big: 1, c: '#ff8a3a' });
       for (const e of foesIn(br, c.x, c.y)) if (!e.dead) afflict(e, 'burn', c.d * .35);
+      if (c.genie) {
+        const m = c.up ? 5 : 3;
+        for (let i = 0; i < m; i++) { const a = i / m * TAU + rnd(.5); shot({ id: 'hoama', x: c.x, y: c.y, vx: Math.cos(a) * 340, vy: Math.sin(a) * 340, v: 440, home: 1, t: 2, dmg: c.d * .55, size: 30, r: 14, o: { ...c.op, dot: 1 } }); }
+      }
       puff(c.x, c.y, '#ff9a3a', 12);
     }
   }

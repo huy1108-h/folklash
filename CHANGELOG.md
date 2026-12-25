@@ -1151,3 +1151,14 @@ Vũ khí có linh hồn sau hai lần Fuse hoặc đạt Forbidden IV. Tám tín
 - Trạng thái sợi chỉ, khói và cú đập nằm trong `W.trade` (`FROZEN`), lưu và Continue sạch giữa trận.
 - Bot Samurai ở Bronze Drum, Danger 3 (10 ván mỗi nhóm): Mirror Mail thắng 7/10, Clockwork Coat thắng 6/10, cầm thử 4 vũ khí mới thắng 9/10 (so với 67% thường).
 - Bài mới: `round-157`; chạy qua cùng `armor`, `stickers`, `fusions`, `round-100`, `round-130`.
+
+## Đợt 158 — Three's a Charm (25/12/2026)
+
+- Thêm **4 cặp Split Decision** cho các vũ khí cấp 4 (nâng tổng từ 28 lên **32**):
+  - **Big Brolly**: *Gust Front* (phản đạn mọi hướng + quạt gió xuyên đám đông) vs *Storm Spire* (cắm ô gọi sét đánh và chắn đạn quanh nó).
+  - **Lucky Cards**: *Stacked Deck* (chia 5 lá với lá Át Bích chính giữa luôn chí mạng) vs *Orbiting Deck* (4 lá xoay quanh người cắt quái rồi bắn tung ra khi hết vòng).
+  - **Cartoon Anvil**: *Heavy Traffic* (thả liên tiếp 3 chiếc đe dọc hướng địch) vs *Iron Magnet* (hút quái gom lại rồi thả một cú đe khổng lồ).
+  - **Reel Deal**: *Tackle Box* (quăng 3 dây câu kéo nhẹ và giật sét nối giữa các mục tiêu) vs *Sinker Swinger* (vung mồi câu nặng xoay vòng quét quái và nổ sóng nước).
+- Thêm **4 món ghép ba (Triple Threat)** mới (nâng tổng từ 4 lên **8**): **Thunderclap** (`Bamboom + Cymbal Crash`), **Fanfare** (`New Year Revolver + Paper Fan`), **Loom & Doom** (`Sole Flare + Spindle`, mang đủ 3 hệ), và **Genie in a Pot** (`Take-Out + Oil Lamp`).
+- Cập nhật `goodTurnWork` để kiểm tra bản lưu cho toàn bộ 6 trạng thái mới, và điều chỉnh sát thương các kiểu Split sau khi đo bằng bot.
+- Bài mới: `round-158`; chạy qua cùng `split-decision`, `duct-tales`, `fusions`, `stickers`, `round-100`.
