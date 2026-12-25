@@ -1057,3 +1057,5 @@ Vũ khí có linh hồn sau hai lần Fuse hoặc đạt Forbidden IV. Tám tín
 **Vá sau đợt 150.** Đổi tên Myth của Conical Hat thành *Nonstop Hat* để thẻ shop và bảng chi tiết hiển thị tên tiếng Anh.
 
 **Vá khung xem trước ở màn chọn tướng.** Campfire và Outfits bắt đầu vẽ sau khi bảng đã hiện, nên hình xuất hiện ngay lần mở đầu tiên và khi mở lại. Bài `campfire-snacks` kiểm tra bằng cách bấm hai nút thật ở màn chọn tướng.
+
+**Dời nút nhận xu trong Book.** Phần thưởng 60 xu ở mốc nửa trang có nút riêng bên phải thanh tiến độ. Quà trọn trang vẫn ở cuối thanh.

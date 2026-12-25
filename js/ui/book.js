@@ -62,7 +62,18 @@ function takePin(d) { // bấm trong bảng ghim, hoặc nút trong bảng chi t
 const pinTiles = r => (r.pins || []).map(([k, m]) => `<button class="it pn" data-k="a${k}" data-info="a:${k}" aria-label="${achOf[k].name}: ${powText(achOf[k], m)}">${medal(achOf[k], m, 60)}</button>`).join('');
 
 /* ---------- Book: đầu trang, trang bìa ---------- */
-const giftRow = k => { const r = giftRate(k), g = giftGot(k), n = giftLv(k), b = (i, at, pic, tip) => `<button class="${g >= i ? 'got' : n >= i ? 'due' : ''}" style="left:${at}%" data-k="f${k}${i}" ${n > g && n >= i ? `data-gift="${k}"` : `data-info="f:${k}:${i}"`} aria-label="${tip}">${pic}</button>`; return `<div class="gift"><span class="bar"><i style="width:${r * 100}%"></i></span>${b(1, 50, ic('coin'), `Half the page: ${PAGE_COIN} coins`)}${b(2, 100, giftPic(k, 60), `The whole page: ${giftName(k)}`)}</div>`; };
+function giftRow(k) {
+  const rate = giftRate(k), claimed = giftGot(k), earned = giftLv(k);
+  const rewardButton = (tier, style, content, label) => {
+    const ready = earned >= tier && claimed < tier;
+    const state = claimed >= tier ? 'got' : ready ? 'due' : '';
+    const action = ready ? `data-gift="${k}"` : `data-info="f:${k}:${tier}"`;
+    return `<button class="${style} ${state}" data-k="f${k}${tier}" ${action} aria-label="${ready ? 'Claim ' : ''}${label}">${content}</button>`;
+  };
+  const coins = rewardButton(1, 'pageCoins', `${ic('coin')}<b>${PAGE_COIN}</b>`, `${PAGE_COIN} coins at half a page`);
+  const gift = rewardButton(2, 'pageGift', giftPic(k, 60), giftName(k));
+  return `<div class="gift"><div class="pageProgress"><span class="bar" aria-label="Page reward progress" role="progressbar" aria-valuenow="${Math.round(rate * 100)}"><i style="width:${rate * 100}%"></i></span>${gift}</div>${coins}</div>`;
+}
 const bookTop = () => { const [n, all] = BOOK[page][2](); return `<header>${backBtn('cover', 'Back to the cover')}<h1>${pageName(page)} <small>${n}/${all}</small></h1>${purse()}</header><nav class="tabs" aria-label="Book">${Object.keys(BOOK).map(k => `<button data-page="${k}" class="${giftDue(k) ? 'due' : ''}" aria-pressed="${page === k}" aria-label="${pageName(k)}" title="${pageName(k)}">${img(BOOK[k][1], 60)}</button>`).join('')}</nav>${giftRow(page)}`; };
 const nearest3 = () => ACH.map(a => { const n = achTier(a), t = a.T[n]; return t && t.need > 1 ? { a, n, t, v: tierVal(a, n) } : 0; }).filter(q => q && q.v > 0).sort((a, b) => b.v / b.t.need - a.v / a.t.need).slice(0, 3);
 function drawCover() {

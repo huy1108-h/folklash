@@ -36,7 +36,16 @@ await p.click('.pinrow');await p.waitForTimeout(80);bad(k+' bang ghim',await p.e
 /* Book: bìa, từng trang, quà, quay lại bìa rồi ra màn chính */
 await p.keyboard.press('Escape');await p.click('#start [data-act=book]');bad(k+' bia',await p.evaluate(()=>page==='top'&&$('ach').querySelectorAll('.bpages [data-page]').length===Object.keys(BOOK).length));
 for(const q of await p.evaluate(()=>Object.keys(BOOK))){await p.click(`#ach [data-page=${q}]`);const r=await p.evaluate(()=>({p:page,over:$('ach').scrollWidth>innerWidth+1,n:/undefined|NaN/.test($('ach').innerHTML.replace(/data:[^"]+/g,''))}));bad(k+' trang '+q,r.p===q&&!r.over&&!r.n,r);bad(k+' tab nam trong man '+q,await here('.tabs [aria-pressed=true]'))}
-await p.click('#ach [data-page=npc]');await p.click('[data-gift=npc]');await p.waitForTimeout(60);bad(k+' qua nua trang',await p.evaluate(()=>giftGot('npc')===1&&!$('info').hidden));await p.keyboard.press('Escape');
+await p.click('#ach [data-page=npc]');
+const purseBefore=await p.evaluate(()=>coins());
+const coinReward=p.locator('.pageCoins[data-gift=npc]');
+const [coinBox,progressBox]=await Promise.all([coinReward.boundingBox(),p.locator('.pageProgress').boundingBox()]);
+bad(k+' nut xu ben phai',coinBox?.x>=progressBox?.x+progressBox?.width&&coinBox.x+coinBox.width<=w);
+if(process.env.PICS)await p.screenshot({path:`book-coins-${k}.png`});
+await coinReward.click();
+await p.waitForTimeout(60);
+bad(k+' qua nua trang',await p.evaluate(before=>giftGot('npc')===1&&coins()-before===PAGE_COIN&&!$('info').hidden&&!$('ach').querySelector('.pageCoins[data-gift=npc]'),purseBefore));
+await p.keyboard.press('Escape');
 for(const [q,i] of [['foe','x:cuongthi'],['foe','x:kappa'],['hero','h:giong'],['hero','h:cuoi'],['gun','w:katana'],['item','i:pho'],['item','u:ta'],['npc','s:genie'],['mix','f:mix:2']]){const c=await p.evaluate(([q,i])=>{page=q;openBook();const e=$('ach').querySelector(`[data-info="${i}"]`);if(!e)return i==='u:ta'?1:0;e.click();const r=$('info').querySelector('.card').getBoundingClientRect(),t=$('info').innerHTML.replace(/data:[^"]+/g,''),ok=!$('info').hidden&&t.length>120&&!t.includes('undefined')&&!t.includes('NaN')&&r.right<=innerWidth+1&&r.left>=-1;closeInfo();return ok?1:t.slice(0,200)},[q,i]);bad(k+' bang '+i,c===1,c)}
 await p.keyboard.press('Escape');bad(k+' ve bia',await p.evaluate(()=>page==='top'&&!$('ach').hidden));await p.keyboard.press('Escape');bad(k+' ve man chinh',await p.evaluate(()=>!$('start').hidden));
 /* tạm dừng: thấy ghim, bấm vào chỉ xem được, không có nút */
