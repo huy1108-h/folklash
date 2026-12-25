@@ -42,15 +42,24 @@ Chủ dự án đã gọi một lượt từ đợt 135 tới 143, rồi thêm 1
 - 144 Dressed to Impress (xong): mỗi trang phục có hạt bay riêng và một tính năng nhỏ.
 - 145 Old Flame (xong): Campfire lớn dần, món ăn mang theo, cân bằng toàn game.
 
-Đợt nào đã xong thì xem `CHANGELOG.md`. Sau 145 thì dừng, đợi gọi. Ý tưởng chủ dự án đã nghe tên nhưng chưa gọi: map Dead End Express, To Hell and Back, It Takes a Village, tướng Melon Dramatic và Hua Goes There, map Living Large kèm vũ khí đồ gia dụng, Final Draft, Happily Never After; để dành: Second Shift (nghề đêm cho các tướng còn thiếu), Plus One, Fine Print.
+Đợt nào đã xong thì xem `CHANGELOG.md`. Sau 145 thì dừng, đợi chủ dự án gọi từng đợt. Đừng tự thêm map hay chế độ mới khi các map hiện có chưa được người thật chơi thử.
 
 Các đợt gần đây: 128 hoạt ảnh trùm dịch chuyển, 129 nút Night job hiện cả ở tướng đang khóa, 130 tủ huy hiệu và Book mới, 131 độ hiếm, 132 Bad Chemistry, 133 đội quái riêng của từng map, 134 kẻ thù riêng.
 
 Muốn biết phần nào đã lên GitHub thì so `git log origin/main..main`.
 
-Việc nên làm trước, theo thứ tự:
-1. **Hỏi chủ dự án chơi thử trên điện thoại thấy sao**, nhất là lỗi tướng và quái biến mất từ khoảng wave 6 (sửa ở đợt 93, chưa có ai xác nhận trên máy thật).
-2. Ý tưởng để dành: tướng, trang phục, vũ khí, luật Tall Tales mới; luật mới cho Daily Tale. Đừng tự thêm map hay chế độ mới khi các map hiện có chưa được người thật chơi thử.
+Ngày 25/12/2026, chủ dự án cho biết hầu hết lỗi cũ đã được sửa. Riêng lỗi mất hình từ khoảng wave 6 vẫn cần xác nhận cụ thể trên điện thoại thật.
+
+### Ý tưởng mới sau đợt 145 (25/12/2026)
+
+Thứ tự dưới đây chỉ là đề xuất, chưa duyệt triển khai. Các chiêu thường tận dụng cách di chuyển sẵn có để chơi được bằng một ngón tay.
+
+- **146 · Joint Venture** — Tướng lấy cảm hứng từ Cây tre trăm đốt. Đi thẳng thì từng đốt tre nối sau lưng thành cây sào, càng dài càng quét được xa. Bẻ ngoặt thì sào quét theo góc rẽ rồi rã thành từng đốt. Quay lại nhặt để ráp nhanh hoặc chạy tiếp lấy đốt mới. Tuyệt chiêu **Roll Call** gọi toàn bộ đốt còn trên sân bay xuyên quái về tay, ráp thành cây tre trăm đốt quét một vòng.
+- **147 · Stall Tactics** — Bốn vũ khí hàng rong và hai món hợp thể. Đòn gánh đánh hai đầu, thúng úp giữ quái nhỏ. Ghép thành **Handle with Care**, hai thúng thay phiên bắt quái rồi ném sang phía đối diện. Xiên nướng xâu quái thành hàng, quạt than thổi tàn lửa thành hình quạt. Ghép thành **Full Steam Ahead**, xe hàng lao xuyên đám đông, càng xâu được nhiều quái càng phun lửa rộng khi phanh.
+- **148 · Hem and Haw** — Tướng thợ may trong truyện Chú thợ may dũng cảm. Kim tự đánh dấu từng con khác nhau, tối đa bảy con. Dừng chân một nhịp để rút chỉ, kéo chúng về cùng một điểm. Rút sớm để thoát vây, đủ bảy thì cả cụm nổ bung thành cúc áo. Trùm đứng nguyên và chịu sát thương theo số quái bị kéo vào nó.
+- **149 · One Good Turn** — Thêm hai kiểu đánh cấp 4 cho mỗi món Yo-Yo, Tiki Turret, Hot Sauce và Voodoo Doll. Ví dụ Yo-Yo có thể quay lì ở đầu dây để người chơi kéo nó cắt ngang đàn quái, hoặc quấn lấy một con rồi quăng nó vào mục tiêu kế tiếp. Thẻ chọn diễn cả hai cảnh để nhìn là hiểu.
+- **150 · Dye Another Day** — Ba bộ giáp lấy cảm hứng từ nghề thủ công. Giáp nhuộm để lại dấu chân màu, giẫm lại dấu cũ thì màu bắn ra hai bên. Giáp gốm rạn từng mảng khi trúng đòn, nhặt mảnh vỡ để vá và hồi giáp. Giáp tranh Đông Hồ in bóng con quái vừa hạ xuống sàn, con tiếp theo giẫm lên sẽ bị bản in bật dậy đánh.
+- **151 · Soát lỗi và cân bằng** — Đo lại năm đợt trên bằng bot. Thử lưu lúc tre đang rã, chỉ đang rút và giáp đang vỡ. Kiểm tra quái bị bắt khi hết wave, vũ khí mới dán băng keo, hình trên điện thoại từ wave 6 và độ rõ của sân khi nhiều hiệu ứng cùng chạy.
 
 Chủ dự án từng hỏi về database. Câu trả lời lúc đó: chưa cần. Trang claude.ai đã có kho nhỏ cho từng tài khoản; chỉ cần database riêng khi đưa game lên mạng cho nhiều người chơi.
 
