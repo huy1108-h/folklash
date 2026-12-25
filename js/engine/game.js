@@ -175,6 +175,7 @@ function hurtFoe(e, d, kx = 0, ky = 0, o = {}) {
     if (crit) { S.crit(); if (sure) freeze(.07, .3); jolt(sure ? 6 : 3); critFx(e, set, d, hx, hy, ha, sure); if (e.dead) return; } // chảy máu có thể giết ngay trong đòn, đừng giết thêm lần nữa
     const m = boss ? 0 : 1 / (1 + e.r / 30) * (e.f.champ ? .2 : 1) * (hasTwist('bouncy') ? 2.6 : 1) * (1 + W.s.shove); e.kx += kx * m; e.ky += ky * m; if (e.solid > 0 && !(e.sn > 0)) rxPush(e);
   }
+  if(o.spirit?.i===7&&o.spirit.pair!=='0,7')d=Math.min(d,Math.max(0,e.hp-1));
   if (!o.dot && !o.pal && d > (W.smack || 0)) W.smack = d; if (o.pal) buddyDealt(Math.min(d, Math.max(0, e.hp))); else if (o.w) { const q = G.run.dealt ||= {}; q[o.w] = (q[o.w] || 0) + Math.min(d, Math.max(0, e.hp)); } if (W.gym) W.gym.sum += Math.min(d, Math.max(0, e.hp)); if(G.run.black?.i===4&&!o.black){const q=G.run.black,v=Math.min(d,Math.max(0,e.hp));q.bank+=v;blackProgress(q,'bank',v);}
   e.hp -= d; weigh(e); if (W.ties?.length && !o.tie) tieHurt(e, d); if (e.hb && !o.hb) hbHurt(e, d); if (e.f.boss && finCatch(e)) return;
   if (boss) { charge(d / W.bossHp * ULT_NEED * 2); W.sum = (W.sum || 0) + d; if (crit) W.sumC = 1; if (W.time - (W.sumT || 0) > .3) { say(e.x, e.y - 90, Math.round(W.sum), W.sumC ? '#ffd23f' : '#fff', 1); W.sum = W.sumC = 0; W.sumT = W.time; } }
@@ -208,7 +209,7 @@ function afflict(e, q, d = 0) {
 function killFoe(e, o = {}) {
   const run = G.run; if (e.dead || inkIn(e)) return;
   if (e.f.again > (e.rose || 0)) { e.rose = (e.rose || 0) + 1; e.down = 1.2; e.hp = e.hp0 * .45; e.spin = 0; e.burn = e.psn = e.bld = e.shk = 0; e.ice = e.solid = e.sn = e.rude = 0; puff(e.x, e.y, '#e6d9b4', 8); S.kill(); if (e.f.dip) encore(e); return; } // xác ướp ngã xuống rồi dậy lại
-  e.dead = true; charge(e.f.champ ? 8 : e.f.elite ? 3 : 1); run.kills++; if(run.black) blackKill(run.black,e,o); if (W.s.lixi && run.kills % 30 === 0) { say(e.x, e.y - 40, 'Red Envelope!', '#ff8a6e', 1); for (let i = 0; i < W.s.lixi; i++) W.drops.push({ id: 'ngoc', x: e.x, y: e.y, v: 1, vx: rnd(-170, 170), vy: rnd(-170, 170), t: 0 }); } feedTrees(e); buddyKill(e); evoKill(e, o); tourKill(e); streak(e); classKill(e); fitKill(e); limb(e); if (e.hb) hbKill(e); tally('kills'); if (!run.vil) countFoe(e.id); badgeKill(e, o); S.kill(); if (e.f.champ && !run.vil) tally('minos'); if (e.id === 'toad') { tally('toads'); S.up(); say(e.x, e.y - 40, 'Caught!', '#ffe15a', 1); }
+  e.dead = true; charge(e.f.champ ? 8 : e.f.elite ? 3 : 1); run.kills++; if(o.spirit?.i===0){o.spirit.heat=2;bondUp(o.spirit);} if(run.black) blackKill(run.black,e,o); if (W.s.lixi && run.kills % 30 === 0) { say(e.x, e.y - 40, 'Red Envelope!', '#ff8a6e', 1); for (let i = 0; i < W.s.lixi; i++) W.drops.push({ id: 'ngoc', x: e.x, y: e.y, v: 1, vx: rnd(-170, 170), vy: rnd(-170, 170), t: 0 }); } feedTrees(e); buddyKill(e); evoKill(e, o); tourKill(e); streak(e); classKill(e); fitKill(e); limb(e); if (e.hb) hbKill(e); tally('kills'); if (!run.vil) countFoe(e.id); badgeKill(e, o); S.kill(); if (e.f.champ && !run.vil) tally('minos'); if (e.id === 'toad') { tally('toads'); S.up(); say(e.x, e.y - 40, 'Caught!', '#ffe15a', 1); }
   if (e.id === 'imp' && !e.pal) danger(e.x, e.y, 62, .6, e.dmg * 1.3, { foe: 1, by: 'imp' });
   if (e.stone && e.ice > 0 && W.k.shard) { puff(e.x, e.y, '#c8c4d0', 14); ring(e.x, e.y, 96, '#e8e4f0', .3); for (const q of W.foes) if (q !== e && !q.dead && hyp(q.x - e.x, q.y - e.y) < 96 + q.r) hurtFoe(q, W.k.shard * W.s.dmg * (1 + .3 * run.wave), 0, 0, { dot: 1, c: '#e8e4f0' }); }
   if (!W.over) rxDeath(e); goldFall(e); dishKill(e); ghostUp(e); moonKill(e, o); gearKill(e); lootKill(e); if (o.st) stickKill(e, o); if (o.q) quirkKill(e, o); if (hasRelic('r_pop') && !W.over && Math.random() < .22) boom(e.x, e.y, 84, 26 * ultD(), { dot: 1, c: '#ffd0a0' });
@@ -229,7 +230,7 @@ function photo() { W.p.hp = 1; if (plainish(G.run)) peak('photo', 1); G.run.by =
 function hurtMe(d, by) {
   const p = W.p, k = W.k, run = G.run; if (p.inv > 0 || W.over || W.odin > 0 || rideBlock()) return;
   if (p.guard) { tally('dodged'); p.guard = 0; W.guardT = W.sk.guard; p.inv = .5; ring(p.x, p.y, 74, '#8fd8ff', .3); sparks(p.x, p.y, rnd(TAU), 8, '#d8f4ff'); say(p.x, p.y - 44, 'Block', '#8fd8ff', 1); S.crit(); return; }
-  if (shellBlock() || frankBlock()) return tally('dodged');
+  if (spiritBlock() || shellBlock() || frankBlock()) return tally('dodged');
   if (W.eye > 0) { tally('dodged'); W.eye--; p.inv = .7; ring(p.x, p.y, 80, '#5fa8ff', .35); say(p.x, p.y - 44, 'Not today', '#8fc4ff', 1); S.crit(); return; }
   if (W.sk.dodge && Math.random() < W.sk.dodge) { tally('dodged'); p.inv = .4; puff(p.x, p.y + 20, '#d8fff0', 6); say(p.x, p.y - 44, 'Dodge', '#d8fff0', 1); return; }
   if (k.calm && p.still > .2) d *= .5; if (dareOn('bare')) d *= 1.6; d = dishTake(classTake(d)) * hydTake(); if (!W.hits) d *= W.pin.soft; let ar = W.s.armor; if (k.wall && p.hp < W.s.hp / 2) ar += k.wall; if (k.ramArm && p.ramT >= k.ram) ar += k.ramArm; if (W.sk.crowd) ar += W.sk.crowd * Math.min(6, W.cls?.near || 0);
@@ -299,7 +300,7 @@ function pose(o) {
 const SKIN = { giong: '#f2b98a', tam: '#f7cba4', thachsanh: '#d99260', samurai: '#f2c79f', viking: '#f4c39b', caoboi: '#e9ae7d', xacuop: '#e9dcc0', ngokhong: '#a35f2a', lucha: '#d99a66', piper: '#f6cda6', baba: '#eebd98', anansi: '#9a5f3c', gorgon: '#8fce86', robin: '#f2c096', dracula: '#e6dcf0' };
 
 /* ---------- vũ khí ---------- */
-const gunPos = (g, o) => { if (g.host) return subPos(g, o); if (!o.guns && hydHeld(g)) return hydPos(g, o); const n = o.guns ? o.guns.length : W.guns.length, a = g.i / Math.max(1, n) * TAU - (n > 2 ? Math.PI / 2 : 0); return [o.x + Math.cos(a) * 46, o.y - 4 + Math.sin(a) * 38]; };
+const gunPos = (g, o) => { if(g.soul?.i===1&&o===W.p){const e=nearest(o.x,o.y,160);if(e){const a=Math.atan2(o.y-e.y,o.x-e.x);return [o.x+Math.cos(a)*65,o.y+Math.sin(a)*65];}} if (g.host) return subPos(g, o); if (!o.guns && hydHeld(g)) return hydPos(g, o); const n = o.guns ? o.guns.length : W.guns.length, a = g.i / Math.max(1, n) * TAU - (n > 2 ? Math.PI / 2 : 0); return [o.x + Math.cos(a) * 46, o.y - 4 + Math.sin(a) * 38]; };
 function nearest(x, y, r, skip) { let b = null, bd = r; for (const e of W.foes) { if (e.dead || e.pup || skip?.has(e)) continue; if (e.down > 0) continue; const d = hyp(e.x - x, e.y - y) - e.r; if (d < bd) { bd = d; b = e; } } return b; }
 const shot = o => { const s = { r: 14, pierce: 0, hit: new Set(), kb: .15, o: {}, size: 30, ...o }; if (!s.lob && !s.home) s.pierce += W.k.pierce || 0; W.shots.push(s); return s; };
 const hatch = e => { if (W.shots.length < 120) { tally('scarabs'); bug(e.x, e.y, W.k.swarmDmg * W.s.dmg * (1 + .16 * G.run.wave), W.k.bugBoom || 0); evoSwarm(); } }; // Swarmhotep: hạ quái hoặc đánh trúng trùm thì nở ra bọ hung
@@ -319,6 +320,7 @@ function stepGun(g, dt, o, mul = 1) {
   if (k.six && !w.melee && ++W.shotN % k.six === 0) { d *= k.sixMul; g.hot = op.hot = 1; if (k.fan6) evoSix(o, d, op, e); say(x, y - 16, 'Bang!', '#ffd23f', 1); act(o, 'spin', .32); } else g.hot = 0; if (T) stickFire(g, o, d, op); if (g.ra) quirkFire(g, op, d); const my = g.ra > 2 && MYTHS[g.q], pic = my && g.q === g.id ? 'my_' + g.id : 0, big = (g.hot ? 1.6 : 1) * (g.ra ? quirkRg(g) : 1);
   const go = (id, v, t, more = {}, b = a) => { const s = shot({ id, x, y, vx: Math.cos(b) * v, vy: Math.sin(b) * v, t, dmg: d, rot: b, o: op, hi: up, ...more, size: (more.size || 30) * big }); if (g.q === 'wide' && s.r > 0) s.r *= quirkRg(g); if (pic && id === g.id) s.pic = pic; my?.shot?.(s, { g }); return s; };
   const cone = (half, from = o) => { for (const q of W.foes) { const dx = q.x - from.x, dy = q.y - from.y, l = hyp(dx, dy) || 1; if (l > rg + q.r) continue; let z = Math.abs(Math.atan2(dy, dx) - a); if (z > Math.PI) z = TAU - z; if (z < half || l < q.r + 24) hurtFoe(q, d, dx / l * 280, dy / l * 280, op); } }; // sát người thì góc nào cũng trúng
+  if(mine&&g.soul){op.spirit=g.soul;d*=spiritPulse(g.soul,e,d,g.id);if(!d)return;}
   if (mine && (g.chain || g.mut)) d=wildFire(g,e,x,y,a,d,op);
   my?.fire?.({ g, o, e, a, rg, d, op, up, mine, x, y, go, cone }); if (sp) return void sp.go({ g, o, e, a, rg, d, op, up, mine, x, y, go, cone });
   switch (g.id) {
@@ -393,7 +395,7 @@ function stepPerk(dt) {
     if (p.ramT >= k.ram) { if ((W.dustT = (W.dustT || 0) - dt) <= 0) { W.dustT = .06; W.fx.push({ k: 'dot', x: p.x - p.face * 10, y: p.y + 26, vx: rnd(-30, 30), vy: rnd(-40, 0), r: rnd(3, 6), t: .3, c: '#fff3da' }); }
       for (const e of W.foes) if (!e.dead && !(e.ramT > W.time) && hyp(e.x - p.x, e.y - p.y) < e.r + 30) { e.ramT = W.time + .5; tally('rammed'); const a = Math.atan2(e.y - p.y, e.x - p.x), big = e.f.elite || e.f.boss; hurtFoe(e, k.ramDmg * W.s.dmg * (1 + .3 * G.run.wave), Math.cos(a) * 620, Math.sin(a) * 620, { big: 1 }); if (k.floor) afflict(e, 'stun'); jolt(4); S.crit(); if (big) { p.ramT = 0; break; } } }
   }
-  if (G.run.vil) stepVil(dt); if (k.silk) stepThread(dt); if (k.tree) stepTrees(dt); if (k.undo) stepHist(dt); if (k.beat || W.pads?.length) stepBeat(dt); if (k.charm || W.pals?.length) stepPals(dt); if (k.story) stepStory(dt); if (k.nap) stepNap(dt); if (k.touch) stepGold(dt); if (k.rock) stepRock(dt); if (k.fan) stepFan(dt); if (k.sew) stepFrank(dt); if (k.heart || W.hearts) stepHearts(dt); if (k.swap) stepHyde(dt); if (k.nose) stepNose(dt); if (k.hill) stepHill(dt); if (k.ride) stepRide(dt); if (k.moon) stepMoon(dt); stepEvo(dt); stepSplit(dt); if (W.ghost && (W.ghost.t -= dt) <= 0) W.ghost = null; stepWebs(dt); stepJars(dt); if (k.rats) stepRats(dt); stepPet(dt); stepUlt(dt); stepSkin(dt); if(G.run.black) blackStep(G.run.black,dt); stepCamp(dt); stepRank(dt); stepRelics(dt); stepWanted(dt); stepShrine(dt); stepToys(dt); stepDare();
+  if (G.run.vil) stepVil(dt); if (k.silk) stepThread(dt); if (k.tree) stepTrees(dt); if (k.undo) stepHist(dt); if (k.beat || W.pads?.length) stepBeat(dt); if (k.charm || W.pals?.length) stepPals(dt); if (k.story) stepStory(dt); if (k.nap) stepNap(dt); if (k.touch) stepGold(dt); if (k.rock) stepRock(dt); if (k.fan) stepFan(dt); if (k.sew) stepFrank(dt); if (k.heart || W.hearts) stepHearts(dt); if (k.swap) stepHyde(dt); if (k.nose) stepNose(dt); if (k.hill) stepHill(dt); if (k.ride) stepRide(dt); if (k.moon) stepMoon(dt); stepEvo(dt); stepSplit(dt); if (W.ghost && (W.ghost.t -= dt) <= 0) W.ghost = null; stepWebs(dt); stepJars(dt); if (k.rats) stepRats(dt); stepPet(dt); stepUlt(dt); stepSkin(dt); spiritStep(dt); if(G.run.black) blackStep(G.run.black,dt); stepCamp(dt); stepRank(dt); stepRelics(dt); stepWanted(dt); stepShrine(dt); stepToys(dt); stepDare();
   if (k.brew) {
     if (k.tea && W.zones.some(z => z.psn && hyp(z.x - p.x, z.y - p.y) < z.r)) p.reg += k.tea * dt;
     if (W.perkT <= 0) { // ném vào chỗ đông nhất
@@ -584,6 +586,7 @@ const hand = (x, y, al, who = G.run.char) => { cx.globalAlpha = al; cx.drawImage
 function drawGuns(o, guns, al = 1) {
   for (const g of withSubs(guns)) {
     if (!o.guns && hydRest(g)) { hydGunRest(g, o, al); continue; } if (g.away) continue; if (struck(g.host || g)) { if (g.host) continue; const [x, y] = gunPos(g, o); put('x_cut', 26, x, y); continue; } const w = WEAPONS[g.id], [x, y] = gunPos(g, o), left = Math.cos(g.a) < 0, q = g.swing ? 1 - g.swing / g.T : 0, rg = o.hp0 ? Math.min(150, w.range) : w.range * W.s.range * (1 + (stickSt(g).range || 0)) * reachOf(g) * (g.ra ? quirkRg(g) : 1), who = o.hp0 ? o.hero : G.run.char;
+    if(g.soul?.bond===3)put("blackpearl",19,x,y-17);
     if (g.swing && w.melee) {
       if (g.id === 'gay') { const l = rg * Math.sin(q * Math.PI), up = g.lv >= 3; put(gunPic(g), 200, o.x + Math.cos(g.a) * l * (up ? .1 : .5), o.y + Math.sin(g.a) * l * (up ? .1 : .5), { rot: g.a, sx: Math.max(.18, l * (up ? 1.8 : 1) / 200), sy: up ? .5 : .3, a: al }); }
       else { const a = SPINNER.has(g.id) ? g.a + q * TAU : g.a + (q - .5) * 2.2;

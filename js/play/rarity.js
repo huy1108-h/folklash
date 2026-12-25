@@ -62,7 +62,7 @@ function gunSon(e, o) { // Son of a Gun: đạn đẻ ra đạn, tối đa 6 đ�
 const mythic = w => w.ra === 3 && w.q === w.id, gunName = w => wildPic(w) ? WILD_SECRET[wildSecret(w)][2] : mythic(w) ? MYTHS[w.q].name : WEAPONS[w.id].name, gunPic = w => wildPic(w) || (mythic(w) ? 'my_' + w.id : w.id);
 const quirkV = w => QUIRKS[w.q]?.v[Math.min(w.ra, 2) - 1], quirkOf = w => !w.ra ? null : w.ra > 2 ? { name: MYTHS[w.q].name, ic: 'my_' + w.q, s: MYTHS[w.q].pow } : { name: QUIRKS[w.q].name, ic: QUIRKS[w.q].ic, s: QUIRKS[w.q].s(quirkV(w)) };
 const goodRa = w => { const ok = w && [1, 2, 3].includes(w.ra) && Object.hasOwn(w.ra > 2 ? MYTHS : QUIRKS, w.q || ''); if (w && !ok) { delete w.ra; delete w.q; } return w; };
-const gunCopy = w => ({ ...(w.chain && {chain:w.chain.slice()}), ...(w.mut && {mut:w.mut.slice()}), id: w.id, lv: w.lv, ...(w.ra && { ra: w.ra, q: w.q }), ...(w.tp && { tp: gunCopy(w.tp) }) });
+const gunCopy = w => ({ ...(w.joins && {joins:w.joins}), ...(w.soul && {soul:{...w.soul}}), ...(w.chain && {chain:w.chain.slice()}), ...(w.mut && {mut:w.mut.slice()}), id: w.id, lv: w.lv, ...(w.ra && { ra: w.ra, q: w.q }), ...(w.tp && { tp: gunCopy(w.tp) }) });
 function takeRare(to, from) { if (from?.ra > (to.ra || 0)) { to.ra = from.ra; to.q = from.q; } } // giữ bên hiếm hơn; bằng nhau thì giữ tật của món đang nâng
 function goodRares(r) { // ván lưu: độ hiếm lạ thì bỏ
   for (const w of [...r.weapons, ...r.offers, ...(r.sold || []), r.heir, ...(r.buddy?.g || []), ...(r.haunt?.guns || [])]) if (w && !w.gear) { goodRa(w); goodTape(w); checkWild(w); if(w.tp) checkWild(w.tp); } if (r.tape !== undefined && !(Number.isInteger(r.tape) && r.tape > 0 && r.tape < 10)) delete r.tape;
@@ -195,6 +195,7 @@ function packBlack(r) {
 function checkBlack(r){
   const q=r.black;
   if(q&&typeof q==='object'){
+    checkSpirit(q);
     if(q.lv!==4||typeof q.fed!=='string'||!Object.hasOwn(WEAPONS,q.fed))delete q.fed;
     if(!Number.isSafeInteger(q.echo))q.echo=0;
   }
@@ -212,7 +213,7 @@ function blackProgress(q,event,n=1) {
   const [kind,need]=blackTask(q); if(q.lv===4||event!==kind)return;
   q.n+=n;if(q.n<need)return;
   q.lv++; q.n=0;
-  if(q.lv===4){tally('awaken'+q.i);saveMeta();}
+  if(q.lv===4){q.soul=newSpirit(spiritKind[q.i]);tally('awaken'+q.i);saveMeta();}
   ring(W.p.x,W.p.y,100,'#d697ff',.45);say(W.p.x,W.p.y-45,'Awakened '+q.lv,'#ffd977',1);
 }
 function blackKill(q,e,o) {
@@ -224,7 +225,7 @@ function blackKill(q,e,o) {
 const blackTile=r=>r.black?`<button class="it blackSlot" data-info="forbidden:" aria-label="Forbidden weapon">${img(blackIcon(r.black),90)}<b>${r.black.lv}</b></button>`:'';
 function blackInfo(q){
   const [,need,goal]=blackTask(q);
-  return `${img(blackIcon(q),110)}<h2>${FORBIDDEN[q.i][0]}</h2><p>Forbidden · ${['I','II','III','IV'][q.lv-1]}</p><p>${FORBIDDEN[q.i][2]}</p>${note('i_up',goal,need?Math.floor(q.n)+' / '+need:'')}${blackFusion(q)}`;
+  return `${img(blackIcon(q),110)}<h2>${FORBIDDEN[q.i][0]}</h2><p>Forbidden · ${['I','II','III','IV'][q.lv-1]}</p><p>${FORBIDDEN[q.i][2]}</p>${note('i_up',goal,need?Math.floor(q.n)+' / '+need:'')}${spiritNote(q)}${blackFusion(q)}`;
 }
 function blackDraw(q) {
   const p=W.p, flying=q.i===1&&q.ax!=null;
@@ -234,16 +235,17 @@ function blackDraw(q) {
   if(n){cx.fillStyle='#231632';cx.fillRect(p.x-18,p.y-46,36,4);cx.fillStyle='#e5aaff';cx.fillRect(p.x-18,p.y-46,36*q.n/n,4);}
 }
 function blackStep(q,dt) {
-  const p=W.p, id=blackIcon(q), o={black:1,dot:1,c:'#deb3ff'}, d=(6+4*q.lv)*W.s.dmg;
+  const p=W.p, id=blackIcon(q), o={black:1,dot:1,c:'#deb3ff'}; let d=(6+4*q.lv)*W.s.dmg;
   if(!q.i&&q.lv===3)return blackProgress(q,'wait',dt);
   q.t=Math.max(0,q.t-dt);
   const e=nearest(p.x,p.y,550);if(!e)return;
+  if(!q.t&&q.soul&&q.i!==1){o.spirit=q.soul;d*=spiritPulse(q.soul,e,d,"black");}
   if(q.i===1){
     q.ax??=p.x;q.ay??=p.y;
     const target=nearest(q.ax,q.ay,850)||e;
     q.angle=Math.atan2(target.y-q.ay,target.x-q.ax);
     if(hyp(target.x-q.ax,target.y-q.ay)>target.r+9){q.ax+=Math.cos(q.angle)*dt*530;q.ay+=Math.sin(q.angle)*dt*530;return;}
-    if(q.t)return; q.t=.55;hurtFoe(target,d,0,0,o);blackProgress(q,'strike');q.ax=p.x;q.ay=p.y;
+    if(q.t)return; q.t=.55;if(q.soul){o.spirit=q.soul;d*=spiritPulse(q.soul,target,d,"black");}hurtFoe(target,d,0,0,o);blackProgress(q,'strike');q.ax=p.x;q.ay=p.y;
   }else{
     if(q.t)return;
     q.t=[.8,.55,1.6,1,2,1,1.2,1][q.i];q.beat++;

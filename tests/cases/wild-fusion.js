@@ -51,6 +51,20 @@ const {chromium}=require('playwright');
       closeInfo();startFight();spawnFoe('chantinh',20,0);
       for(const [i,fed] of [[0,'gay'],[2,'durian'],[3,'sung'],[5,'dan'],[6,'phao']]) blackEcho({i,fed,echo:2},W.foes.at(-1),4,{black:1,dot:1});
       for(let n=0;n<100;n++)step(1/60);
+      for(let i=0;i<8;i++){
+        const s=newSpirit(i);
+        for(let k=0;k<80;k++)bondUp(s);
+        ok(s.bond===3,'bond '+i);
+        spawnFoe('chantinh',60,0);
+        for(let k=0;k<12;k++)spiritPulse(s,W.foes.at(-1),1,'gay');
+      }
+      for(const key in TEMPER_PAIR){
+        const [a,b]=key.split(',').map(Number),g=gun('katana');
+        spiritMerge(g,{soul:newSpirit(a)},{soul:newSpirit(b)});
+        ok(g.soul.pair===key&&gunCopy(g).soul!==g.soul,'pair '+key);
+      }
+      const x=gun('nonla');x.joins=1;spiritMerge(x,x,gun('gay'));ok(x.soul,'living weapon');
+      r.weapons=[x];ok(goodRun(r).weapons[0].soul,'saved soul');
       // Mở rộng bài kiểm tra qua từng đợt
     });
     if(process.env.PICS) for(const [width,height] of [[1280,720],[390,844],[360,640],[844,390],[850,700]]) {

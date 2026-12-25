@@ -89,10 +89,12 @@ WILD_SECRET.forEach((q,i) => {
     ['#241934', [el(0,0,22),'M-22 -23H22V-15H-22ZM-22 -4H12V4H-22ZM-22 15H21V22H-22Z','M-30 0H30V30H-30ZM-28 -18H-14V-6H-28Z','M-22 -20H18V0H4V9H-6V-8H8V-12H-22ZM-6 14H4V24H-6Z'][i],0]];
 });
 function checkWild(w) {
+  checkSpirit(w);
   if (!Array.isArray(w.chain) || !w.chain.length || w.chain.length>4 || !w.chain.every(id=>typeof id==='string' && Object.hasOwn(WEAPONS,id))) delete w.chain;
   if (!Array.isArray(w.mut) || ![1,3].includes(w.mut.length) || !w.mut.every(n=>Number.isInteger(n)&&n>=0&&n<5)) delete w.mut;
 }
 function wildRoll(g,a,b,roll=Math.random()) {
+  spiritMerge(g,a,b);
   const chain = [...(a.chain||[]), ...(b.chain||[])];
   if (chain.length) g.chain = chain.slice(0,4);
   if (roll < .01) {
@@ -110,7 +112,7 @@ function blindFuse(i,j) {
   passSticker(a,b); r.weapons.splice(j,1); tally('fused'); syncHp(r); fresh='fuse'; S.up(); return a;
 }
 function wildNote(w) {
-  return (w.chain||[]).map(id=>note(id,WEAPONS[id].name,WEAPONS[id].s)).join('') +
+  return spiritNote(w)+(w.chain||[]).map(id=>note(id,WEAPONS[id].name,WEAPONS[id].s)).join('') +
     (wildPic(w)?note(wildPic(w),WILD_SECRET[wildSecret(w)][2],WILD_SECRET[wildSecret(w)][3]):'') +
     (w.mut?.length===3?'<h3>Abomination</h3>':'') + (w.mut||[]).map(i=>note('i_fuse',...WILD_TRAITS[i])).join('');
 }
@@ -150,4 +152,90 @@ function wildFire(g,e,x,y,a,d,op) {
   if(k===2) shot({id:'wild_2',x:e.x,y:e.y,vx:0,vy:0,t:.4,T:.4,lob:1,size:78,dmg:d,o,fin:s=>boom(s.x,s.y,105,d*1.3,o)});
   if(k===3) echoChain([BASE_GUNS[Math.floor(rnd(BASE_GUNS.length))]],x,y,a,d,o);
   return d;
+}
+
+// Đợt 149. Lưu ý thức ngay trên món trong túi, bản trong trận dùng chung đối tượng này.
+const TEMPER = [
+ ['Bloodthirsty','Chain kills for speed','Slay foes',20,'More!'],
+ ['Coward','Retreats and shoots from cover','Fire from afar',12,'Too close!'],
+ ['Jealous','Hits harder when another weapon leads','Win damage races',12,'Watch ME!'],
+ ['Glutton','Grows stronger after a fusion','Fuse another weapon',1,'Feed me!'],
+ ['Guardian','Blocks hits at low health','Fight below half HP',10,'Behind me!'],
+ ['Gambler','Bets damage on a coin toss','Win bets',10,'Double or nothing!'],
+ ['Drama Queen','Plays dead, then strikes back','Stage comebacks',3,'My big scene!'],
+ ['Pacifist','Slows foes and spares them','Fire into crowds',10,'Easy now.']
+];
+const TEMPER_PAIR={'0,4':'Bodyguard With Benefits','1,3':'Eat and Run','5,6':'Oscar or Nothing','0,7':'Identity Crisis'};
+const spiritKind=[4,1,3,5,6,2,7,0];
+const bondName=['Stranger','Acquaintance','Besties','Soulbound'];
+const newSpirit=i=>({i,n:0,bond:0,shot:0,heat:0,guard:0,food:0});
+function checkSpirit(w){
+  const s=w.soul;
+  if(!s||!Number.isInteger(s.i)||!TEMPER[s.i]||![0,1,2,3].includes(s.bond)||![s.n,s.shot,s.heat,s.guard,s.food].every(v=>Number.isFinite(v)&&v>=0)||s.pair&&!Object.hasOwn(TEMPER_PAIR,s.pair))delete w.soul;
+  if(!Number.isInteger(w.joins)||w.joins<1)delete w.joins;
+}
+function spiritMerge(g,a,b){
+  const r=G.run;if(!plainRun(r))return;
+  g.joins=(a.joins||0)+(b.joins||0)+1;
+  const x=a.soul,y=b.soul;
+  if(x||y||g.joins>=2){
+    g.soul=x||y||newSpirit(Math.floor(rnd(8)));
+    const pair=[x?.i,y?.i].sort().join(',');
+    if(x&&y&&TEMPER_PAIR[pair])g.soul.pair=pair;
+  }
+  for(const s of new Set([...arms(r),r.black,g].map(w=>w?.soul).filter(Boolean)))if(s.i===3){s.food=Math.min(4,s.food+1);bondUp(s);}
+}
+function bondUp(s){
+  if(s.bond===3||++s.n<TEMPER[s.i][3])return;
+  s.bond++;s.n=0;
+  if(G.phase==='fight')say(W.p.x,W.p.y-92,bondName[s.bond],'#f79cff',1);
+  else toast(bondName[s.bond]);
+}
+function spiritNote(w){
+  const s=w.soul;if(!s)return '';
+  const [name,pow,task,goal]=TEMPER[s.i];
+  return note('blackpearl',TEMPER_PAIR[s.pair]||name,bondName[s.bond]+' · '+pow+'. '+(s.bond===3?'Soul burst every 12 shots.':task+' '+s.n+'/'+goal));
+}
+function spiritPulse(s,e,d,id){
+  const p=W.p,i=s.i; s.shot++;
+  const far=hyp(e.x-p.x,e.y-p.y)>150,win=i===5&&Math.random()<.5;
+  const dealt=G.run.dealt||{},lead=i===2&&(dealt[id]||0)>=Math.max(0,...Object.values(dealt));
+  if(i===1&&far||i===2&&lead||i===4&&p.hp<W.s.hp/2||win||i===6&&s.shot%8===0||i===7&&foesIn(175).length>=3)bondUp(s);
+  if(!G.noBanter&&!calm&&W.time>=(W.talkAt||0)&&(s.shot===1||s.shot%16===0)){
+    W.talkAt=W.time+8;say(p.x,p.y-95,TEMPER[i][4],'#f2bfff',1);
+  }
+  if(i===7&&s.pair!=='0,7')afflict(e,'slow',d);
+  const brutal=s.pair==='0,7'&&s.shot%2===0;
+  if(s.pair==='0,7'&&!brutal)afflict(e,'slow',d);
+  if(s.pair==='1,3'&&s.shot%5===0&&!e.f.boss&&!e.f.champ&&e.hp<d*3)hurtFoe(e,d*4,0,0,{dot:1});
+  if(s.pair==='0,4'&&s.shot%4===0)boom(p.x,p.y,100,d,{dot:1});
+  if(s.bond>=2&&s.shot%6===0)echoChain(['phitieu'],p.x,p.y,Math.atan2(e.y-p.y,e.x-p.x),d*.6,{dot:1});
+  if(s.bond===3&&s.shot%12===0){ring(e.x,e.y,150,'#eb9eff',.35);boom(e.x,e.y,150,d*1.8,{dot:1});}
+  let m=1;
+  if(i===1&&far)m=1.15;
+  if(i===2&&!lead)m=1.32;
+  if(i===3)m=1+.1*s.food;
+  if(i===5)m=win?1.8:.35;
+  if(i===6)m=s.shot%8===0?3:s.shot%8===7?0:1;
+  if(s.pair==='5,6')m=Math.random()<.25?4:.25;
+  if(brutal)m=2;
+  return m*(s.bond?1.1:1);
+}
+function spiritBlock(){
+  if(W.p.hp>W.s.hp*.45)return false;
+  for(const w of [...arms(G.run),G.run.black]){
+    const s=w?.soul;
+    if(s&&(s.i===4||s.pair==='0,4')&&!s.guard){
+      s.guard=1; W.p.inv=.65;ring(W.p.x,W.p.y,60,'#ffc5ff',.4);return true;
+    }
+  }
+  return false;
+}
+function spiritStep(dt){
+  for(const g of W.guns){
+    for(const w of g.sub?[g,g.sub]:[g])if(w.soul){
+      const s=w.soul;s.heat=Math.max(0,s.heat-dt);
+      if(s.i===0&&s.heat>0)w.t-=dt*.18;
+    }
+  }
 }

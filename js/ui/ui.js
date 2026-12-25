@@ -3,6 +3,7 @@
 const $ = id => document.getElementById(id);
 PAGES.splice(0, PAGES.length, ...Object.keys(FOES).filter(k => !k.endsWith('0') && k !== 'dummy')); ACH.find(a => a.id === 'zoo').need = PAGES.length; // file này nạp cuối nên quái của mọi map đã có đủ
 const store = { get() { try { return JSON.parse(localStorage.tuxu || '{}'); } catch { return {}; } }, set(o) { try { localStorage.tuxu = JSON.stringify({ ...this.get(), ...o }); } catch { } } };
+G.noBanter=!!store.get().noBanter;
 let fresh = 0, chosen = 'giong', info = null, save = null, toastT, back = null;
 const show = id => { hush(); if (id !== 'hud' && id !== 'pause') leaveGym(); $('shop').inert = $('talent').inert = $('start').inert = $('menu').inert = $('ach').inert = false; for (const k of ['start', 'menu', 'maps', 'ach', 'shop', 'talent', 'hud', 'pause', 'end', 'daily', 'pets', 'sets']) $(k).hidden = !(k === id || (k === 'hud' && id === 'pause')); closeInfo(); if (id !== 'hud' && id !== 'pause') $('toast').classList.remove('on'); $('news').classList.toggle('low', id === 'hud'); setStage(id === 'start' ? 'start' : id === 'menu' ? 'pick' : '', id === 'menu' ? chosen : ''); };
 function toast(s) { if (G.manual) return; $('toast').textContent = s; $('toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('on'), 1200); }

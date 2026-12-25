@@ -1041,3 +1041,7 @@ Black Pearl mua tám món Forbidden ở màn chính. Ô riêng trong ván thư�
 ## Đợt 148 — Forbidden Fusion (25/12/2026)
 
 Món Forbidden cấp IV hấp thụ một vũ khí trong shop tới hết ván, có năm cặp đặc biệt. Giữ lại sticker và món dán. Bài wild-fusion kiểm cả trạng thái đã ghép.
+
+## Đợt 149 — Weapons of Mass Discussion (25/12/2026)
+
+Vũ khí có linh hồn sau hai lần Fuse hoặc đạt Forbidden IV. Tám tính cách, bốn mức Bond, bốn cặp đặc biệt. Tắt lời thoại ở Settings → Weapon talk.
