@@ -29,6 +29,22 @@ const {chromium}=require('playwright');
       for(const [a,b] of WILD_SECRET) wildFire({...gun(a),chain:[b],t:1},W.foes.at(-1),0,0,0,10,{w:a});
       for(let n=0;n<150;n++)step(1/60);
       ok(Number.isFinite(W.p.hp)&&W.shots.length<190,'fight');
+      const prev=pearls();pearlPay(r,true);pearlPay(r,true);ok(pearls()===prev+1,'double pay');
+      tally('pearls',300);
+      for(let i=0;i<8;i++){
+        flag('bazaar',i);
+        r.black={i,lv:1,n:0,bank:0,gold:0,mask:0,hand:[],beat:0,t:0};
+        const q=r.black;
+        spawnFoe('chantinh',90,0);W.foes.at(-1).hp=1e6;
+        for(let j=0;j<120;j++){blackStep(q,.05);blackDraw(q)}
+        for(let lv=q.lv;lv<4;lv++)blackProgress(q,blackTask(q)[0],9999);
+        ok(q.lv===4&&blackRank(i)===1&&goodRun(r)?.black.lv===4,'rank '+i);
+      }
+      const daily=goodRun({...r,daily:'2026-12-25'});
+      ok(!daily?.black,'daily');
+      G.phase='start';show('start');drawStart();blackTrade(0,'base');
+      const next={};packBlack(next);ok(next.black?.lv===1,'reset');
+      closeInfo();
       // Mở rộng bài kiểm tra qua từng đợt
     });
     if(process.env.PICS) for(const [width,height] of [[1280,720],[390,844],[360,640],[844,390],[850,700]]) {
@@ -36,6 +52,10 @@ const {chromium}=require('playwright');
       await p.evaluate(()=>{G.run.weapons=['katana','sung','phao','bumer','bua','dan'].map(id=>({id,lv:2}));openShop();openInfo('blind:0')});
       await p.waitForTimeout(300);
       await p.screenshot({path:'wild'+width+'.png'});
+      for(const name of ['home','baz']){
+        await p.evaluate(name=>{closeInfo();G.phase='start';show('start');drawStart();if(name==='baz') openInfo('baz:4')},name);
+        await p.waitForTimeout(250);await p.screenshot({path:name+width+'.png'});
+      }
     }
     if(errors.length)throw Error(errors.join('\n'));
   } finally {await b.close()}

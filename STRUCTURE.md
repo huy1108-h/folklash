@@ -58,7 +58,7 @@ folklash/
 │   │   ├── trophy.js       Chiến lợi phẩm của trùm
 │   │   ├── evolve.js       Plot Twist: 8 tướng đầu tiến hoá giữa ván, kèm hình 8 dạng mới
 │   │   ├── split.js        Split Decision: 24 vũ khí cấp 4 chọn 1 trong 2 kiểu đánh, kèm cảnh diễn trên thẻ
-│   │   ├── rarity.js       Độ hiếm: 12 tật, 12 vũ khí Myth, tỉ lệ ra hàng, khung màu và hình
+│   │   ├── rarity.js       Black Bazaar, Forbidden, nhiệm vụ thức tỉnh và độ hiếm: 12 tật, 12 vũ khí Myth, tỉ lệ ra hàng, khung màu và hình
 │   │   ├── tape.js         Blind Date, đột biến, băng keo và món phụ, ghép ba, các nút Fuse và Merge trong bảng vũ khí
 │   │   ├── weather.js      Under the Weather: sáu kiểu trời, khí hậu từng map, dự báo trong shop, con cóc đổi trời
 │   │   ├── cryptids.js     Cryptid Currency: tám sinh vật bí ẩn, cách bắt từng con, đồng xu trong shop, trang Book

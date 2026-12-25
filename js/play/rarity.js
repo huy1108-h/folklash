@@ -142,3 +142,136 @@ Object.assign(ART, { // tật: hình trắng đen trên nền màu, nhìn cỡ 2
   q_bank: [['#2fd8a0', 'M-26 -34H26L44 -12L0 40L-44 -12Z', 6], ['#a8ffe0', 'M-20 -28H4L-8 -12H-34Z', 0], [N, 'M-44 -12H44M-14 -12L0 40L14 -12', 3.5, '#147a5a']],
   q_boss: [['#ffd23f', 'M-38 30L-46 -26L-20 -4L0 -42L20 -4L46 -26L38 30Z', 6], ['#e8352b', el(0, 12, 8), 4], [N, 'M-48 44L48 -44', 13, INK], [N, 'M-48 44L48 -44', 6, '#e8352b']],
 });
+
+// Đợt 147. Ô thứ bảy độc lập với túi đồ. Chỉ cộng số ngọc đã kiếm, trừ giá từng món đã sở hữu.
+const FORBIDDEN = [
+ ['Loan Sword',15,'Flies through foes. At III, lend it back for 20s to wake the turtle.','M-42 12L-20 -10L-8 -3L24 -36L46 -38L40 -17L4 12L12 24L2 31L-13 16L-34 35Z'],
+ ['Arrowgant',18,'One restless arrow seeks a new target after each strike.','M-44 25L12 -18L-1 -28L45 -37L31 7L22 -6L-33 39Z'],
+ ['Event Horizon',25,'Swallows nearby bullets and bursts around a foe.','M-42 0A42 42 0 1 0 42 0A42 42 0 1 0 -42 0'],
+ ['Loaded Dice',20,'Roll for fire, frost, shock, venom, stun or triple damage.','M-38 -28L8 -42L40 -19V29L-9 43L-38 19Z'],
+ ['Better Late Than Dead',30,'Repeats part of the last two seconds of damage.','M-33 -42H33L27 -22L8 0L27 22L33 42H-33L-27 22L-8 0L-27 -22Z'],
+ ['Mirror Errors',22,'Reflects a hostile shot. Fires a glass shard if none is near.','M-10 44V18Q-46 10 -30 -27Q0 -58 30 -27Q46 10 10 18V44Z'],
+ ['Dead Letter',25,'Marks nearby targets. Every third pulse executes weak foes.','M-44 -34L0 -24L44 -34V33L0 43L-44 33Z'],
+ ['Royal Flush',35,'Collect five cards from kills. A pair, flush or straight powers the blast.','M-42 -24L0 -41L12 -14L38 -9L26 43L-15 36L-26 23Z']
+];
+ART.blackpearl=[['#7c49c9',el(0,0,41),6],['#201633',el(1,-3,32),0],['#9ae7ee',el(-10,-15,9),0],['#ebc6ff','M14 0L19 13L32 18L19 23L14 36L9 23L-4 18L9 13Z',0]];
+FORBIDDEN.forEach((q,i)=>{
+  for(const alt of [0,1]) ART['forbid'+i+alt]=[[alt?'#ffc75a':'#bd83ff',q[3],6],
+    ['#44206a',i===2?el(0,0,26):'M-11 -4L0 -17L11 -4L0 9Z',3],['#aafffb',el(0,-4,5),0],
+    ['#fff5cc', ['M10 -9L29 -28','M-30 18L-15 7','M-48 15L48 -15','M-23 -14H-16V-7H-23ZM17 8H24V15H17Z','M-18 30L0 10L18 30Z','M-20 -11L-6 -26','M-34 -13L-17 -8M17 -8L34 -13','M12 12L20 5L26 14L18 22Z'][i],4,'#fff5cc']];
+});
+const blackOwn=i=>!!META.st.bazaar?.[i], blackRank=i=>META.st['awaken'+i]||0;
+const pearls=()=>Math.max(0,(META.st.pearls||0)-FORBIDDEN.reduce((s,q,i)=>s+(blackOwn(i)?q[1]:0),0));
+function pearlPay(r,win=false,daily=0) {
+  if (r.gym||isTale(r)||isTour(r)||r.vil) return;
+  const key='p'+r.wave;
+  if(r.pearlPaid===key)return;
+  const n=r.endless?(r.wave-LAST)%5===0?1:0:!win?0:r.daily?+!!daily:r.rush?4:Math.max(0,r.danger-2);
+  if(n){r.pearlPaid=key;tally('pearls',n);saveMeta();news.push({ic:'blackpearl',name:'Black Bazaar',s:'+'+n+' Black Pearl'+(n>1?'s':'')});}
+}
+function blackTrade(i,act) {
+  if($('start').hidden||!FORBIDDEN[i])return;
+  if(act==='buy'&&!blackOwn(i)&&pearls()>=FORBIDDEN[i][1]){flag('bazaar',i);saveMeta();}
+  if(!blackOwn(i))return;
+  if(act==='gold'&&blackRank(i)<3)return;
+  store.set({blackPick:act==='off'?-1:i,blackGold:act==='gold'}); S.buy();openInfo('baz:'+i);
+}
+const blackIcon=q=>'forbid'+q.i+(q.gold?1:0);
+function bazaarHTML(i) {
+  const pick=store.get(),q=FORBIDDEN[i],own=blackOwn(i),eq=pick.blackPick===i,rank=blackRank(i);
+  const btn=(a,s,dis=false)=>`<button data-trade="${i}" data-order="${a}" ${dis?'disabled':''}>${s}</button>`;
+  return `<div class="blackShop"><h2>Black Bazaar</h2><b>${ic('blackpearl')} ${pearls()} Black Pearls</b>
+  <div class="blackGrid">${FORBIDDEN.map(([name,c],j)=>`<button class="${j===i?'gold':''}" data-info="baz:${j}" aria-label="${name}">${img('forbid'+j+0,80)}<small>${pick.blackPick===j?'On':blackOwn(j)?'Owned':c}</small></button>`).join('')}</div>
+  <h3>${q[0]}</h3><p>${q[2]}</p><p>Slot 7 · Standard & Endless · Resets to I each run</p>
+  <div class="row">${!own?btn('buy','Buy & equip · '+q[1],pearls()<q[1]):(eq?btn('off','Remove'):'')+(!eq||pick.blackGold?btn('base','Equip'):'')+(rank>=3&&(!eq||!pick.blackGold)?btn('gold','Gilded'):'')}</div>
+  <p>Mastery · ${Math.min(rank,3)}/3 awakenings to IV<br>Gilded swaps the first quest for 40 kills and adds a fire blast.</p>
+  <details><summary>Earn pearls</summary>Danger 3 / 4 / 5 wins +1 / 2 / 3 · Boss Rush +4 · Daily first win +1 · Every fifth Endless wave +1</details></div>`;
+}
+function packBlack(r) {
+  const {blackPick:i,blackGold}=store.get();
+  if(plainRun(r)&&Number.isInteger(i)&&FORBIDDEN[i]&&blackOwn(i))
+    r.black={i,gold:+!!(blackGold&&blackRank(i)>=3),lv:1,n:0,t:0,bank:0,beat:0,hand:[],mask:0};
+}
+function checkBlack(r){
+  const q=r.black;
+  if(!q||!plainRun(r)||![q.ax,q.ay,q.angle].every(v=>v===undefined||Number.isFinite(v))||!Number.isInteger(q.i)||!FORBIDDEN[q.i]||![1,2,3,4].includes(q.lv)||![0,1].includes(q.gold)||
+    ![q.t,q.bank,q.beat,q.mask,q.n].every(v=>Number.isFinite(v)&&v>=0)||!Array.isArray(q.hand)||q.hand.length>5||!q.hand.every(v=>Number.isInteger(v)&&v>=0&&v<52)) delete r.black;
+}
+function blackTask(q){
+  if(q.lv===4)return ['awake',0,'Fully awake'];
+  const first=[['kill',60,'Slay with the sword'],['strike',35,'Land arrow hits'],['eat',5,'Swallow shots'],['faces',6,'Roll every face'],['bank',800,'Record damage'],['reflect',4,'Reflect shots'],['mark',24,'Write names'],['hand',5,'Play hands']];
+  if(q.lv===1)return q.gold?['all',40,'Slay foes']:first[q.i];
+  if(q.lv===2)return q.i===3?['safe',3,'Roll without taking a hit']:['elite',1,'Defeat an elite'];
+  return !q.i?['wait',20,'Survive without the sword (s)']:q.i===3?['six',1,'Defeat an elite on six']:['kill',30,'Slay with this weapon'];
+}
+function blackProgress(q,event,n=1) {
+  const [kind,need]=blackTask(q); if(q.lv===4||event!==kind)return;
+  q.n+=n;if(q.n<need)return;
+  q.lv++; q.n=0;
+  if(q.lv===4){tally('awaken'+q.i);saveMeta();}
+  ring(W.p.x,W.p.y,100,'#d697ff',.45);say(W.p.x,W.p.y-45,'Awakened '+q.lv,'#ffd977',1);
+}
+function blackKill(q,e,o) {
+  const event=blackTask(q)[0];
+  if(event==='all'||(event==='kill'&&o.black)||((e.f.champ||e.f.boss)&&(event==='elite'||event==='six'&&q.face===6)))blackProgress(q,event);
+  if(q.i===7&&q.hand.length<5)q.hand.push(Math.floor(rnd(52)));
+}
+const blackTile=r=>r.black?`<button class="it blackSlot" data-info="forbidden:" aria-label="Forbidden weapon">${img(blackIcon(r.black),90)}<b>${r.black.lv}</b></button>`:'';
+function blackInfo(q){
+  const [,need,goal]=blackTask(q);
+  return `${img(blackIcon(q),110)}<h2>${FORBIDDEN[q.i][0]}</h2><p>Forbidden · ${['I','II','III','IV'][q.lv-1]}</p><p>${FORBIDDEN[q.i][2]}</p>${note('i_up',goal,need?Math.floor(q.n)+' / '+need:'')}`;
+}
+function blackDraw(q) {
+  const p=W.p, flying=q.i===1&&q.ax!=null;
+  if(!q.i&&q.lv>=3)put("pet_shell",40,p.x-45,p.y-25);
+  if(q.i||q.lv!==3)put(blackIcon(q),28+q.lv*4,flying?q.ax:p.x,flying?q.ay:p.y-67,{rot:flying?q.angle:0});
+  const n=blackTask(q)[1];
+  if(n){cx.fillStyle='#231632';cx.fillRect(p.x-18,p.y-46,36,4);cx.fillStyle='#e5aaff';cx.fillRect(p.x-18,p.y-46,36*q.n/n,4);}
+}
+function blackStep(q,dt) {
+  const p=W.p, id=blackIcon(q), o={black:1,dot:1,c:'#deb3ff'}, d=(6+4*q.lv)*W.s.dmg;
+  if(!q.i&&q.lv===3)return blackProgress(q,'wait',dt);
+  q.t=Math.max(0,q.t-dt);
+  const e=nearest(p.x,p.y,550);if(!e)return;
+  if(q.i===1){
+    q.ax??=p.x;q.ay??=p.y;
+    const target=nearest(q.ax,q.ay,850)||e;
+    q.angle=Math.atan2(target.y-q.ay,target.x-q.ax);
+    if(hyp(target.x-q.ax,target.y-q.ay)>target.r+9){q.ax+=Math.cos(q.angle)*dt*530;q.ay+=Math.sin(q.angle)*dt*530;return;}
+    if(q.t)return; q.t=.55;hurtFoe(target,d,0,0,o);blackProgress(q,'strike');q.ax=p.x;q.ay=p.y;
+  }else{
+    if(q.t)return;
+    q.t=[.8,.55,1.6,1,2,1,1.2,1][q.i];q.beat++;
+    const a=Math.atan2(e.y-p.y,e.x-p.x);
+    const fire=(pic=id,b=a,m=1)=>shot({id:pic,x:p.x,y:p.y,vx:Math.cos(b)*510,vy:Math.sin(b)*510,t:1,rot:b,size:34,dmg:d*m,o,pierce:q.lv-1});
+    switch(q.i){
+      case 0:fire();if(q.lv===4){fire('forbid00',a+.32);boom(p.x,p.y,92,d,o);}break;
+      case 2:case 5:{
+        const j=W.bad.findIndex(b=>hyp(b.x-p.x,b.y-p.y)<190);
+        const b=j<0?null:W.bad.splice(j,1)[0];
+        if(b)blackProgress(q,q.i===2?'eat':'reflect');
+        if(q.i===2)boom(e.x,e.y,95,d*(b?2:1),o);else fire(b?.id||id,a,b?2:1);break;
+      }
+      case 3:{
+        const face=q.face=1+Math.floor(rnd(6));
+        say(p.x,p.y-80,String(face),'#e8adff',1);
+        if(q.lv===1&&!(q.mask&(1<<face))){q.mask|=1<<face;blackProgress(q,'faces');}
+        else blackProgress(q,'safe');
+        if(face<6)afflict(e,['burn','slow','shock','poison','stun'][face-1],d);
+        hurtFoe(e,d*(face===6?3:1),0,0,o);break;
+      }
+      case 4: hurtFoe(e,d+Math.min(q.bank*.16,d*4),0,0,o); q.bank=0;break;
+      case 6:for(const t of foesIn(320).slice(0,4)){
+        blackProgress(q,'mark');ring(t.x,t.y,24,'#bc8fff',.25);
+        hurtFoe(t,q.beat%3===0&&!t.f.boss&&!t.f.champ&&t.hp<t.hp0*.35?t.hp+1:d*.55,0,0,o);
+      }break;
+      case 7:{
+        if(q.hand.length<5){fire(id,a,.6);break;}
+        const cards=q.hand.splice(0),ranks=cards.map(v=>v%13).sort((a,b)=>a-b);
+        const big=cards.every(v=>Math.floor(v/13)===Math.floor(cards[0]/13))||ranks.every((v,j)=>v===ranks[0]+j);
+        boom(e.x,e.y,big?230:110,d*(big?7:new Set(ranks).size<5?3:2),o);blackProgress(q,'hand');break;
+      }
+    }
+  }
+  if(q.gold&&q.lv===4)boom(e.x,e.y,65,d*.4,{...o,burn:1});
+}

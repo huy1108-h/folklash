@@ -1033,3 +1033,7 @@ File mới: `js/play/camp.js` (Campfire chuyển từ `pets.js` sang). Bài mớ
 ## Đợt 146 — Fusion Confusion (25/12/2026)
 
 Blind Date giữ đòn gốc, thêm chuỗi đạn theo nguyên liệu, tối đa bốn món phụ. Năm đột biến, 1% Abomination và bốn công thức bí mật. Kiểm tra bằng wild-fusion.
+
+## Đợt 147 — The Black Bazaar (25/12/2026)
+
+Black Pearl mua tám món Forbidden ở màn chính. Ô riêng trong ván thường và Endless. Awakening I–IV theo nhiệm vụ, ba lần đạt IV mở nhánh Gilded vĩnh viễn.

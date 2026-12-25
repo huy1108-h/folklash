@@ -589,3 +589,24 @@ body.pad button:focus{outline:4px solid #fff;outline-offset:3px}#ultBtn.full .pk
 .wildList {display:grid;gap:6px;margin:10px auto;max-width:380px}
 .wildList button {min-height:44px;white-space:normal;height:auto;padding:7px;font-size:14px}
 @media(max-height:500px) and (min-width:600px){.wildList{grid-template-columns:1fr 1fr;gap:4px;margin:5px auto;max-width:520px}}
+
+.blackShop{text-align:center;width:min(390px,100%);margin:auto;color:#39215d}
+.blackShop h3,.blackShop p{margin:8px auto}
+.blackShop summary{cursor:pointer;text-decoration:underline}
+.blackGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
+.blackGrid button{display:grid;justify-items:center;min-width:0;padding:4px;height:auto;font-size:16px;background:#332046;color:#f3d2ff}
+.blackGrid button.gold{background:#693d88;box-shadow:inset 0 0 0 3px #ffcd65}
+.blackGrid img{width:clamp(31px,6vh,50px);height:auto;image-rendering:pixelated}
+.blackSlot{box-shadow:inset 0 0 0 3px #ae66e3}
+@media(max-width:420px){#start .knobs{gap:4px;left:6px}#start .knob{width:44px;height:44px}#start .wallet{font-size:20px;right:6px;gap:2px}}
+
+.blackShop>b{display:flex;align-items:center;justify-content:center;gap:6px}
+@media(max-height:480px) and (min-width:540px){
+ #start .knobs{gap:4px;left:6px} #start .knob{width:44px;height:44px}
+ #start .knob.blackSlot{position:fixed;left:calc(72% + 6px);top:14px}
+ .blackShop{display:grid;grid-template-columns:46% 1fr;gap:4px 12px;width:min(100%,575px);align-items:center}
+ .blackShop .blackGrid{grid-row:2/5;grid-column:1}
+ .blackShop h3,.blackShop p{margin:2px;font-size:16px}
+ .blackShop .row{grid-column:1;grid-row:5}
+ .blackShop details{grid-column:2}
+}
