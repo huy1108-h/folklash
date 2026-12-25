@@ -1,0 +1,42 @@
+const {chromium}=require('playwright');
+(async()=>{
+  const b=await chromium.launch();
+  try {
+    const p=await b.newPage(), errors=[];
+    p.on('pageerror',e=>errors.push(e.stack));
+    await p.goto(process.env.GAME_URL);
+    await p.waitForTimeout(400);
+    await p.evaluate(()=>{
+      G.manual=true;G.mute=true;
+      const ok=(c,msg)=>{if(!c) throw Error(msg)};
+      newRun('giong','drum',3);
+      const r=G.run;
+      const gun=id=>({id,lv:2});
+      r.weapons=['katana','sung','phao','bumer','bua','dan'].map(gun);
+      rollOffers(r);openShop();
+      openInfo('g:0');
+      document.querySelector('[data-info="blind:0"]').click();
+      document.querySelector('[data-blind="0"][data-donor="1"]').click();
+      ok(r.weapons[0].chain[0]==='sung','Blind Date');
+      for(let n=0;n<3;n++) blindFuse(0,1);
+      ok(!blindFuse(0,1)&&r.weapons[0].chain.length===4,'cap');
+      const w=r.weapons[0];wildRoll(w,w,{},0);
+      ok(w.mut.length===3&&gunCopy(w).chain.length===4,'abomination');
+      ok(goodRun(JSON.parse(JSON.stringify(r))),'save');
+      closeInfo();startFight();W.p.inv=999;
+      spawnFoe('chantinh',60,0);
+      for(const id of BASE_GUNS) echoChain([id],0,0,0,1,{dot:1});
+      for(const [a,b] of WILD_SECRET) wildFire({...gun(a),chain:[b],t:1},W.foes.at(-1),0,0,0,10,{w:a});
+      for(let n=0;n<150;n++)step(1/60);
+      ok(Number.isFinite(W.p.hp)&&W.shots.length<190,'fight');
+      // Mở rộng bài kiểm tra qua từng đợt
+    });
+    if(process.env.PICS) for(const [width,height] of [[1280,720],[390,844],[360,640],[844,390],[850,700]]) {
+      await p.setViewportSize({width,height});
+      await p.evaluate(()=>{G.run.weapons=['katana','sung','phao','bumer','bua','dan'].map(id=>({id,lv:2}));openShop();openInfo('blind:0')});
+      await p.waitForTimeout(300);
+      await p.screenshot({path:'wild'+width+'.png'});
+    }
+    if(errors.length)throw Error(errors.join('\n'));
+  } finally {await b.close()}
+})()

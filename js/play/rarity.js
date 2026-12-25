@@ -59,13 +59,13 @@ function gunSon(e, o) { // Son of a Gun: đạn đẻ ra đạn, tối đa 6 đ�
 }
 
 /* ---------- đọc độ hiếm của một món ---------- */
-const mythic = w => w.ra === 3 && w.q === w.id, gunName = w => mythic(w) ? MYTHS[w.q].name : WEAPONS[w.id].name, gunPic = w => mythic(w) ? 'my_' + w.id : w.id;
+const mythic = w => w.ra === 3 && w.q === w.id, gunName = w => wildPic(w) ? WILD_SECRET[wildSecret(w)][2] : mythic(w) ? MYTHS[w.q].name : WEAPONS[w.id].name, gunPic = w => wildPic(w) || (mythic(w) ? 'my_' + w.id : w.id);
 const quirkV = w => QUIRKS[w.q]?.v[Math.min(w.ra, 2) - 1], quirkOf = w => !w.ra ? null : w.ra > 2 ? { name: MYTHS[w.q].name, ic: 'my_' + w.q, s: MYTHS[w.q].pow } : { name: QUIRKS[w.q].name, ic: QUIRKS[w.q].ic, s: QUIRKS[w.q].s(quirkV(w)) };
 const goodRa = w => { const ok = w && [1, 2, 3].includes(w.ra) && Object.hasOwn(w.ra > 2 ? MYTHS : QUIRKS, w.q || ''); if (w && !ok) { delete w.ra; delete w.q; } return w; };
-const gunCopy = w => ({ id: w.id, lv: w.lv, ...(w.ra && { ra: w.ra, q: w.q }), ...(w.tp && { tp: gunCopy(w.tp) }) });
+const gunCopy = w => ({ ...(w.chain && {chain:w.chain.slice()}), ...(w.mut && {mut:w.mut.slice()}), id: w.id, lv: w.lv, ...(w.ra && { ra: w.ra, q: w.q }), ...(w.tp && { tp: gunCopy(w.tp) }) });
 function takeRare(to, from) { if (from?.ra > (to.ra || 0)) { to.ra = from.ra; to.q = from.q; } } // giữ bên hiếm hơn; bằng nhau thì giữ tật của món đang nâng
 function goodRares(r) { // ván lưu: độ hiếm lạ thì bỏ
-  for (const w of [...r.weapons, ...r.offers, ...(r.sold || []), r.heir, ...(r.buddy?.g || []), ...(r.haunt?.guns || [])]) if (w && !w.gear) { goodRa(w); goodTape(w); } if (r.tape !== undefined && !(Number.isInteger(r.tape) && r.tape > 0 && r.tape < 10)) delete r.tape;
+  for (const w of [...r.weapons, ...r.offers, ...(r.sold || []), r.heir, ...(r.buddy?.g || []), ...(r.haunt?.guns || [])]) if (w && !w.gear) { goodRa(w); goodTape(w); checkWild(w); if(w.tp) checkWild(w.tp); } if (r.tape !== undefined && !(Number.isInteger(r.tape) && r.tape > 0 && r.tape < 10)) delete r.tape;
   for (const o of r.offers) if (o.gear && ![1, 2, 3].includes(o.ra)) delete o.ra; if (r.gearR) { const g = {}; for (const k of GEAR_SLOTS) if (r.gear?.[k] && [1, 2, 3].includes(r.gearR[k])) g[k] = r.gearR[k]; r.gearR = g; }
 }
 /* ---------- bốc độ hiếm cho một món trong shop ---------- */

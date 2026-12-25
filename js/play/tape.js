@@ -69,3 +69,85 @@ const recipe = id => { // công thức làm ra món này, và những món làm 
 
 ACH.push({ id: 'taped', name: 'Duct Tales', s: 'Tape two weapons together', ic: 'i_tape', need: 1, val: s => s.taped || 0, coin: 40 },
   { id: 'tri', name: 'Triple Threat', s: 'Make a three-way fusion', ic: 'lash', need: 1, val: s => TRIPLES.filter(k => s.fuse?.[k]).length, coin: 120 });
+
+// Đợt 146. Mỗi lần bắn chỉ khởi động một dây chuyền, mỗi mắt xích nối đúng một lần.
+const WILD_TRAITS = [
+  ['Twins', 'Two small echoes'], ['Backfire', 'Also fires behind you'],
+  ['Overgrown', 'Triple reach on echoes, slower attacks'], ['Russian Roulette', 'Five weak hits, then ×10'],
+  ['Unstable', 'A different trait each wave']
+];
+const WILD_SECRET = [
+  ['gourd','sung','Black Hole-in-One','Pulls foes into a bullet','#ae87fa'],
+  ['ink','voodoo','Terms and Conditions','A binding scroll','#ffc96c'],
+  ['sauce','durian','Kitchen Nightmare','Drops a kitchen','#f37c70'],
+  ['dan','phitieu','404: Weapon Not Found','Random extra shot','#65e9d4']
+];
+const wildSecret = w => WILD_SECRET.findIndex(([a,b]) => [w.id,...(w.chain || [])].includes(a) && [w.id,...(w.chain || [])].includes(b));
+const wildPic = w => w.chain && wildSecret(w) >= 0 ? 'wild_' + wildSecret(w) : '';
+WILD_SECRET.forEach((q,i) => {
+  ART['wild_'+i] = [[q[4], ['M-40 0A40 40 0 1 0 40 0A40 40 0 1 0 -40 0','M-36 -42H36V28L20 44H-36Z','M-44 -24H44V40H-44ZM-35 -38H-8V-28H-35Z','M-44 -30H8V-42H40V4H22V36H-30V14H-44Z'][i],6],
+    ['#241934', [el(0,0,22),'M-22 -23H22V-15H-22ZM-22 -4H12V4H-22ZM-22 15H21V22H-22Z','M-30 0H30V30H-30ZM-28 -18H-14V-6H-28Z','M-22 -20H18V0H4V9H-6V-8H8V-12H-22ZM-6 14H4V24H-6Z'][i],0]];
+});
+function checkWild(w) {
+  if (!Array.isArray(w.chain) || !w.chain.length || w.chain.length>4 || !w.chain.every(id=>typeof id==='string' && Object.hasOwn(WEAPONS,id))) delete w.chain;
+  if (!Array.isArray(w.mut) || ![1,3].includes(w.mut.length) || !w.mut.every(n=>Number.isInteger(n)&&n>=0&&n<5)) delete w.mut;
+}
+function wildRoll(g,a,b,roll=Math.random()) {
+  const chain = [...(a.chain||[]), ...(b.chain||[])];
+  if (chain.length) g.chain = chain.slice(0,4);
+  if (roll < .01) {
+    const pool=[0,1,2,3,4]; g.mut=Array.from({length:3},()=>pool.splice(Math.floor(rnd(pool.length)),1)[0]);
+  } else if (a.mut || b.mut || roll < .26) g.mut = a.mut || b.mut || [Math.floor(rnd(5))];
+}
+function wildFits(a,b) {
+  return a && b && a!==b && a.id!==b.id && (a.chain?.length||0)+(b.chain?.length||0)<4;
+}
+function blindFuse(i,j) {
+  const r=G.run, a=r.weapons[i], b=r.weapons[j];
+  if (G.phase!=='shop'||!wildFits(a,b)) return;
+  const chain=[...(a.chain||[]),b.id,...(b.chain||[])];
+  wildRoll(a,a,b); a.chain=chain;
+  passSticker(a,b); r.weapons.splice(j,1); tally('fused'); syncHp(r); fresh='fuse'; S.up(); return a;
+}
+function wildNote(w) {
+  return (w.chain||[]).map(id=>note(id,WEAPONS[id].name,WEAPONS[id].s)).join('') +
+    (wildPic(w)?note(wildPic(w),WILD_SECRET[wildSecret(w)][2],WILD_SECRET[wildSecret(w)][3]):'') +
+    (w.mut?.length===3?'<h3>Abomination</h3>':'') + (w.mut||[]).map(i=>note('i_fuse',...WILD_TRAITS[i])).join('');
+}
+function blindPanel(i) {
+  const L=G.run.weapons, a=L[i];
+  return '<h2>Blind Date</h2><p>Keep '+gunName(a)+'. Consume one weapon for its echo. Up to five parts.</p><div class="wildList">'+
+    L.map((b,j)=>wildFits(a,b)?'<button data-blind="'+i+'" data-donor="'+j+'">'+ic(gunPic(b))+gunName(b)+' '+stars(b.lv)+'</button>':'').join('')+
+    '</div><p>25% mutation · 1% Abomination</p><button data-info="g:'+i+'">Back</button>';
+}
+function echoChain(ids,x,y,a,d,op,size=1) {
+  if (!ids.length || W.shots.length>180) return;
+  const [id,...rest]=ids, w=WEAPONS[id], speed=id==='sung'?720:id==='durian'?310:490;
+  let spent=false;
+  const follow=(e,s)=>{
+    if (spent) return; spent=true;
+    if (id==='phao'||id==='den') boom(s.x,s.y,68,d,op);
+    if (w.fx && !e.dead) afflict(e,w.fx[0],d);
+    const next=nearest(s.x,s.y,520,s.hit);
+    if (rest.length) echoChain(rest,s.x,s.y,next?Math.atan2(next.y-s.y,next.x-s.x):a,d*.85,op,size);
+  };
+  shot({id,x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,t:id==='bumer'?.42:1,dmg:d,o:op,r:13*size,size:31*size,
+    rot:a,spin:w.set==='ban'?0:12,pierce:w.set==='ben'||id==='riu'||id==='bumer'?4:0,kb:w.set==='nang'?.8:.12,
+    ret:id==='bumer'?W.p:null,bounce:id==='durian'?2:0,on:follow});
+}
+function wildFire(g,e,x,y,a,d,op) {
+  const m=g.mut||[], has=n=>m.includes(n)||m.includes(4)&&G.run.wave%4===n;
+  const o={...op,dot:1}, size=has(2)?3:1;
+  if(has(2)) g.t*=1.28;
+  if(has(3)) { g.roulette=(g.roulette||0)+1; d*=g.roulette%6?.35:10; }
+  if(g.chain) echoChain(g.chain,x,y,a,d*.55,o,size);
+  if(has(0)) for(const b of [-.22,.22]) echoChain([g.id],x,y,a+b,d*.35,o,.65*size);
+  if(has(1)) echoChain([g.id],x,y,a+Math.PI,d*.75,o,size);
+  if(has(2)&&!g.chain) echoChain([g.id],x,y,a,d*.8,o,size);
+  const k=wildSecret(g);
+  if(k===0) { for(const q of foesIn(145,e.x,e.y)) if(!q.f.boss) {q.x+=(e.x-q.x)*.45;q.y+=(e.y-q.y)*.45;} echoChain(['sung'],x,y,a,d,o); }
+  if(k===1) for(const q of foesIn(130,e.x,e.y)) {afflict(q,'slow',d);ring(q.x,q.y,22,'#ffd480',.3);}
+  if(k===2) shot({id:'wild_2',x:e.x,y:e.y,vx:0,vy:0,t:.4,T:.4,lob:1,size:78,dmg:d,o,fin:s=>boom(s.x,s.y,105,d*1.3,o)});
+  if(k===3) echoChain([BASE_GUNS[Math.floor(rnd(BASE_GUNS.length))]],x,y,a,d,o);
+  return d;
+}

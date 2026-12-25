@@ -1029,3 +1029,7 @@ File mới: `js/play/camp.js` (Campfire chuyển từ `pets.js` sang). Bài mớ
 - Hình cho màn chọn tướng được vẽ sẵn lúc còn ở màn hình chính (`warmIcons`): điện thoại yếu mở ra không còn ô trống.
 - Cảnh nền vừa xem được giữ lại (8 cảnh), bấm qua lại không phải vẽ lại.
 - Trình duyệt xoá trắng hình nhân vật hay cảnh nền ngoài menu thì game tự vẽ lại trong một giây (`stageCheck`). Bài mới: `pick-steady`.
+
+## Đợt 146 — Fusion Confusion (25/12/2026)
+
+Blind Date giữ đòn gốc, thêm chuỗi đạn theo nguyên liệu, tối đa bốn món phụ. Năm đột biến, 1% Abomination và bốn công thức bí mật. Kiểm tra bằng wild-fusion.

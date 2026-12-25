@@ -40,6 +40,7 @@ Chủ dự án đã gọi một lượt từ đợt 135 tới 143, rồi thêm 1
 - 142 Cryptid Currency (xong): tám sinh vật bí ẩn băng qua sân, bắt được thì có xu trả thay một món trong shop.
 - 143 Spring Cleaning (xong): chỉ sửa lỗi, cân bằng, gọn giao diện.
 - 144 Dressed to Impress (xong): mỗi trang phục có hạt bay riêng và một tính năng nhỏ.
+- 146 Fusion Confusion — Blind Date giữ đòn gốc, thêm chuỗi đạn theo nguyên liệu, tối đa bốn món phụ. Năm đột biến, 1% Abomination và bốn công thức bí mật. Kiểm tra bằng wild-fusion.
 - 145 Old Flame (xong): Campfire lớn dần, món ăn mang theo, cân bằng toàn game.
 
 Đợt nào đã xong thì xem `CHANGELOG.md`. Sau 145 thì dừng, đợi chủ dự án gọi từng đợt. Đừng tự thêm map hay chế độ mới khi các map hiện có chưa được người thật chơi thử.
