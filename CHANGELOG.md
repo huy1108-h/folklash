@@ -1080,3 +1080,9 @@ Vũ khí có linh hồn sau hai lần Fuse hoặc đạt Forbidden IV. Tám tín
 - Tướng thứ 32, lấy cảm hứng từ Chú thợ may dũng cảm. Tự đánh dấu tối đa bảy quái. Đứng yên một nhịp để rút chỉ. Đủ bảy thì cả cụm nổ bung thành cúc. Trùm chịu thêm sát thương theo số quái kéo tới cạnh nó.
 - Tuyệt chiêu **Seams Legit** đánh dấu rồi rút ngay. Đi cùng Spin Doctor thì có cặp Thread Count và tuyệt chiêu đôi Pattern Recognition.
 - Bài `hero-hem` kiểm rút chỉ sớm, đủ bảy dấu, trùm, tuyệt chiêu và Continue giữa lúc đang rút.
+
+## Đợt 154 — One Good Turn (25/12/2026)
+
+- **Yo-Yo** chọn neo đầu dây để kéo dây qua đám quái, hoặc quấn một con rồi ném nó vào con kế tiếp.
+- **Tiki Turret** chọn cặp trụ nối bằng lửa, hoặc trụ biết chạy theo đám đông và bắn từng loạt. **Hot Sauce** chọn vệt sốt cháy trên sàn hoặc ba vũng nổ nối tiếp. **Voodoo Doll** chọn ba mục tiêu chịu đòn theo nhịp hoặc búp bê dụ quái rồi nổ bung kim.
+- Mỗi kiểu có cảnh diễn trên thẻ. Bài `one-good-turn` kiểm tám đòn, sticker, và Continue giữa lúc hiệu ứng còn chạy.

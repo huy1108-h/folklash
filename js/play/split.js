@@ -218,3 +218,189 @@ ACH.push(
   { id: 'split1', name: 'Decision Maker', s: 'Pick a style for a level 4 weapon', ic: 'i_split', need: 1, val: s => cnt(s.split), coin: 40 },
   { id: 'split2', name: 'Both Sides of the Story', s: 'Try both styles of 6 weapons', ic: 'i_split', need: 6, val: splitPairs, coin: 200, gem: 8 },
 );
+
+// One Good Turn: trạng thái của tám kiểu đánh kéo dài được giữ giữa trận.
+const TURN_SPAN = { anchor: 1.08, sling: .48, bridge: 2.9, marcher: 2.6, streak: 1.7, popper: .85, links: 1.35, pinata: 1.38 };
+function turnWork(c, k, more = {}) {
+  const run = W.turnWork ||= { n: 0, L: [] };
+  const t = TURN_SPAN[k], q = { k, t, ox: c.o.x, oy: c.o.y, x: c.e.x, y: c.e.y, a: c.a, d: c.d, op: c.op, tick: 0, mine: c.mine, ...more };
+  if (run.L.length >= 48) return;
+  run.L.push(q);
+  c.g.away = Math.min(t, .65);
+  return q;
+}
+const turnTag = e => e.turnId ||= ++W.turnWork.n;
+const turnTarget = id => W.foes.find(e => e.turnId === id && !e.dead && !(e.down > 0));
+const turnOwner = q => q.mine ? W.p : q.op.pal && W.buddy ? W.buddy : { x: q.ox, y: q.oy };
+const turnLine = (a, b, width, dmg, op) => {
+  const x = (a.x + b.x) / 2, y = (a.y + b.y) / 2, r = hyp(a.x - b.x, a.y - b.y) / 2 + width + 16;
+  for (const e of foesIn(r, x, y)) if (offLine(e.x, e.y, a.x, a.y, b.x, b.y) <= width + e.r) hurtFoe(e, dmg, 0, 0, op);
+};
+const turnTargetDemo = (id, x, y, size, u) => [[id, x, y, size, spinAt(u, 2)]];
+Object.assign(SPLIT, {
+  yoyo: [
+    { name: 'Taut of the Town', s: 'A spinning anchor lets you cut with the string',
+      go(c) { turnWork(c, 'anchor'); },
+      demo(u) {
+        const v = seg(u, 0, .32), x = HX + (110 - HX) * v, y = HY - 19 * v;
+        return [['=', HX, HY, 3, x, y], ...turnTargetDemo('yoyo', x, y, 25, u)];
+      } },
+    { name: 'Yo and Behold', s: 'Wrap one monster and fling it into another',
+      go(c) {
+        const L = foesIn(c.rg, c.o.x, c.o.y), e = L.find(e => liftable(e) && !e.f.champ && !e.nem && !e.pal);
+        if (!e) { pop(c.e.x, c.e.y, 52, c.d * 1.3, c.op, '#f8c65a'); return; }
+        const next = L.find(t => t !== e), a = Math.atan2(e.y - c.o.y, e.x - c.o.x);
+        const q = turnWork(c, 'sling', { x: e.x, y: e.y,
+          dx: next?.x ?? e.x + Math.cos(a) * 65, dy: next?.y ?? e.y + Math.sin(a) * 65 });
+        if (!q) return;
+        q.id = turnTag(e);
+        e.held = e.turnHeld = W.time + q.t + .025;
+      },
+      demo(u) {
+        const v = seg(u, .38, .9), x = 105 + 19 * v, y = 31 + 30 * v - Math.sin(v * Math.PI) * 25;
+        return [['=', HX, HY, 3, x, y], ['matroi', x, y, 24], ...turnTargetDemo('yoyo', x, y + 9, 19, u)];
+      } },
+  ],
+  tiki: [
+    { name: 'Torch Relay', s: 'Twin totems burn everything between them',
+      go(c) {
+        const a = Math.atan2(c.e.y - c.o.y, c.e.x - c.o.x);
+        turnWork(c, 'bridge', { dx: c.e.x + Math.sin(a) * 72, dy: c.e.y - Math.cos(a) * 72,
+          x: c.e.x - Math.sin(a) * 72, y: c.e.y + Math.cos(a) * 72 });
+      },
+      demo(u) { return [['tiki', 85, 24, 28], ['tiki', 127, 65, 28], ['-', 85, 26, 2 + 5 * Math.sin(u * Math.PI), 127, 65]]; } },
+    { name: 'Totem on the Go', s: 'A walking totem fires bursts into nearby crowds',
+      go(c) { turnWork(c, 'marcher', { x: c.x, y: c.y }); },
+      demo(u) {
+        const x = 56 + u * 58, y = 55 - 19 * u;
+        return [['tiki', x, y - Math.abs(Math.sin(u * 14)) * 6, 29],
+          ...[-.8, 0, .8].map(a => ['hoama', x + 25 * u * Math.cos(a), y + 25 * u * Math.sin(a), 13, a])];
+      } },
+  ],
+  sauce: [
+    { name: 'Sauce of Trouble', s: 'Paints a strip of sauce that burns underfoot',
+      go(c) { c.g.t *= 2.7; turnWork(c, 'streak', { dx: c.e.x, dy: c.e.y, x: c.x, y: c.y }); },
+      demo(u) { return [['sauce', 55, 36, 25, .62], ...[0,1,2,3,4,5].map(i => ['.', 60 + i * 11, 42 + i * 3, 4 + Math.sin(u * TAU + i), '#fa6940'])]; } },
+    { name: 'Hot to Trot', s: 'Three sauce drops pop one after another',
+      go(c) { c.g.t *= 2.3; const a = Math.atan2(c.e.y - c.o.y, c.e.x - c.o.x); turnWork(c, 'popper', { a, n: 0 }); },
+      demo(u) {
+        return [['sauce', 52, 43, 24, u], ...[-1,0,1].map((i) => ['o', 105 + i * 14, 48 - i * 14, 22 * seg(u, .22 + (i+1)*.19, .58 + (i+1)*.19)])];
+      } },
+  ],
+  voodoo: [
+    { name: 'Pin Pals', s: 'Links three monsters, then pulses pain between them',
+      go(c) {
+        const q = turnWork(c, 'links');
+        if (q) q.ids = foesIn(c.rg, c.o.x, c.o.y).slice(0, 3).map(turnTag);
+      },
+      demo(u) { return [['voodoo', 63, 49, 26], ...FOE2.map(([x,y]) => ['~', 63, 49, 4, x, y, u < .5 ? 1 : 2])]; } },
+    { name: 'Rag Doll Rumble', s: 'A decoy stores touches and pops into flying pins',
+      go(c) { turnWork(c, 'pinata', { ids: [] }); },
+      demo(u) { return [['voodoo', 104, 48, 30 + 6 * u], ['o', 104, 48, 39 * seg(u, .6, 1)]]; } },
+  ],
+});
+
+function goodTurnWork(f) {
+  const q = f?.turnWork;
+  if (!q) return;
+  if (Number.isInteger(q.n) && q.n >= 0 && Array.isArray(q.L) && q.L.length <= 48 && q.L.every(o =>
+    o && TURN_SPAN[o.k] && ['t','x','y','ox','oy','a','d','tick'].every(k => Number.isFinite(o[k])) &&
+    o.t <= TURN_SPAN[o.k] && o.t > 0 && WEAPONS[o.op?.w] &&
+    (!['sling','bridge','streak'].includes(o.k) || Number.isFinite(o.dx) && Number.isFinite(o.dy)) &&
+    (!['links','pinata'].includes(o.k) || Array.isArray(o.ids) && o.ids.every(i => Number.isInteger(i) && i > 0 && i <= q.n)) &&
+    (o.k !== 'sling' || Number.isInteger(o.id) && o.id > 0 && o.id <= q.n) &&
+    (o.k !== 'popper' || Number.isInteger(o.n) && o.n >= 0 && o.n <= 3))) return;
+  delete f.turnWork;
+  for (const e of f.foes || []) if (e.turnHeld) { delete e.turnHeld; delete e.held; }
+}
+
+function turnWorkStep(dt) {
+  const L = W.turnWork?.L;
+  if (!L?.length || W.over) return;
+  for (const q of L) {
+    q.t = Math.max(0, q.t - dt);
+    const u = 1 - q.t / TURN_SPAN[q.k], o = turnOwner(q), end = { x: q.dx, y: q.dy };
+    q.tick -= dt;
+    if (q.k === 'anchor' && q.tick <= 0) {
+      q.tick = .22; const v = Math.min(1, u * 4), tip = { x: q.ox + (q.x - q.ox) * v, y: q.oy + (q.y - q.oy) * v };
+      turnLine(o, tip, 11, q.d * .44, q.op);
+      turnLine(tip, tip, 22, q.d * .34, q.op);
+    } else if (q.k === 'sling') {
+      const e = turnTarget(q.id), v = seg(u, .24, 1);
+      if (e) {
+        e.x = q.x + (end.x - q.x) * v; e.y = q.y + (end.y - q.y) * v;
+        e.kx = e.ky = 0; keep(e, e.r);
+        if (W.walls) blockAt(e, e.r);
+      }
+      if (!q.t) {
+        if (e) { delete e.turnHeld; delete e.held; }
+        const o = e || end;
+        pop(o.x, o.y, 72, q.d * 1.25, q.op, '#f9b470');
+      }
+    } else if (q.k === 'bridge' && q.tick <= 0) {
+      q.tick = .47; turnLine(q, end, 18, q.d * .67, q.op);
+    } else if (q.k === 'marcher') {
+      const e = nearest(q.x, q.y, 280);
+      if (!e) continue;
+      const dx = e.x - q.x, dy = e.y - q.y, l = hyp(dx, dy) || 1;
+      const v = clamp(l - 50, 0, dt * 195);
+      q.x += dx / l * v; q.y += dy / l * v; keep(q, 14);
+      if (W.walls) blockAt(q, 18);
+      if (q.tick <= 0 && l <= 130) {
+        q.tick = .46;
+        const a = Math.atan2(dy, dx);
+        for (const b of [a - .33, a, a + .33]) shot({ id:'hoama', x:q.x, y:q.y, vx:Math.cos(b)*410, vy:Math.sin(b)*410, rot:b, t:.43, dmg:q.d*.62, r:14, size:26, o:q.op });
+      }
+    } else if (q.k === 'streak' && q.tick <= 0) {
+      q.tick = .32; turnLine(q, end, 17, q.d * .53, q.op);
+    } else if (q.k === 'popper' && q.n < 3 && q.tick <= 0) {
+      q.tick = .24;
+      const a = q.a + (q.n - 1) * 1.52, r = q.n === 1 ? 0 : 45;
+      pop(q.x + Math.cos(a) * r, q.y + Math.sin(a) * r, 54, q.d * .83, q.op, '#ff7243'); q.n++;
+    } else if (q.k === 'links' && q.tick <= 0) {
+      q.tick = .28;
+      const L = q.ids.map(turnTarget).filter(Boolean);
+      for (const e of L) hurtFoe(e, q.d * (.23 + L.length * .055), 0, 0, q.op);
+    } else if (q.k === 'pinata') {
+      for (const e of foesIn(51, q.x, q.y)) {
+        const id = turnTag(e);
+        if (!q.ids.includes(id)) q.ids.push(id);
+        if (q.ids.length >= 4) { q.t = 0; break; }
+      }
+      if (q.t > 0) continue;
+      pop(q.x, q.y, 78 + q.ids.length * 6, q.d * (1.2 + q.ids.length * .24), q.op, '#d2a0ef');
+      for (let i = 0; i < q.ids.length; i++) {
+        const a = q.a + i * TAU / q.ids.length;
+        shot({ id:'phitieu', x:q.x, y:q.y, vx:Math.cos(a)*330, vy:Math.sin(a)*330, rot:a, t:.38, dmg:q.d*.5, r:13, size:22, o:q.op });
+      }
+    }
+  }
+  W.turnWork.L = L.filter(q => q.t > 0);
+}
+
+const dollBait = e => !e.f.boss && !e.f.elite && !e.f.champ && !e.f.prize && !e.f.vip && W.turnWork?.L.find(q => q.k === 'pinata' && hyp(e.x - q.x, e.y - q.y) < 145);
+
+function drawTurnWork() {
+  if (W.over) return;
+  const line = (a, b, c, width) => { cx.strokeStyle = c; cx.lineWidth = width; cx.beginPath(); cx.moveTo(a.x, a.y); cx.lineTo(b.x, b.y); cx.stroke(); };
+  for (const q of W.turnWork?.L || []) {
+    const u = 1 - q.t / TURN_SPAN[q.k], end = { x: q.dx, y: q.dy };
+    if (q.k === 'anchor' || q.k === 'sling') {
+      const v = Math.min(1, u * 4);
+      const tip = q.k === 'anchor' ? { x:q.ox + (q.x-q.ox)*v, y:q.oy+(q.y-q.oy)*v } : turnTarget(q.id) || end;
+      line(turnOwner(q), tip, '#f4dead', 3);
+      put('yoyo', 38, tip.x, tip.y, { rot:calm ? 0 : W.time * 19 });
+    } else if (q.k === 'bridge') {
+      line(q, end, '#ff7a3e', 10); line(q, end, '#ffde8c', 3);
+      for (const o of [q,end]) put('tiki', 56, o.x, o.y - 17);
+    } else if (q.k === 'marcher') put('tiki', 53, q.x, q.y - 17 - (calm ? 0 : Math.abs(Math.sin(W.time*16))*6));
+    else if (q.k === 'streak') {
+      line(q, end, '#9f4229', 28); line(q, end, '#fa7042', 17);
+    } else if (q.k === 'popper') put('sauce', 39, q.x, q.y - 22, { a:Math.min(1,q.t*5) });
+    else if (q.k === 'links') {
+      const L = q.ids.map(turnTarget).filter(Boolean);
+      for (const e of L) line(q, e, '#d7a1eb', 3);
+      put('voodoo', 37, q.x, q.y - 8);
+    } else if (q.k === 'pinata') put('voodoo', 48 + q.ids.length * 6, q.x, q.y - 12, { rot:calm ? 0 : Math.sin(W.time*7)*.18 });
+  }
+}

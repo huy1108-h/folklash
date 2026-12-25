@@ -3,7 +3,7 @@ const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(
 const L=await p.evaluate(()=>{G.manual=true;G.mute=true;META.st.waves=99;const bad=[],ok=(c,m)=>{if(!c)bad.push(m)};
  const st=(id,sp,ch='gorgon')=>{newRun(ch,'drum');const r=G.run;r.omens={};r.meets={};r.wave=2;r.weapons=[{id,lv:4,...(sp?{sp}:{})}];rollOffers(r);syncHp(r);startFight();W.foes=[];W.marks=[];W.t=60;W.spawnT=1e9;W.jarT=99;W.wantN=W.shrineN=9;W.s.crit=0;W.p.inv=1e9;W.guns[0].t=0},foe=(x,y=0,hp=1e6,id='cuongthi')=>{spawnFoe(id,x,y);const e=W.foes.at(-1);e.hp=e.hp0=hp;e.sp=0;return e},run=(n,f)=>{for(let i=0;i<n;i++){f?.(i);step(1/60)}},lost=e=>e.hp0-e.hp;
  // dữ liệu
- const names=new Set(Object.values(WEAPONS).map(w=>w.name));ok(Object.keys(SPLIT).length===24,'khong du 24');
+ const names=new Set(Object.values(WEAPONS).map(w=>w.name));ok(Object.keys(SPLIT).length===28,'khong du 28');
  for(const k in SPLIT){ok(WEAPONS[k]&&!WEAPONS[k].fuse&&SPLIT[k].length===2,'du lieu '+k);for(const q of SPLIT[k]){ok(q.name&&!names.has(q.name),'trung ten '+q.name);names.add(q.name);ok(q.s.length<=62&&!/[^\x20-\x7e]/.test(q.s),'chu dai '+q.name+q.s.length);for(let u=0;u<1;u+=.05)for(const o of q.demo(u))ok('o.~-=|'.includes(o[0])||ART[o[0]]||isBeast(o[0]),'hinh dien '+o[0]);ok(q.demo(.4).length+q.demo(.6).length>0,'dien trong '+q.name)}}
  for(const k of ['mang','dungball','crumb','nota','i_split'])ok(ART[k],'thieu hinh '+k);
  // kiểu nào cũng trúng quái, có sticker vẫn chạy, không hỏng số
