@@ -1,0 +1,11 @@
+{
+  "name": "Folklash",
+  "short_name": "Folklash",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#10303f",
+  "theme_color": "#10303f",
+  "icons": [
+    { "src": "thumb.png", "sizes": "1200x630", "type": "image/png" }
+  ]
+}

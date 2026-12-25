@@ -8,7 +8,7 @@
 // Bài nào sai sẽ in chữ SAI kèm dữ liệu. Bài sai lúc chạy chung được chạy lại một mình, vì vài bài nhạy với máy đang bận.
 const http = require('http'), fs = require('fs'), path = require('path'), { spawn } = require('child_process');
 const ROOT = path.join(__dirname, '..'), OUT = path.join(__dirname, 'out'), CASES = path.join(__dirname, 'cases');
-const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png' };
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 const server = http.createServer((q, r) => {
   let f = path.normalize(path.join(ROOT, decodeURIComponent(q.url.split('?')[0]))); if (f !== ROOT && !f.startsWith(ROOT + path.sep)) return r.writeHead(403).end();
   if (f.endsWith(path.sep)) f += 'index.html'; fs.readFile(f, (e, b) => { if (e) return r.writeHead(404).end(); if (/[?&]plain/.test(q.url)) b = b.toString().replace('</body>', NO_HOLIDAY + (/[?&]doors/.test(q.url) ? '' : NO_DOORS) + (/[?&]sky/.test(q.url) ? '' : NO_SKY) + '</body>'); r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }).end(b); });
