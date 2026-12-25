@@ -80,6 +80,7 @@ folklash/
 │   │   ├── frank.js        Let's Be Frank: khâu bộ phận quái lên người, người giao hàng Igor Beaver
 │   │   ├── cupid.js        Stupid Cupid: ghép đôi quái, chia đau, vỡ tim
 │   │   ├── hyde.js         Hyde and Seek: hai mặt đổi vai, mỗi mặt ba vũ khí
+│   │   ├── bamboo.js       Joint Venture: nối đốt tre, quét khi rẽ, gọi đốt về với Roll Call
 │   │   ├── classes.js      Năm lớp tướng, 15 kỹ năng riêng của lớp, nút lọc
 │   │   └── ranks.js        Hạng của tướng: mốc wave, tài năng thứ tư, màn ra sân
 │   │
@@ -153,7 +154,7 @@ Cột "Tìm chữ" là chữ để tìm (Ctrl+F) trong file đó.
 | Muốn sửa | File | Tìm chữ |
 |---|---|---|
 | Chỉ số, mô tả, tài năng của 15 tướng đầu | `js/play/data.js` | tên tướng |
-| Chỉ số, mô tả, tài năng của 15 tướng sau | file của tướng đó trong `js/heroes/` | `CHARS` |
+| Chỉ số, mô tả, tài năng của các tướng thêm sau | file của tướng đó trong `js/heroes/` | `CHARS` |
 | Tiến hoá (Plot Twist): việc phải làm, sức mạnh, hình dạng mới | `js/play/evolve.js` | `const EVO` |
 | Kiểu đánh của vũ khí cấp 4 (Split Decision) | `js/play/split.js` | `const SPLIT` |
 | Bộ phận quái Frank khâu được: sức mạnh, hình, loài nào cho phần gì | `js/heroes/frank.js` | `PART`, `PART_OF`, `PART_ART` |

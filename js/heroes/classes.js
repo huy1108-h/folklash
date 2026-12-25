@@ -6,7 +6,7 @@ const CLASSES = {
   far: { name: 'Long Shot', s: 'Hits hard from far away', ic: 'cl_far', L: ['caoboi', 'robin', 'sisy', 'pino', 'bom', 'cupid'] },
   spell: { name: 'Spellbound', s: 'Big magic, on a timer', ic: 'cl_spell', L: ['thachsanh', 'gorgon', 'baba', 'zade'] },
   squad: { name: 'Squad Goals', s: 'Brings friends to the fight', ic: 'cl_squad', L: ['xacuop', 'ngokhong', 'piper', 'cuoi', 'charm'] },
-  time: { name: 'Perfect Timing', s: 'All about rhythm and footwork', ic: 'cl_time', L: ['samurai', 'anansi', 'curu', 'seoul', 'rip', 'hyde'] },
+  time: { name: 'Perfect Timing', s: 'All about rhythm and footwork', ic: 'cl_time', L: ['samurai', 'anansi', 'curu', 'seoul', 'rip', 'hyde', 'bamboo'] },
 };
 const classOf = id => Object.keys(CLASSES).find(k => CLASSES[k].L.includes(id)), classSkills = k => Object.keys(SKILLS).filter(s => SKILLS[s].cl === k);
 // Bring a Friend: mỗi tướng gọi thêm bạn theo kiểu riêng. [thông số, từng cấp, câu mô tả]

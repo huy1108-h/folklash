@@ -33,6 +33,7 @@ const FOURTH = {
   thumb: ['Get Off My Horse', 'Every fall off a mount heals 2 HP', { k: { offHeal: 2 } }, 'i_regen'],
   frank: ['Body of Work', '+5% damage for each different monster he is made of', { k: { mash: .05 } }, 'grave'],
   cupid: ['Plenty of Fish', 'The heartbroken fall for the next monster right away', { k: { fish: 1 } }, 'carp'],
+  bamboo: ['Joint Custody', 'Pick up loose joints from 50 away', { k: { bambooGrab: 20 } }, 'bamboo_joint'],
   hyde: ['Beside Himself', 'The best resting weapon keeps attacking', { k: { beside: 1 } }, 'facehyd'],
   bom: ['Windfall', 'A gust that hits 5 or more monsters drops a gem', { k: { windfall: 1 } }, 'ngoc'],
 };

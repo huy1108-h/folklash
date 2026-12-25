@@ -1059,3 +1059,11 @@ Vũ khí có linh hồn sau hai lần Fuse hoặc đạt Forbidden IV. Tám tín
 **Vá khung xem trước ở màn chọn tướng.** Campfire và Outfits bắt đầu vẽ sau khi bảng đã hiện, nên hình xuất hiện ngay lần mở đầu tiên và khi mở lại. Bài `campfire-snacks` kiểm tra bằng cách bấm hai nút thật ở màn chọn tướng.
 
 **Dời nút nhận xu trong Book.** Phần thưởng 60 xu ở mốc nửa trang có nút riêng bên phải thanh tiến độ. Quà trọn trang vẫn ở cuối thanh.
+
+## Đợt 151 — Joint Venture (25/12/2026)
+
+- Tướng thứ 31, lấy cảm hứng từ Cây tre trăm đốt. Thuộc lớp Perfect Timing, mở bằng 550 xu. Đi thẳng nối tối đa 8 đốt tre. Bẻ ngoặt quét theo hướng rẽ rồi rã sào. Chạy qua đốt rơi để ráp lại.
+- **Roll Call** gọi đốt tre bay xuyên quái về người rồi lắp thành cây tre quét một vòng. Continue giữ nguyên tiến độ của cú quét lẫn các đốt đang bay. Fan Favorite có thêm cặp Stalk Market với Joint Venture và tuyệt chiêu đôi Bamboo for Two.
+- Có hình tướng và cảnh rừng tre riêng, ba tài năng thường, tài năng hạng Legend và huy hiệu Going Against the Grain. Đã xem màn chọn tướng và màn trận ở năm cỡ khung Chromium.
+- Bot ở Bronze Drum, Danger 3, thắng 9/16 ván khi bật nội tại và tuyệt chiêu, so với 7/16 ván khi tắt cả hai, cùng hạt giống ban đầu. Mẫu nhỏ, chỉ đo một map.
+- Bài mới: `hero-bamboo`. Bộ kiểm tra đạt 140/140 sau khi chạy lại các bài liên quan. `save-size` quá giờ khi chạy chung và qua khi chạy riêng. Fuzz chạy 55 ván và monkey bấm 651 lần, đều qua.
