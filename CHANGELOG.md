@@ -1055,3 +1055,5 @@ Vũ khí có linh hồn sau hai lần Fuse hoặc đạt Forbidden IV. Tám tín
 - Đã chạy bộ 139 bài. Hai bài Settings và widths báo lỗi, sửa rồi chạy lại cùng wild-fusion và info-dialogs đều qua. monsters-local-2 và save-size qua khi chạy riêng. Fuzz 61 ván, monkey 717 lần bấm không báo lỗi. Đã xem giao diện qua năm cỡ khung Chromium, chưa thử điện thoại thật.
 
 **Vá sau đợt 150.** Đổi tên Myth của Conical Hat thành *Nonstop Hat* để thẻ shop và bảng chi tiết hiển thị tên tiếng Anh.
+
+**Vá khung xem trước ở màn chọn tướng.** Campfire và Outfits bắt đầu vẽ sau khi bảng đã hiện, nên hình xuất hiện ngay lần mở đầu tiên và khi mở lại. Bài `campfire-snacks` kiểm tra bằng cách bấm hai nút thật ở màn chọn tướng.

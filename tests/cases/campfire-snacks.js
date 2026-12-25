@@ -24,4 +24,22 @@ return L});for(const x of bad)console.log('SAI',x);
 await p.evaluate(()=>{G.manual=false;for(const i in CAMP)delete META.own['camp_'+i];META.own.camp_hp=3;META.own.camp_dmg=1;store.set({snk:[]});chosen='giong';openMenu();setStage('pick','giong')});await p.click('[data-act=camp]');await p.click('[data-snack=cocoa]');let r=await p.evaluate(()=>[snacksNow().length,$('pets').querySelector('.snks').textContent]);if(r[0]||!r[1].includes('Kindling'))console.log('SAI khoa',r);
 await p.click('[data-camp=jar]');await p.click('[data-snack=cocoa]');r=await p.evaluate(()=>[fireLv(),snacksNow().join(),document.activeElement.dataset.snack]);if(r.join()!=='1,cocoa,cocoa')console.log('SAI goi',r);await p.click('[data-snack=mix]');r=await p.evaluate(()=>snacksNow().join());if(r!=='mix')console.log('SAI doi',r);await p.click('[data-snack=mix]');r=await p.evaluate(()=>snacksNow().length);if(r)console.log('SAI bo',r);
 await p.evaluate(()=>{store.set({snk:['mix']});openMenu()});await p.reload();await p.waitForTimeout(400);r=await p.evaluate(()=>[snacksNow().join(),campSum(),store.get().snk]);if(r[0]!=='mix')console.log('SAI nho',JSON.stringify(r));
+// Mở từ màn chọn tướng phải tự vẽ khung xem trước, kể cả khi mở lại.
+await p.evaluate(()=>{openMenu();chosen='hyde';drawMenu()});
+const sizes=process.env.PICS?[[1280,720],[390,844],[360,640],[844,390],[850,700]]:[[1280,720]];
+for(const [width,height] of sizes){
+  await p.setViewportSize({width,height});
+  for(const [button,id] of [['camp','campc'],['fits','fitc'],['camp','campc']]){
+    await p.click(`#menu [data-act=${button}]`);
+    await p.waitForFunction(id=>{
+      const g=document.getElementById(id)?.getContext('2d');
+      if(!g)return false;
+      return id==='campc'
+        ? g.getImageData(55,59,1,1).data[0]>150
+        : g.getImageData(55,30,1,1).data[3]===255;
+    },id,{timeout:3000});
+    if(process.env.PICS)await p.screenshot({path:`preview-${id}-${width}.png`});
+    await p.click('#pets [data-act=unpets]');
+  }
+}
 console.log(errs);await b.close()})()

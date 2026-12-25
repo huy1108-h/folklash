@@ -106,7 +106,9 @@ const fitSay = id => { const q = SKINS[fitSee], on = ownsHero(id) && skinOpen(id
 function drawFits() {
   const id = chosen, now = skinNow(id);
   $('pets').innerHTML = `<div class="card fits"><button class="x" data-act="unpets" aria-label="Close">${XX}</button><h2>Outfits</h2><div class="fitv"><canvas id="fitc" width="110" height="72" aria-hidden="true"></canvas><div aria-live="polite">${fitSay(id)}</div></div><div class="fitl">${SKINS.map((q, i) => { const on = ownsHero(id) && skinOpen(id, i); return `<button data-fit="${i}" aria-pressed="${i === now}" class="${on ? '' : 'shut'}${i === fitSee ? ' see' : ''}" title="${q.s}"><img src="${skinURL(nightKey(id), i)}" alt=""><b>${q.name}</b>${on ? i === now ? ic('i_check', 'Wearing') : '' : `<span>${fitLock(id, i)}</span>`}</button>`; }).join('')}</div></div>`;
-  cancelAnimationFrame(fitRaf); fitFrame(performance.now());
+  cancelAnimationFrame(fitRaf);
+  fitLast = -Infinity;
+  fitRaf = requestAnimationFrame(fitFrame);
 }
 let fitLast = 0;
 function fitFrame(now) { // tướng đi bộ tại chỗ, hạt bay lùi; cứ 2,4 giây nổ một chùm như lúc hạ quái. Tắt bảng thì tự dừng

@@ -59,7 +59,10 @@ function drawCamp() {
   <div class="fitv cfire"><canvas id="campc" width="110" height="72" aria-hidden="true"></canvas><div><h3>${FIRES[f][1]}</h3><span class="bar"><i style="width:${next ? (sum - from) / (next[0] - from) * 100 : 100}%"></i></span><p>${next ? `${sum}/${next[0]} to ${next[1]}` : 'You can pack two snacks'}</p></div></div>
   <div class="snacks" role="group" aria-label="Snacks">${snackRow()}</div><p class="snks" aria-live="polite">${snackSay()}</p>
   <div class="petl">${Object.entries(CAMP).map(([id, q]) => { const n = campLv(id), c = CAMP_COST[n], max = c === undefined; return `<button data-camp="${id}" class="${max ? 'full' : coins() < c ? 'poor' : ''}" aria-label="${q.name}, level ${n} of ${CAMP_COST.length}, ${q.v} per level${max ? '' : `, ${c} coins`}">${img(q.ic, 100)}<span><b>${q.name}</b>${q.v}<i class="clv">${CAMP_COST.map((_, i) => `<u class="${i < n ? 'on' : ''}"></u>`).join('')}</i></span>${max ? ic('i_check', 'Done') : `<em>${ic('coin', 'Coins')}${c}</em>`}</button>`; }).join('')}</div></div>`;
-  cancelAnimationFrame(campRaf); campFrame(performance.now());
+  cancelAnimationFrame(campRaf);
+  // Bảng được mở sau khi dựng HTML, nên đợi khung hình kế tiếp mới vẽ.
+  campLast = -Infinity;
+  campRaf = requestAnimationFrame(campFrame);
 }
 function campRedraw(sel) { const y = $('pets').querySelector('.petl').scrollTop; drawCamp(); $('pets').querySelector('.petl').scrollTop = y; $('pets').querySelector(sel).focus({ preventScroll: true }); }
 function takeCamp(id) { const f = fireLv(); if (!buyCamp(id)) return; S.up(); if (fireLv() > f) { const L = Object.keys(SNACKS).filter(k => SNACKS[k].at === fireLv()); if (L.length) campTip = L[0]; S.win(); campPop = performance.now(); } checkAch(); campRedraw(`[data-camp=${id}]`); }
