@@ -1073,3 +1073,10 @@ Vũ khí có linh hồn sau hai lần Fuse hoặc đạt Forbidden IV. Tám tín
 - Thêm **Pole Position**, **Basket Case**, **Stick Shift** và **Grill Power**. Đòn gánh đánh hai đầu, thúng giữ quái nhỏ, xiên gom quái thành hàng và quạt than thổi tàn lửa.
 - **Handle with Care** thay phiên ném quái sang hai phía. **Full Steam Ahead** lao xuyên hàng quái rồi phun lửa rộng theo số con đã xâu được.
 - Bài `stall-tactics` kiểm sáu đòn, hai công thức và Continue khi thúng đang giữ quái.
+- Bot ở Bronze Drum, Danger 3, thắng 9/10 ván với đòn gánh và xiên khởi đầu. Với Ivory Bamboo và Katana cũng thắng 9/10, cùng hạt giống ban đầu.
+
+## Đợt 153 — Hem and Haw (25/12/2026)
+
+- Tướng thứ 32, lấy cảm hứng từ Chú thợ may dũng cảm. Tự đánh dấu tối đa bảy quái. Đứng yên một nhịp để rút chỉ. Đủ bảy thì cả cụm nổ bung thành cúc. Trùm chịu thêm sát thương theo số quái kéo tới cạnh nó.
+- Tuyệt chiêu **Seams Legit** đánh dấu rồi rút ngay. Đi cùng Spin Doctor thì có cặp Thread Count và tuyệt chiêu đôi Pattern Recognition.
+- Bài `hero-hem` kiểm rút chỉ sớm, đủ bảy dấu, trùm, tuyệt chiêu và Continue giữa lúc đang rút.

@@ -284,6 +284,7 @@ const LEGENDS = {
   thumb: 'The smallest of seven brothers walked off with an ogre’s seven-league boots and became the king’s mailman.',
   frank: 'The creature never got a name. Frankenstein is the student who made him, screamed and ran out of the room.',
   cupid: 'The Romans gave him two kinds of arrows. Gold ones start love, lead ones end it. He was told to label them.',
+  hem: 'The brave little tailor swatted seven flies in one blow, wore the words on his belt and let the giants assume the rest.',
   bamboo: 'In the Vietnamese tale The Hundred-Knot Bamboo, a farmhand is promised a bride if he finds a bamboo with a hundred joints. A magic phrase joins the pieces, and another lets them go.',
   hyde: 'In the 1886 novel, a doctor drinks a potion to split off his worst side. The worst side turned out to be the one with energy.',
   bom: 'A rich man offered three cows, nine buffaloes, a pond of fish and a raft of timber for his fan. He said yes to a ball of sticky rice.',

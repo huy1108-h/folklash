@@ -7,7 +7,7 @@
 
 const ROLES = {
   guard: { name: 'Bodyguard', s: 'Monsters go for them first', ic: 'i_armor', hp: 1.15, dmg: .8, who: ['giong', 'viking', 'lucha', 'son', 'sisy', 'thachsanh', 'frank', 'hyde', 'bamboo'] },
-  medic: { name: 'Medic', s: 'Heals you when you stay close', ic: 'timmau', hp: .65, dmg: .8, who: ['tam', 'cuoi', 'curu', 'rip', 'baba', 'seoul', 'cupid'] },
+  medic: { name: 'Medic', s: 'Heals you when you stay close', ic: 'timmau', hp: .65, dmg: .8, who: ['tam', 'cuoi', 'curu', 'rip', 'baba', 'seoul', 'cupid', 'hem'] },
   fetch: { name: 'Gofer', s: 'Picks up gems for you', ic: 'ngoc', hp: .65, dmg: .9, who: ['piper', 'robin', 'midas', 'pino', 'thumb', 'anansi', 'bom'] },
   ace: { name: 'Ace', s: 'Hits much harder', ic: 'i_dmg', hp: .65, dmg: 1.5, who: ['samurai', 'caoboi', 'ngokhong', 'dracula', 'xacuop', 'gorgon', 'zade', 'charm'] },
 };
@@ -27,6 +27,7 @@ const DUOS = {
   zap: { two: ['dracula', 'frank'], name: 'Creature Comforts', s: 'Every 5 seconds lightning strikes 3 monsters near your friend' },
   leaf: { two: ['cuoi', 'bom'], name: 'Leaf It to Me', s: 'Every 5 seconds your friend blows the crowd off you' },
   love: { two: ['cupid', 'hyde'], name: 'Love-Hate Relationship', s: 'Every 5 seconds two monsters near your friend headbutt' },
+  seam: { two: ['hem', 'anansi'], name: 'Thread Count', s: 'Every 5 seconds your friend sews the nearest monsters together' },
   stalk: { two: ['bamboo', 'bom'], name: 'Stalk Market', s: 'Every 5 seconds your friend flings bamboo at a nearby monster' },
   year: { two: ['ngokhong', 'charm'], name: 'Signs of Trouble', s: 'Your friend attacks 50% faster' },
 };
@@ -110,6 +111,7 @@ function stepDuo(b, k, dt, far) {
   else if (k === 'web') { b.duo = .1; if (far > WEB || far < 30) return; for (const e of W.foes) { if (e.dead || e.down > 0 || e.webT > W.time) continue; const u = clamp(((e.x - p.x) * (b.x - p.x) + (e.y - p.y) * (b.y - p.y)) / (far * far), 0, 1), x = p.x + (b.x - p.x) * u, y = p.y + (b.y - p.y) * u; if (hyp(e.x - x, e.y - y) > e.r + 6) continue; e.webT = W.time + .45; hurtFoe(e, 11 * d, 0, 0, { dot: 1, c: '#e8f4ff' }); if (!e.dead) afflict(e, 'slow'); } }
   else if (k === 'leaf') { if (!foesIn(110).length) { b.duo = .2; return; } b.duo = 5; act(b, 'spin', .3); ring(p.x, p.y, 165, '#cfe48a', .4); gust(p.x, p.y, 0, Math.PI, 165, 8 * d, 620); }
   else if (k === 'zap') { const L = foesIn(250, b.x, b.y).slice(0, 3); if (!L.length) { b.duo = .3; return; } b.duo = 5; act(b, 'rise', .4); jolt(3); if (!quiet('dzap', .2)) noise(3200, 600, .2, .2, 1.4); for (const e of L) { skyBolt(e.x, e.y); hurtFoe(e, 26 * d, 0, 0, { dot: 1, big: 1, c: '#d8f4ff' }); if (!e.dead) afflict(e, 'shock'); } }
+  else if (k === 'seam') { const L = foesIn(200, b.x, b.y).slice(0, 3); if (!L.length) { b.duo = .35; return; } b.duo = 5; for (const e of L) { W.fx.push({ k: 'zap', pts: [[b.x,b.y], [e.x,e.y]], x: b.x, y: b.y, t: .12, T: .12, c: '#f08da7' }); hurtFoe(e, 21 * d, 0, 0, { pal: 1, c: '#f08da7' }); if (!e.dead) afflict(e, 'slow'); } }
   else if (k === 'stalk') { const e = nearest(b.x, b.y, 290); if (!e) { b.duo = .35; return; } b.duo = 5; const a = Math.atan2(e.y - b.y, e.x - b.x); act(b, 'spin', .25); shot({ x: b.x, y: b.y, vx: Math.cos(a) * 480, vy: Math.sin(a) * 480, a, id: 'bamboo_joint', dmg: 22 * d, o: { pal: 1 }, pierce: 2, r: 12, t: .65 }); }
   else if (k === 'love') { const L = foesIn(280, b.x, b.y).filter(e => !e.f.boss && !(e.ice > 0)), a = L[0], c = a && L.slice(1).sort((u, v) => hyp(u.x - a.x, u.y - a.y) - hyp(v.x - a.x, v.y - a.y))[0]; if (!c) { b.duo = .4; return; } b.duo = 5; act(b, 'rise', .4); const mx = Math.round((a.x + c.x) / 2), my = Math.round((a.y + c.y) / 2); ring(mx, my, 70, '#ff8fb8', .3); puff(mx, my, '#ff9ac0', 8); for (const e of [a, c]) { const l = hyp(mx - e.x, my - e.y) || 1; e.x += (mx - e.x) / l * Math.max(0, l - e.r); e.y += (my - e.y) / l * Math.max(0, l - e.r); hurtFoe(e, 26 * d, (e.x - mx) * 6, (e.y - my) * 6, { pal: 1, big: 1, c: '#ff8fb8' }); if (!e.dead) afflict(e, 'stun'); } }
   else if (k === 'time') { b.duo = .25; for (const e of foesIn(170, b.x, b.y)) afflict(e, 'slow'); }
@@ -175,6 +177,12 @@ const DUETS = {
     low(q) { for (const h of q.H || []) { const u = 1 - h.t / .55, v = Math.sin(Math.min(1, u * 1.5) * Math.PI / 2) * Math.min(1, h.t / .55 * 4); cx.fillStyle = '#4a3a30'; cx.beginPath(); cx.ellipse(h.x, h.y + 8, 30 * v, 10 * v, 0, 0, TAU); cx.fill(); } }, top(q) { for (const h of q.H || []) { const u = 1 - h.t / .55, v = Math.sin(Math.min(1, u * 1.5) * Math.PI / 2) * Math.min(1, h.t / .55 * 4); put(partArt('claw', ''), 58, h.x, h.y + 12 - 34 * v, { rot: -Math.PI / 2 + (calm ? 0 : Math.sin(u * 16) * .22), fy: h.f, sx: v, a: Math.min(1, v * 1.6) }); } } },
   leaf: { name: 'Leaf Blower', s: 'a leafy tornado hoovers up the arena', ic: 'x_gale', T: 4.2, step(q, b, dt) { const m = hub(600, 120, q); if (m) { const l = hyp(m.x - q.x, m.y - q.y) || 1, v = Math.min(250 * dt, l); q.x += (m.x - q.x) / l * v; q.y += (m.y - q.y) / l * v; } for (const e of foesIn(170, q.x, q.y)) { if (e.f.boss) continue; const dx = q.x - e.x, dy = q.y - e.y, l = hyp(dx, dy) || 1, k = e.f.elite ? .4 : 1; e.x += (dx / l * 150 - dy / l * 330) * k * dt; e.y += (dy / l * 150 + dx / l * 330) * k * dt; keep(e, e.r); } if (tickUlt(q, dt, .25)) { for (const e of foesIn(120, q.x, q.y)) duoHit(e, e.f.boss ? 8 : 5.5, 0, 0, { dot: 1, big: 0, c: '#cfe48a' }); if (!quiet('blow', .3)) noise(500, 1100, .3, .1, .8); } }, off(q) { ring(q.x, q.y, 200, '#cfe48a', .4); puff(q.x, q.y, '#8fc04a', 24); duoBlast(q.x, q.y, 200, 30, 620); },
     top(q) { shadow(q.x, q.y + 26, 46); for (let i = 0; i < 7; i++) { const w = 26 + i * 15, y = q.y + 22 - i * 24, a = (calm ? 0 : W.time * 9) + i; for (const [c, l] of [[INK, 11], [i % 2 ? '#cfe48a' : '#8fc04a', 7]]) { cx.globalAlpha = .75; cx.strokeStyle = c; cx.lineWidth = l; cx.beginPath(); cx.ellipse(q.x + Math.sin(a * .4) * i * 2, y, w, w * .3, 0, a, a + 4.6); cx.stroke(); } put('leafy', 24, q.x + Math.cos(a) * w, y + Math.sin(a) * w * .3, { rot: a }); } cx.globalAlpha = 1; } },
+  seam: { name: 'Pattern Recognition', s: 'a web of pink thread stitches the crowd', ic: 'hem_button', T: 1.65,
+    step(q, b, dt) {
+      if (!tickUlt(q, dt, .28)) return;
+      const L = foesIn(325).slice(0, 12);
+      for (const e of L) { W.fx.push({ k: 'zap', pts: [[W.p.x,W.p.y], [e.x,e.y]], x: W.p.x, y: W.p.y, t: .15, T: .15, c: '#f08da7' }); duoHit(e, 10); }
+    } },
   stalk: { name: 'Bamboo for Two', s: 'a fan sends a ring of bamboo through the crowd', ic: 'bamboo_roll', T: 1.25,
     on(q) { q.x = W.p.x; q.y = W.p.y; q.r = 0; },
     step(q, b, dt) {

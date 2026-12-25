@@ -81,6 +81,7 @@ folklash/
 │   │   ├── cupid.js        Stupid Cupid: ghép đôi quái, chia đau, vỡ tim
 │   │   ├── hyde.js         Hyde and Seek: hai mặt đổi vai, mỗi mặt ba vũ khí
 │   │   ├── bamboo.js       Joint Venture: nối đốt tre, quét khi rẽ, gọi đốt về với Roll Call
+│   │   ├── hem.js          Hem and Haw: đánh dấu bảy quái và kéo chỉ
 │   │   ├── classes.js      Năm lớp tướng, 15 kỹ năng riêng của lớp, nút lọc
 │   │   └── ranks.js        Hạng của tướng: mốc wave, tài năng thứ tư, màn ra sân
 │   │
