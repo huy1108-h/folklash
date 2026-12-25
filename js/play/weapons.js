@@ -427,3 +427,157 @@ function drawStalls() {
     }
   }
 }
+
+/* ---------- Đợt 157: Tools of the Trade (cymbal, pfan, spindle, lamp + 2 hợp thể) ---------- */
+Object.assign(ART, {
+  cymbal: [['#e8b83a', el(-16, 4, 24, 34), 6], ['#ffe07a', el(-16, 4, 10, 14), 4], ['#d89e28', el(16, -4, 24, 34), 6], ['#ffe07a', el(16, -4, 10, 14), 4], ['#c8322a', rr(-22, -4, 12, 12, 3), 3], ['#c8322a', rr(10, -12, 12, 12, 3), 3]],
+  pfan: [['#fff3da', 'M-36 30L-18 -36Q16 -46 44 -16L22 36Q-6 42 -36 30Z', 6], ['#e8483a', 'M-18 -36Q16 -46 44 -16L36 -4Q12 -28 -14 -20Z', 0], [N, 'M-22 28L-10 -28M-12 31L8 -26M0 32L24 -16M12 33L36 -4', 3, '#a86a3a'], ['#ffd23f', el(4, -6, 10), 3]],
+  spindle: [[N, 'M-46 0H46', 9, '#7a4a22'], ['#e0b060', 'M-28 0C-18 -20 18 -20 28 0C18 20 -18 20 -28 0Z', 6], ['#ffd23f', 'M-18 -12Q0 -18 18 -12V12Q0 18 -18 12Z', 4], [N, 'M-12 -12V12M0 -14V14M12 -12V12', 3, '#c87a1a'], ['#fff3da', 'M28 0Q42 -18 46 -32', 4]],
+  lamp: [['#c8842a', 'M-26 32H22L28 42H-32Z', 5], ['#ffd23f', 'M-44 -4C-30 -6 -24 4 -14 4C-2 -10 24 -10 34 8C42 6 48 12 44 22C38 30 28 30 22 30C12 38 -10 38 -20 26C-30 18 -36 10 -44 -4Z', 6], ['#fff2a8', 'M-12 8C-2 0 12 0 22 8C10 10 -2 12 -12 18Z', 0], ['#9fd8ff', 'M-32 -8C-44 -20 -32 -36 -18 -38C-12 -46 6 -44 6 -30C-4 -26 -16 -24 -24 -12Z', 4]],
+  clashfan: [['#ffd23f', 'M-40 28L-20 -38Q16 -48 44 -14L20 36Q-10 42 -40 28Z', 6], ['#ff8a2e', 'M-20 -38Q16 -48 44 -14L34 0Q10 -26 -14 -20Z', 0], ['#ffe89a', el(6, 2, 18), 5], ['#c8322a', el(6, 2, 7), 3], [N, 'M-28 24L-8 -28M-10 28L18 -24', 3, '#8a4a10']],
+  smokemir: [['#3a3052', 'M-32 0C-20 -26 20 -26 32 0C20 26 -20 26 -32 0Z', 6], ['#ff7a2e', 'M-20 -12Q0 -20 20 -12V12Q0 20 -20 12Z', 4], ['#ffe88a', el(0, 0, 8), 3], [N, 'M-46 0H-32M32 0H46', 6, '#ffd23f'], ['#ff9a3a', 'M-26 -24Q0 -46 28 -26Q10 -30 -4 -18Z', 3]],
+});
+Object.assign(POSE, { cymbal: 'slam', pfan: 'slash', spindle: 'cast', lamp: 'throw', clashfan: 'slam', smokemir: 'cast' });
+Object.assign(FIRE, { cymbal: FIRE.bua, pfan: FIRE.nonla, spindle: FIRE.no, lamp: FIRE.den, clashfan: FIRE.bua, smokemir: FIRE.phao });
+
+const tradeOp = op => { const o = { w: op.w, crit: op.crit || 0 }; for (const k of ['st', 'sd', 'q', 'qv', 'pal', 'cl']) if (op[k] !== undefined) o[k] = op[k]; return o; };
+const tradeWork = () => W.trade ||= { lines: [], clouds: [], claps: [] };
+function goodTrade(f) {
+  const q = f?.trade; if (!q) return;
+  const okOp = o => o && typeof o.w === 'string' && Object.hasOwn(WEAPONS, o.w);
+  const okL = (L, max, keys) => Array.isArray(L) && L.length <= max && L.every(a => a && keys.every(k => Number.isFinite(a[k])) && okOp(a.op));
+  if (!okL(q.lines, 8, ['x0', 'y0', 'x1', 'y1', 'd', 't', 'T']) || !okL(q.clouds, 6, ['x', 'y', 'r', 'd', 't', 'T']) || !okL(q.claps, 8, ['x', 'y', 'r', 'd', 't', 'T'])) delete f.trade;
+}
+function reflectFan(o, a, half, rg, d, op) { // quét phản đạn địch trong hình quạt
+  for (const b of W.bad) {
+    if (b.t <= 0) continue;
+    const dx = b.x - o.x, dy = b.y - o.y, dist = hyp(dx, dy);
+    if (dist > rg + b.r || (dist > 36 && angDif(Math.atan2(dy, dx), a) > half)) continue;
+    b.t = 0; const e = nearest(b.x, b.y, 460), ta = e ? Math.atan2(e.y - b.y, e.x - b.x) : a;
+    shot({ id: 'gust', x: b.x, y: b.y, vx: Math.cos(ta) * 560, vy: Math.sin(ta) * 560, rot: ta, t: .85, dmg: d * 1.15 + b.dmg * 1.5, size: 36, r: 17, pierce: 2, o: op });
+    sparks(b.x, b.y, ta, 5, '#ffe89a', 260);
+  }
+}
+function segDist(px, py, x0, y0, x1, y1) {
+  const dx = x1 - x0, dy = y1 - y0, l2 = dx * dx + dy * dy || 1, u = clamp(((px - x0) * dx + (py - y0) * dy) / l2, 0, 1);
+  return hyp(px - (x0 + dx * u), py - (y0 + dy * u));
+}
+function snapThread(L, full) { // cắt hoặc hết giờ: nổ dọc sợi chỉ
+  const r = (L.fire ? 54 : 44) * (L.up ? 1.25 : 1) * area(), m = full ? 1 : .55;
+  for (const e of W.foes) {
+    if (e.dead || e.down > 0) continue;
+    if (segDist(e.x, e.y, L.x0, L.y0, L.x1, L.y1) > r + e.r) continue;
+    hurtFoe(e, L.d * m * (L.fire ? 1.35 : 1.15), 0, 0, { ...L.op, big: full ? 1 : 0, c: L.fire ? '#ff8a3a' : '#ffe89a' });
+    if (!e.dead && L.up) afflict(e, L.fire ? 'burn' : 'bleed', L.d * .25);
+  }
+  const midx = (L.x0 + L.x1) / 2, midy = (L.y0 + L.y1) / 2;
+  W.fx.push({ k: 'zap', pts: [[L.x0, L.y0], [midx, midy], [L.x1, L.y1]], x: midx, y: midy, t: .22, T: .22 });
+  if (L.fire) { ring(midx, midy, r * 1.5, '#ff8a3a', .32); puff(midx, midy, '#ff9a3a', 10); if (L.up && full) for (let i = 0; i < 3; i++) { const a = i / 3 * TAU + rnd(1); shot({ id: 'hoama', x: midx, y: midy, vx: Math.cos(a) * 320, vy: Math.sin(a) * 320, v: 420, home: 1, t: 2, dmg: L.d * .55, size: 28, r: 13, o: { ...L.op, dot: 1 } }); } }
+  else puff(midx, midy, '#fff3c4', 8);
+  if (!quiet('snapThread', .08)) tone(full ? 760 : 480, full ? 1280 : 320, .14, 'triangle', .07);
+}
+Object.assign(MORE, {
+  cymbal(c) {
+    const e = crowdIn(c.o, c.rg, 90) || c.e, r = (c.up ? 98 : 78) * area(), q = tradeWork();
+    c.g.swing = c.g.T = .28;
+    if (q.claps.length >= 8) q.claps.shift();
+    q.claps.push({ x: e.x, y: e.y, r, d: c.d, op: tradeOp(c.op), t: .24, T: .24, echo: c.up ? 1 : 0, gold: 0 });
+  },
+  pfan(c) {
+    const a = Math.atan2(c.e.y - c.o.y, c.e.x - c.o.x), half = c.up ? .78 : .6;
+    c.g.swing = c.g.T = .24;
+    c.cone(half);
+    W.fx.push({ k: 'arc', x: c.o.x, y: c.o.y, a, h: half, r: c.rg, c: '#fff3da', t: .2, T: .2 });
+    reflectFan(c.o, a, half, c.rg, c.d, c.op);
+    for (const b of c.up ? [-.28, 0, .28] : [0]) c.go('gust', 560, c.rg / 560, { size: 38, r: 17, pierce: 2, dmg: c.d * .75 }, a + b);
+  },
+  spindle(c) {
+    const a = Math.atan2(c.e.y - c.o.y, c.e.x - c.o.x), len = Math.min(c.rg, 250), x1 = c.o.x + Math.cos(a) * len, y1 = c.o.y + Math.sin(a) * len, end = { x: x1, y: y1 };
+    keep(end, 26); c.go('spindle', 640, len / 640, { size: 34, r: 15, pierce: 3, dmg: c.d * .7 }, a);
+    const q = tradeWork(); if (q.lines.length >= 6) q.lines.shift();
+    q.lines.push({ x0: c.o.x, y0: c.o.y, x1: end.x, y1: end.y, d: c.d, op: tradeOp(c.op), t: 5.2, T: 5.2, arm: .38, up: c.up ? 1 : 0, fire: 0 });
+  },
+  lamp(c) {
+    const e = crowdIn(c.o, c.rg, 100) || c.e, r = (c.up ? 128 : 102) * area(), q = tradeWork();
+    if (q.clouds.length >= 5) q.clouds.shift();
+    q.clouds.push({ x: e.x, y: e.y, r, d: c.d, op: tradeOp(c.op), t: 1.35, T: 1.35, up: c.up ? 1 : 0 });
+    puff(e.x, e.y, '#9fd8ff', 8);
+  },
+  clashfan(c) {
+    const a = Math.atan2(c.e.y - c.o.y, c.e.x - c.o.x), half = c.up ? .95 : .78, e = crowdIn(c.o, c.rg, 110) || c.e;
+    c.g.swing = c.g.T = .3;
+    c.cone(half);
+    W.fx.push({ k: 'arc', x: c.o.x, y: c.o.y, a, h: half, r: c.rg, c: '#ffe89a', t: .22, T: .22 });
+    reflectFan(c.o, a, half, c.rg, c.d, c.op);
+    for (const b of c.up ? [-.32, 0, .32] : [-.18, .18]) c.go('gust', 600, c.rg / 600, { size: 42, r: 19, pierce: 3, dmg: c.d * .65 }, a + b);
+    const q = tradeWork(); if (q.claps.length >= 8) q.claps.shift();
+    q.claps.push({ x: e.x, y: e.y, r: (c.up ? 114 : 92) * area(), d: c.d * .95, op: tradeOp(c.op), t: .24, T: .24, echo: c.up ? 1 : 0, gold: 1 });
+  },
+  smokemir(c) {
+    const a = Math.atan2(c.e.y - c.o.y, c.e.x - c.o.x), len = Math.min(c.rg, 275), end = { x: c.o.x + Math.cos(a) * len, y: c.o.y + Math.sin(a) * len };
+    keep(end, 26); c.go('smokemir', 680, len / 680, { size: 40, r: 18, pierce: 4, dmg: c.d * .72 }, a);
+    const q = tradeWork(); if (q.lines.length >= 6) q.lines.shift();
+    q.lines.push({ x0: c.o.x, y0: c.o.y, x1: end.x, y1: end.y, d: c.d, op: tradeOp(c.op), t: 5.2, T: 5.2, arm: .38, up: c.up ? 1 : 0, fire: 1 });
+  },
+});
+
+function stepTrade(dt) {
+  const q = W.trade; if (!q || W.over) return;
+  const p = W.p;
+  for (const c of q.claps) {
+    c.t -= dt; if (c.t > 0) continue;
+    for (const e of foesIn(c.r, c.x, c.y)) {
+      const l = hyp(e.x - c.x, e.y - c.y) || 1;
+      hurtFoe(e, c.d, -(e.x - c.x) / l * 140, -(e.y - c.y) / l * 140, { ...c.op, big: 1, c: c.gold ? '#ffe89a' : '#ffd23f' });
+      if (!e.dead) afflict(e, 'stun');
+    }
+    ring(c.x, c.y, c.r, c.gold ? '#ffe89a' : '#ffd23f', .3); puff(c.x, c.y, '#ffe89a', 9); jolt(3.5);
+    if (!quiet('cymbal', .08)) { noise(3400, 1400, .14, .22, 1.2); tone(920, 620, .14, 'triangle', .07); }
+    if (c.echo) { c.echo = 0; c.t = .22; c.T = .22; c.r *= 1.18; c.d *= .6; }
+  }
+  q.claps = q.claps.filter(c => c.t > 0);
+  for (const c of q.clouds) {
+    c.t -= dt;
+    suck(c.x, c.y, c.r, dt, c.up ? 210 : 165);
+    if (c.t <= 0) {
+      const br = c.r * (c.up ? 1.12 : .95);
+      boom(c.x, c.y, br, c.d * (c.up ? 1.55 : 1.3), { ...c.op, big: 1, c: '#ff8a3a' });
+      for (const e of foesIn(br, c.x, c.y)) if (!e.dead) afflict(e, 'burn', c.d * .35);
+      puff(c.x, c.y, '#ff9a3a', 12);
+    }
+  }
+  q.clouds = q.clouds.filter(c => c.t > 0);
+  for (const L of q.lines) {
+    L.t -= dt; if (L.arm > 0) L.arm = Math.max(0, L.arm - dt);
+    if (L.fire) { const mx = (L.x0 + L.x1) / 2, my = (L.y0 + L.y1) / 2; suck(mx, my, 150, dt, 130); }
+    if (L.arm <= 0 && segDist(p.x, p.y, L.x0, L.y0, L.x1, L.y1) < 24) { snapThread(L, 1); L.t = 0; }
+    else if (L.t <= 0) snapThread(L, 0);
+  }
+  q.lines = q.lines.filter(L => L.t > 0);
+}
+
+function drawTrade(top) {
+  const q = W.trade; if (!q || W.over) return;
+  if (!top) {
+    for (const c of q.clouds) {
+      const u = clamp(1 - c.t / c.T, 0, 1);
+      cx.save(); cx.globalAlpha = .26 + u * .22; cx.fillStyle = u > .72 ? '#ff8a3a' : '#8fd0ff';
+      cx.beginPath(); cx.arc(c.x, c.y, c.r * (1 - u * .28), 0, TAU); cx.fill();
+      cx.globalAlpha = .8; cx.strokeStyle = u > .72 ? '#ffe15a' : '#d8f0ff'; cx.lineWidth = 3; cx.stroke(); cx.restore();
+    }
+    for (const L of q.lines) {
+      const hot = L.arm <= 0, al = Math.min(1, L.t * 2);
+      cx.save(); cx.globalAlpha = al; cx.lineCap = 'round';
+      cx.strokeStyle = INK; cx.lineWidth = hot ? 7 : 5; cx.beginPath(); cx.moveTo(L.x0, L.y0); cx.lineTo(L.x1, L.y1); cx.stroke();
+      cx.strokeStyle = L.fire ? '#ff8a3a' : hot ? '#ffe15a' : '#fff3da'; cx.lineWidth = hot ? 3.5 : 2.5; cx.stroke();
+      cx.fillStyle = L.fire ? '#ffcf4a' : '#fff3da'; for (const [x, y] of [[L.x0, L.y0], [L.x1, L.y1]]) { cx.beginPath(); cx.arc(x, y, 5, 0, TAU); cx.fill(); }
+      cx.restore();
+    }
+    return;
+  }
+  for (const c of q.claps) {
+    const u = clamp(1 - c.t / c.T, 0, 1), gap = c.r * .65 * (1 - u);
+    put(c.gold ? 'clashfan' : 'cymbal', 52, c.x - gap, c.y - 10, { flip: -1 });
+    put(c.gold ? 'clashfan' : 'cymbal', 52, c.x + gap, c.y - 10);
+  }
+}

@@ -1143,3 +1143,11 @@ Vũ khí có linh hồn sau hai lần Fuse hoặc đạt Forbidden IV. Tám tín
 - Sửa kèm lỗi nhãn thưởng trên màn cuối ván ép hẹp nút "sắp mở" khi xoay ngang điện thoại (do `monkey` bắt được).
 - Bot Samurai ở Bronze Drum, Danger 3 (12 ván mỗi bên): không mở kỷ vật thắng 67% (8/12), mở đủ 4 kỷ vật thắng 67% (8/12).
 - Bài mới: `blurry-mart`; chạy qua 9/9 bài liên quan (`blurry-mart`, `cryptids`, `bounty-office`, `wild-fusion`, `cook`, `round-100`, `round-130`, `home-shelf`, `widths` 21 cỡ), soi 5 cỡ ảnh Chromium, `fuzz` 87 ván và `monkey` 942 lượt bấm đều sạch.
+
+## Đợt 157 — Tools of the Trade (25/12/2026)
+
+- Thêm **4 vũ khí gốc mới và 2 món hợp thể**: **Cymbal Crash** (hai nắp đồng kẹp choáng đám đông), **Paper Fan** (quạt gió quét quái và phản đạn địch ngược lại), **Spindle** (bắn con thoi kéo sợi chỉ, chạy cắt ngang sợi chỉ để kích nổ dọc đường dây), **Oil Lamp** (thả đám khói gom quái rồi bùng lửa). Ghép thành **Clash of Fans** (quạt lốc phản đạn + đập choáng) và **Smoke & Mirrors** (sợi chỉ lửa hút quái rồi nổ theo đường dây).
+- Thêm **2 bộ giáp mới** (6 mảnh, tổng cộng 15 bộ): **Mirror Mail** (đứng yên một nhịp bật khiên gương phản đạn địch và chặn một đòn) và **Clockwork Coat** (chạy để lên dây cót, đầy cót tăng 45% tốc đánh trong 3 giây và phát sóng đồng). Cập nhật huy hiệu *Fashion Week* lên đủ 15 bộ.
+- Trạng thái sợi chỉ, khói và cú đập nằm trong `W.trade` (`FROZEN`), lưu và Continue sạch giữa trận.
+- Bot Samurai ở Bronze Drum, Danger 3 (10 ván mỗi nhóm): Mirror Mail thắng 7/10, Clockwork Coat thắng 6/10, cầm thử 4 vũ khí mới thắng 9/10 (so với 67% thường).
+- Bài mới: `round-157`; chạy qua cùng `armor`, `stickers`, `fusions`, `round-100`, `round-130`.

@@ -70,12 +70,14 @@ const ARMOR = {
   dye: { name: 'Dye Hard', c: '#d55d95', two: { spd: .06 }, s: 'Retrace steps to splash dye', pow: 'Leave colored footprints as you run. Step on an old print to splash dye to both sides.', hat: ['Hue Hood', { hp: 3, as: .04 }], top: ['Tie Dye For', { dmg: .05, spd: .04 }], boot: ['Sole Spectrum', { spd: .06, pick: .1 }] },
   glaze: { name: 'Glaze of Glory', c: '#649bd9', two: { hp: 4 }, s: 'Collect shards to mend armor', pow: 'Four plates give +0.75 armor each. A plate breaks when you take a hit. Pick up its shard to restore that armor.', hat: ['Cobalt Crown', { hp: 4, armor: 1 }], top: ['Crack-Up Carapace', { armor: 1 }], boot: ['Kiln Walkers', { hp: 4, spd: .04 }] },
   dongho: { name: 'Print Charming', c: '#a3b66a', two: { range: .06 }, s: 'Prints spring up when stepped on', pow: 'Monsters you defeat leave woodblock prints. The next monster to step onto a print brings it to life for one strike.', hat: ['Woodblock Cap', { crit: .04, hp: 3 }], top: ['Hand-Pressed Vest', { armor: 1, dmg: .05 }], boot: ['Ink Stompers', { spd: .05, pick: .1 }] },
+  mirror: { name: 'Mirror Mail', c: '#b8d8f0', two: { armor: 1, range: .06 }, s: 'Stand still to raise a mirror shield', pow: 'Stand still briefly to raise a mirror shield every 7 seconds. It reflects enemy shots and blocks one hit.', hat: ['Mirror Helm', { armor: 1, crit: .04 }], top: ['Silver Plate', { armor: 2, hp: 4 }], boot: ['Silver Soles', { armor: 1, spd: .04 }] },
+  clock: { name: 'Clockwork Coat', c: '#d8a64a', two: { as: .08, spd: .04 }, s: 'Run to wind up an attack burst', pow: 'Moving winds up a mainspring. When full, attack 45% faster for 3 seconds and pulse brass waves.', hat: ['Tick Topper', { as: .06, crit: .04 }], top: ['Mainspring Vest', { hp: 6, as: .05 }], boot: ['Wind-Up Boots', { spd: .07, as: .04 }] },
 };
 const GEARS = {}; for (const s in ARMOR) for (const k of GEAR_SLOTS) GEARS[`${s}_${k}`] = { suit: s, slot: k, name: ARMOR[s][k][0], st: ARMOR[s][k][1], price: 21 };
 const goods = o => (o.gear ? GEARS : o.gun ? WEAPONS : ITEMS)[o.id];
 const GEAR_UP = [1, 1.4, 1.8, 2.3], gearRa = (r, slot) => r.gear?.[slot] ? r.gearR?.[slot] || 0 : 0;
 const gearSt = (id, ra = 0) => Object.fromEntries(Object.entries(GEARS[id].st).map(([k, v]) => { const n = v * GEAR_UP[ra]; return [k, !ra ? v : k === 'hp' ? Math.round(n) : k === 'armor' ? Math.round(n * 2) / 2 : Math.max(Math.round(n * 100), Math.round(v * 100) + ra) / 100]; }));
-const LEGEND_SUIT = { metal: 'The breath burns 70% harder', shell: 'The shell is back after 8 seconds', air: 'Gusts come almost twice as often', paper: '7 in 10 monsters become cranes', bear: '10 kills are enough', gold: '13 gems are enough', clay: 'The twin hits for 34% damage', weld: 'They strike twice as hard', straw: 'A bigger, harder burst, ready every 5 seconds', thorn: '20 needles, and sharper pricks', dye: 'Splashes hit 50% harder and reach farther', glaze: 'Each repaired plate restores 1.25 armor', dongho: 'Prints strike 50% harder and last 2 seconds longer' };
+const LEGEND_SUIT = { metal: 'The breath burns 70% harder', shell: 'The shell is back after 8 seconds', air: 'Gusts come almost twice as often', paper: '7 in 10 monsters become cranes', bear: '10 kills are enough', gold: '13 gems are enough', clay: 'The twin hits for 34% damage', weld: 'They strike twice as hard', straw: 'A bigger, harder burst, ready every 5 seconds', thorn: '20 needles, and sharper pricks', dye: 'Splashes hit 50% harder and reach farther', glaze: 'Each repaired plate restores 1.25 armor', dongho: 'Prints strike 50% harder and last 2 seconds longer', mirror: 'Mirror returns in 4.5 seconds and reflects wider', clock: 'Winds up faster and boosts attack speed by 60%' };
 const legendSuit = r => !!fullSuit(r.gear) && GEAR_SLOTS.every(k => gearRa(r, k) > 1);
 const SOLD = .45, gearWorth = r => q => r.gear?.[q] ? Math.round(GEARS[`${r.gear[q]}_${q}`].price * RAR_PRICE[gearRa(r, q)] * SOLD) : 0; // tháo ra bán lại được từng này
 const suitCount = (gear, s) => GEAR_SLOTS.filter(k => gear?.[k] === s).length, topSuit = gear => Object.keys(ARMOR).find(s => suitCount(gear, s) > 1) || '', fullSuit = gear => Object.keys(ARMOR).find(s => suitCount(gear, s) > 2) || '';
@@ -155,6 +157,31 @@ function stepGear(dt) {
     if (W.gearT > 0) W.gearT -= dt; const q = W.straw; if (q && (q.t -= dt) <= 0) { const R = leg(130, 185); W.straw = null; for (const e of foesIn(R, q.x, q.y)) { const l = hyp(e.x - q.x, e.y - q.y) || 1; hurtFoe(e, leg(70, 120) * ultD(), (e.x - q.x) / l * 340, (e.y - q.y) / l * 340, { big: 1 }); } ring(q.x, q.y, R, '#ffe08a', .4); puff(q.x, q.y, '#e8c25a', 26); puff(q.x, q.y, '#fbe6a0', 12); jolt(6); S.boom(); }
   } else if (s === 'thorn' && (W.gearT = (W.gearT || 0) - dt) <= 0) {
     W.gearT = .1; let n = 0; for (const e of foesIn(34)) { hurtFoe(e, leg(10, 16) * ultD(), (e.x - p.x) * 5, (e.y - p.y) * 5, { dot: 1, c: '#c8f0a0' }); n = 1; } if (n) { W.gearT = .45; if (!quiet('prick', .3)) tone(1500, 900, .06, 'triangle', .05); }
+  } else if (s === 'mirror') {
+    if (W.gearT > 0) W.gearT = Math.max(0, W.gearT - dt);
+    if (!W.gearOn && !(W.gearT > 0) && p.still >= .55) { W.gearOn = 1; ring(p.x, p.y, 76, '#d8f0ff', .35); if (!quiet('mirrorUp', .3)) tone(880, 1320, .14, 'sine', .06); }
+    if (W.gearOn) {
+      const mr = leg(74, 104);
+      for (const b of W.bad) {
+        if (b.t <= 0 || hyp(b.x - p.x, b.y - p.y) > mr + b.r) continue;
+        b.t = 0; const v = hyp(b.vx, b.vy) || 1;
+        shot({ id: 'quill', x: b.x, y: b.y, vx: -b.vx / v * 580, vy: -b.vy / v * 580, rot: Math.atan2(-b.vy, -b.vx), t: .9, dmg: (22 + b.dmg * 1.4) * ultD(), size: 32, r: 14, pierce: 2, o: { c: '#d8f0ff' } });
+        sparks(b.x, b.y, rnd(TAU), 5, '#eef8ff', 220);
+      }
+    }
+  } else if (s === 'clock') {
+    const need = leg(3.5, 2.4);
+    if (W.gearOn > 0) {
+      W.gearOn = Math.max(0, W.gearOn - dt);
+      if ((W.gearT = (W.gearT || 0) - dt) <= 0) {
+        W.gearT = .95; ring(p.x, p.y, 135, '#ffd23f', .3);
+        for (const e of foesIn(135)) { const l = hyp(e.x - p.x, e.y - p.y) || 1; hurtFoe(e, leg(18, 28) * ultD(), (e.x - p.x) / l * 210, (e.y - p.y) / l * 210, { dot: 1, c: '#ffe08a' }); }
+        if (!quiet('clockTick', .15)) tone(1100, 880, .06, 'square', .035);
+      }
+    } else if (p.moving && (W.gearN = (W.gearN || 0) + dt) >= need) {
+      W.gearN = 0; W.gearOn = 3; W.gearT = 0; say(p.x, p.y - 62, 'Overdrive!', '#ffd23f', 1); ring(p.x, p.y, 110, '#ffd23f', .35);
+      if (!quiet('clockGo', .3)) [523, 659, 784].forEach((f, i) => tone(f, f * 1.2, .12, 'triangle', .05, i * .05));
+    }
   }
 }
 const strawed = e => W.straw && !e.f.boss && !e.f.champ && !e.f.prize && !e.f.vip && !e.f.steal && !e.f.egg ? W.straw : null; // quái thường bị con bù nhìn lừa
@@ -169,11 +196,15 @@ function gearKill(e, op) {
   if (W.suit !== 'bear') return; if (W.gearOn > 0) { if (Math.random() < .35) heal(1); return; }
   if ((W.gearN = (W.gearN || 0) + 1) >= bearN()) { W.gearN = 0; W.gearOn = 5; const p = W.p; say(p.x, p.y - 62, 'Roar!', '#ffb06a', 1); ring(p.x, p.y, 170, '#ffb06a', .45); jolt(7); if (!quiet('roar', .5)) { tone(150, 60, .6, 'sawtooth', .12); noise(260, 120, .55, .4, .8); } for (const q of foesIn(150)) { const l = hyp(q.x - p.x, q.y - p.y) || 1; if (!q.f.boss) { q.kx += (q.x - p.x) / l * 420; q.ky += (q.y - p.y) / l * 420; } } }
 }
-function shellBlock() { // chặn đòn, mai bung ra
+function shellBlock() { // chặn đòn, mai bung ra (hoặc khiên gương Mirror Mail)
+  if (W.suit === 'mirror' && W.gearOn) {
+    const p = W.p; W.gearOn = 0; W.gearT = leg(7, 4.5); p.inv = .65; ring(p.x, p.y, 155, '#d8f0ff', .35); puff(p.x, p.y, '#eef8ff', 14); say(p.x, p.y - 44, 'Reflected!', '#d8f0ff', 1); S.crit(); jolt(5);
+    for (const e of foesIn(155)) shove(e, leg(24, 38), 380); return true;
+  }
   if (W.suit !== 'shell' || !W.gearOn) return false; const p = W.p; W.gearOn = 0; W.gearT = shellCd(); p.inv = .7; ring(p.x, p.y, 150, '#7ad08a', .35); puff(p.x, p.y, '#5fc27a', 16); puff(p.x, p.y, '#f2dc8a', 8); say(p.x, p.y - 44, 'Shell yeah!', '#a8f0b0', 1); S.crit(); jolt(6);
   for (const e of foesIn(150)) shove(e, 26, 460); return true;
 }
-const gearGem = v => { if (W.suit === 'gold') W.gearN = (W.gearN || 0) + v; }, bearAs = () => W.suit === 'bear' && W.gearOn > 0 ? .6 : 0;
+const gearGem = v => { if (W.suit === 'gold') W.gearN = (W.gearN || 0) + v; }, bearAs = () => (W.suit === 'bear' && W.gearOn > 0 ? .6 : 0) + (W.suit === 'clock' && W.gearOn > 0 ? leg(.45, .6) : 0);
 Object.assign(ART, {
   quill: [['#fffbe0', 'M-40 -5L18 -7L46 0L18 7L-40 5Z', 6], ['#8ad07a', 'M-44 -8L-18 -7V7L-44 8L-36 0Z', 5]],
   scarecrow: [['#8a5a30', 'M-4 20H5V49H-4Z', 4], ['#8a5a30', 'M-44 0L44 -4V4L-44 8Z', 4], ['#e8c25a', 'M-48 -4L-30 -6V10L-48 12L-42 4ZM48 -8L30 -6V8L48 8L42 0Z', 3], ['#c8423a', 'M-22 -4H22L25 32L12 27L2 33L-10 27L-23 33Z', 5], ['#ffd9a0', 'M4 8H16V19H4Z', 0], ['#f2dca6', el(0, -20, 19, 17), 5], ['#2a1a1e', el(-7, -21, 3), 0], ['#2a1a1e', el(8, -21, 3), 0], [N, 'M-7 -12H8', 3], ['#e8c25a', 'M-32 -27L-14 -32L-8 -49H10L15 -32L32 -26L0 -28Z', 5]],
@@ -193,9 +224,11 @@ function drawGearLow() { // dưới chân: chỗ kim tự tháp sắp rơi, vòn
   if (s === 'gold') for (const q of W.pyras || []) if (q.t > 0) { cx.globalAlpha = .4; cx.fillStyle = '#5a3a10'; cx.beginPath(); cx.ellipse(q.x, q.y + 16, 96 * (1 - q.t), 46 * (1 - q.t), 0, 0, TAU); cx.fill(); cx.globalAlpha = 1; }
   if (s === 'bear') { cx.globalAlpha = .85; cx.lineWidth = 4; cx.strokeStyle = '#4a240f55'; cx.beginPath(); cx.ellipse(p.x, p.y + 28, 32, 11, 0, 0, TAU); cx.stroke(); const f = W.gearOn > 0 ? W.gearOn / 5 : (W.gearN || 0) / bearN(); if (f > 0) { cx.strokeStyle = W.gearOn > 0 ? '#ff7a3a' : '#e8b088'; cx.beginPath(); cx.ellipse(p.x, p.y + 28, 32, 11, 0, -Math.PI / 2, -Math.PI / 2 + f * TAU); cx.stroke(); } cx.globalAlpha = 1; if (W.gearOn > 0) { cx.globalAlpha = .4; cx.fillStyle = '#ff8a3a'; cx.fill(auraAt(p.x, p.y, 40, calm ? 0 : W.time)); cx.globalAlpha = 1; } }
   if (s === 'air' && p.moving && !calm) { const f = clamp((W.gearT || 0) / gustCd(), 0, 1); cx.strokeStyle = '#ffffff'; cx.lineWidth = 3; for (let i = 0; i < 3; i++) { const u = (W.time * 2.4 + i / 3) % 1, x = p.x - p.face * (18 + u * 40), y = p.y - 8 + i * 13; cx.globalAlpha = f * (1 - u) * .8; cx.beginPath(); cx.moveTo(x, y); cx.lineTo(x - p.face * 20, y); cx.stroke(); } cx.globalAlpha = 1; }
+  if (s === 'clock') { const need = leg(3.5, 2.4), f = W.gearOn > 0 ? W.gearOn / 3 : clamp((W.gearN || 0) / need, 0, 1); cx.globalAlpha = .85; cx.lineWidth = 4; cx.strokeStyle = '#4a240f55'; cx.beginPath(); cx.ellipse(p.x, p.y + 28, 32, 11, 0, 0, TAU); cx.stroke(); if (f > 0) { cx.strokeStyle = W.gearOn > 0 ? '#ffd23f' : '#d8a64a'; cx.beginPath(); cx.ellipse(p.x, p.y + 28, 32, 11, 0, -Math.PI / 2, -Math.PI / 2 + f * TAU); cx.stroke(); } cx.globalAlpha = 1; }
 }
 function drawGearTop() {
   const p = W.p, s = W.suit; if (!s || W.lost) return; const T = calm ? 0 : W.time;
+  if (s === 'mirror' && W.gearOn) { cx.save(); cx.globalAlpha = .55 + Math.sin(T * 5) * .12; cx.strokeStyle = '#d8f0ff'; cx.lineWidth = 4; cx.beginPath(); cx.arc(p.x, p.y - 4, 42, 0, TAU); cx.stroke(); cx.globalAlpha = .2; cx.fillStyle = '#b8e0ff'; cx.fill(); cx.restore(); }
   if (s === 'shell' && W.gearOn) for (let i = 0; i < 6; i++) { const a = T * 1.1 + i * TAU / 6, x = p.x + Math.cos(a) * 44, y = p.y + 2 + Math.sin(a) * 36; cx.globalAlpha = Math.sin(a) < -.2 ? .55 : .95; cx.fillStyle = '#5fc27a'; cx.strokeStyle = INK; cx.lineWidth = 2.5; cx.beginPath(); for (let j = 0; j < 6; j++) { const b = j * TAU / 6 + Math.PI / 6; cx.lineTo(x + Math.cos(b) * 9, y + Math.sin(b) * 9); } cx.closePath(); cx.fill(); cx.stroke(); cx.fillStyle = '#c8f4b8'; cx.fillRect(x - 4, y - 5, 4, 3); cx.globalAlpha = 1; }
   if (s === 'metal' && W.breath) {
     const b = W.breath, q = 1 - b.t / b.T, L = BREATH * Math.min(1, q * 3.2), f = Math.min(1, b.t / b.T * 4); cx.save(); cx.translate(p.x + Math.cos(b.a) * 12, p.y - 2 + Math.sin(b.a) * 12); cx.rotate(b.a);
@@ -217,7 +250,7 @@ MEETS.tailor = { name: 'The Emperor\'s Tailor', say: 'Only a fool can\'t see it.
   { ic: 'metal_top', b: 'Get measured', s: `−${c} gems, 1 armor piece`, ok: r.cash >= c, go: () => { r.cash -= c; const ra = rollRare(r), id = rollPiece(r, [], ra); wearPiece(r, id, ra); fresh = 0; return { t: `${GEARS[id].name}. It fits! Mostly.`, ic: id }; } },
   { ic: 'hia', b: 'Wear the invisible robe', s: '+12% speed, +6% crit, −2 armor', go: () => { boon(r, { spd: .12, crit: .06, armor: -2 }); return 'Everyone is staring. Must be the cut.'; } },
   { ic: 'ngoc', b: 'Point and laugh', s: `+${g} gems`, go: () => { r.cash += g; S.coin(); return `The crowd tips you for honesty. +${g} gems`; } }]; } };
-ACH.push({ id: 'suit', name: 'Suited Up', s: 'Wear a full armor set', ic: 'metal_top', need: 1, val: s => cnt(s.suits), coin: 40 }, { id: 'suitw', name: 'Dressed to Win', s: 'Win a run in a full armor set', ic: 'gold_hat', need: 1, val: s => s.suitwin || 0, coin: 60 }, { id: 'suits', name: 'Fashion Week', s: 'Complete all 13 armor sets', ic: 'paper_hat', need: 13, val: s => cnt(s.suits), coin: 150 });
+ACH.push({ id: 'suit', name: 'Suited Up', s: 'Wear a full armor set', ic: 'metal_top', need: 1, val: s => cnt(s.suits), coin: 40 }, { id: 'suitw', name: 'Dressed to Win', s: 'Win a run in a full armor set', ic: 'gold_hat', need: 1, val: s => s.suitwin || 0, coin: 60 }, { id: 'suits', name: 'Fashion Week', s: 'Complete all 15 armor sets', ic: 'paper_hat', need: 15, val: s => cnt(s.suits), coin: 150 });
 
 // Giáp thủ công: dấu chân, mảnh gốm và bản in dùng dữ liệu thuần để lưu giữa trận.
 Object.assign(SUIT_ART, {
@@ -235,6 +268,16 @@ Object.assign(SUIT_ART, {
     hat(p) { p.fill('#24272a', C(12,22,17,15,31,6,36,7,53,20,53,23,41,22,24,22)); p.fill('#d09b54', P(18,19,32,9,34,9,45,19,34,16), {line:0}); p.row('#b04845',15,20,36,2); },
     top(p) { p.fill('#d3a262', P(17,42,26,36,38,36,47,43,45,57,21,57)); p.fill('#6c8050',P(21,43,28,39,39,43,42,51,36,55,27,51),{line:0}); p.fill('#1c2924', P(26,49,29,42,37,43,40,50,34,49,30,52), {line:0}); p.dot('#edca88',34,44,36,45); },
     boot(p,x) { p.fill('#302c30',E(x,59,6,4)); p.row('#b95745',x-4,57,8,1); },
+  },
+  mirror: {
+    hat(p) { p.fill('#8aaec8', C(14,23,16,11,25,4,40,4,49,11,51,23,32,19)); p.fill('#e8f6ff', P(20,17,27,6,36,6,30,17), {line:0}); p.fill('#ffffff', P(35,8,40,8,37,16,33,16), {line:0}); p.row('#eef8ff',16,20,34,2); },
+    top(p) { p.fill('#8aaec8', P(17,42,24,36,41,36,48,42,44,57,21,57)); p.fill('#dff2ff', P(22,40,30,38,38,44,34,54,24,52), {line:0}); p.fill('#ffffff', P(26,40,31,40,28,49,24,49), {line:0}); p.row('#5e7d98',22,55,21,2); },
+    boot(p,x,j) { p.fill('#b8d8f0', P(x-1,50+j,x+7,50+j,x+7,56+j,x-1,56+j)); shoe(p,x,j,'#8aaec8'); p.row('#ffffff',x+1,57+j,4); },
+  },
+  clock: {
+    hat(p) { p.fill('#7a522a', C(18,20,20,6,26,3,39,3,45,6,47,20,32,18)); p.fill('#5a3a1c', P(10,19,55,19,53,24,12,24)); p.fill('#ffd23f', E(32.5,12,6)); p.fill('#fff6d0', E(32.5,12,3.2), {line:0}); p.row('#241222',32,9,1,3).row('#241222',32,12,3,1); },
+    top(p) { p.fill('#9a6434', P(17,42,24,36,41,36,48,42,44,57,21,57)); p.fill('#d8a64a', E(28,46,5)); p.fill('#ffd23f', E(37,48,4)); p.fill('#5a3a1c', E(28,46,2), {line:0}); p.row('#ffd23f',22,38,21,2); },
+    boot(p,x,j) { p.fill('#d8a64a', P(x-1,50+j,x+7,50+j,x+7,55+j,x-1,55+j)); shoe(p,x,j,'#7a522a'); p.dot('#ffd23f',x+2,52+j,x+5,52+j); },
   },
 });
 ART.dye_step = [['#fbf0dc',el(-8,7,22,33),5],['#e55c96',el(-9,10,17,27),0],['#e55c96',el(13,-27,10,11),3],['#fbc878',el(-19,-26,7),3]];
