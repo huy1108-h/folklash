@@ -80,15 +80,23 @@ function takeStart(g) {
   const i = STARTERS[chosen].indexOf(g); if (!gunOpen(chosen, i) || g === startGun(chosen)) return openInfo('w:' + g + ':' + i);
   store.set({ guns: { ...store.get().guns, [chosen]: g } }); S.buy(); const t = $('menu').scrollTop; drawMenu(); $('menu').scrollTop = t; $('menu').querySelector(`[data-start=${g}]`).focus({ preventScroll: true });
 }
+// Thay nội dung mà giữ lại chỗ nào không đổi: dựng lại cả màn thì mấy chục tấm hình phải nạp lại, nhìn như chớp tắt
+function patch(box, html) { const t = document.createElement('template'); t.innerHTML = html; graft(box, t.content); }
+function graft(a, b) {
+  const A = [...a.childNodes], B = [...b.childNodes]; B.forEach((n, i) => {
+    const o = A[i]; if (!o) return a.append(n); if (o.nodeName !== n.nodeName) return o.replaceWith(n); if (n.nodeType !== 1) { if (o.data !== n.data) o.data = n.data; return; }
+    for (const { name } of [...o.attributes]) if (!n.hasAttribute(name)) o.removeAttribute(name); for (const { name, value } of n.attributes) if (o.getAttribute(name) !== value) o.setAttribute(name, value); graft(o, n);
+  }); for (const o of A.slice(B.length)) o.remove();
+}
 function drawMenu() {
   if (clsOn && classOf(chosen) !== clsOn) clsOn = '';
   const was = $('menu').querySelector('.chars')?.scrollLeft, moon = nightOn(chosen), c = moon ? NIGHTS[chosen] : CHARS[chosen], won = META.st.hero || {};
-  $('menu').innerHTML = `<header>${backBtn('home', 'Back to start menu')}<h1>Choose a hero</h1>${purse()}</header>
+  patch($('menu'), `<header>${backBtn('home', 'Back to start menu')}<h1>Choose a hero</h1>${purse()}</header>
   <section class="hero"><button class="big" data-info="c:${chosen}" aria-label="Details: ${c.name}"></button><div class="side"><div><button class="petb ${petNow() ? '' : 'none'}" data-act="pets">${img('pet_' + (petNow() || 'cat'), 100)}Pets</button><button class="petb fitb" data-act="fits">${img(nightKey(chosen), 100)}Outfits</button><button class="petb campb" data-act="camp">${img('hoama', 100)}Camp${campSum() ? `<small>${campSum()}/${CAMP_ALL}</small>` : ''}</button></div><div>${nightBtn(chosen)}${pinBtn()}</div></div>
     <div class="tx"><small>${moon ? c.job : c.from}${clsTag(chosen)}</small><h2>${moon ? c.title : c.name}</h2><p>${c.s}</p>${gunRow()}<div class="chips">${chips(c.st)}${(c.ex || []).map(([i, t]) => chip(i, t, 'neg')).join('')}</div>
     <div class="row">${ownsHero(chosen) ? `<button class="gold go" data-act="start">${PLAY}Choose</button>` : `<button class="gold go" data-act="start" aria-label="Unlock ${c.name} for ${HERO_PRICE[chosen]} coins" ${coins() < HERO_PRICE[chosen] ? 'disabled' : ''}>Unlock ${ic('coin')}${HERO_PRICE[chosen]}</button>`}<button class="more" data-info="c:${chosen}" aria-label="Details: ${c.name}">?</button><button class="more try" data-act="gym" aria-label="Practice with ${c.name}">Try</button></div></div></section>
-  ${clsNav()}<section class="chars ${clsOn ? 'few' : ''}">${clsTurn()}${clsHeroes().map(id => [id, CHARS[id]]).map(([id, q]) => `<button class="char${ownsHero(id) ? '' : ' locked'}${rarCls({ ra: heroRank(id) })}" data-char="${id}" aria-label="${q.name}${ownsHero(id) ? '' : ', locked'}" aria-pressed="${id === chosen}">${img(id, 100)}${rarPips({ ra: heroRank(id) })}${won[id] ? `<i>${ic('i_check', 'Won')}</i>` : ''}${ownsHero(id) ? '' : `<em>${ic('coin')}${HERO_PRICE[id]}</em>`}<s>${clsIc(id, 0)}</s></button>`).join('')}</section>`;
-  const L = $('menu').querySelector('.chars'), on = L.querySelector('[aria-pressed=true]'); to = on.offsetLeft - L.offsetLeft - L.clientWidth / 2 + on.offsetWidth / 2; if (was === undefined || calm || clsOn) L.scrollLeft = to; else { L.scrollLeft = was; L.scrollTo({ left: to, behavior: 'smooth' }); } // dải vuốt ngang: tướng đang chọn nằm giữa
+  ${clsNav()}<section class="chars ${clsOn ? 'few' : ''}">${clsTurn()}${clsHeroes().map(id => [id, CHARS[id]]).map(([id, q]) => `<button class="char${ownsHero(id) ? '' : ' locked'}${rarCls({ ra: heroRank(id) })}" data-char="${id}" aria-label="${q.name}${ownsHero(id) ? '' : ', locked'}" aria-pressed="${id === chosen}">${img(id, 100)}${rarPips({ ra: heroRank(id) })}${won[id] ? `<i>${ic('i_check', 'Won')}</i>` : ''}${ownsHero(id) ? '' : `<em>${ic('coin')}${HERO_PRICE[id]}</em>`}<s>${clsIc(id, 0)}</s></button>`).join('')}</section>`);
+  const L = $('menu').querySelector('.chars'), on = L.querySelector('[aria-pressed=true]'), to = on.offsetLeft - L.offsetLeft - L.clientWidth / 2 + on.offsetWidth / 2; if (was === undefined || calm || clsOn) L.scrollLeft = to; else { L.scrollLeft = was; L.scrollTo({ left: to, behavior: 'smooth' }); } // dải vuốt ngang: tướng đang chọn nằm giữa
 }
 /* ---------- chọn map ---------- */
 let spot = 'drum';

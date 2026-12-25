@@ -209,4 +209,10 @@ function fillIcons() {
   const near = L.filter(e => { const r = e.getBoundingClientRect(); return r.width && r.bottom > -40 && r.top < innerHeight + 40; });
   for (const e of [...near, ...L]) { const [id, s] = e.getAttribute('src').slice(LATER.length).split('|'); if (!s) continue; e.src = iconURL(id, +s); if (performance.now() - t > 10) break; } filling = setTimeout(fillIcons, 8);
 }
+// Lúc đang ở màn hình chính thì vẽ sẵn hình cho màn chọn tướng, mỗi lần rảnh một tấm: mở ra là có đủ, không để ô trống
+let early = null; const idle = f => window.requestIdleCallback ? requestIdleCallback(f, { timeout: 500 }) : setTimeout(f, 90);
+function warmIcons() {
+  if (early) return; const L = early = [...Object.keys(CHARS).map(h => [h, 100]), ...Object.values(CLASSES).map(q => [q.ic, 44]), ['i_lock', 44], ['coin', 44], ['hoama', 100], ...[...new Set(Object.values(STARTERS).flat())].map(g => [g, 100])];
+  const go = () => { let q; while ((q = L.shift()) && urls[q[0] + q[1]]); if (!q) return; if (G.phase !== 'fight') iconURL(...q); idle(go); }; idle(go);
+}
 const img = (id, s) => `<img src="${iconSrc(id, s)}" alt="">`;

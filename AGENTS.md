@@ -154,6 +154,7 @@ Mỗi khung hình: `frame()` gọi `turn()` (trong đó có `step(dt)`, mô ph�
 33. **Tài năng đếm theo `c.tal.length`, đừng viết cứng số 3.** Cái thứ tư chỉ chọn được khi `talOpen(run, 3)`.
 34. **Quái ra theo đội của map, bảng `CASTS` trong `casts.js`.** Cần "một con nhỏ / con to / tay bắn" của map đang chơi thì hỏi `crewOf(map).small/.big/.back`, cần bốc một con thì `castPick`; đừng viết cứng `chantinh` hay `matroi`. Quái biến hình hay có đồng bọn riêng đặt cờ `odd: 1` để không bị truy nã, nhặt vũ khí hay mang biến dị.
 35. **Vũng trên sân nằm ở `W.mess`** (độc, bùn, lòng đỏ), đi theo ván lưu. Bot test né vũng; thêm loại vũng mới thì thêm vào `MESS`.
+36. **Màn chọn tướng vẽ bằng `patch($('menu'), html)`**, không gán `innerHTML`: gán thẳng thì cả trăm tấm hình nạp lại, nhìn như chớp tắt. Hiệu ứng lúc đổi tướng nằm sau lưng nhân vật (`back: 1`), đừng để che mặt. Thêm hình mới vào màn này thì thêm vào danh sách của `warmIcons`.
 - Nút Pets, Outfits, Camp, Night job, Pins ở màn chọn tướng nằm trong `.side`, xếp cột tự co. Đừng đặt `top` cứng cho từng nút: bài `hero-menu` đo 14 cỡ màn hình × 30 tướng xem có cái nào bị che.
 - Mua chịu 0 ngọc: hỏi `priceOf(r, o)` chứ đừng nhìn `o.price`, vì giáp còn trừ tiền món cũ.
 - Đếm vũ khí thì dùng `arms(r)` (có cả món dán băng keo phía sau), `r.weapons` chỉ là sáu ô.

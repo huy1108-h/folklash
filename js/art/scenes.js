@@ -1,5 +1,5 @@
 // Cảnh nền pixel cho start menu và màn chọn nhân vật. Mỗi anh hùng đứng ở quê của mình.
-const sc = document.getElementById('sc'), sx = sc.getContext('2d');
+const sc = document.getElementById('sc'), sx = sc.getContext('2d', CPU);
 const BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16);
 const hsh = n => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
 const wob = (x, s) => { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return hsh(i + s * 57) * (1 - u) + hsh(i + 1 + s * 57) * u; };
@@ -131,34 +131,41 @@ function lay() { // cỡ điểm ảnh, chỗ đứng và mặt đất tính the
   const vw = innerWidth, vh = innerHeight, start = stage.mode === 'start', tall = vw <= 640, wide = Math.round(vw / 340), S = start ? Math.max(2, Math.min(wide - (!tall && vw / wide < 310), Math.round(vh / 190))) : Math.max(3, Math.min(Math.round(vw / (tall ? 100 : 190)), Math.round(vh / (tall ? 185 : 142))));
   const W = Math.ceil(vw / S), H = Math.ceil(vh / S); return { S, W, H, start, tall, x: start || tall ? W >> 1 : Math.round(W * .68), y: Math.round(!start && !tall && vh > 480 ? Math.max(H * .44, Math.min(H * .64, (vh - 244) / S - 21)) : H * (start ? tall ? .72 : .78 : tall ? .39 : .64)) }; // máy tính: đứng trên hàng thẻ tướng
 }
-function setStage(mode, id = '') { if (mode === 'pick') id = nightKey(id); stage.mode = mode; if (!mode) { sc.hidden = true; return; } if (id !== stage.id) stage.born = stage.t; stage.id = id; stage.base = null; sc.hidden = false; }
+function setStage(mode, id = '') { if (mode === 'pick') id = nightKey(id); stage.mode = mode; if (!mode) { sc.hidden = true; return; } if (id !== stage.id) stage.born = stage.t; stage.id = id; sc.hidden = false; }
+const grounds = new Map(); // mấy cảnh nền vừa xem, để bấm qua lại không phải vẽ lại từ đầu
+function ground(k, make) { let c = grounds.get(k); if (!c) c = make(); grounds.delete(k); grounds.set(k, c); if (grounds.size > 8) grounds.delete(grounds.keys().next().value); return c; }
 function build() {
-  const q = stage.L = lay(), l = stage.mode === 'start' ? STARTLAND : LANDS[baseId(stage.id)], p = new Land(q.W, q.H); sc.width = q.W; sc.height = q.H; l.draw(p, q.x, q.y); if (!q.start) p.drum(q.x, q.y + 5);
-  stage.base = p.canvas(); stage.key = innerWidth + 'x' + innerHeight + stage.mode + stage.id; stage.fx = []; const X = window.PFX; stage.pf = !!X; if (!X) return;
-  stage.frame = X.createFrame(q.W, q.H); stage.data = new ImageData(q.W, q.H); stage.tmp = document.createElement('canvas'); stage.tmp.width = q.W; stage.tmp.height = q.H;
+  const q = stage.L = lay(), l = stage.mode === 'start' ? STARTLAND : LANDS[baseId(stage.id)]; stage.key = innerWidth + 'x' + innerHeight + stage.mode + stage.id;
+  stage.base = ground(stage.key, () => { const p = new Land(q.W, q.H); l.draw(p, q.x, q.y); if (!q.start) p.drum(q.x, q.y + 5); return p.canvas(); }); if (sc.width !== q.W || sc.height !== q.H) { sc.width = q.W; sc.height = q.H; } // đổi cỡ là canvas trắng trơn, nên chỉ đổi khi cần
+  stage.fx = []; const X = window.PFX; stage.pf = !!X; if (!X) return;
+  stage.frame = X.createFrame(q.W, q.H); stage.data = new ImageData(q.W, q.H); if (stage.tmp?.width === q.W && stage.tmp.height === q.H) ; else { stage.tmp = document.createElement('canvas'); stage.tmp.width = q.W; stage.tmp.height = q.H; }
   // lớp sau của hiệu ứng thời tiết là màn sương tối, bỏ đi cho cảnh giữ màu tươi
   const add = (n, o, back) => { const f = X.createFx(X[n], o); f.update(stage.t % 9 + 1); stage.fx.push({ f, back, layer: ['leaves', 'cherry', 'snow', 'fireflies', 'rays'].includes(n) ? 'front' : undefined }); };
   if (q.start) add('campfire', { x: q.x, y: q.y + 24, light: .8 }, 1);
-  else { const wide = i => ({ x: q.x + i, y: Math.min(q.H, q.y + 8), light: .8, ...l.o }); if (typeof l.under === 'string') add(l.under, wide(0), 2); if (l.fx) add(l.fx, wide(0), l.under === 1 ? 2 : l.back === 0 ? 0 : 1); if (stage.t - stage.born < .1) { const f = X.createFx(X.poof, { x: q.x, y: q.y + 6 }); stage.fx.push({ f, back: 0, once: 1 }); } }
+  else { const wide = i => ({ x: q.x + i, y: Math.min(q.H, q.y + 8), light: .8, ...l.o }); if (typeof l.under === 'string') add(l.under, wide(0), 2); if (l.fx) add(l.fx, wide(0), l.under === 1 ? 2 : l.back === 0 ? 0 : 1); if (stage.t - stage.born < .1) { const f = X.createFx(X.poof, { x: q.x, y: q.y + 6 }); stage.fx.push({ f, back: 1, once: 1 }); } }
 }
 function fxPass(back) {
   if (back === 2) { // cực quang, sao băng: nặng mà trôi chậm, vẽ lại mỗi 4 khung là đủ
-    if (!stage.fx.some(q => q.back === 2)) return; stage.far ||= document.createElement('canvas'); if (stage.farKey !== stage.key || stage.n++ % 4 === 0) { stage.farKey = stage.key; stage.n = stage.n || 1; stage.far.width = sc.width; stage.far.height = sc.height; fxDraw(2, stage.far.getContext('2d')); } sx.drawImage(stage.far, 0, 0); return;
+    if (!stage.fx.some(q => q.back === 2)) return; stage.far ||= document.createElement('canvas'); if (stage.farKey !== stage.key || stage.n++ % 4 === 0) { stage.farKey = stage.key; stage.n = stage.n || 1; stage.far.width = sc.width; stage.far.height = sc.height; fxDraw(2, stage.far.getContext('2d', CPU)); } sx.drawImage(stage.far, 0, 0); return;
   }
   fxDraw(back, sx);
 }
 function fxDraw(back, to) {
-  const X = window.PFX, L = stage.fx.filter(q => q.back === back); if (!X || !L.length) return; X.clearFrame(stage.frame); for (const q of L) q.f.draw(stage.frame, q.layer); X.composite(stage.frame, stage.data.data, null); const c = stage.tmp.getContext('2d'); c.putImageData(stage.data, 0, 0); to.drawImage(stage.tmp, 0, 0);
+  const X = window.PFX, L = stage.fx.filter(q => q.back === back); if (!X || !L.length) return; X.clearFrame(stage.frame); for (const q of L) q.f.draw(stage.frame, q.layer); X.composite(stage.frame, stage.data.data, null); const c = stage.tmp.getContext('2d', CPU); c.putImageData(stage.data, 0, 0); to.drawImage(stage.tmp, 0, 0);
 }
 const CREW = ['tam', 'giong', 'ngokhong', 'thachsanh', 'samurai', 'viking', 'caoboi', 'xacuop'];
 function stand(id, x, y, flip, i) { const T = calm ? 0 : stage.t + i * .37, m = calm ? '' : (T % 3.7) < .13 ? '@b' : Math.floor(T * 2.2) % 2 ? '@i1' : ''; sx.fillStyle = '#0c1a2466'; sx.beginPath(); sx.ellipse(x, y - 1, 15, 3.4, 0, 0, TAU); sx.fill(); sx.save(); sx.translate(x, y - 61); sx.scale(flip, 1); sx.drawImage(heroPix(hatKey(id, m, stage.mode === 'start' ? crewHat() : hatNow())), -HW / 2, 0); sx.restore(); }
+// Điện thoại thiếu bộ nhớ có thể xoá trắng hình mà không báo; trong trận kho hình tự soi (shelf.js), ngoài menu thì soi ở đây
+function stageCheck() { if (blank(stage.base)) { grounds.clear(); build(); } for (const box of [heroCache, beastCache]) for (const k in box) if (blank(box[k])) delete box[k]; }
 let lastS = 0;
 function stageFrame(now) {
   if (!stage.mode || G.phase === 'fight') return; if (now - lastS < 30 && stage.base) return; const dt = Math.min(.06, (now - lastS) / 1000 || 0); lastS = now; if (!calm) stage.t += dt;
   if (!stage.base || stage.key !== innerWidth + 'x' + innerHeight + stage.mode + stage.id || stage.pf !== !!window.PFX) build();
   if (!calm) for (const q of stage.fx) q.f.update(dt); stage.fx = stage.fx.filter(q => !(q.once && (calm || q.f.done())));
+  if (now - (stage.seen || 0) > 700) { stage.seen = now; stageCheck(); }
   const q = stage.L, t = stage.t, l = LANDS[baseId(stage.id)]; sx.imageSmoothingEnabled = false; sx.globalAlpha = 1; sx.drawImage(stage.base, 0, 0); fxPass(2);
   if (q.start) {
+    if (t > .5) warmIcons();
     for (let i = 0; i < 11; i++) { const k = (t * .012 * (1 + i % 3 * .35) + hsh(i + 5)) % 1, x = Math.round(q.x + (hsh(i * 7) - .5) * q.W * 1.02 + Math.sin(t * .5 + i) * 4), y = Math.round(q.y - 26 - k * (q.y - 14)), b = i % 3 === 0; sx.globalAlpha = Math.min(1, k * 8, (1 - k) * 5); sx.drawImage(lantern(b), x, y); } sx.globalAlpha = 1; // đèn trời
     const n = 8, two = q.W < 300, gap = two ? Math.min(46, q.W / 4.2) : Math.min(44, (q.W - 40) / 8.6); fxPass(1); stage.spots = []; crewNow.forEach((id, i) => { const side = i < 4 ? -1 : 1, j = i < 4 ? 3 - i : i - 4; let x, y; if (two) { x = q.x + side * (gap * (j % 2 ? 1.5 : .62)); y = q.y + (j < 2 ? 8 : 62) + (j % 2) * 8; } else { x = q.x + side * (26 + j * gap + 6); y = q.y + 12 + (j % 2) * 9; } if (two && j < 2 && innerHeight < 700) { stage.spots[i] = [-99, -99]; return; } stage.spots[i] = [x, y]; stand(id, Math.round(x), Math.round(y - hopOf(i)), -side, i); });
   } else {

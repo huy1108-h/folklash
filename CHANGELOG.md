@@ -1017,7 +1017,15 @@ Campfire lớn dần và có món ăn mang theo; cân bằng lại toàn game.
 - Daily Tale và Tall Tales vẫn không tính Campfire.
 - **Cân bằng tướng**: mạnh hơn: Robbin' Hood, Rule of Thumb, Luchadoom, Spin Doctor, Strumjack, Stillblade, Sixshot, Baba Yoga, Son of a Peak. Yếu hơn: Sisyphew.
 - **Cân bằng map**: nhẹ hơn: Torii Story, Shell Shocked, Sky Temple (gió lốc), Cursed Sands (Sphinx Twice), Checkmate Court. Bronze Drum và Frozen Fjord giữ nguyên ở Danger 1 nhưng khó dần theo Danger.
-- **Sửa lỗi**: Stupid Cupid: hai con quái vừa yêu nhau vừa bị buộc bằng Hex Knot thì sát thương dội qua dội lại mãi làm game khựng; giờ chỉ lây một lần.
+- **Sửa lỗi**: Stupid Cupid: hai con quái vừa yêu nhau vừa bị buộc bằng Toxic Relationship thì sát thương dội qua dội lại mãi làm game khựng; giờ chỉ lây một lần.
 - Đo bằng bot, mỗi mức 390 ván: Danger 1 thắng 76%, Danger 3 60%, Danger 5 54%. Ở Danger 5 map nào cũng trong khoảng 43–76% (đợt 143: từ 7% tới 83%). Campfire đầy đủ kèm hai món làm thắng thêm chừng 15%.
 
 File mới: `js/play/camp.js` (Campfire chuyển từ `pets.js` sang). Bài mới: `campfire-snacks`.
+
+## Sửa lỗi sau đợt 145: màn chọn nhân vật chớp tắt, mất hình (25/12/2026)
+
+- Đổi tướng: khói và ánh chớp trắng trước đây phủ kín nhân vật gần một giây, giờ bay phía sau lưng.
+- Bấm chọn chỉ thay chỗ nào đổi (`patch` trong `ui.js`), không dựng lại cả menu nên mấy chục tấm hình không phải nạp lại, dải tướng đang vuốt cũng không bị giật.
+- Hình cho màn chọn tướng được vẽ sẵn lúc còn ở màn hình chính (`warmIcons`): điện thoại yếu mở ra không còn ô trống.
+- Cảnh nền vừa xem được giữ lại (8 cảnh), bấm qua lại không phải vẽ lại.
+- Trình duyệt xoá trắng hình nhân vật hay cảnh nền ngoài menu thì game tự vẽ lại trong một giây (`stageCheck`). Bài mới: `pick-steady`.
