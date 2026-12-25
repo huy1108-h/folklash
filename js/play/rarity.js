@@ -194,6 +194,10 @@ function packBlack(r) {
 }
 function checkBlack(r){
   const q=r.black;
+  if(q&&typeof q==='object'){
+    if(q.lv!==4||typeof q.fed!=='string'||!Object.hasOwn(WEAPONS,q.fed))delete q.fed;
+    if(!Number.isSafeInteger(q.echo))q.echo=0;
+  }
   if(!q||!plainRun(r)||![q.ax,q.ay,q.angle].every(v=>v===undefined||Number.isFinite(v))||!Number.isInteger(q.i)||!FORBIDDEN[q.i]||![1,2,3,4].includes(q.lv)||![0,1].includes(q.gold)||
     ![q.t,q.bank,q.beat,q.mask,q.n].every(v=>Number.isFinite(v)&&v>=0)||!Array.isArray(q.hand)||q.hand.length>5||!q.hand.every(v=>Number.isInteger(v)&&v>=0&&v<52)) delete r.black;
 }
@@ -212,6 +216,7 @@ function blackProgress(q,event,n=1) {
   ring(W.p.x,W.p.y,100,'#d697ff',.45);say(W.p.x,W.p.y-45,'Awakened '+q.lv,'#ffd977',1);
 }
 function blackKill(q,e,o) {
+  if(q.i===6&&q.fed==='phao'&&o.black&&!o.letter)boom(e.x,e.y,84,17*W.s.dmg,{black:1,dot:1,letter:1});
   const event=blackTask(q)[0];
   if(event==='all'||(event==='kill'&&o.black)||((e.f.champ||e.f.boss)&&(event==='elite'||event==='six'&&q.face===6)))blackProgress(q,event);
   if(q.i===7&&q.hand.length<5)q.hand.push(Math.floor(rnd(52)));
@@ -219,7 +224,7 @@ function blackKill(q,e,o) {
 const blackTile=r=>r.black?`<button class="it blackSlot" data-info="forbidden:" aria-label="Forbidden weapon">${img(blackIcon(r.black),90)}<b>${r.black.lv}</b></button>`:'';
 function blackInfo(q){
   const [,need,goal]=blackTask(q);
-  return `${img(blackIcon(q),110)}<h2>${FORBIDDEN[q.i][0]}</h2><p>Forbidden · ${['I','II','III','IV'][q.lv-1]}</p><p>${FORBIDDEN[q.i][2]}</p>${note('i_up',goal,need?Math.floor(q.n)+' / '+need:'')}`;
+  return `${img(blackIcon(q),110)}<h2>${FORBIDDEN[q.i][0]}</h2><p>Forbidden · ${['I','II','III','IV'][q.lv-1]}</p><p>${FORBIDDEN[q.i][2]}</p>${note('i_up',goal,need?Math.floor(q.n)+' / '+need:'')}${blackFusion(q)}`;
 }
 function blackDraw(q) {
   const p=W.p, flying=q.i===1&&q.ax!=null;
@@ -273,5 +278,32 @@ function blackStep(q,dt) {
       }
     }
   }
+  if(q.fed)blackEcho(q,e,d,o);
   if(q.gold&&q.lv===4)boom(e.x,e.y,65,d*.4,{...o,burn:1});
+}
+
+// Đợt 148. Chỉ lấy vũ khí chính. Trả sticker và món dán về túi.
+function blackAbsorb(j){
+  const r=G.run,q=r.black,w=r.weapons[j];
+  if(G.phase!=='shop'||!q||q.lv!==4||q.fed||!w)return;
+  q.fed=w.id; q.echo=0;
+  r.weapons.splice(j,1);
+  if(w.tp){r.weapons.push(w.tp);delete w.tp;}
+  keepSticker(w);syncHp(r);S.up();fresh='fuse';drawShop();openInfo('forbidden:');
+}
+function blackFusion(q){
+  if(q.fed)return note(q.fed,'Forbidden Fusion',WEAPONS[q.fed].name+' echoes every third attack.');
+  if(q.lv!==4)return '<p>Reach IV to absorb a weapon.</p>';
+  if(G.phase!=='shop')return '<p>Visit the shop to fuse.</p>';
+  return '<p>Consume one weapon for this run. Stickers and sidekicks return to your bag.</p><div class="wildList">'+G.run.weapons.map((w,i)=>
+    '<button data-info="feed:'+i+'">'+ic(gunPic(w))+gunName(w)+' '+stars(w.lv)+'</button>').join('')+'</div>';
+}
+function blackEcho(q,e,d,o){
+  if(!q.fed||++q.echo%3)return;
+  const p=W.p,a=Math.atan2(e.y-p.y,e.x-p.x);
+  if(q.i===2&&q.fed==='durian')for(let j=0;j<8;j++)echoChain(['durian'],e.x,e.y,j*TAU/8,d*.42,o);
+  else if(!q.i&&q.fed==='gay')ray(p.x,p.y,a,780,24,d*1.7,o);
+  else if(q.i===3&&q.fed==='sung')for(let j=-1;j<=1;j++)echoChain(['sung'],p.x,p.y,a+j*.18,d*(1+Math.floor(rnd(6)))/5,o);
+  else if(q.i===5&&q.fed==='dan'){ring(p.x,p.y,180,'#bc91ff',.35);boom(p.x,p.y,180,d,o);}
+  else echoChain([q.fed],p.x,p.y,a,d*1.5,o,1.35);
 }

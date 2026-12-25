@@ -192,6 +192,7 @@ function openInfo(k) {
   if (t === 'T') { if (!r?.tape) return closeInfo(); h = tapeInfo(r, v, u); } if (t === 'z') h = vilInfo(v); if (t === 'n') h = nightInfo(v); if (t === 'b') h = doorInfo(v);
   if (t === 'o') { const o = r.offers[+v]; h = o.gear ? gearInfo(r, o.id, o) : o.gun ? gun(o.id, o.lv, '', o) : item(o.id); }
   if (t === 'e') { if (!r.gear?.[v]) return closeInfo(); h = gearInfo(r, `${r.gear[v]}_${v}`); }
+  if(t==='feed'&&r.weapons[+v]) h=img(gunPic(r.weapons[+v]),110)+'<h2>Absorb '+gunName(r.weapons[+v])+'?</h2><p>This consumes the weapon for the rest of this run.</p><div class="row"><button data-info="forbidden:">Back</button><button class="gold" data-absorb="'+v+'">Fuse</button></div>';
   if (t==='baz') h=bazaarHTML(+v);
   if (t==='forbidden' && r.black) h=blackInfo(r.black);
   if (t === 'blind') h=blindPanel(+v);
@@ -360,6 +361,7 @@ document.addEventListener('click', e => {
   if (G.phase === 'shop' && d.act !== 'leave' && $('pause').hidden) {
     if (d.split) { const [i, n] = d.split.split(':').map(Number); pickSplit(i, n); drawShop(); openInfo('g:' + i); return $('info').querySelector('.fk.on')?.focus({ preventScroll: true }); }
     if (d.merge) { const w = armAt(d.merge); merge(w, d.with ? armAt(d.with) : undefined); drawShop(); return openInfo('g:' + parseInt(armKey(w))); }
+    if(d.absorb) return blackAbsorb(+d.absorb);
     if(d.blind) { const g=blindFuse(+d.blind,+d.donor); drawShop(); return g && openInfo('g:'+r.weapons.indexOf(g)); }
     if (d.fuse) { const g = fuse(r.weapons[+d.fuse], d.into); drawShop(); return g && openInfo('g:' + r.weapons.indexOf(g)); }
     if (d.act === 'cook') return potCook(); if (d.act === 'croak') { if (croak()) { drawShop(); openInfo('sky'); } return; } if (d.pot || d.unpot) return potTap(d); if (d.act === 'pack') return openPack(); if (d.stk) return takeSticker(d.stk); if (d.put) return stickOn(...d.put.split(',').map(Number)); if (d.peel) return peelOff(+d.peel);

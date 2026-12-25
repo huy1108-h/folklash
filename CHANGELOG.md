@@ -1037,3 +1037,7 @@ Blind Date giữ đòn gốc, thêm chuỗi đạn theo nguyên liệu, tối đ
 ## Đợt 147 — The Black Bazaar (25/12/2026)
 
 Black Pearl mua tám món Forbidden ở màn chính. Ô riêng trong ván thường và Endless. Awakening I–IV theo nhiệm vụ, ba lần đạt IV mở nhánh Gilded vĩnh viễn.
+
+## Đợt 148 — Forbidden Fusion (25/12/2026)
+
+Món Forbidden cấp IV hấp thụ một vũ khí trong shop tới hết ván, có năm cặp đặc biệt. Giữ lại sticker và món dán. Bài wild-fusion kiểm cả trạng thái đã ghép.

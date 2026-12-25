@@ -45,6 +45,12 @@ const {chromium}=require('playwright');
       G.phase='start';show('start');drawStart();blackTrade(0,'base');
       const next={};packBlack(next);ok(next.black?.lv===1,'reset');
       closeInfo();
+      r.weapons=[{...gun('gay'),tp:gun('sung')}];r.black.i=0;openShop();
+      openInfo('forbidden:');document.querySelector('[data-info="feed:0"]').click();document.querySelector('[data-absorb="0"]').click();
+      blackAbsorb(0);ok(r.weapons[0].id==='sung'&&goodRun(r).black.fed==='gay','absorb');
+      closeInfo();startFight();spawnFoe('chantinh',20,0);
+      for(const [i,fed] of [[0,'gay'],[2,'durian'],[3,'sung'],[5,'dan'],[6,'phao']]) blackEcho({i,fed,echo:2},W.foes.at(-1),4,{black:1,dot:1});
+      for(let n=0;n<100;n++)step(1/60);
       // Mở rộng bài kiểm tra qua từng đợt
     });
     if(process.env.PICS) for(const [width,height] of [[1280,720],[390,844],[360,640],[844,390],[850,700]]) {
