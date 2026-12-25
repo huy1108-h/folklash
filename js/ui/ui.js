@@ -188,14 +188,14 @@ function drawShop() {
 /* ---------- chợ ngoài ván: gom mọi quầy đặc biệt vào một bảng ---------- */
 let marketTab = 'baz';
 const OUT_SHOPS = [
-  { id: 'baz', name: 'Bazaar', full: 'Black Bazaar', ic: 'blackpearl', info: 'baz:0', val: () => pearls(), draw: v => bazaarHTML(+v || 0) },
-  { id: 'bounty', name: 'Bounties', full: 'Bounty Office', ic: 'n_token', info: 'bounty', val: () => nemTokens(), draw: () => nemOfficeHTML() },
+  { id: 'baz', name: 'Bazaar', full: 'Black Bazaar', ic: 'blackpearl', info: 'baz:0', draw: v => bazaarHTML(+v || 0) },
+  { id: 'bounty', name: 'Bounties', full: 'Bounty Office', ic: 'n_token', info: 'bounty', draw: () => nemOfficeHTML() },
 ];
 const marketInfo = (id, sub) => { const s = OUT_SHOPS.find(q => q.id === id) || OUT_SHOPS.find(q => q.id === marketTab) || OUT_SHOPS[0]; return s.id === 'baz' ? `baz:${+sub || 0}` : s.info; };
 function marketHTML(id, v) {
   marketTab = id;
   const s = OUT_SHOPS.find(q => q.id === id) || OUT_SHOPS[0];
-  return `<div class="marketHub"><div class="marketTabs" role="tablist" aria-label="Market stalls">${OUT_SHOPS.map(q => `<button role="tab" aria-selected="${q.id === s.id}" aria-label="${q.full}, ${q.val()}" class="${q.id === s.id ? 'on' : ''}" data-info="${q.info}">${ic(q.ic)}<span>${q.name}</span><b>${q.val()}</b></button>`).join('')}</div><div class="marketBody">${s.draw(v)}</div></div>`;
+  return `<div class="marketHub"><div class="marketTabs" role="tablist" aria-label="Market stalls">${OUT_SHOPS.map(q => `<button role="tab" aria-selected="${q.id === s.id}" aria-label="${q.full}" class="${q.id === s.id ? 'on' : ''}" data-info="${q.info}">${ic(q.ic)}<span>${q.name}</span></button>`).join('')}</div><div class="marketBody">${s.draw(v)}</div></div>`;
 }
 
 /* ---------- bảng chi tiết: chỉ hiện khi bấm vào ---------- */

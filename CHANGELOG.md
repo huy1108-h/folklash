@@ -1131,5 +1131,5 @@ Vũ khí có linh hồn sau hai lần Fuse hoặc đạt Forbidden IV. Tám tín
 ## Thu gọn shop ngoài ván vào Market (25/12/2026)
 
 - Gom nút **Black Bazaar** và **Bounties** ngoài màn chính thành một nút **Market** duy nhất với biểu tượng sạp hàng riêng.
-- Bên trong Market chia theo từng tab (**Bazaar**, **Bounties**), hiển thị sẵn số tiền tệ của từng quầy, nhớ tab mở gần nhất và sẵn chỗ nối thêm các quầy ngoài ván về sau.
+- Bên trong Market chia theo từng tab (**Bazaar**, **Bounties**), nhớ tab mở gần nhất và sẵn chỗ nối thêm các quầy ngoài ván về sau.
 - Đã kiểm tra lại giao diện ở 5 cỡ khung Chromium, `widths` (21 cỡ màn hình), `home-shelf`, `bounty-office`, `wild-fusion`, `book-arsenal`, `round-100`, cùng `monkey` (938 lượt bấm) và `fuzz` (88 ván), đều sạch.
