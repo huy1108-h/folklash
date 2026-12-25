@@ -21,7 +21,7 @@ const QUIRKS = { // v: [Tale, Legend]
 const MOMS = ['How', 'many', 'times', 'do', 'I', 'have', 'to', 'tell', 'YOU?!'];
 // Vũ khí Myth: tên và hình riêng. fire(c): thêm vào mỗi lần ra đòn; shot(s, c): sửa viên đạn vừa bắn; hit(e, o, d); kill(e, o).
 const MYTHS = {
-  nonla: { name: 'Nón Stop', s: 'One hat never comes home', pow: 'One extra hat never comes home. It flies from enemy to enemy the whole wave.', fire({ g, o, x, y, a, d, op }) {
+  nonla: { name: 'Nonstop Hat', s: 'One hat never comes home', pow: 'One extra hat never comes home. It flies from enemy to enemy the whole wave.', fire({ g, o, x, y, a, d, op }) {
     if (g.hat && !g.hat.dead) { g.hat.dmg = d * .6; g.hat.o = op; return; } let cool = 0; g.hat = still({ id: 'my_nonla', x, y, t: 9, r: 20, size: 46, spin: 15, kb: .1, dmg: d * .6, o: op, vx: Math.cos(a) * 380, vy: Math.sin(a) * 380, hi: 1, tick(s, dt) {
       if (gone(o)) return void (s.dead = true); s.t = 9; cool -= dt; let e = s.e; if (!e || e.dead || s.hit.has(e)) { e = nearest(s.x, s.y, 620, s.hit); if (!e && cool <= 0) { s.hit.clear(); cool = .5; } s.e = e; }
       const tx = e ? e.x : o.x - 60, ty = e ? e.y : o.y - 40, dx = tx - s.x, dy = ty - s.y, l = hyp(dx, dy) || 1, q = Math.min(1, 5.5 * dt); s.vx += (dx / l * 470 - s.vx) * q; s.vy += (dy / l * 470 - s.vy) * q; } }); } },

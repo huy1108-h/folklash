@@ -1053,3 +1053,5 @@ Vũ khí có linh hồn sau hai lần Fuse hoặc đạt Forbidden IV. Tám tín
 - Sửa nút Sell tràn ở 340×640 và 667×375, bảng Settings cao quá khung 1280×720. Thu gọn danh sách hấp thụ, cho xem tác dụng trước khi chốt. Thêm hình người bán và màu riêng của nhánh Gilded.
 - Đo thử khi cân bằng, Sprout ở Torii Story Danger 5, cùng hạt giống ban đầu, 16 ván mỗi bên. Bot thường thắng 4, bot thử chợ và ghép mới thắng 6. Mẫu nhỏ, chưa đại diện cho mọi tướng.
 - Đã chạy bộ 139 bài. Hai bài Settings và widths báo lỗi, sửa rồi chạy lại cùng wild-fusion và info-dialogs đều qua. monsters-local-2 và save-size qua khi chạy riêng. Fuzz 61 ván, monkey 717 lần bấm không báo lỗi. Đã xem giao diện qua năm cỡ khung Chromium, chưa thử điện thoại thật.
+
+**Vá sau đợt 150.** Đổi tên Myth của Conical Hat thành *Nonstop Hat* để thẻ shop và bảng chi tiết hiển thị tên tiếng Anh.
