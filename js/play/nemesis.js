@@ -3,11 +3,11 @@
 // META.nem.L: [{ id, t, k: loại quái, n: tên thứ mấy, rk: chức 0–3, up: số lần nó thắng, dn: số lần thua, map, w: wave gặp, wear: đang chống gì, st: 0 còn thù, 1 đã nghỉ việc }]
 // Hai máy gặp nhau thì từng con lấy bản có t mới hơn (joinNem). Trong trận, con đó là quái thường có thêm e.nem (chép từ META, kèm trạng thái ra chiêu).
 const NEMS = ['Kevin', 'Brenda', 'Gary', 'Linda', 'Doug', 'Janet', 'Teo', 'Lan', 'Steve', 'Susan', 'Barry', 'Debbie', 'Carl', 'Trish', 'Nigel', 'Marge', 'Todd', 'Phyllis', 'Hank', 'Gail'];
-const JOBT = [ // chức: tên, máu, đòn, nghỉ giữa hai chiêu, xu khi hạ, màu, câu chào, câu lúc thua
-  { name: 'Intern', hp: 1.2, dmg: 1.05, cd: 3.2, coin: 10, c: '#c8d0dc', hi: 'It\'s my first day!', bye: 'I quit!' },
-  { name: 'Employee of the Month', hp: 2.2, dmg: 1.15, cd: 2.9, coin: 20, c: '#6ac0ff', hi: 'I got a plaque for this!', bye: 'My plaque!' },
-  { name: 'Manager', hp: 3.6, dmg: 1.25, cd: 2.5, coin: 35, c: '#ff7a6a', hi: 'We need to talk.', bye: 'Put that in writing!' },
-  { name: 'CEO', hp: 5.5, dmg: 1.35, cd: 2.1, coin: 60, c: '#ffd23f', hi: 'I own this map now.', bye: 'My stock options!' }];
+const JOBT = [ // chức: tên, máu, đòn, nghỉ giữa hai chiêu, token khi hạ, màu, câu chào, câu lúc thua
+  { name: 'Intern', hp: 1.2, dmg: 1.05, cd: 3.2, token: 1, c: '#c8d0dc', hi: 'It\'s my first day!', bye: 'I quit!' },
+  { name: 'Employee of the Month', hp: 2.2, dmg: 1.15, cd: 2.9, token: 2, c: '#6ac0ff', hi: 'I got a plaque for this!', bye: 'My plaque!' },
+  { name: 'Manager', hp: 3.6, dmg: 1.25, cd: 2.5, token: 3, c: '#ff7a6a', hi: 'We need to talk.', bye: 'Put that in writing!' },
+  { name: 'CEO', hp: 5.5, dmg: 1.35, cd: 2.1, token: 5, c: '#ffd23f', hi: 'I own this map now.', bye: 'My stock options!' }];
 const NMOVES = [['Throws coffee', 'p_coffee'], ['Works overtime', 'n_clock'], ['Calls a meeting', 'n_meet'], ['Fires you', 'p_slip']]; // mỗi chức thêm một chiêu
 const WEARS = { fire: ['Firefighter helmet', 'Fire'], psn: ['Hazmat hood', 'Poison'], ben: ['Knight helmet', 'Blade'], nang: ['Hard hat', 'Heavy'], ban: ['Army helmet', 'Ranged'], phep: ['Tin foil hat', 'Magic'] };
 const hasPerk = k => !!G.run?.items?.[k];
@@ -24,12 +24,46 @@ function joinNem(a, b) { // gộp hai bản lưu
 }
 const nemSave = () => { META.nem = joinNem(META.nem); saveMeta(); };
 
+/* ---------- quầy ngoài ván ---------- */
+const NEM_GOODS = {
+  slips: { name: 'Pink Slip Party', ic: 'n_slips', price: 3, s: 'Pink slips rain when you defeat a nemesis.' },
+  frame: { name: 'Gold File', ic: 'n_file', price: 5, s: 'Gold frames for your Nemeses page.' },
+  foam: { name: 'Foam Padding', ic: 'n_foam', price: 1, s: 'Your nemesis starts with 15% less max HP.', tool: true },
+  print: { name: 'Fine Print', ic: 'n_print', price: 2, s: 'Cancels your nemesis’s resistance for one rematch.', tool: true },
+};
+const nemBought = k => META.st.bountyBought?.[k] || 0;
+const isNemTool = k => Object.hasOwn(NEM_GOODS, k) && !!NEM_GOODS[k].tool;
+const nemStock = k => Math.max(0, nemBought(k) - (META.st.bountyUsed?.[k] || 0));
+const nemTokens = () => Math.max(0, (META.st.bountyTokens || 0) - Object.entries(NEM_GOODS).reduce((n, [k, q]) => n + nemBought(k) * q.price, 0));
+function nemOfficeHTML() {
+  const balance = nemTokens();
+  const goods = tool => Object.entries(NEM_GOODS).filter(([, q]) => !!q.tool === tool).map(([k, q]) => {
+    const owned = !tool && nemBought(k), stock = tool ? `<small>${nemStock(k)} in stock</small>` : '';
+    return `<article class="bountyGood">${img(q.ic, 100)}<div><h3>${q.name}</h3><p>${q.s}</p>${stock}</div>
+      <button data-bounty-buy="${k}" aria-label="${owned ? q.name + ', owned' : 'Buy ' + q.name + ' for ' + q.price + ' Bounty Tokens'}" ${owned || balance < q.price ? 'disabled' : ''}>${owned ? 'Owned' : ic('n_token') + q.price}</button>
+    </article>`;
+  }).join('');
+  return `<div class="bountyOffice"><div class="bountyHead"><h2>Bounty Office</h2><b>${ic('n_token')} ${balance} Bounty Tokens</b></div>
+    <p class="bountyLead">Earn tokens by defeating your nemeses.</p>
+    <section><h3>Collectibles</h3>${goods(false)}</section>
+    <section><h3>Rematch tools</h3>${goods(true)}<p class="bountyLead">One tool per rematch. Used when you accept.</p></section>
+  </div>`;
+}
+function nemBuy(k) {
+  const q = Object.hasOwn(NEM_GOODS, k) && NEM_GOODS[k];
+  if (!q || $('start').hidden || $('info').hidden || info !== 'bounty' || (!q.tool && nemBought(k)) || nemTokens() < q.price) return;
+  (META.st.bountyBought ||= {})[k] = nemBought(k) + 1;
+  saveMeta(); S.buy(); openInfo('bounty');
+  const button = $('info').querySelector(`[data-bounty-buy="${k}"]`);
+  if (!button.disabled) button.focus();
+}
+
 /* ---------- đòn thuộc loại nào ---------- */
 const elOf = id => { const w = WEAPONS[id], f = w?.fx; return !w ? '' : f && f[1] >= .3 && f[0] === 'burn' ? 'fire' : f && f[1] >= .3 && f[0] === 'poison' ? 'psn' : w.set; };
 const most = T => { let b = '', m = 0; for (const k in T) if (WEARS[k] && T[k] > m) { m = T[k]; b = k; } return b; };
 const dealtMost = r => { const T = {}; for (const k in r.dealt || {}) { const c = elOf(k); T[c] = (T[c] || 0) + r.dealt[k]; } return most(T); };
 function nemGuard(e, d, o) { // trả về số nhân sát thương
-  const q = e.nem, c = o.el || elOf(o.w), hit = !!c && c === q.wear, k = Math.min(hit ? PROOF : 1, e.hp0 * NEM_CAP / Math.max(d, 1e-6)); if (!c) return k; // một cú không lấy quá NEM_CAP số máu của nó
+  const q = e.nem, c = o.el || elOf(o.w), hit = !!c && c === q.wear && q.tool !== 'print', k = Math.min(hit ? PROOF : 1, e.hp0 * NEM_CAP / Math.max(d, 1e-6)); if (!c) return k; // một cú không lấy quá NEM_CAP số máu của nó
   q.took[c] = (q.took[c] || 0) + Math.min(d * k, Math.max(0, e.hp));
   if (hit && !o.dot && !quiet('proof', .09)) { tone(1500, 1100, .06, 'square', .02); e.clang = W.time + .12; } if (hit && !(W.proofT > W.time)) { W.proofT = W.time + 5; say(e.x, e.y - e.f.size * .5, `${WEARS[c][1]}-proof!`, '#d8e8ff', 1); } return k;
 }
@@ -64,18 +98,46 @@ const nemDue = r => !!nemSoon(r) && r.nem.at === r.wave && !r.nem.ok;
 const nemPic = (q, s) => `<span class="nemp">${img(lookNem(q), s)}${ic('n_r' + q.rk, JOBT[q.rk].name)}</span>`;
 const nemMoves = q => NMOVES.slice(0, q.rk + 1).map(m => `<span title="${m[0]}">${ic(m[1], m[0])}</span>`).join('');
 const nemFacts = q => `<div class="nemf">${q.wear ? `<p>${ic(wearIc(q.wear), WEARS[q.wear][1])}<span>${WEARS[q.wear][0]}: ${WEARS[q.wear][1]} hits hurt it ${Math.round((1 - PROOF) * 100)}% less</span></p>` : ''}<p><i>${nemMoves(q)}</i><span>${NMOVES.slice(0, q.rk + 1).map(m => m[0]).join(', ').replace(/, (\w)/g, (_, c) => ', ' + c.toLowerCase())}</span></p></div>`;
-const nemPrize = q => `<p class="nemw"><span>${ic('metal_hat')}Legend armor</span><span>${ic('coin', 'Coins')}+${Math.round(JOBT[q.rk].coin * mapOf(G.run).coin * (1 + .25 * (G.run.danger || 0)))}</span>${q.rk > 2 ? `<span>${ic('n_r3')}CEO perk</span>` : ''}</p>`;
+const nemPrize = q => `<p class="nemw"><span>${ic('metal_hat')}Legend armor</span><span>${ic('n_token')}+${JOBT[q.rk].token} Bounty Tokens</span>${q.rk > 2 ? `<span>${ic('n_r3')}CEO perk</span>` : ''}</p>`;
+function nemTools(q) {
+  const tools = Object.entries(NEM_GOODS).filter(([k, item]) => item.tool && nemStock(k) && (k !== 'print' || q.wear));
+  if (!tools.length) return '';
+  return `<fieldset class="bountyTools"><legend>Rematch tool</legend>
+    <label><input type="radio" name="bountyTool" value="" checked>None</label>
+    ${tools.map(([k, item]) => `<label title="${item.s}"><input type="radio" name="bountyTool" value="${k}" aria-description="${item.s}">${ic(item.ic)}${item.name} <small>×${nemStock(k)}</small></label>`).join('')}
+  </fieldset>`;
+}
 const NSAY = ['Hi! I am supposed to beat you up. Is now a good time?', 'They gave me a plaque last time. I would like another one.', 'Your performance on this map has been noted.', 'I bought this map. You are standing on my carpet.'];
 function openNem() {
   const r = G.run, q = nemSoon(r); if (!q) { r.pick = 0; return openShop(); } r.pick = 'nem'; G.phase = 'talent'; $('toast').classList.remove('on'); syncHp(r);
-  $('talent').innerHTML = `${homeBtn()}<div class="tal-wrap nemq r${q.rk}"><div class="who">${nemPic(q, 200)}<div class="bub"><h2>${nemName(q)}</h2><em>${JOBT[q.rk].name}</em><p>${NSAY[q.rk]}</p></div></div>${nemFacts(q)}${nemPrize(q)}${lifeHTML('')}<div class="tals"><button class="gold" data-nem="1">${img('duel', 100)}<b>Settle it</b></button></div><div class="passes"><button class="rest skip" data-nem="0">Not today</button></div></div>`;
+  $('talent').innerHTML = `${homeBtn()}<div class="tal-wrap nemq r${q.rk}"><div class="who">${nemPic(q, 200)}<div class="bub"><h2>${nemName(q)}</h2><em>${JOBT[q.rk].name}</em><p>${NSAY[q.rk]}</p></div></div>${nemFacts(q)}${nemPrize(q)}${lifeHTML('')}${nemTools(q)}<div class="bountyActions"><div class="tals"><button class="gold" data-nem="1">${img('duel', 100)}<b>Settle it</b></button></div><div class="passes"><button class="rest skip" data-nem="0">Not today</button></div></div></div>`;
   show('talent'); $('talent').scrollTop = 0; keepSave();
 }
-function takeNem(v) { const r = G.run; if (r.pick !== 'nem') return; r.pick = 0; if (+v) { r.nem.ok = 1; S.up(); } else { delete r.omens[r.nem.at]; delete r.nem; S.buy(); } toShop(); }
+function takeNem(v) {
+  const r = G.run, q = nemSoon(r);
+  if (r.pick !== 'nem') return;
+  if (!q) return openNem();
+  const tool = $('talent').querySelector('[name=bountyTool]:checked')?.value;
+  if (+v && tool) {
+    if (!isNemTool(tool) || !nemStock(tool) || (tool === 'print' && !q.wear)) return openNem();
+    const used = META.st.bountyUsed ||= {};
+    used[tool] = (used[tool] || 0) + 1;
+    r.nem.tool = tool;
+  }
+  r.pick = 0;
+  if (+v) {
+    r.nem.ok = 1;
+    if (tool) setRun(r, false, true); // kho dụng cụ và hẹn tái đấu ghi cùng một lần trên máy
+    S.up();
+  }
+  else { delete r.omens[r.nem.at]; delete r.nem; S.buy(); }
+  toShop();
+}
 const nemTile = r => { const q = nemSoon(r); return (q ? `<button class="it nemt" data-k="nem" data-info="nem:${q.id}" title="${nemFull(q)}, wave ${r.nem.at + 1}" aria-label="${nemFull(q)}, ${JOBT[q.rk].name}, waits at wave ${r.nem.at + 1}">${img(lookNem(q), 100)}<b>${r.nem.at + 1}</b></button>` : '') + (r.hire ? `<button class="it nemt hired" data-k="hire" data-info="nem:hire" title="${NEMS[r.hire.n]} works for you" aria-label="${NEMS[r.hire.n]} works for you">${img(lookNem(r.hire), 100)}</button>` : ''); };
 function nemInfo(id) {
   const r = G.run; if (id === 'hire') return `${nemPic({ ...r.hire, rk: 3 }, 130)}<h2>${NEMS[r.hire.n]}</h2><p>Works for you now, until this run ends.</p>`; const q = nemById(id); if (!q) return '';
-  const home = G.phase === 'menu'; return `<div class="binfo nemi r${q.rk}">${nemPic(q, 130)}<h2>${nemFull(q)}</h2><p>${JOBT[q.rk].name}${q.st ? ', retired' : ''}</p>${rows([['i_skull', 'Beat you', q.up], ['i_dmg', 'You beat it', q.dn], ['stamp', 'Office', MAPS[q.map].name], ...(!home && r?.nem?.id === q.id ? [['i_as', 'Wants to meet', 'Wave ' + (r.nem.at + 1)]] : [])])}${q.st ? '' : nemFacts(q)}</div>`;
+  const planned = G.phase !== 'menu' && r?.nem?.id === q.id, tool = planned && r.nem.tool && NEM_GOODS[r.nem.tool];
+  return `<div class="binfo nemi r${q.rk}">${nemPic(q, 130)}<h2>${nemFull(q)}</h2><p>${JOBT[q.rk].name}${q.st ? ', retired' : ''}</p>${rows([['i_skull', 'Beat you', q.up], ['i_dmg', 'You beat it', q.dn], ['stamp', 'Office', MAPS[q.map].name], ...(planned ? [['i_as', 'Wants to meet', 'Wave ' + (r.nem.at + 1)]] : [])])}${q.st ? '' : nemFacts(q)}${tool ? note(tool.ic, tool.name, tool.s) : ''}</div>`;
 }
 
 /* ---------- trong trận ---------- */
@@ -84,7 +146,9 @@ function nemF(e) { // thông số của nó: to hơn, tính như tinh anh
 }
 const newNem = q => ({ id: q.id, n: q.n, rk: q.rk, wear: q.wear, took: {}, cd: 1.3, mv: -1, t: 0, on: 0, i: 0 });
 function nemJoin(e, q) { // vừa hiện ra ở dấu X
-  const f = FOES[e.id], J = JOBT[q.rk]; e.nem = newNem(q); e.f = nemF(e); e.r = e.f.r; e.hp = e.hp0 *= NEM_HP / f.hp * J.hp; e.dmg *= clamp(f.dmg, 8, 10.5) / f.dmg * J.dmg; e.t = 1.4;
+  const f = FOES[e.id], J = JOBT[q.rk], match = G.run.nem; e.nem = newNem(q);
+  if (match?.ok && match.id === q.id && match.tool) e.nem.tool = match.tool;
+  e.f = nemF(e); e.r = e.f.r; e.hp = e.hp0 *= NEM_HP / f.hp * J.hp * (e.nem.tool === 'foam' ? .85 : 1); e.dmg *= clamp(f.dmg, 8, 10.5) / f.dmg * J.dmg; e.t = 1.4;
   ring(e.x, e.y, 170, J.c, .6); puff(e.x, e.y, J.c, 22); jolt(7); W.met = 1; say(e.x, e.y - e.f.size * .62, J.hi, '#fff0c0', 1); toast(`${NEMS[q.n]}, ${J.name}`); if (!G.manual) [196, 233, 196, 155].forEach((n, i) => tone(n, n * .98, .2, 'sawtooth', .05, i * .15));
 }
 function stepNem(dt) {
@@ -112,7 +176,12 @@ function nemGo(e, d, ux, uy, dt) { // đang đứng lại ra chiêu công sở t
 }
 function nemFall(e) { // hạ được nó
   if (!e.nem) return; const r = G.run, q = nemById(e.nem.id), J = JOBT[e.nem.rk]; say(e.x, e.y - e.f.size * .6, J.bye, '#fff0c0', 1); puff(e.x, e.y, J.c, 30); ring(e.x, e.y, 230, J.c, .7); S.big(); for (let i = 0; i < 9 && W.fx.length < 260; i++) puff(e.x + rnd(-40, 40), e.y + rnd(-40, 20), '#ff9ac0', 1);
-  if (!q || q.st) return; const c = earn(J.coin); q.t = Date.now(); q.dn++; q.st = 1; tally('nemw'); flag('nemr', q.rk); r.nemGift = 1; delete r.nem; if (q.rk > 2) r.ceo = { k: q.k, n: q.n, wear: q.wear, it: pick(PERKS.filter(k => !r.items[k])) || PERKS[0] }; nemSave(); news.push({ ic: e.look, name: `${nemName(q)} quit`, s: `+${c} coins, Legend armor in the shop` }); toast(`${nemName(q)} is out of a job!`);
+  if (!q || q.st) return;
+  if (nemBought('slips') && !calm && W.fx.length < BITMAX) {
+    const paper = { sh: 'page', c: ['#ff9ec9', '#ffd6e7', '#f16ea5'] };
+    for (let i = 0; i < 16 * LITE.k; i++) bitAt(paper, e.x, e.y - 28, rnd(-145, 145), rnd(-185, 40), rnd(3, 7), rnd(.45, .85));
+  }
+  tally('bountyTokens', J.token); q.t = Date.now(); q.dn++; q.st = 1; tally('nemw'); flag('nemr', q.rk); r.nemGift = 1; delete r.nem; if (q.rk > 2) r.ceo = { k: q.k, n: q.n, wear: q.wear, it: pick(PERKS.filter(k => !r.items[k])) || PERKS[0] }; nemSave(); news.push({ ic: 'n_token', name: `${nemName(q)} quit`, s: `+${J.token} Bounty Tokens · Legend armor in the shop` }); toast(`${nemName(q)} is out of a job!`);
 }
 function dealNem(r) { // món giáp Legend nằm sẵn trong shop kế, miễn phí, khoá lại
   if (!r.nemGift) return; const i = r.offers.findIndex(o => !o.lock); if (i < 0) return; delete r.nemGift; const id = rollPiece(r, [], 2); r.offers[i] = { id, gear: 1, gun: false, lv: 1, ra: 2, price: 0, lock: true, heir: 1 };
@@ -150,9 +219,10 @@ const officeUp = () => hasPerk('n_office') ? .35 * clamp(hyp(W.p.x, W.p.y) / (R 
 /* ---------- ván lưu ---------- */
 function goodNemRun(r) {
   const q = r.nem && nemById(r.nem.id), who = o => !!o && nemOk(o.k) && !!NEMS[o.n] && (!o.wear || !!WEARS[o.wear]); if (r.nem && !(q && !q.st && NEM_AT.includes(r.nem.at) && r.omens?.[r.nem.at] === 'nem')) delete r.nem; if (!r.nem) for (const w in r.omens) if (r.omens[w] === 'nem') delete r.omens[w];
+  if (r.nem && (!r.nem.ok || !isNemTool(r.nem.tool))) delete r.nem.tool;
   if (r.pick === 'nem' && !r.nem) r.pick = 0; if (r.hire && !who(r.hire)) delete r.hire; if (r.ceo && !(who(r.ceo) && PERKS.includes(r.ceo.it))) delete r.ceo; if (r.pick === 'ceo' && !r.ceo) r.pick = 0;
   const f = r.fight; if (!f) return; if (f.bit) f.bit = Object.fromEntries(Object.entries(f.bit).filter(([k, n]) => nemOk(k) && n >= 0 && isFinite(n)));
-  for (const e of f.foes) if (e.nem) { const n = e.nem; if (nemOk(e.id) && NEMS[n.n] && JOBT[n.rk] && (n.wear === '' || WEARS[n.wear]) && n.took && [n.cd, n.mv, n.t, n.i].every(isFinite) && (n.mv !== 1 || isFinite(n.vx + n.vy))) continue; delete e.nem; delete e.look; }
+  for (const e of f.foes) if (e.nem) { const n = e.nem; if (!isNemTool(n.tool)) delete n.tool; if (nemOk(e.id) && NEMS[n.n] && JOBT[n.rk] && (n.wear === '' || WEARS[n.wear]) && n.took && [n.cd, n.mv, n.t, n.i].every(isFinite) && (n.mv !== 1 || isFinite(n.vx + n.vy))) continue; delete e.nem; delete e.look; }
 }
 
 /* ---------- vẽ ---------- */
@@ -179,6 +249,11 @@ function drawNemTop() { // bảng tên và thanh máu, vẽ trên mọi thứ kh
   if (W.chute > 0) put('n_para', 78, W.p.x, W.p.y - 62 - (1.6 - W.chute) * 10, { a: Math.min(1, W.chute * 2) });
 }
 Object.assign(ART, {
+  n_token: [['#ef9276', 'M-34 -30L0 -45L34 -30L43 2L25 38H-25L-43 2Z', 7], ['#ad4d58', 'M-25 -22L0 -33L25 -22L31 3L18 27H-18L-31 3Z', 4], ['#fff2c7', star(4, 23, 8), 4]],
+  n_slips: [['#f386ad', 'M-40 -28L8 -44L30 18L-18 38Z', 6], ['#ffc6dd', 'M-17 -27L39 -16L27 43L-30 30Z', 6], [N, 'M-12 -9L23 -2M-16 6L19 13M-19 20L5 25', 5, '#b34472']],
+  n_file: [['#b17030', 'M-42 -33H-11L-4 -23H40V34H-42Z', 6], ['#ffd277', 'M-37 -13H44L36 40H-42Z', 6], ['#fff1c7', rr(-16, 1, 34, 21, 4), 4], [N, 'M-8 12H11', 4, '#966347']],
+  n_foam: [['#a3dcd2', 'M-34 -23L6 -38L39 -17V24L0 42L-34 23Z', 7], ['#d6fff0', 'M-34 -23L6 -38L39 -17L0 -1Z', 5], [N, 'M0 -1V41M-23 4L-10 10M12 13L26 6', 5, '#588e90']],
+  n_print: [['#fff0d4', 'M-32 -43H14L34 -22V42H-32Z', 6], ['#ced6eb', 'M14 -43V-22H34Z', 5], [N, 'M-20 -13H1M-20 0H19M-20 13H19M-20 25H9', 5, '#77769c'], [N, 'M-22 29L26 -8', 6, '#c34450']],
   p_coffee: [['#fff8ea', 'M-24 -26H24L18 42H-18Z', 7], ['#c88a4a', 'M-22 -8H22L20 18H-20Z', 0], ['#6a4028', 'M-29 -38H29V-26H-29Z', 6], ['#ffffff', 'M-6 -4L2 -4L-1 4L6 4L-6 15L-3 6L-9 6Z', 0]],
   p_slip: [['#ff9ac0', 'M-30 -40L34 -34L28 42L-34 36Z', 7], ['#ffd8e8', 'M-24 -33L28 -28L27 -18L-25 -23Z', 0], [N, 'M-20 -8L18 -4M-21 6L17 10M-22 20L4 23', 5, '#b8406a']],
   n_clock: [['#fff8ea', el(0, 0, 42), 7], [N, 'M0 -24V2L18 14', 8, '#3a3a4a'], ['#e8413a', 'M-2 -42A42 42 0 0 1 42 0L30 0A30 30 0 0 0 -2 -30Z', 0], ['#3a3a4a', el(0, 1, 5), 0]],

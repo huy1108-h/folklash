@@ -33,7 +33,7 @@ const NOTE = '<svg viewBox="0 0 12 12" width="24" height="24" shape-rendering="c
 const FULL = '<svg viewBox="0 0 12 12" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 1h4v1H2v3H1zM7 1h4v4h-1V2H7zM1 7h1v3h3v1H1zM10 7h1v4H7v-1h3z" fill="currentColor"/></svg>';
 const knobs = () => knob('mute', !G.mute, 'Sound', SND, level('mute', 'soft')) + knob('music', !G.quietMusic, 'Music', NOTE, level('quietMusic', 'softMusic')) + knob('sets', true, 'Settings', GEAR);
 function drawStart() { // nút lớn, kệ năm chế độ (mỗi chế độ một bức tranh), rồi Awards và Book
-  $('start').classList.toggle('has', !!RUN.run); $('start').innerHTML = `${purse()}<div class="knobs">${knobs()}${holBtn()}<button class="knob holb blackSlot" data-info="baz:0" title="Black Bazaar" aria-label="Black Bazaar">${ic("blackpearl")}</button></div><h1><img class="logo" src="${logo ||= logoURL()}" alt="Folklash"></h1><nav>${RUN.run ? `<button class="gold go cont" data-act="continue">${img(lookOf(RUN.run), 100)}<span>Continue<small>${waveName(RUN.run)}</small></span></button><button class="newg" data-act="menu">New game</button>` : `<button class="gold go" data-act="menu">${PLAY}Play</button>`}<div class="shelf">${shelfHTML()}</div><button class="cups c1" data-act="ach">${ic('cup')}Awards${claimable() ? `<b>${claimable()}</b>` : ''}</button><button class="cups c2" data-act="book">${ic('book')}Book${giftsDue() ? `<b>${giftsDue()}</b>` : ''}</button></nav><small>Fire, snow and petal effects: pixelfx (MIT)</small>`; hangArt();
+  $('start').classList.toggle('has', !!RUN.run); $('start').innerHTML = `${purse()}<div class="knobs">${knobs()}${holBtn()}<button class="knob holb blackSlot" data-info="baz:0" title="Black Bazaar" aria-label="Black Bazaar">${ic("blackpearl")}</button></div><h1><img class="logo" src="${logo ||= logoURL()}" alt="Folklash"></h1><nav>${RUN.run ? `<button class="gold go cont" data-act="continue">${img(lookOf(RUN.run), 100)}<span>Continue<small>${waveName(RUN.run)}</small></span></button><button class="newg" data-act="menu">New game</button>` : `<button class="gold go" data-act="menu">${PLAY}Play</button>`}<div class="shelf">${shelfHTML()}</div><button class="cups c1" data-act="ach">${ic('cup')}Awards${claimable() ? `<b>${claimable()}</b>` : ''}</button><button class="cups c2" data-act="book">${ic('book')}Book${giftsDue() ? `<b>${giftsDue()}</b>` : ''}</button><button class="cups bountyDoor" data-k="bounty" data-info="bounty" aria-label="Bounty Office">${ic('n_token')}Bounties</button></nav><small>Fire, snow and petal effects: pixelfx (MIT)</small>`; hangArt();
 }
 function shelfHTML() {
   const t = taleOf(dayKey()), done = taleDone(dayKey()), n = pageCount(), pg = STORY[Math.min(n, THE_END)], T = TALL[Math.max(0, TALL.findIndex((q, i) => tallOpen(i) && !tallWon(i)))], me = tourHero(), stars = tourBest(me), won = ic('i_check', 'Won');
@@ -195,6 +195,7 @@ function openInfo(k) {
   if (t === 'e') { if (!r.gear?.[v]) return closeInfo(); h = gearInfo(r, `${r.gear[v]}_${v}`); }
   if(t==='feed'&&r.weapons[+v]) h=img(gunPic(r.weapons[+v]),110)+'<h2>Absorb '+gunName(r.weapons[+v])+'?</h2><p>'+blackPromise(r.black,r.weapons[+v].id)+'</p><p>Consumed for this run. Stickers and sidekicks return.</p><div class="row"><button data-info="forbidden:">Back</button><button class="gold" data-absorb="'+v+'">Fuse</button></div>';
   if (t==='baz') h=bazaarHTML(+v);
+  if (t === 'bounty' && !$('start').hidden) h = nemOfficeHTML();
   if (t==='forbidden' && r.black) h=blackInfo(r.black);
   if (t === 'blind') h=blindPanel(+v);
   if (t === 'bk') h = arsenalBookInfo(v, u);
@@ -222,7 +223,7 @@ const XX = '<svg viewBox="0 0 9 9" width="22" height="22" shape-rendering="crisp
 const share = (r, g) => { const all = Object.values(r.dealt || {}).reduce((a, b) => a + b, r.buddy?.d || 0); if (!all) return ''; const L = arms(r), part = w => (r.dealt[w.id] || 0) / L.filter(q => q.id === w.id).length, n = Math.round((part(g) + (g.tp ? part(g.tp) : 0)) / all * 100); return `<small class="share" title="Share of damage">${n}%</small>`; };
 const note = (i, b, t) => `<p class="note">${ic(i)}<span><b>${b}.</b> ${t}</span></p>`;
 const item = id => `${img(id, 130)}<h2>${ITEMS[id].name}</h2><p>${ITEMS[id].desc}</p>`;
-function closeInfo() { if (!info) return; info = null; $('info').hidden = true; if (back) (!$('pause').hidden ? $('pause') : !$('ach').hidden ? $('ach') : $('shop')).querySelector(`[data-k="${back}"]`)?.focus({ preventScroll: true }); back = null; }
+function closeInfo() { if (!info) return; info = null; $('info').hidden = true; if (back) (!$('pause').hidden ? $('pause') : !$('ach').hidden ? $('ach') : !$('start').hidden ? $('start') : $('shop')).querySelector(`[data-k="${back}"]`)?.focus({ preventScroll: true }); back = null; }
 
 /* ---------- máu giữa hai trận ---------- */
 const lifeHTML = more => { const r = G.run; return `<div class="life"><span class="hpbar" role="img" aria-label="${r.hp} of ${r.max} HP"><i style="transform:scaleX(${r.hp / r.max})"></i><b>${r.hp}/${r.max}</b></span>${more}</div>`; };
@@ -353,7 +354,7 @@ function showEnd(kind) {
 document.addEventListener('click', e => {
   if (e.target.id === 'info') return closeInfo();
   if (e.target === $('daily')) return closeDaily(); if (e.target === $('pets')) return closePets(); if (e.target === $('sets')) return closeSets(); if (e.target === $('info')) return closeInfo(); // bấm ra ngoài bảng là đóng
-  const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset, r = G.run; wakeAudio(); if(d.trade) return blackTrade(+d.trade,d.order); if (b.id === 'pauseBtn') return pauseGame(true);
+  const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset, r = G.run; wakeAudio(); if(d.trade) return blackTrade(+d.trade,d.order); if (d.bountyBuy) return nemBuy(d.bountyBuy); if (b.id === 'pauseBtn') return pauseGame(true);
   if (d.set) return takeSet(d.set); if (d.tale) { S.buy(); return openTall(); } if (d.tall) { S.buy(); return openTallOne(+d.tall); } if (d.telltall) return playTall(+d.telltall); if (storyTap(d) || tourTap(d)) return; if (d.night) return takeNight(d.night); if (d.room) return playRoom(d.room); if (d.info) return openInfo(d.info); if (d.gym) return openGym(d.gym); if (gymHeld && gymTap(d)) return; if (d.act === 'close') return closeInfo();
   if (d.relic) return takeRelic(d.relic); if (d.pet) return takePet(d.pet); if (d.fit) return takeFit(+d.fit); if (d.camp) return takeCamp(d.camp); if (d.snack) return takeSnack(d.snack); if (d.start) return takeStart(d.start);
   if (d.cls !== undefined) return takeCls(d.cls, d.turn);

@@ -1120,3 +1120,10 @@ Vũ khí có linh hồn sau hai lần Fuse hoặc đạt Forbidden IV. Tám tín
 
 - Mỗi thẻ hiện tên, hình, hai hiệu ứng cần ghép và ba vạch cấp. Critical Mass có thẻ riêng đầu mục. Thẻ chưa gặp có màu dịu hơn và vẫn mở được phần giải thích.
 - Danh sách xếp lại theo chiều rộng màn hình. Bài `bad-chemistry` kiểm đủ 16 phản ứng, kích thước nút, phần chi tiết và thao tác bằng bàn phím.
+
+## Bounty Office
+
+- Nemesis thưởng 1, 2, 3 hoặc 5 Bounty Tokens theo chức. Tiêu token ở nút **Bounties** ngoài màn chính. Xu đã kiếm từ bản cũ vẫn dùng như trước.
+- **Pink Slip Party** rải giấy thôi việc khi hạ Nemesis. **Gold File** thêm khung vàng cho hồ sơ Nemesis trong Book.
+- **Foam Padding** giảm 15% máu tối đa của Nemesis. **Fine Print** bỏ kháng hệ vũ khí trong lần tái đấu. Chọn tối đa một món lúc nhận hẹn. Bài `bounty-office` thử mua, bỏ hẹn, dùng món và tiếp tục từ bản lưu.
+- Bot Samurai ở Bronze Drum, Danger 3, thử 10 ván mỗi nhóm với Nemesis cấp Manager kháng Blade. Hạ được 5/9 lần gặp khi để trống, 8/10 với Foam Padding và 10/10 với Fine Print.

@@ -146,7 +146,13 @@ function saveMeta() { if (G.manual || gymHeld) return; store.set({ meta: META })
 /* ---------- ván đang dở ---------- */
 // t là lúc lưu: hai máy có hai ván khác nhau thì lấy ván mới hơn. run rỗng nghĩa là ván đã xong.
 let RUN = { t: 0, run: null };
-function setRun(run, quiet) { if (G.manual || gymHeld || (!run && !RUN.run)) return; RUN = { t: Date.now(), run: run && JSON.parse(JSON.stringify(run)) }; store.set({ run: RUN }); if (!quiet) runCell.later(); }
+function setRun(run, quiet, withMeta = false) {
+  if (G.manual || gymHeld || (!run && !RUN.run)) return;
+  RUN = { t: Date.now(), run: run && JSON.parse(JSON.stringify(run)) };
+  store.set(withMeta ? { run: RUN, meta: META } : { run: RUN });
+  if (withMeta) metaCell.later();
+  if (!quiet) runCell.later();
+}
 function goodRun(r) { // ván lưu phải khớp với luật hiện tại, thiếu thì bù, sai thì bỏ
   try {
     if (!r) return null; r = JSON.parse(JSON.stringify(r)); r.skills ||= {}; r.coins ||= 0; r.offers ||= []; r.talents ||= []; r.items ||= {}; r.gear = goodGear(r.gear); r.dealt = Object.fromEntries(Object.entries(r.dealt || {}).filter(([k, n]) => WEAPONS[k] && n >= 0 && isFinite(n))); r.omens = Object.fromEntries(Object.entries(r.omens || {}).filter(([, k]) => OMENS[k])); r.seed = Math.abs(Math.floor(r.seed)) || 0; r.relics = Array.isArray(r.relics) ? r.relics.filter(k => RELICS[k]) : undefined; if (!r.relics) delete r.relics; r.juice = clamp(+r.juice || 0, 0, ULT_NEED); if (!PETS[r.pet]) delete r.pet; if (r.dare && !(DARES[r.dare.id] && r.dare.w >= 0)) delete r.dare; if (r.rush && !(r.rush.n >= 0 && r.rush.n < RUSH.length && r.rush.t >= 0)) return null; r.danger = clamp(Math.floor(r.danger) || 0, 0, DANGER.length - 1); if (!MAPS[r.map]) r.map = 'drum'; if (r.pick === true) r.pick = 'talent'; r.meets = Object.fromEntries(Object.entries(r.meets || {}).filter(([, k]) => MEETS[k])); r.boon = Object.fromEntries(Object.entries(r.boon || {}).filter(([k, n]) => BOONS.has(k) && isFinite(n))); if (r.tall !== undefined && !(isTall(r) && r.wave >= TALL[r.tall].from && r.wave <= tallEnd(r))) return null; if (r.story !== undefined) { if (!sceneNow(r)) return null; if (r.fight && !goodScene(r, r.fight)) delete r.fight; } if (!goodVil(r)) return null; if (r.tw || r.daily) { r.tw = (r.tw || []).filter(k => TWISTS[k]); if (!/^\d{4}-\d\d-\d\d$/.test(r.daily)) delete r.daily; } if (r.pick === 'meet' && !goodMeet(r.meet) || r.pick === 'road' && !goodRoad(r)) r.pick = 0;

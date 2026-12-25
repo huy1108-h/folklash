@@ -51,7 +51,7 @@ folklash/
 │   │   ├── gym.js          Practice (sân tập)
 │   │   ├── badges.js       Huy hiệu: thành tựu mới, bậc đồng bạc vàng, kệ, sức mạnh khi ghim, bộ đếm trong trận
 │   │   ├── past.js         Bóng ma ván trước, vũ khí đã bán, đồ nguyền rủa
-│   │   ├── nemesis.js      ★ Nothing Personal: kẻ thù có tên và chức, chiêu công sở, mũ chống đòn, đồ của CEO, thuê CEO
+│   │   ├── nemesis.js      ★ Nothing Personal: kẻ thù có tên và chức, chiêu công sở, đồ của CEO, Bounty Office và dụng cụ tái đấu
 │   │   ├── roads.js        Ngã ba và bốn việc trên đường
 │   │   ├── gear.js         Bộ giáp, gồm dấu nhuộm, mảnh gốm và bản in Đông Hồ
 │   │   ├── stickers.js     Sticker dán vũ khí

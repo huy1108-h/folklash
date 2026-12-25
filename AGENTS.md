@@ -271,6 +271,8 @@ Book có mục Forbidden và Living Weapons ở Weapons, Blind Date và Forbidde
 
 **Kẻ thù riêng (Nothing Personal).** Tất cả ở `nemesis.js`. Trong trận nó là quái thường của map có thêm `e.nem`, thông số do `nemF` tính, một cú không lấy quá `NEM_CAP` số máu (bài test muốn hạ nó thì gọi `killFoe`), chiêu công sở do `nemGo` chen trước chiêu gốc. `nemOk(id)` quyết định loại quái nào làm kẻ thù được: quái mới tự vào, trừ loại biến hình, tách đôi, đứng yên, hồi máu. Mũ vẽ một lần đè lên mọi quái (`HEADGEAR`, chỗ đội lấy từ `crown()`), hình ghép có id kiểu `cuongthi#fire` và được giấu khỏi `Object.keys(BEAST)`. Vì vậy chỗ nào vẽ quái thì dùng `e.look || e.id`. Chỉ có ở ván thường và Endless (`plainRun`).
 
+**Bounty Office.** Hạ Nemesis nhận Bounty Tokens trong `META.st.bountyTokens`. Quầy Bounties ngoài ván bán đồ trang trí và dụng cụ tái đấu. Giá và tác dụng nằm ở `NEM_GOODS`. Số dư tính từ tổng token kiếm được trừ các món đã mua (`bountyBought`); kho dụng cụ trừ lượt đã dùng (`bountyUsed`). Khi nhận tái đấu, dụng cụ đã chọn theo hẹn trong `run.nem.tool` rồi chép sang `e.nem.tool` trong trận.
+
 **Quái cầm vũ khí.** Gán `e.guns = armOf([{ id, lv }])` cho một con quái là nó tự đánh bằng món đó (`stepArm` trong `past.js`). Vũ khí mới mặc định thành đạn bắn thẳng; muốn khác thì thêm id vào `FANS`, `LOBS` hoặc `ROUND`.
 
 Hình tướng, quái quay mặt sang phải; vũ khí chĩa sang phải. Hình `ART` nằm trong khung −50..50.
