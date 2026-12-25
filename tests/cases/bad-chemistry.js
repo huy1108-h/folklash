@@ -34,7 +34,43 @@ o=await p.evaluate(()=>{const o={};let e=st(8);pair(e,'fuse');pair(W.foes[2],'fr
 bad('lưu',o.keep.every(Boolean)&&o.ok&&o.end===0&&o.alone===''&&o.chain,o);
 // sổ, thẻ và huy hiệu
 await p.evaluate(()=>{W=null;G.manual=false;G.phase='menu';setRun(null);META.st.react={boom:1,tar:1,mass:1};META.st.rxn={boom:120,tar:300,mass:2};openBook();page='mix';drawBook()});
-for(const [w,h] of [[360,640],[390,844],[740,360],[1280,720]]){await p.setViewportSize({width:w,height:h});await p.waitForTimeout(120);const q=await p.evaluate(()=>{const L=[...document.querySelectorAll('.rxtab .rxb')],R=L.map(e=>e.getBoundingClientRect());return{n:L.length,dark:L.filter(e=>e.classList.contains('new')).length,out:R.some(r=>r.left<0||r.right>innerWidth),over:R.some((a,i)=>R.some((c,j)=>j>i&&a.left<c.right-1&&c.left<a.right-1&&a.top<c.bottom-1&&c.top<a.bottom-1)),min:Math.min(...R.map(r=>r.width)),pips:[...document.querySelectorAll('.rxtab .rxp')].map(e=>e.querySelectorAll('.on').length).filter(Boolean).sort().join(''),scroll:document.querySelector('#ach').scrollWidth>innerWidth}});bad('bảng '+w,q.n===16&&q.dark===13&&!q.out&&!q.over&&!q.scroll&&q.min>=44&&q.pips==='123',q);
+const viewports = [[1280,720],[390,844],[360,640],[844,390],[850,700]];
+for(const [w,h] of viewports){await p.setViewportSize({width:w,height:h});await p.waitForTimeout(120);const q=await p.evaluate(()=>{
+  const cards=[...document.querySelectorAll('.rxtab .rxcard')], bounds=cards.map(e=>e.getBoundingClientRect());
+  const ids=cards.map(btn=>btn.dataset.info.slice(3));
+  const formulas=cards.slice(1).every(btn=>{
+    const {a,b}=REACT[btn.dataset.info.slice(3)];
+    const effects=[...btn.querySelectorAll('.rxformula span')].map(part=>part.title);
+    return effects.join() === [RE_IC[a][1],RE_IC[b][1]].join();
+  });
+  return {
+    complete: ids.length===Object.keys(RXALL).length&&new Set(ids).size===ids.length&&ids.every(id=>RXALL[id]),
+    mass: cards[0].classList.contains('rxmass')&&cards[0].textContent.includes('Any 3 different effects'),
+    formulas, dark:cards.filter(e=>e.classList.contains('new')).length,
+    out:bounds.some(r=>r.left<0||r.right>innerWidth||r.width<44||r.height<44),
+    over:bounds.some((a,i)=>bounds.some((c,j)=>j>i&&a.left<c.right-1&&c.left<a.right-1&&a.top<c.bottom-1&&c.top<a.bottom-1)),
+    clipped:cards.some(e=>e.scrollWidth>e.clientWidth+1),
+    pips:cards.map(e=>e.querySelectorAll('.rxp .on').length).filter(Boolean).sort().join(''),
+    scroll:document.querySelector('#ach').scrollWidth>innerWidth
+  };
+});bad('bảng '+w,q.complete&&q.mass&&q.formulas&&q.dark===13&&!q.out&&!q.over&&!q.clipped&&!q.scroll&&q.pips==='123',q);
   const c=await p.evaluate(()=>Object.keys(RXALL).filter(k=>{closeInfo();openInfo('rx:'+k);const c=document.querySelector('#info .card'),r=c.getBoundingClientRect(),x=c.querySelector('.x').getBoundingClientRect(),t=c.querySelector('.rxt'),g=document.createRange();g.selectNodeContents(t);const hit=[...g.getClientRects()].some(q=>q.right>x.left&&q.left<x.right&&q.bottom>x.top&&q.top<x.bottom);return r.top<0||r.bottom>innerHeight+1||r.left<0||r.right>innerWidth+1||hit||!c.textContent.includes(RXALL[k].name)}));bad('thẻ '+w,!c.length,c);await p.evaluate(()=>closeInfo())}
+const first = p.locator('.rxcard[data-info="rx:boom"]');
+await first.press('Enter');
+bad('mở bằng bàn phím', await p.locator('#info h2').innerText()==='Toxic Boom');
+await p.locator('#info [data-act=close]').click();
+bad('trả tiêu điểm', await first.evaluate(btn=>document.activeElement===btn));
+if(process.env.PICS){
+  await p.evaluate(()=>{
+    Object.keys(REACT).slice(0,10).forEach((k,i)=>{META.st.react[k]=1;META.st.rxn[k]=[250,125,22][i%3]});
+    drawBook();
+  });
+  for(const [width,height] of viewports){
+    await p.setViewportSize({width,height});
+    await p.evaluate(()=>$('ach').scrollTop=0);
+    await p.waitForTimeout(180);
+    await p.screenshot({path:`book-reactions-${width}.png`});
+  }
+}
 o=await p.evaluate(()=>{const a=id=>ACH.find(q=>q.id===id);META.st.react={};META.st.rxn={};const n=[achTier(a('react')),achTier(a('fable'))];Object.keys(RXALL).forEach(k=>{META.st.react[k]=1;META.st.rxn[k]=250});return{n,m:['react','fable','cmass','rx3'].map(i=>achTier(a(i))),t:a('rx3').T.map(t=>t.s),pw:['fable','cmass','rx3'].map(i=>!!POWERS[a(i).pw])}});bad('huy hiệu',o.n.join()==='0,0'&&o.m.join()==='1,3,3,3'&&o.pw.every(Boolean),o);
 console.log(errs);await b.close()})()

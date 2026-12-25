@@ -133,16 +133,32 @@ function drawRx(e, top) { // khối băng, rồi một hàng dấu nhỏ trên �
 const fxHave = r => { const s = stats(r), h = new Set(arms(r).map(w => WEAPONS[w.id].fx?.[0]).filter(Boolean)); for (const q of ['burn', 'poison', 'stun']) if (s[q] > 0) h.add(q); return h; };
 const reactsWith = (q, have) => RX_OF[q].filter(k => have.has(REACT[k].a === q ? REACT[k].b : REACT[k].a)); // q ráp với những gì đang có thì ra phản ứng nào
 const newReacts = (id, have) => { const q = WEAPONS[id]?.fx?.[0]; return q && !have.has(q) ? reactsWith(q, have) : []; }; // chỉ kể khi túi đồ chưa có hiệu ứng này
-const rxBtn = (k, more = '') => `<button class="rxb ${rxRank(k) ? '' : 'new'}" data-info="rx:${k}" data-k="rx${k}" title="${RXALL[k].name}" aria-label="${RXALL[k].name}${rxRank(k) ? `, level ${rxRank(k)}` : ', not seen yet'}">${img(RXALL[k].ic, 100)}${more}</button>`;
+const rxBtn = k => `<button class="rxb ${rxRank(k) ? '' : 'new'}" data-info="rx:${k}" data-k="rx${k}" title="${RXALL[k].name}" aria-label="${RXALL[k].name}${rxRank(k) ? `, level ${rxRank(k)}` : ', not seen yet'}">${img(RXALL[k].ic, 100)}</button>`;
 const reactNote = id => { const q = WEAPONS[id].fx?.[0], r = G.run, L = q && r ? reactsWith(q, fxHave(r)) : []; return L.length ? `<div class="rxr"><span>${ic('i_react')}<b>${L.length === 1 ? 'Reaction' : 'Reactions'}</b></span>${L.map(k => rxBtn(k)).join('')}</div>` : ''; };
-const rxPips = k => { const n = rxRank(k); return `<i class="rxp">${[1, 2, 3].map(i => `<u class="${i <= n ? 'on' : ''}"></u>`).join('')}</i>`; };
 function reactInfo(k) { // một phản ứng: cặp nào, làm gì, cấp mấy, món nào gây ra được
   const x = RXALL[k], n = rxN(k), lv = rxRank(k), r = G.run, own = new Set(r?.weapons.map(w => w.id) || []), next = RX_AT[lv], cell = q => `<span>${img(RE_IC[q][0], 100)}<small>${RE_IC[q][1]}</small></span>`, guns = q => { const L = [...BASE_GUNS, ...FUSED].filter(w => WEAPONS[w].fx?.[0] === q); return `<p class="rxg">${ic(RE_IC[q][0], RE_IC[q][1])}<span>${L.map(w => `<i class="${own.has(w) ? 'on' : ''}">${ic(w, WEAPONS[w].name)}</i>`).join('')}</span></p>`; };
   const v = x.v.map((n, i) => `<b class="${i === Math.max(1, lv) - 1 ? 'on' : ''}">${n}</b>`).join(' / ');
   return `<div class="ia"><div class="rxi">${img(x.ic, 130)}</div><h2>${x.name}</h2>${k === 'mass' ? `<div class="recipe rxc rx3">${[0, 1, 2].map(() => '<span><em>?</em></span>').join('<i>+</i>')}</div>` : `<div class="recipe rxc">${cell(x.a)}<i>+</i>${cell(x.b)}</div>`}</div><div class="ib"><p class="rxt">${x.t(v)}</p>
     <p class="rxl"><span>${lv ? `Level ${lv}` : 'Not seen yet'}</span>${next ? `<span class="bar"><i style="width:${n / next * 100}%"></i><q>${n}/${next}</q></span>` : ic('i_check', 'Highest level')}</p>${k === 'mass' ? '' : guns(x.a) + guns(x.b)}</div>`;
 }
-const reactHTML = () => { // bảng tam giác: hàng và cột là hiệu ứng, ô giao nhau là phản ứng; góc trống để dành cho cú nổ lớn
-  const at = (r, c, h, more = '') => `<div class="${more}" style="grid-area:${r}/${c}">${h}</div>`, head = (q, r, c) => at(r, c, `${img(RE_IC[q][0], 100)}<small>${RE_IC[q][1]}</small>`, 'rxh'), cell = k => rxBtn(k, rxPips(k)), all = Object.keys(RXALL);
-  return `<h2>Reactions <small>${all.filter(rxRank).length}/${all.length}</small></h2><section class="rxtab">${RXQ.slice(0, -1).map((q, j) => head(q, 1, j + 2)).join('')}${RXQ.slice(1).map((q, i) => head(q, i + 2, 1) + RXQ.slice(0, i + 1).map((c, j) => at(i + 2, j + 2, cell(pairOf(q, c)))).join('')).join('')}<div class="rxm">${cell('mass')}<p><b>${MASS.name}</b>Any three at once</p></div></section>`;
-};
+function reactCard(k) {
+  const x = RXALL[k], level = rxRank(k), mass = k === 'mass';
+  const effects = mass ? [] : [RE_IC[x.a], RE_IC[x.b]];
+  const formula = mass ? 'Any 3 different effects' : effects
+    .map(([pic, name]) => `<span title="${name}">${img(pic, 44)}<small>${name}</small></span>`).join('<i>+</i>');
+  const label = `${x.name}, ${mass ? formula : effects.map(([, name]) => name).join(' + ')}, ${level ? 'level ' + level : 'not seen yet'}`;
+  const pips = [1, 2, 3].map(i => `<i class="${i <= level ? 'on' : ''}"></i>`).join('');
+  return `<button class="rxcard ${mass ? 'rxmass' : ''} ${level ? '' : 'new'}" data-info="rx:${k}" data-k="rx${k}" aria-label="${label}" aria-haspopup="dialog">
+    <span class="rxresult" aria-hidden="true">${img(x.ic, 100)}<span class="rxp">${pips}</span></span>
+    <span class="rxcopy"><b>${x.name}</b><span class="rxformula">${formula}</span></span>
+  </button>`;
+}
+function reactHTML() { // xếp theo hiệu ứng đầu tiên để dễ tìm cặp cần ghép
+  const pairs = RXQ.flatMap((a, i) => RXQ.slice(i + 1).map(b => pairOf(a, b)));
+  const all = Object.keys(RXALL);
+  return `<section class="rxtab" aria-labelledby="rx-book-title">
+    <h2 id="rx-book-title">Reactions <small>${all.filter(rxRank).length}/${all.length}</small></h2>
+    ${reactCard('mass')}
+    <div class="rxdeck">${pairs.map(reactCard).join('')}</div>
+  </section>`;
+}

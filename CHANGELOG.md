@@ -1115,3 +1115,8 @@ Vũ khí có linh hồn sau hai lần Fuse hoặc đạt Forbidden IV. Tám tín
 - **Recipes** có Blind Date, năm đột biến, Abomination, bốn công thức bí mật và năm cặp Forbidden Fusion. Công thức bí mật hiện khi ghép được và giữ qua các ván.
 - **Weapons** có đủ tám vũ khí Forbidden, nhiệm vụ Awakening, điều kiện Gilded, tám tính cách Living Weapons, bốn bậc Bond và bốn cặp linh hồn đặc biệt.
 - Book nhận lại công thức bí mật nếu vũ khí vẫn nằm trong bản lưu cũ. Tiến độ nhận quà của từng trang giữ theo các mục sưu tầm cũ. Bài `book-arsenal` kiểm các mục mới, tải lại trang và bản lưu cũ.
+
+## Chỉnh giao diện Reactions trong Book
+
+- Mỗi thẻ hiện tên, hình, hai hiệu ứng cần ghép và ba vạch cấp. Critical Mass có thẻ riêng đầu mục. Thẻ chưa gặp có màu dịu hơn và vẫn mở được phần giải thích.
+- Danh sách xếp lại theo chiều rộng màn hình. Bài `bad-chemistry` kiểm đủ 16 phản ứng, kích thước nút, phần chi tiết và thao tác bằng bàn phím.
