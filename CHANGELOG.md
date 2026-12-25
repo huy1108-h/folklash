@@ -1067,3 +1067,9 @@ Vũ khí có linh hồn sau hai lần Fuse hoặc đạt Forbidden IV. Tám tín
 - Có hình tướng và cảnh rừng tre riêng, ba tài năng thường, tài năng hạng Legend và huy hiệu Going Against the Grain. Đã xem màn chọn tướng và màn trận ở năm cỡ khung Chromium.
 - Bot ở Bronze Drum, Danger 3, thắng 9/16 ván khi bật nội tại và tuyệt chiêu, so với 7/16 ván khi tắt cả hai, cùng hạt giống ban đầu. Mẫu nhỏ, chỉ đo một map.
 - Bài mới: `hero-bamboo`. Bộ kiểm tra đạt 140/140 sau khi chạy lại các bài liên quan. `save-size` quá giờ khi chạy chung và qua khi chạy riêng. Fuzz chạy 55 ván và monkey bấm 651 lần, đều qua.
+
+## Đợt 152 — Stall Tactics (25/12/2026)
+
+- Thêm **Pole Position**, **Basket Case**, **Stick Shift** và **Grill Power**. Đòn gánh đánh hai đầu, thúng giữ quái nhỏ, xiên gom quái thành hàng và quạt than thổi tàn lửa.
+- **Handle with Care** thay phiên ném quái sang hai phía. **Full Steam Ahead** lao xuyên hàng quái rồi phun lửa rộng theo số con đã xâu được.
+- Bài `stall-tactics` kiểm sáu đòn, hai công thức và Continue khi thúng đang giữ quái.

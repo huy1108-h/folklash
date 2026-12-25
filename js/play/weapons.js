@@ -287,3 +287,142 @@ Object.assign(CRAFT_TOP, {
   scone(q) { const u = q.t / q.T; put('scone', 44, q.x, q.y - 10 - u * u * 380, { rot: u * 2.4 }); },
   bag(q) { const u = 1 - q.t / q.T; put('bugout', 54 * (1 + u * .25), q.x, q.y, { rot: calm ? 0 : Math.sin(u * 40) * .08 }); if (!calm) for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + W.time, l = q.rg * (1 - u) * .9 + 30; cx.globalAlpha = .6 * u; cx.fillStyle = '#ffcf4a'; cx.fillRect(q.o.x + Math.cos(a) * l - 3, q.o.y + Math.sin(a) * l - 3, 6, 6); } cx.globalAlpha = 1; },
 });
+
+Object.assign(ART, {
+  shoulderpole: [[N, 'M-48 5Q0 -17 48 5', 14, INK], [N, 'M-46 4Q0 -16 46 4', 8, '#d7a24d'], [N, 'M-39 2l2 7M37 9l2 -7', 4, '#fff0ab']],
+  baskettrap: [['#d89f4d', 'M-46 23Q-40 -27 0 -29Q40 -27 46 23Z', 7], ['#edc582', 'M-45 21Q0 31 45 21L43 33Q0 43 -43 33Z', 6], [N, 'M-30 20L-14 -23M-14 22L3 -27M2 24L20 -19M18 24L33 -8M-36 1Q0 12 36 1M-42 14Q0 24 42 14', 3, '#926332'], [N, 'M-9 -28Q0 -48 9 -28', 6, '#765130']],
+  skewer: [[N, 'M-45 9L49 -10', 8, '#71402c'], ['#d6643a', 'M-34 -8L-16 -12L-9 13L-28 17ZM-9 -14L9 -18L16 8L-2 12ZM17 -20L34 -24L41 2L23 6Z', 5], [N, 'M-30 -2l9 -2M-6 -7l9 -2M21 -13l9 -2', 3, '#ffa769']],
+  coal_fan: [['#267c80', 'M-21 6L-27 -29Q8 -53 45 -24L47 17Q16 38 -21 6Z', 6], [N, 'M-18 7L-42 32', 12, '#875230'], [N, 'M-19 1Q3 -25 36 -25M-15 5Q17 -10 43 -9M-12 11Q17 21 45 8', 4, '#91dcaf']],
+  handlecare: [[N, 'M-47 -16Q0 -34 47 -16M-30 -20V6M30 -20V6', 9, '#ad7c3b'], ['#d69e52', 'M-49 1H-12L-18 32H-43ZM12 1H49L43 32H18Z', 6], [N, 'M-44 13h26M-41 23h20M18 13h26M21 23h20', 3, '#f6d58f']],
+  steamcart: [['#e34e3b', 'M-41 -20H25L42 -6V20H-36Z', 7], ['#ffd592', 'M-41 -25H33V-13H-41Z', 6], ['#f08d41', 'M21 -17Q18 -29 28 -33L34 -45Q51 -27 38 -15Z', 5], ['#42627a', el(-24, 24, 13), 6], ['#42627a', el(23, 24, 13), 6], [N, 'M-30 25h12M17 25h12M-43 10h-10', 4, '#a7c9cb']],
+});
+Object.assign(POSE, { shoulderpole: 'slash', baskettrap: 'throw', skewer: 'cast', coal_fan: 'cast', handlecare: 'throw', steamcart: 'cast' });
+Object.assign(FIRE, { shoulderpole: FIRE.whip, baskettrap: FIRE.chop, skewer: FIRE.chop, coal_fan: FIRE.takeout, handlecare: FIRE.takeout, steamcart: FIRE.lash });
+
+// Đòn đang chạy lưu số của quái đã bắt, để vào lại vẫn nhả đúng con.
+const STALL_TIME = { baskettrap: .52, handlecare: .88, skewer: .4, steamcart: .52 };
+function stallLoad(c) {
+  const q = W.stalls ||= { serial: 0, list: [], side: {} };
+  const { id } = c.g, a = lane(c.o, c.rg, 24), t = STALL_TIME[id];
+  const shot = { id, n: ++q.serial, t, a, x: c.o.x, y: c.o.y, d: c.d, rg: c.rg, up: !!c.up, op: c.op, held: [], hit: [] };
+  if (id === 'baskettrap') { shot.x = c.e.x; shot.y = c.e.y; stallCatch(shot, c.e, 1); }
+  if (id === 'handlecare') {
+    const key = (c.mine ? 'main' : c.op.pal ? 'pal' : 'other') + (c.g.i || 0);
+    const side = q.side[key] = (q.side[key] || -1) * -1;
+    const x = Math.cos(a + side * .85), y = Math.sin(a + side * .85);
+    const prey = foesIn(c.rg, c.o.x, c.o.y).find(e => liftable(e) && (e.x - c.o.x) * x + (e.y - c.o.y) * y > 14) || c.e;
+    shot.x = prey.x; shot.y = prey.y; shot.dx = c.o.x - x * c.rg * .66; shot.dy = c.o.y - y * c.rg * .66;
+    stallCatch(shot, prey, 1);
+  }
+  q.list.push(shot);
+  c.g.away = t;
+}
+
+function stallCatch(q, e, cap) {
+  if (q.held.length >= cap || !liftable(e) || e.f.champ || e.nem || e.pal) return;
+  const id = e.stallId ||= ++W.stalls.serial;
+  e.stallHeld = e.held = W.time + q.t + .05;
+  q.held.push(id);
+}
+
+function goodStalls(f) {
+  const q = f?.stalls;
+  if (!q) return;
+  const ids = a => Array.isArray(a) && a.every(i => Number.isInteger(i) && i > 0 && i <= q.serial);
+  if (Number.isInteger(q.serial) && q.serial >= 0 && q.side && Object.values(q.side).every(v => v === 1 || v === -1) && Array.isArray(q.list) && q.list.length <= 64 &&
+      q.list.every(a => a && STALL_TIME[a.id] && ['x', 'y', 'a', 'n', 'd', 'rg', 't'].every(k => Number.isFinite(a[k])) &&
+        a.t > 0 && a.t <= STALL_TIME[a.id] && a.op?.w === a.id && ids(a.held) && a.held.length <= 5 && ids(a.hit) &&
+        (a.id !== 'handlecare' || Number.isFinite(a.dx) && Number.isFinite(a.dy)))) return;
+  delete f.stalls;
+  for (const e of f.foes || []) if (e.stallHeld) { delete e.stallHeld; delete e.held; delete e.stallId; }
+}
+
+Object.assign(MORE, {
+  shoulderpole(c) {
+    const a = lane(c.o, c.rg, 25, 1), x = Math.cos(a), y = Math.sin(a);
+    c.g.swing = c.g.T = .24;
+    for (const e of foesIn(c.rg + 25, c.o.x, c.o.y)) {
+      const dx = e.x - c.o.x, dy = e.y - c.o.y, p = dx * x + dy * y;
+      if (Math.abs(p) > c.rg + e.r || Math.abs(dx * y - dy * x) > e.r + 24) continue;
+      hurtFoe(e, c.d * (c.up && Math.abs(p) > c.rg * .65 ? 1.4 : 1), Math.sign(p) * x * 270, Math.sign(p) * y * 270, c.op);
+    }
+    W.fx.push({ k: 'slit', x: c.o.x, y: c.o.y, a, r: c.rg, c: '#f3ce83', t: .2, T: .2 });
+  },
+  baskettrap: stallLoad, handlecare: stallLoad, skewer: stallLoad, steamcart: stallLoad,
+  coal_fan(c) {
+    const a = Math.atan2(c.e.y - c.o.y, c.e.x - c.o.x);
+    for (const b of c.up ? [-.57, -.285, 0, .285, .57] : [-.35, 0, .35]) c.go('hoama', 445, c.rg / 445, { r: 15, size: 27, pierce: 1 }, a + b);
+  },
+});
+
+function stepStalls(dt) {
+  const list = W.stalls?.list;
+  if (!list?.length || W.over) return;
+  for (const q of list) {
+    q.t = Math.max(0, q.t - dt);
+    const x = Math.cos(q.a), y = Math.sin(q.a), travel = q.id === 'steamcart' ? Math.min(q.rg * .97, 290) : Math.min(q.rg, 245);
+    const u = 1 - q.t / STALL_TIME[q.id];
+    if (q.id === 'steamcart' || q.id === 'skewer') {
+      const reach = u * travel;
+      for (const e of foesIn(reach + 28, q.x, q.y)) {
+        const dx = e.x - q.x, dy = e.y - q.y, along = dx * x + dy * y;
+        if (along < -8 || along > reach + e.r || Math.abs(dx * y - dy * x) > e.r + 22 || q.hit.includes(e.stallId)) continue;
+        const n = e.stallId ||= ++W.stalls.serial;
+        q.hit.push(n);
+        hurtFoe(e, q.d * (q.id === 'steamcart' ? .7 : 1), 0, 0, q.op);
+        stallCatch(q, e, q.id === 'steamcart' ? q.up ? 5 : 3 : q.up ? 4 : 3);
+      }
+    }
+    const L = q.held.map(id => W.foes.find(e => e.stallId === id && !e.dead)).filter(Boolean);
+    for (const [i, e] of L.entries()) {
+      if (q.id === 'handlecare' && u > .35) {
+        const v = (u - .35) / .65;
+        e.x = q.x + (q.dx - q.x) * v; e.y = q.y + (q.dy - q.y) * v;
+      } else if (q.id === 'skewer' || q.id === 'steamcart') {
+        const r = Math.max(8, u * travel - i * 27);
+        e.x = q.x + x * r; e.y = q.y + y * r;
+      } else { e.x = q.x; e.y = q.y; }
+      keep(e, e.r);
+      if (W.walls) blockAt(e, e.r);
+      e.kx = e.ky = 0;
+      if (!q.t) { delete e.stallHeld; delete e.held; }
+    }
+    if (q.t > 0) continue;
+    if (q.id === 'skewer') for (const e of L) hurtFoe(e, q.d * .45, x * 245, y * 245, q.op);
+    if (q.id === 'baskettrap') boom(q.x, q.y, 42, q.d * (q.up ? 1.45 : 1.15), q.op);
+    if (q.id === 'handlecare') {
+      const land = L[0] || (q.held.length ? { x: q.dx, y: q.dy } : q);
+      boom(land.x, land.y, q.up ? 88 : 67, q.d * 1.3, q.op);
+    }
+    if (q.id === 'steamcart') {
+      const px = q.x + x * travel, py = q.y + y * travel, half = .38 + q.held.length * .15, r = q.up ? 155 : 122;
+      for (const e of foesIn(r, px, py)) {
+        const dx = e.x - px, dy = e.y - py;
+        if (hyp(dx, dy) <= e.r + 32 || angDif(Math.atan2(dy, dx), q.a) < half) hurtFoe(e, q.d, x * 180, y * 180, q.op);
+      }
+      W.fx.push({ k: 'arc', x: px, y: py, a: q.a, h: half, r, c: '#ff8d46', t: .28, T: .28, hi: 1 });
+      puff(px, py, '#ff8d46', 9);
+    }
+  }
+  W.stalls.list = list.filter(q => q.t > 0);
+}
+
+function drawStalls() {
+  if (W.over) return;
+  for (const q of W.stalls?.list || []) {
+    const u = 1 - q.t / STALL_TIME[q.id];
+    if (q.id === 'baskettrap') put(q.id, 67, q.x, q.y - 10 - (1 - Math.min(1, u * 5)) * 95);
+    if (q.id === 'handlecare') {
+      put('baskettrap', 56, q.x, q.y - 10, { a: u < .36 ? 1 : .42 });
+      put('baskettrap', 56, q.dx, q.dy - 10, { a: u >= .36 ? 1 : .42 });
+      if (u > .35 && q.held.length) {
+        const v = (u - .35) / .65;
+        put('handlecare', 48, q.x + (q.dx - q.x) * v, q.y + (q.dy - q.y) * v - Math.sin(v * Math.PI) * 47 - 25);
+      }
+    }
+    if (q.id === 'skewer' || q.id === 'steamcart') {
+      const d = u * (q.id === 'steamcart' ? Math.min(q.rg * .97, 290) : Math.min(q.rg, 245)), c = Math.cos(q.a), s = Math.sin(q.a);
+      put(q.id, q.id === 'steamcart' ? 82 : 70, q.x + c * d, q.y + s * d - 10, { rot: q.a });
+    }
+  }
+}

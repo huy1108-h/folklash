@@ -4,7 +4,7 @@ const L=await p.evaluate(()=>{G.manual=true;G.mute=true;const bad=[],ok=(c,m)=>{
  const shop=(guns,o={})=>{newRun('giong','drum');const r=G.run;r.omens={};r.meets={};r.wave=3;r.cash=999;r.weapons=guns;Object.assign(r,o);rollOffers(r);syncHp(r);openShop();return r},W1=(id,lv=2,o={})=>({id,lv,...o});
  const st=(guns,o={})=>{const r=shop(guns,o);startFight();W.foes=[];W.marks=[];W.t=60;W.spawnT=1e9;W.jarT=99;W.wantN=W.shrineN=9;W.p.inv=1e9;return r},foe=(x,y=0,hp=1e5,id='chantinh')=>{spawnFoe(id,x,y);const e=W.foes.at(-1);e.hp=e.hp0=hp;return e},run=(n,f)=>{for(let i=0;i<n;i++){f?.(i);step(1/60)}};
  // công thức
- ok(TRIPLES.length===4&&PAIRS.length===20&&BASE_GUNS.length===40,'so mon '+[TRIPLES.length,PAIRS.length,BASE_GUNS.length]);ok(BASE_GUNS.every(k=>PAIRS.filter(f=>WEAPONS[f].fuse.includes(k)).length===1),'moi mon goc mot cong thuc doi');
+ ok(TRIPLES.length===4&&PAIRS.length===22&&BASE_GUNS.length===44,'so mon '+[TRIPLES.length,PAIRS.length,BASE_GUNS.length]);ok(BASE_GUNS.every(k=>PAIRS.filter(f=>WEAPONS[f].fuse.includes(k)).length===1),'moi mon goc mot cong thuc doi');
  ok(TRIPLES.every(f=>partsOf(f).length===4),'ghep ba co bon nguyen lieu '+TRIPLES.map(f=>partsOf(f)));ok(setsOf('overtop').length===3,'ba he');for(const k of NEW)ok(ART[k]&&MORE[k]&&POSE[k]&&FIRE[k],'thieu '+k);
  // chọn được món ra lò khi có hai công thức
  {const r=shop([W1('top'),W1('whip'),W1('hatnarok')]);openInfo('g:0');const B=[...document.querySelectorAll('#info [data-fuse]')].map(x=>x.dataset.into);ok(B.includes('spin')&&B.includes('overtop'),'hai nut Fuse '+B);document.querySelector('#info [data-into=spin]').click();ok(r.weapons.length===2&&r.weapons.some(w=>w.id==='spin')&&r.weapons.some(w=>w.id==='hatnarok'),'chon spin '+r.weapons.map(w=>w.id))}

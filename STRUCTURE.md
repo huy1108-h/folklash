@@ -28,7 +28,7 @@ folklash/
 │   │
 │   ├── play/           LUẬT CHƠI VÀ NỘI DUNG
 │   │   ├── data.js         ★ Số liệu: máu, sát thương, giá, độ dài wave, quái
-│   │   ├── weapons.js      Vũ khí thêm về sau và cách đánh của chúng
+│   │   ├── weapons.js      Vũ khí thêm về sau, gồm Stall Tactics và các đòn bắt quái lưu theo trận
 │   │   ├── foes.js         Quái thêm, tinh anh, quái biến dị
 │   │   ├── ult.js          Tuyệt chiêu, trùm nổi giận
 │   │   ├── react.js        Bad Chemistry: phản ứng giữa hai hiệu ứng, Critical Mass, cấp, bảng ghép trong Book
