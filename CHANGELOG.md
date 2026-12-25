@@ -1080,9 +1080,21 @@ Vũ khí có linh hồn sau hai lần Fuse hoặc đạt Forbidden IV. Tám tín
 - Tướng thứ 32, lấy cảm hứng từ Chú thợ may dũng cảm. Tự đánh dấu tối đa bảy quái. Đứng yên một nhịp để rút chỉ. Đủ bảy thì cả cụm nổ bung thành cúc. Trùm chịu thêm sát thương theo số quái kéo tới cạnh nó.
 - Tuyệt chiêu **Seams Legit** đánh dấu rồi rút ngay. Đi cùng Spin Doctor thì có cặp Thread Count và tuyệt chiêu đôi Pattern Recognition.
 - Bài `hero-hem` kiểm rút chỉ sớm, đủ bảy dấu, trùm, tuyệt chiêu và Continue giữa lúc đang rút.
+- Bot thường ở Bronze Drum, Danger 3, thắng 4/10 ván khi bật bộ chiêu và 6/10 khi tắt, cùng hạt giống ban đầu. Đây là mẫu nhỏ và bot chưa chủ động đứng lại để rút chỉ đủ bảy.
 
 ## Đợt 154 — One Good Turn (25/12/2026)
 
 - **Yo-Yo** chọn neo đầu dây để kéo dây qua đám quái, hoặc quấn một con rồi ném nó vào con kế tiếp.
 - **Tiki Turret** chọn cặp trụ nối bằng lửa, hoặc trụ biết chạy theo đám đông và bắn từng loạt. **Hot Sauce** chọn vệt sốt cháy trên sàn hoặc ba vũng nổ nối tiếp. **Voodoo Doll** chọn ba mục tiêu chịu đòn theo nhịp hoặc búp bê dụ quái rồi nổ bung kim.
 - Mỗi kiểu có cảnh diễn trên thẻ. Bài `one-good-turn` kiểm tám đòn, sticker, và Continue giữa lúc hiệu ứng còn chạy.
+- Bot ở Torii Story, Danger 5, cầm sẵn cả bốn món cấp IV: kiểu thường thắng 8/10, cả bốn kiểu thứ nhất thắng 9/10, cả bốn kiểu thứ hai thắng 10/10. Ba nhóm dùng cùng hạt giống ban đầu.
+
+## Đợt 155 — Dye Another Day (25/12/2026)
+
+- **Dye Hard** để lại dấu chân nhuộm. Chạy qua dấu cũ thì màu bắn sang hai bên.
+- **Glaze of Glory** có bốn mảng gốm bảo vệ. Mất một mảng khi trúng đòn, nhặt mảnh rơi để vá lại một điểm giáp. Bộ toàn Legend có 1,5 điểm giáp trên mỗi mảng.
+- **Print Charming** lấy cảm hứng từ tranh Đông Hồ. Quái vừa hạ để lại bản in. Quái khác giẫm lên thì bản in bật dậy đánh.
+- Thêm chín món giáp vào shop và Book. Bài `dye-another-day` thử chiêu của ba bộ và Continue khi dấu chân, mảnh gốm hoặc bản in còn trên sân.
+- Bot ở Torii Story, Danger 5, mặc trọn bộ từ đầu: Dye Hard 3/10, Glaze of Glory 6/10, Print Charming 6/10, Feat of Clay để đối chiếu 5/10. Các nhóm dùng cùng hạt giống ban đầu.
+- Đã xem bốn đợt ở năm cỡ khung Chromium, gồm cảnh trong trận, thẻ kiểu đánh và bảng giáp.
+- Kiểm tra cuối: 143 bài qua, tính cả các bài chạy lại riêng. Fuzz qua 56 ván, monkey qua 1.010 lượt bấm. `save-size` chạy 4.031 lần đóng băng và dựng lại trong 136 giây. Đối chiếu từng trường phát hiện lịch và danh sách đội quái có thể lệch, tái hiện được cả trên đợt 151. Giới hạn riêng của bài này tăng lên 180 giây.

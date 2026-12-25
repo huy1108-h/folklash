@@ -54,7 +54,7 @@ function wearGear(p, o, key) { // vẽ đồ lên người, gọi trong heroPix 
   SUIT_ART[hat].hat(p);
 }
 
-/* ---------- mười bộ ---------- */
+/* ---------- các bộ giáp ---------- */
 // two: chỉ số thêm khi đủ hai món, s và pow: chiêu khi đủ ba món (câu ngắn và câu đầy đủ), c: màu của bộ
 const ARMOR = {
   metal: { name: 'Heavy Metal', c: '#94a2b8', two: { dmg: .1 }, s: 'Breathe fire', pow: 'Every 4 seconds you breathe fire over the nearest monsters.', hat: ['Headbanger', { dmg: .05, armor: 1 }], top: ['Full Plate', { armor: 2, hp: 4 }], boot: ['Iron Horseshoes', { dmg: .05, armor: 1 }] },
@@ -67,12 +67,15 @@ const ARMOR = {
   weld: { name: 'Weld Dressed', c: '#ff8a3a', two: { as: .08 }, s: 'All weapons strike as one', pow: 'Every 6 seconds all your weapons strike at once, 50% harder.', hat: ['Sparks Joy', { dmg: .04, crit: .03 }], top: ['Smith Happens', { hp: 5, armor: 1 }], boot: ['Toe the Line', { armor: 1, as: .04 }] },
   straw: { name: 'The Last Straw', c: '#e0b84a', two: { spd: .06 }, s: 'Get hurt, leave a dummy', pow: 'When you get hurt, a straw dummy takes your place. Monsters go for it, then it bursts. Ready every 8 seconds.', hat: ['Hay There', { hp: 4, spd: .03 }], top: ['Thatch All Folks', { regen: .15, hp: 4 }], boot: ['Hit the Hay', { spd: .05, pick: .2 }] },
   thorn: { name: 'The Thorn Identity', c: '#5fae5a', two: { dmg: .06 }, s: 'Touch it and regret it', pow: 'Monsters that touch you get pricked. Every hit you take fires 12 needles.', hat: ['Looking Sharp', { dmg: .04, hp: 3 }], top: ['Do Not Touch', { armor: 2 }], boot: ['Pins and Needles', { hp: 3, armor: 1 }] },
+  dye: { name: 'Dye Hard', c: '#d55d95', two: { spd: .06 }, s: 'Retrace steps to splash dye', pow: 'Leave colored footprints as you run. Step on an old print to splash dye to both sides.', hat: ['Hue Hood', { hp: 3, as: .04 }], top: ['Tie Dye For', { dmg: .05, spd: .04 }], boot: ['Sole Spectrum', { spd: .06, pick: .1 }] },
+  glaze: { name: 'Glaze of Glory', c: '#649bd9', two: { hp: 4 }, s: 'Collect shards to mend armor', pow: 'Four plates give +1 armor each. A plate breaks when you take a hit. Pick up its shard to restore that armor.', hat: ['Cobalt Crown', { hp: 4, armor: 1 }], top: ['Crack-Up Carapace', { armor: 2 }], boot: ['Kiln Walkers', { hp: 4, spd: .04 }] },
+  dongho: { name: 'Print Charming', c: '#a3b66a', two: { range: .06 }, s: 'Prints spring up when stepped on', pow: 'Monsters you defeat leave woodblock prints. The next monster to step onto a print brings it to life for one strike.', hat: ['Woodblock Cap', { crit: .04, hp: 3 }], top: ['Hand-Pressed Vest', { armor: 1, dmg: .05 }], boot: ['Ink Stompers', { spd: .05, pick: .1 }] },
 };
 const GEARS = {}; for (const s in ARMOR) for (const k of GEAR_SLOTS) GEARS[`${s}_${k}`] = { suit: s, slot: k, name: ARMOR[s][k][0], st: ARMOR[s][k][1], price: 21 };
 const goods = o => (o.gear ? GEARS : o.gun ? WEAPONS : ITEMS)[o.id];
 const GEAR_UP = [1, 1.4, 1.8, 2.3], gearRa = (r, slot) => r.gear?.[slot] ? r.gearR?.[slot] || 0 : 0;
 const gearSt = (id, ra = 0) => Object.fromEntries(Object.entries(GEARS[id].st).map(([k, v]) => { const n = v * GEAR_UP[ra]; return [k, !ra ? v : k === 'hp' ? Math.round(n) : k === 'armor' ? Math.round(n * 2) / 2 : Math.max(Math.round(n * 100), Math.round(v * 100) + ra) / 100]; }));
-const LEGEND_SUIT = { metal: 'The breath burns 70% harder', shell: 'The shell is back after 8 seconds', air: 'Gusts come almost twice as often', paper: '7 in 10 monsters become cranes', bear: '10 kills are enough', gold: '13 gems are enough', clay: 'The twin hits for 34% damage', weld: 'They strike twice as hard', straw: 'A bigger, harder burst, ready every 5 seconds', thorn: '20 needles, and sharper pricks' };
+const LEGEND_SUIT = { metal: 'The breath burns 70% harder', shell: 'The shell is back after 8 seconds', air: 'Gusts come almost twice as often', paper: '7 in 10 monsters become cranes', bear: '10 kills are enough', gold: '13 gems are enough', clay: 'The twin hits for 34% damage', weld: 'They strike twice as hard', straw: 'A bigger, harder burst, ready every 5 seconds', thorn: '20 needles, and sharper pricks', dye: 'Splashes hit 50% harder and reach farther', glaze: 'Each repaired plate restores 1.5 armor', dongho: 'Prints strike 50% harder and last 2 seconds longer' };
 const legendSuit = r => !!fullSuit(r.gear) && GEAR_SLOTS.every(k => gearRa(r, k) > 1);
 const SOLD = .45, gearWorth = r => q => r.gear?.[q] ? Math.round(GEARS[`${r.gear[q]}_${q}`].price * RAR_PRICE[gearRa(r, q)] * SOLD) : 0; // tháo ra bán lại được từng này
 const suitCount = (gear, s) => GEAR_SLOTS.filter(k => gear?.[k] === s).length, topSuit = gear => Object.keys(ARMOR).find(s => suitCount(gear, s) > 1) || '', fullSuit = gear => Object.keys(ARMOR).find(s => suitCount(gear, s) > 2) || '';
@@ -128,6 +131,7 @@ const BREATH = 235, leg = (a, b) => W.suitL ? b : a, shellCd = () => leg(12, 8),
 function suitUp(run) { fitOn(run); W.beans = hasSnack('beans'); if (run.vil) { W.wear = W.suit = W.hauntWear = ''; W.suitL = 0; return; } W.wear = wearKey(run.char, run.gear, skinNow(run.char), hatNow()); W.suit = fullSuit(run.gear); W.suitL = legendSuit(run) ? 1 : 0; const h = run.haunt; W.hauntWear = h ? wearKey(h.char, goodGear(h.gear), h.fit || 0) : ''; } // bóng ma cũng mặc đồ của ván trước
 function stepGear(dt) {
   const s = W.suit, p = W.p; if (!s || W.over) return;
+  stepHandcraft(dt);
   if (s === 'metal') {
     const b = W.breath; if (b) {
       b.t -= dt; if ((b.n -= dt) <= 0) { b.n += .14; const c = Math.cos(b.a), q = Math.sin(b.a); for (const e of foesIn(BREATH)) { const dx = e.x - p.x, dy = e.y - p.y, l = hyp(dx, dy) || 1; if ((dx * c + dy * q) / l < .8 && l > e.r + 30) continue; hurtFoe(e, leg(8, 13.6) * ultD(), dx / l * 50, dy / l * 50, { dot: 1, c: '#ffb04a' }); if (!e.dead) afflict(e, 'burn', leg(8, 13.6) * ultD()); } }
@@ -154,13 +158,14 @@ function stepGear(dt) {
   }
 }
 const strawed = e => W.straw && !e.f.boss && !e.f.champ && !e.f.prize && !e.f.vip && !e.f.steal && !e.f.egg ? W.straw : null; // quái thường bị con bù nhìn lừa
-function gearHurt() { // vừa mất máu
+function gearHurt(d) { // vừa mất máu
   const p = W.p; if (W.over) return;
+  crackPlate(d);
   if (W.suit === 'straw' && !W.straw && !(W.gearT > 0)) { W.gearT = leg(8, 5); W.straw = { x: Math.round(p.x), y: Math.round(p.y), t: 2.5, f: p.face }; puff(p.x, p.y, '#e8c25a', 14); say(p.x, p.y - 62, 'Hay!', '#ffe08a', 1); if (!quiet('hay', .3)) noise(1800, 700, .22, .24, 1.4); }
   if (W.suit === 'thorn') { const n = leg(12, 20); for (let i = 0; i < n && W.shots.length < 130; i++) { const a = i / n * TAU; shot({ id: 'quill', x: p.x + Math.cos(a) * 24, y: p.y + Math.sin(a) * 24, vx: Math.cos(a) * 640, vy: Math.sin(a) * 640, rot: a, t: .55, dmg: 22 * ultD(), size: 30, r: 12, pierce: 2, kb: .5 }); } ring(p.x, p.y, 60, '#8ad07a', .25); if (!quiet('quill', .2)) { noise(3000, 5200, .16, .2, 2); tone(700, 1500, .12, 'triangle', .05); } }
 }
-function gearKill(e) {
-  if (W.over) return; if (W.suit === 'paper' && Math.random() < leg(.4, .7) && W.shots.length < 110) shot({ id: 'crane', x: e.x, y: e.y, vx: rnd(-150, 150), vy: -190, v: 400, home: 1, t: 3, dmg: 24 * ultD(), size: 38, r: 16 });
+function gearKill(e, op) {
+  if (W.over) return; leavePrint(e, op); if (W.suit === 'paper' && Math.random() < leg(.4, .7) && W.shots.length < 110) shot({ id: 'crane', x: e.x, y: e.y, vx: rnd(-150, 150), vy: -190, v: 400, home: 1, t: 3, dmg: 24 * ultD(), size: 38, r: 16 });
   if (W.suit !== 'bear') return; if (W.gearOn > 0) { if (Math.random() < .35) heal(1); return; }
   if ((W.gearN = (W.gearN || 0) + 1) >= bearN()) { W.gearN = 0; W.gearOn = 5; const p = W.p; say(p.x, p.y - 62, 'Roar!', '#ffb06a', 1); ring(p.x, p.y, 170, '#ffb06a', .45); jolt(7); if (!quiet('roar', .5)) { tone(150, 60, .6, 'sawtooth', .12); noise(260, 120, .55, .4, .8); } for (const q of foesIn(150)) { const l = hyp(q.x - p.x, q.y - p.y) || 1; if (!q.f.boss) { q.kx += (q.x - p.x) / l * 420; q.ky += (q.y - p.y) / l * 420; } } }
 }
@@ -212,4 +217,140 @@ MEETS.tailor = { name: 'The Emperor\'s Tailor', say: 'Only a fool can\'t see it.
   { ic: 'metal_top', b: 'Get measured', s: `−${c} gems, 1 armor piece`, ok: r.cash >= c, go: () => { r.cash -= c; const ra = rollRare(r), id = rollPiece(r, [], ra); wearPiece(r, id, ra); fresh = 0; return { t: `${GEARS[id].name}. It fits! Mostly.`, ic: id }; } },
   { ic: 'hia', b: 'Wear the invisible robe', s: '+12% speed, +6% crit, −2 armor', go: () => { boon(r, { spd: .12, crit: .06, armor: -2 }); return 'Everyone is staring. Must be the cut.'; } },
   { ic: 'ngoc', b: 'Point and laugh', s: `+${g} gems`, go: () => { r.cash += g; S.coin(); return `The crowd tips you for honesty. +${g} gems`; } }]; } };
-ACH.push({ id: 'suit', name: 'Suited Up', s: 'Wear a full armor set', ic: 'metal_top', need: 1, val: s => cnt(s.suits), coin: 40 }, { id: 'suitw', name: 'Dressed to Win', s: 'Win a run in a full armor set', ic: 'gold_hat', need: 1, val: s => s.suitwin || 0, coin: 60 }, { id: 'suits', name: 'Fashion Week', s: 'Complete all 10 armor sets', ic: 'paper_hat', need: 10, val: s => cnt(s.suits), coin: 150 });
+ACH.push({ id: 'suit', name: 'Suited Up', s: 'Wear a full armor set', ic: 'metal_top', need: 1, val: s => cnt(s.suits), coin: 40 }, { id: 'suitw', name: 'Dressed to Win', s: 'Win a run in a full armor set', ic: 'gold_hat', need: 1, val: s => s.suitwin || 0, coin: 60 }, { id: 'suits', name: 'Fashion Week', s: 'Complete all 13 armor sets', ic: 'paper_hat', need: 13, val: s => cnt(s.suits), coin: 150 });
+
+// Giáp thủ công: dấu chân, mảnh gốm và bản in dùng dữ liệu thuần để lưu giữa trận.
+Object.assign(SUIT_ART, {
+  dye: {
+    hat(p) { p.fill('#365a84', C(14,23,17,10,25,5,40,5,48,11,51,23,41,21,25,21)); p.fill('#fa88ac', P(16,18,29,13,49,16,50,21,40,20,28,18,15,22), {line:0}); p.dot('#f1cf79',22,12,27,11,34,8,39,11,44,14); },
+    top(p) { p.fill('#356b8b', P(17,43,27,36,38,37,48,43,44,56,22,56)); p.fill('#dc77a8', P(21,42,28,39,37,46,44,49,43,53,34,51), {line:0}); p.fill('#83d0a4', P(20,49,31,50,37,55,24,55), {line:0}); },
+    boot(p,x,j) { p.fill(j ? '#d15c96' : '#4ba6a2', E(x,59,6,4)); p.row('#ffda88',x-4,59,8,1); },
+  },
+  glaze: {
+    hat(p) { p.fill('#e1ebed', C(15,24,16,13,26,6,39,6,47,13,50,24,40,20,25,20)); p.fill('#5484ba', P(16,18,24,16,28,13,34,16,41,13,49,18,50,22,35,18,28,19,16,23), {line:0}); },
+    top(p) { p.fill('#d6e6ed', P(16,43,24,36,40,36,48,43,44,57,20,57)); p.row('#568bc9',27,39,10,2).row('#568bc9',23,49,18,2); p.fill('#7daae0', P(25,43,32,39,40,43,33,50), {line:0}); },
+    boot(p,x) { p.fill('#d6e6ed',E(x,59,6.5,4)); p.row('#568bc9',x-4,59,8,1); },
+  },
+  dongho: {
+    hat(p) { p.fill('#24272a', C(12,22,17,15,31,6,36,7,53,20,53,23,41,22,24,22)); p.fill('#d09b54', P(18,19,32,9,34,9,45,19,34,16), {line:0}); p.row('#b04845',15,20,36,2); },
+    top(p) { p.fill('#d3a262', P(17,42,26,36,38,36,47,43,45,57,21,57)); p.fill('#6c8050',P(21,43,28,39,39,43,42,51,36,55,27,51),{line:0}); p.fill('#1c2924', P(26,49,29,42,37,43,40,50,34,49,30,52), {line:0}); p.dot('#edca88',34,44,36,45); },
+    boot(p,x) { p.fill('#302c30',E(x,59,6,4)); p.row('#b95745',x-4,57,8,1); },
+  },
+});
+ART.dye_step = [['#fbf0dc',el(-8,7,22,33),5],['#e55c96',el(-9,10,17,27),0],['#e55c96',el(13,-27,10,11),3],['#fbc878',el(-19,-26,7),3]];
+ART.glaze_chip = [['#e4f0f6','M-38 -18L18 -41L42 -8L19 42L-20 29Z',7],[N,'M-31 -8L6 -21L32 -10M-25 18L5 12L26 26',6,'#597fb5'],['#bcd0e6','M-29 -17L13 -35L6 -23L-22 -11Z',0]];
+ART.dongho_stamp = [['#d7ad73','M-40 -36H40V36H-40Z',6],['#655545','M-32 -28H33V28H-32Z',3],['#cf9661','M-26 -23H26V22H-26Z',0],['#324531','M-19 12L-11 -10L6 -14L15 -1L23 7L12 7L9 16L-3 8Z',0],['#fae3a1',el(3,-7,4),0]];
+
+const CRAFT_SUIT = ['dye','glaze','dongho'], DYE_TONES = ['#f78db2','#f6bf6b','#82d4b8'];
+for (const [i, color] of DYE_TONES.entries()) ART['dye_step' + i] = ART.dye_step.map(([c, ...shape]) => [c === '#e55c96' ? color : c, ...shape]);
+const craftGear = () => W.handcraft ||= { paint: [], shards: [], prints: [], burst: [], dist: 0, x: W.p.x, y: W.p.y };
+const plateArmor = () => W.suit === 'glaze' ? (4 - (W.handcraft?.shards.length || 0)) * leg(1, 1.5) : 0;
+function goodHandcraft(f) {
+  const q = f?.handcraft;
+  if (!q) return;
+  const list = (L, max, keys, icon) => Array.isArray(L) && L.length <= max &&
+    L.every(o => o && keys.every(k => Number.isFinite(o[k])) && (!icon || !!BEAST[o.id]));
+  if (![q.x,q.y,q.dist].every(Number.isFinite) ||
+      !list(q.paint,12,['x','y','a','age','tone']) ||
+      !list(q.shards,4,['x','y','a','age']) ||
+      !list(q.prints,7,['x','y','t'],1) ||
+      !list(q.burst,7,['x','y','t'],1)) delete f.handcraft;
+}
+
+function crackPlate(d) {
+  if (W.suit !== 'glaze' || d <= 0 || W.p.hp <= 0) return;
+  const q = craftGear(), p = W.p;
+  if (q.shards.length >= 4) return;
+  const a = rnd(TAU), o = { x: p.x + Math.cos(a) * 72, y: p.y + Math.sin(a) * 72, a, age: 0 };
+  keep(o, 18);
+  if (W.walls) blockAt(o, 19);
+  q.shards.push(o);
+  puff(p.x, p.y, '#d6e9f4', 9);
+  if (!quiet('glazeCrack', .12)) noise(2800, 800, .14, .19, 1.4);
+}
+
+function leavePrint(e, op) {
+  if (W.suit !== 'dongho' || op?.print || e.f.boss || e.f.prize || e.f.egg || e.pal) return;
+  const q = craftGear();
+  if (q.prints.length >= 7) q.prints.shift();
+  q.prints.push({ x: e.x, y: e.y, id: BEAST[e.id] ? e.id : 'cuongthi', t: leg(5, 7) });
+}
+
+function stepHandcraft(dt) {
+  const s = W.suit;
+  if (!CRAFT_SUIT.includes(s)) return;
+  const q = craftGear(), p = W.p;
+  if (s === 'dye') {
+    const dx = p.x - q.x, dy = p.y - q.y, d = hyp(dx,dy), a = Math.atan2(dy,dx);
+    q.x = p.x; q.y = p.y;
+    if (p.moving && d < 70) q.dist += d;
+    for (const o of q.paint) {
+      o.age += dt;
+      if (!p.moving || o.age < .68 || hyp(p.x-o.x,p.y-o.y) >= 29) continue;
+      const b = a + Math.PI / 2, r = leg(93, 122), x = Math.cos(b), y = Math.sin(b);
+      const c = DYE_TONES[o.tone];
+      for (const e of foesIn(r, o.x, o.y)) {
+        const dx = e.x - o.x, dy = e.y - o.y;
+        if (Math.abs(dx*y - dy*x) < e.r + 22) hurtFoe(e, leg(24,36)*ultD(), x*240*Math.sign(dx*x+dy*y), y*240*Math.sign(dx*x+dy*y), {c});
+      }
+      for (const v of [b,b+Math.PI]) W.fx.push({ k:'arc',x:o.x,y:o.y,a:v,h:.46,r,c,t:.22,T:.22 });
+      o.age = 99;
+    }
+    q.paint = q.paint.filter(o => o.age < 5.5);
+    if (q.dist >= 72) {
+      q.dist %= 72;
+      if (q.paint.length >= 12) q.paint.shift();
+      q.paint.push({ x:p.x,y:p.y,a,age:0,tone:Math.floor(W.time * 3) % DYE_TONES.length });
+    }
+  } else if (s === 'glaze') {
+    for (let i=q.shards.length-1; i>=0; i--) {
+      const o=q.shards[i];
+      o.age += dt;
+      if (W.walls) blockAt(o, 15);
+      if (o.age < .23 || hyp(o.x-p.x,o.y-p.y) > 34) continue;
+      q.shards.splice(i,1);
+      ring(o.x,o.y,32,'#9fc8f0',.27);
+      if (!quiet('glazeMend', .12)) tone(560, 880, .14, 'triangle', .12);
+    }
+  } else {
+    for (const o of q.burst) o.t -= dt;
+    q.burst = q.burst.filter(o => o.t > 0);
+    for (const o of q.prints) {
+      o.t -= dt;
+      if (o.t <= 0 || o.t > leg(4.65,6.65)) continue;
+      const prey = foesIn(25,o.x,o.y).find(e => !e.pal && !(e.air > 0));
+      if (!prey) continue;
+      if (q.burst.length >= 7) q.burst.shift();
+      q.burst.push({ x:o.x,y:o.y,id:o.id,t:.36 });
+      for (const e of foesIn(75,o.x,o.y)) hurtFoe(e,leg(27,40.5)*ultD(),(e.x-o.x)*3,(e.y-o.y)*3,{c:'#e5ba76',print:1});
+      o.t = 0;
+    }
+    q.prints = q.prints.filter(o => o.t > 0);
+  }
+}
+
+function drawHandcraft(top) {
+  const q = W.handcraft, p = W.p;
+  if (!q || W.over) return;
+  if (!top) {
+    for (const o of q.paint) put('dye_step' + (DYE_TONES[o.tone] ? o.tone : 0),26,o.x,o.y,{rot:o.a+Math.PI/2,a:Math.min(.9,(5.5-o.age)*.8)});
+    for (const o of q.prints) {
+      put('dongho_stamp',63,o.x,o.y,{a:.72,sy:.73});
+      put(o.id,37,o.x,o.y-4,{a:.62,sy:.4});
+    }
+    return;
+  }
+  for (const o of q.shards) put('glaze_chip',36,o.x,o.y-(calm ? 0 : Math.min(1,o.age*7)*Math.max(0,1-o.age*2)*21),{rot:o.a});
+  if (W.suit === 'glaze' && !W.lost) {
+    cx.strokeStyle = '#385a81'; cx.lineWidth = 1.7;
+    for (let i = 0; i < q.shards.length; i++) {
+      const x = p.x + (i - 1.5) * 6, y = p.y + 4 + i % 2 * 4;
+      cx.beginPath(); cx.moveTo(x-3,y-3); cx.lineTo(x+1,y); cx.lineTo(x-1,y+4); cx.lineTo(x+2,y+8); cx.stroke();
+    }
+    for (let i=0; i<4; i++) {
+      const x=p.x+(i-1.5)*10, y=p.y+34;
+      cx.fillStyle=i<4-q.shards.length?'#c1def7':'#41516c'; cx.fillRect(x-3,y-2,6,4);
+    }
+  }
+  for (const o of q.burst) put(o.id,66,o.x,o.y-14-(calm ? 0 : Math.sin(o.t/.36*Math.PI)*40),{a:Math.min(1,o.t*7)});
+}

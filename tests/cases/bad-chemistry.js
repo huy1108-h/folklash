@@ -12,7 +12,8 @@ o=await p.evaluate(()=>{const o={};let e=st();pair(e,'fuse');run(1);o.fuse=[e.hp
   e=st();pair(e,'steak');const q=W.drops.find(q=>q.id==='steak');o.steak=!!q;const as0=rxAs();q.x=W.p.x;q.y=W.p.y;run(.4);o.meat=[as0,rxAs(),W.drops.length];hudIlls();o.hud=!document.querySelector('[data-ill=meat]').hidden;run(4.2);o.meat.push(rxAs());
   e=st();pair(e,'acid');let h=e.hp;hurtFoe(e,100,0,0,{dot:1});o.acid=Math.round(h-e.hp);h=W.foes[3].hp;hurtFoe(W.foes[3],100,0,0,{dot:1});o.acid0=Math.round(h-W.foes[3].hp);run(5.2);o.acidEnd=e.acid>W.time;
   e=st();pair(e,'link');const m=tieOf(e)?.q;h=m.hp;hurtFoe(e,100,0,0,{dot:1});o.link=Math.round(h-m.hp);h=e.hp;hurtFoe(m,100,0,0,{dot:1});o.back=Math.round(h-e.hp);run(4.2);o.untied=!tieOf(e)&&!W.ties.length;
-  e=st();pair(e,'coma');h=e.hp;run(1);const fast=h-e.hp;o.sleep=e.ice>0;e=st();put2(e,'poison');h=e.hp;run(1);o.coma=fast/(h-e.hp);
+  const poisonLoss=e=>{const h=e.hp;for(let i=0;i<60;i++){W.time+=1/60;stepFoe(e,1/60)}return h-e.hp};
+  e=st(1);pair(e,'coma');const fast=poisonLoss(e);o.sleep=e.ice>0;e=st(1);put2(e,'poison');o.coma=fast/poisonLoss(e);
   e=st();e.x=-300;e.y=250;W.foes[1].x=-250;W.foes[1].y=250;W.p.inv=0;W.p.hp=60;pair(e,'rude');const d=W.foes.reduce((s,f)=>s+f.hp,0);run(1.5);o.rude=[W.foes.slice(1).some(f=>f.hp<1e5),e.rude>0];run(2);o.rude.push(e.rude>0);
   e=st();pair(e,'cuts');o.cut0=W.shots.length;run(.6);o.cuts=W.shots.filter(s=>s.id==='icecut').length;run(1);o.cutHit=W.foes.slice(1).filter(f=>f.hp<1e5).length;
   e=st(2,30);pair(e,'cuts');e.hp=5;hurtFoe(e,50);o.early=[e.dead,W.shots.filter(s=>s.id==='icecut').length];

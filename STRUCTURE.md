@@ -53,7 +53,7 @@ folklash/
 │   │   ├── past.js         Bóng ma ván trước, vũ khí đã bán, đồ nguyền rủa
 │   │   ├── nemesis.js      ★ Nothing Personal: kẻ thù có tên và chức, chiêu công sở, mũ chống đòn, đồ của CEO, thuê CEO
 │   │   ├── roads.js        Ngã ba và bốn việc trên đường
-│   │   ├── gear.js         Bộ giáp
+│   │   ├── gear.js         Bộ giáp, gồm dấu nhuộm, mảnh gốm và bản in Đông Hồ
 │   │   ├── stickers.js     Sticker dán vũ khí
 │   │   ├── trophy.js       Chiến lợi phẩm của trùm
 │   │   ├── evolve.js       Plot Twist: 8 tướng đầu tiến hoá giữa ván, kèm hình 8 dạng mới
