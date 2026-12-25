@@ -27,7 +27,7 @@ const NEWMEN = {
   sandw: ['Sand Witch', 'Moves faraway monsters next to you', 24, 62, 5, 20, 72, 3, { max: 2 }, '#e0b870'],
   sphinx: ['Sphinx Twice', 'Two beams. The second knows where you ran', 86, 48, 8, 33, 112, 6, { elite: 1 }, '#d8a85a'],
   chick: ['Rise and Shine', 'Leaves an egg. Smash it before it hatches', 10, 108, 5, 17, 52, 1, { odd: 1 }, '#ffc93a'], chick0: ['Rise and Shine', '', 12, 1, 0, 17, 46, 2, { odd: 1, still: 1, max: 9 }, '#ff7a3a'],
-  volc: ['Blew Its Top', 'Lobs four hot rocks around you', 27, 52, 6, 21, 68, 3, { fit: 1 }, '#8a4a40'],
+  volc: ['Blew Its Top', 'Lobs four hot rocks around you', 27, 52, 6, 21, 68, 3, { fit: 1, max: 3 }, '#8a4a40'],
   dino: ['Dino-Might', 'Tough in front, dynamite in the back', 27, 70, 8, 22, 80, 3, { fit: 1, tell: 200, hook: 1 }, '#5a9a8a'],
   trex: ['T. Wrecks', 'Its roar makes the others run', 92, 78, 11, 32, 114, 6, { elite: 1, tell: 230 }, '#8a5a8a'],
   jelly: ['So Jelly', 'A live wire runs between two of them', 13, 74, 5, 17, 56, 1, { flock: 2, fit: 1 }, '#5fd8a0'],
@@ -49,17 +49,17 @@ const NEWMEN = {
   fishy: ['Something Fishy', 'The smell slows your attacks', 26, 54, 6, 20, 70, 3, { fit: 1, max: 3 }, '#a85a34'],
   buff: ['No Bull', 'Long curved charges, mud everywhere', 90, 66, 11, 33, 114, 6, { elite: 1, tell: 420 }, '#5a5a70'],
   fallg: ['Fall Guy', 'Gets back up three times', 12, 82, 6, 20, 60, 3, { again: 3, odd: 1 }, '#d8322a'],
-  oni: ['Oni Joking', 'The first circle is a joke. The second is not', 92, 68, 11, 32, 116, 6, { elite: 1 }, '#e0483a'],
+  oni: ['Oni Joking', 'The first circle is a joke. The second is not', 92, 68, 9.5, 32, 116, 6, { elite: 1 }, '#e0483a'],
   tea: ['Tempest in a Teapot', 'Spins and sprays hot tea', 17, 66, 5, 20, 62, 2, { fit: 1 }, '#e8e4f8'],
   hatt: ['Drop of a Hat', 'Three hats. Only one throws cards', 17, 74, 5, 19, 72, 2, { odd: 1, max: 2 }, '#3a7a5a'], hatt0: ['Empty Hat', '', 6, 74, 2, 19, 72, 0, { odd: 1, meek: 1 }, '#3a7a5a'],
   grin: ['Grin Reaper', 'Fades to a smile and strikes from behind', 22, 82, 7, 19, 70, 3, { odd: 1 }, '#c05ac8'], grin0: ['Grin Reaper', '', 22, 170, 7, 19, 70, 3, { odd: 1, meek: 1, hook: 1 }, '#c05ac8'],
-  humpty: ['All Cracked Up', 'Three big hops. Mind the yolk', 86, 62, 11, 33, 108, 6, { elite: 1 }, '#fff4dc'],
+  humpty: ['All Cracked Up', 'Three big hops. Mind the yolk', 86, 62, 9.5, 33, 108, 6, { elite: 1 }, '#fff4dc'],
   carpe: ['Carpe Diem', 'Leaps right over your head', 15, 92, 6, 19, 60, 2, { fit: 1 }, '#ff8a3a'],
   strng: ['Strings Attached', 'Ties you to it for a while', 21, 72, 6, 19, 70, 3, { odd: 1, max: 2 }, '#3aa06a'],
   fanfa: ['Fan Mail', 'Blows you away', 22, 62, 5, 20, 68, 3, { fit: 1, max: 4 }, '#ff7a9a'],
   dragp: ['What a Drag', 'A very long dragon. Every part hurts', 94, 84, 9, 30, 98, 6, { elite: 1, tell: 330 }, '#3ab86a'],
   clayp: ['Clay Pigeon', 'Flies over walls, then dives', 9, 104, 5, 15, 48, 1, { flock: 2, fit: 1, tell: 190 }, '#d8794a'],
-  goose: ['Goose Bumps', 'Bumps you far away. Honks about it', 16, 98, 6, 18, 62, 2, { fit: 1 }, '#fbf6ea'],
+  goose: ['Goose Bumps', 'Bumps you far away. Honks about it', 16, 98, 5.5, 18, 62, 2, { fit: 1 }, '#fbf6ea'],
   snail: ['Snail Mail', 'Its letters find you, but not through walls', 24, 52, 6, 20, 66, 3, { fit: 1, max: 3 }, '#7aa8ec'],
   wallf: ['Wallflower', 'Grows on the walls and rides along', 20, 0, 6, 18, 60, 2, { odd: 1, still: 1, max: 5 }, '#ff9ac8'],
   roost: ['Cock-a-Doodle-Doom', 'One crow and all the walls turn', 26, 74, 6, 20, 68, 3, { fit: 1, max: 2 }, '#fffaf0'],
@@ -164,13 +164,13 @@ Object.assign(PACK, {
     return skirt(e, d, ux, uy, 290);
   },
   sphinx(e, d, ux, uy, dt) { // tia thứ nhất nhắm chỗ đang đứng, tia thứ hai nhắm chỗ vừa chạy tới
-    const ray = () => danger(e.x, e.y - 20, 18, .95, e.dmg, { ray: 1, a: Math.atan2(W.p.y - e.y + 20, W.p.x - e.x), l: 1150, c: '#ffe15a', by: 'sphinx' });
-    if (e.next > 0 && (e.next -= dt) <= 0) ray(); if (e.cast > 0) return HALT; if (e.t <= 0 && d < 560) { e.t = 4; e.cast = 1.9; e.next = .8; ray(); say(e.x, e.y - 62, 'Riddle me this!', '#ffe9a0', 1); return HALT; } return d < 200 ? HALT : 0;
+    const ray = () => danger(e.x, e.y - 20, 15, 1.05, e.dmg * .88, { ray: 1, a: Math.atan2(W.p.y - e.y + 20, W.p.x - e.x), l: 1150, c: '#ffe15a', by: 'sphinx' });
+    if (e.next > 0 && (e.next -= dt) <= 0) ray(); if (e.cast > 0) return HALT; if (e.t <= 0 && d < 560) { e.t = 4.6; e.cast = 2; e.next = .85; ray(); say(e.x, e.y - 62, 'Riddle me this!', '#ffe9a0', 1); return HALT; } return d < 200 ? HALT : 0;
   },
   chick(e, d, ux, uy) { return [ux, uy, .75 + .5 * Math.abs(Math.sin(W.time * 8 + e.wob))]; },
   chick0(e) { if (e.t <= .5) e.cast = .1; if (e.t > 0) return; become(e, 'chick'); e.hp = e.hp0 = (e.full || e.hp0) * .7; e.cast = 0; e.t = 1; puff(e.x, e.y, '#ffd23f', 12); ring(e.x, e.y, 50, '#ff8a2a', .3); say(e.x, e.y - 30, 'Good morning!', '#ffe15a', 1); },
   volc(e, d, ux, uy) { // phun bốn hòn đá nóng quanh chỗ mình sắp tới
-    if (e.cast > 0) return HALT; if (e.t <= 0 && d < 430) { e.t = rnd(4, 5); e.cast = .7; const o = ahead(.6), a0 = rnd(TAU); for (let i = 0; i < 4; i++) { const q = i ? { x: o.x + Math.cos(a0 + i * 2.1) * 105, y: o.y + Math.sin(a0 + i * 2.1) * 105 } : o; keep(q, 30); danger(q.x, q.y, 44, 1.15 + i * .16, e.dmg * 1.1, { c: '#ff8a3a', by: 'volc', fly: 'p_rock', fx: e.x, fy: e.y - 34 }); } return HALT; } return d < 210 ? [-ux, -uy, .7] : 0;
+    if (e.cast > 0) return HALT; if (e.t <= 0 && d < 430) { e.t = rnd(4.2, 5.2); e.cast = .7; const o = ahead(.6), a0 = rnd(TAU); for (let i = 0; i < 4; i++) { const q = i ? { x: o.x + Math.cos(a0 + i * 2.1) * 105, y: o.y + Math.sin(a0 + i * 2.1) * 105 } : o; keep(q, 30); danger(q.x, q.y, 42, 1.25 + i * .18, e.dmg * .95, { c: '#ff8a3a', by: 'volc', fly: 'p_rock', fx: e.x, fy: e.y - 34 }); } return HALT; } return d < 210 ? [-ux, -uy, .7] : 0;
   },
   dino(e, d, ux, uy, dt) { // quay người rất chậm; mặt trước cứng, sau lưng là thuốc nổ
     const a = Math.atan2(uy, ux); e.fa = turnTo(e.fa ?? a, a, (e.st ? .3 : 1.15) * dt); const x = Math.cos(e.fa), y = Math.sin(e.fa); e.face = Math.sign(x) || 1;
@@ -247,7 +247,7 @@ Object.assign(PACK, {
   },
   fallg(e, d, ux, uy) { e.spin = Math.sin(W.time * 5 + e.wob) * .28; return [ux, uy, .6 + .8 * Math.abs(Math.sin(W.time * 5 + e.wob))]; },
   oni(e, d, ux, uy, dt) { // vòng đầu là giỡn, vòng sau là thật
-    if (e.next > 0 && (e.next -= dt) <= 0) { const o = ahead(.35, 50); danger(o.x, o.y, 88, .85, e.dmg * 1.15, { c: '#ff6a4a', by: 'oni' }); } if (e.cast > 0) return HALT; if (e.t <= 0 && d < 420) { e.t = 4; e.cast = 1.75; e.next = .95; const o = ahead(.35, 50); danger(o.x, o.y, 92, .85, 0, { c: '#ffd23f', by: 'oni', crew: 1, joke: 1 }); return HALT; }
+    if (e.next > 0 && (e.next -= dt) <= 0) { const o = ahead(.35, 50); danger(o.x, o.y, 80, .95, e.dmg * 1.05, { c: '#ff6a4a', by: 'oni' }); } if (e.cast > 0) return HALT; if (e.t <= 0 && d < 420) { e.t = 4.2; e.cast = 1.75; e.next = .95; const o = ahead(.35, 50); danger(o.x, o.y, 86, .85, 0, { c: '#ffd23f', by: 'oni', crew: 1, joke: 1 }); return HALT; }
   },
   tea(e, d, ux, uy, dt) { // xoay vòng phun trà theo hình xoắn ốc
     if (e.spray > 0) { e.spray -= dt; e.cast = .1; e.face = Math.sin(W.time * 22) > 0 ? 1 : -1; if ((e.next -= dt) <= 0) { e.next = .1; e.fa += .62; fling(e, e.fa, 150, 'p_tea', e.dmg * .65, { sz: 24, r: 9, aim: 1 }); } return HALT; } if (e.t <= 0 && d < 330) { e.t = rnd(4.2, 5); e.spray = 1.15; e.next = .25; e.fa = rnd(TAU); if (!quiet('kettle', .2)) tone(1100, 1900, .7, 'sine', .04); return HALT; } return d < 140 ? [-ux, -uy, .6] : 0;
@@ -267,7 +267,7 @@ Object.assign(PACK, {
   },
   humpty(e, d, ux, uy, dt) { // nhảy ba cú, mỗi cú để lại vũng lòng đỏ
     if (dizzy(e, dt)) return HALT; if (e.air > 0) { glide(e, dt); if (!e.air) { jolt(8); puff(e.x, e.y + 34, '#ffd86a', 14); if (--e.hops > 0) e.t = .16; else { e.dz = 1.6; e.t = 3; } } return HALT; }
-    if (e.t <= 0 && d < 560) { if (!(e.hops > 0)) e.hops = 3; const o = ahead(.4, 50), l = hyp(o.x - e.x, o.y - e.y) || 1, k = Math.min(1, 290 / l), q = { x: e.x + (o.x - e.x) * k, y: e.y + (o.y - e.y) * k }; takeOff(e, q, .85, 150); danger(q.x, q.y, 74, .85, e.dmg * .92, { c: '#ffd23f', by: 'humpty', crew: 1, mess: 'yolk', mt: 5 }); return HALT; }
+    if (e.t <= 0 && d < 560) { if (!(e.hops > 0)) e.hops = 3; const o = ahead(.4, 50), l = hyp(o.x - e.x, o.y - e.y) || 1, k = Math.min(1, 290 / l), q = { x: e.x + (o.x - e.x) * k, y: e.y + (o.y - e.y) * k }; takeOff(e, q, .95, 150); danger(q.x, q.y, 66, .95, e.dmg * .88, { c: '#ffd23f', by: 'humpty', crew: 1, mess: 'yolk', mt: 3.8 }); return HALT; }
   },
   carpe(e, d, ux, uy, dt) { // phóng qua đầu, rơi xuống phía bên kia
     if (e.air > 0) { glide(e, dt); e.cast = .1; if (!e.air) { e.t = rnd(2.4, 3.2); puff(e.x, e.y + 12, '#bfeaff', 9); if (!quiet('splash', .1)) noise(900, 2200, .16, .12, 1.2); } return HALT; }

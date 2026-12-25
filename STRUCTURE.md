@@ -28,7 +28,7 @@ folklash/
 │   │
 │   ├── play/           LUẬT CHƠI VÀ NỘI DUNG
 │   │   ├── data.js         ★ Số liệu: máu, sát thương, giá, độ dài wave, quái
-│   │   ├── weapons.js      Vũ khí thêm về sau, gồm Stall Tactics và các đòn bắt quái lưu theo trận
+│   │   ├── weapons.js      Vũ khí thêm về sau, gồm Stall Tactics, Tools of the Trade (đợt 157), 4 Triple Threat đợt 158 và trạng thái W.trade / W.stalls
 │   │   ├── foes.js         Quái thêm, tinh anh, quái biến dị
 │   │   ├── ult.js          Tuyệt chiêu, trùm nổi giận
 │   │   ├── react.js        Bad Chemistry: phản ứng giữa hai hiệu ứng, Critical Mass, cấp, bảng ghép trong Book
@@ -53,12 +53,12 @@ folklash/
 │   │   ├── past.js         Bóng ma ván trước, vũ khí đã bán, đồ nguyền rủa
 │   │   ├── nemesis.js      ★ Nothing Personal: kẻ thù có tên và chức, chiêu công sở, đồ của CEO, Bounty Office và dụng cụ tái đấu
 │   │   ├── roads.js        Ngã ba và bốn việc trên đường
-│   │   ├── gear.js         Bộ giáp, gồm dấu nhuộm, mảnh gốm và bản in Đông Hồ
+│   │   ├── gear.js         15 bộ giáp (gồm dấu nhuộm, mảnh gốm, bản in Đông Hồ, Mirror Mail, Clockwork Coat) và 6 tổ hợp Mix & Match (đợt 159)
 │   │   ├── stickers.js     Sticker dán vũ khí
 │   │   ├── trophy.js       Chiến lợi phẩm của trùm
 │   │   ├── evolve.js       Plot Twist: 8 tướng đầu tiến hoá giữa ván, kèm hình 8 dạng mới
-│   │   ├── split.js        Split Decision: 28 vũ khí cấp 4 chọn 1 trong 2 kiểu đánh, kèm cảnh diễn trên thẻ
-│   │   ├── rarity.js       Black Bazaar, Forbidden, nhiệm vụ thức tỉnh và độ hiếm: 12 tật, 12 vũ khí Myth, tỉ lệ ra hàng, khung màu và hình
+│   │   ├── split.js        Split Decision: 32 vũ khí cấp 4 chọn 1 trong 2 kiểu đánh, kèm cảnh diễn trên thẻ và W.turnWork
+│   │   ├── rarity.js       Black Bazaar, Forbidden, nhiệm vụ thức tỉnh và độ hiếm: 12 tật, 20 vũ khí Myth, tỉ lệ ra hàng, khung màu và hình
 │   │   ├── tape.js         Blind Date, đột biến, linh hồn vũ khí, băng keo và món phụ, ghép ba, các nút Fuse và Merge trong bảng vũ khí
 │   │   ├── weather.js      Under the Weather: sáu kiểu trời, khí hậu từng map, dự báo trong shop, con cóc đổi trời
 │   │   ├── cryptids.js     Cryptid Currency & Blurry Mart: tám sinh vật bí ẩn, đồng xu trong shop và quỹ ngoài ván, 4 kỷ vật, Gold Film, 3 đồ nghề săn, trang Book

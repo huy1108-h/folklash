@@ -1,6 +1,6 @@
 // Map 11: Checkmate Court, sân cờ của Nữ hoàng Cơ (Alice ở xứ sở thần tiên). Sân chia ô; quân xe khổng lồ quét hết một hàng ô, ai đứng đó cũng bị húc.
 // Ô vàng: đứng lên thì được phong hậu vài giây. Trùm là Drama Queen. Quái riêng: tốt (bỏ mặc thì được phong mã) và mã (nhảy chữ L).
-MAPS.court = { name: 'Checkmate Court', s: 'Rooks sweep whole rows', ic: 'rookp', boss: 'queen', foe: 'pawn', foe2: 'knave', hp: 1.3, dmg: 1.04, bhp: 1.14, bdmg: 1.02, coin: 5.5, price: 1600, after: 'torii', out: '#2a1236', board: 1, land: 'court' };
+MAPS.court = { name: 'Checkmate Court', s: 'Rooks sweep whole rows', ic: 'rookp', boss: 'queen', foe: 'pawn', foe2: 'knave', hp: 1.24, dmg: 1.02, bhp: 1.14, bdmg: 1.02, coin: 5.5, price: 1600, after: 'torii', out: '#2a1236', board: 1, land: 'court' };
 BOSS.queen = { say: 'Off with your head!', acts: ['tiles', 'fan', 'lanes', 'call', 'tiles', 'ring', 'gap'], b: 'p_card', call: ['pawn', 5, 'knave'], c: '#ff7a9a' };
 Object.assign(FOES, {
   pawn: { name: 'Pawn Star', s: 'Ignore it and it gets promoted', hp: 21, spd: 88, dmg: 6, r: 18, size: 60, cash: 2, mind: 'pawn', k: 1.1 },

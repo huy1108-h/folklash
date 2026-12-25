@@ -1168,3 +1168,12 @@ Vũ khí có linh hồn sau hai lần Fuse hoặc đạt Forbidden IV. Tám tín
 - Thêm **Mix & Match** cho hệ thống giáp: mặc 3 món từ 3 bộ khác nhau kích hoạt combo riêng thay vì chỉ gom đủ 1 bộ. Gồm **5 tổ hợp đặt tên** phủ trọn 15 bộ giáp (**Jet Pack**, **Kintsugi**, **Craft Fair**, **Bramble Coat**, **Timepiece**) cộng thêm **Thrift Shop** cho mọi kiểu trộn 3 bộ khác nhau còn lại; đều có bản tăng cường khi cả 3 món từ Legend trở lên, hiện xem trước ngay trong bảng giáp và có kệ riêng trong Book → Armor.
 - Thêm **8 vũ khí Myth II** (nâng tổng vũ khí Myth từ 12 lên **20**), mỗi món có tên chơi chữ, hình và cơ chế riêng: **Star Treatment** (`Shuriken`), **Extra Cheesy** (`Pizza Disc`), **Axe to Grind** (`Viking Axe`), **Ton of Fun** (`Cartoon Anvil`), **Bang for Your Buck** (`Bamboo Firecracker`), **Wild Card** (`Lucky Cards`), **Wish Fulfilled** (`Paper Lantern`), và **Pin Cushion** (`Voodoo Doll`).
 - Bài mới: `round-159`; chạy qua cùng `rarity`, `armor`, `round-100`, `round-130`, `book-arsenal`.
+
+## Đợt 160 — The Big 160 (25/12/2026)
+
+- **Cân bằng quái và map qua toàn bộ 13 map (Danger 3, bot Samurai 10 ván/map):**
+  - Hãm các quái gây sát thương vượt trội: **Dokkaebi** (giới hạn `max: 3`, giảm nhẹ sát thương & giãn nhịp ném chùy), **All Cracked Up / Humpty** (giảm sát thương, thu gọn vòng nhảy & thời gian lòng đỏ, chỉnh nhẹ HP map Checkmate Court), **Blew Its Top / Volc** (giới hạn `max: 3`, dịu đạn đá + giãn nhẹ dung nham Dragon Crater), **Sphinx Twice** (giãn nhịp tia sáng & báo trước rõ hơn), **Oni Joking** (giảm nhẹ sát thương & thu gọn vòng nổ thật), và **Goose Bumps** (giảm nhẹ sát thương chạm).
+  - Trước → sau (Samurai, Danger 3, 10 ván/map): Bronze Drum `40% → 80%`, Checkmate Court `30% → 70%`, Dragon Crater `40% → 90%`, Torii Story `50% → 60%`, Cursed Sands `60% → 50%` (sát thương Sphinx `75 → 45`).
+- Cập nhật `AGENTS.md`, `STRUCTURE.md`, sửa số đếm cố định ở `weapons-2` và `weapons-3` theo tổng mới (48 vũ khí gốc, 32 vũ khí hợp thể/ghép ba).
+- Bài mới: `round-160` kiểm tra chéo toàn bộ hệ thống đợt 157–159 cùng băng keo, sticker, Blurry Mart, lưu/Continue và 5 cỡ màn hình.
+- Kiểm tra toàn diện: trọn bộ **152/152** bài qua (gồm `round-157`–`160`, `weapons-2`, `weapons-3`, `widths` 21 cỡ, `save-size`), `fuzz` **65 ván** sạch, `monkey` **1.201 lượt bấm** sạch, và đã soi ảnh ở 5 cỡ khung hình.

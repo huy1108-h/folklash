@@ -3,14 +3,14 @@ Object.assign(FOES, {
   mochi: { name: 'Mochi', s: 'Splits in two when it falls', hp: 24, spd: 84, dmg: 6, r: 20, size: 60, cash: 1, split: 2, k: 1.1 },
   mochi0: { name: 'Mochi', hp: 9, spd: 122, dmg: 4, r: 14, size: 40, cash: 1, k: 1.1 },
   magpie: { name: 'Magpie', s: 'Steals gems, catch it to get more back', hp: 13, spd: 150, dmg: 3, r: 17, size: 54, cash: 2, steal: 1, k: 1.1 },
-  dokk: { name: 'Dokkaebi', s: 'Throws its club at your feet', hp: 26, spd: 68, dmg: 7, r: 20, size: 64, cash: 3, lob: 3.3, k: 1.1 },
+  dokk: { name: 'Dokkaebi', s: 'Throws its club at your feet', hp: 26, spd: 68, dmg: 6, r: 20, size: 64, cash: 3, lob: 3.8, max: 3, k: 1.1 },
   cerb: { name: 'Cerberus', s: 'Three heads, three waves of fire', hp: 215, spd: 78, dmg: 12, r: 41, size: 134, cash: 26, elite: 1, champ: 1, hound: 3.1, k: 1.1 },
 });
 /* ---------- lối đánh ---------- */
 // trả về [hướng x, hướng y, hệ số tốc độ], hoặc không trả gì thì đi thẳng tới người chơi
 const PACK = {
   lob(e, d, ux, uy) { // đứng cách xa, ngắm chỗ mình đang đi tới rồi ném
-    const p = W.p; if (e.t <= 0 && d < 430) { e.t = e.f.lob; e.cast = .45; const o = { x: p.x + (p.vx || 0) * .55, y: p.y + (p.vy || 0) * .55 }; keep(o, 30); danger(o.x, o.y, 58, 1.1, e.dmg * 1.25, { c: '#7ab0ff', by: 'dokk', fly: 'chuy', fx: e.x, fy: e.y - 20 }); }
+    const p = W.p; if (e.t <= 0 && d < 430) { e.t = e.f.lob; e.cast = .45; const o = { x: p.x + (p.vx || 0) * .5, y: p.y + (p.vy || 0) * .5 }; keep(o, 30); danger(o.x, o.y, 52, 1.15, e.dmg * 1.1, { c: '#7ab0ff', by: 'dokk', fly: 'chuy', fx: e.x, fy: e.y - 20 }); }
     if (e.cast > 0) return [0, 0, 0]; return d < 190 ? [-ux, -uy, .7] : d < 300 ? [0, 0, 0] : 0;
   },
   steal(e, d, ux, uy, dt) { // tìm viên ngọc gần nhất, đủ ba viên hoặc hết ngọc thì bay mất
