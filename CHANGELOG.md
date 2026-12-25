@@ -1162,3 +1162,9 @@ Vũ khí có linh hồn sau hai lần Fuse hoặc đạt Forbidden IV. Tám tín
 - Thêm **4 món ghép ba (Triple Threat)** mới (nâng tổng từ 4 lên **8**): **Thunderclap** (`Bamboom + Cymbal Crash`), **Fanfare** (`New Year Revolver + Paper Fan`), **Loom & Doom** (`Sole Flare + Spindle`, mang đủ 3 hệ), và **Genie in a Pot** (`Take-Out + Oil Lamp`).
 - Cập nhật `goodTurnWork` để kiểm tra bản lưu cho toàn bộ 6 trạng thái mới, và điều chỉnh sát thương các kiểu Split sau khi đo bằng bot.
 - Bài mới: `round-158`; chạy qua cùng `split-decision`, `duct-tales`, `fusions`, `stickers`, `round-100`.
+
+## Đợt 159 — Mix & Match + Myth II (25/12/2026)
+
+- Thêm **Mix & Match** cho hệ thống giáp: mặc 3 món từ 3 bộ khác nhau kích hoạt combo riêng thay vì chỉ gom đủ 1 bộ. Gồm **5 tổ hợp đặt tên** phủ trọn 15 bộ giáp (**Jet Pack**, **Kintsugi**, **Craft Fair**, **Bramble Coat**, **Timepiece**) cộng thêm **Thrift Shop** cho mọi kiểu trộn 3 bộ khác nhau còn lại; đều có bản tăng cường khi cả 3 món từ Legend trở lên, hiện xem trước ngay trong bảng giáp và có kệ riêng trong Book → Armor.
+- Thêm **8 vũ khí Myth II** (nâng tổng vũ khí Myth từ 12 lên **20**), mỗi món có tên chơi chữ, hình và cơ chế riêng: **Star Treatment** (`Shuriken`), **Extra Cheesy** (`Pizza Disc`), **Axe to Grind** (`Viking Axe`), **Ton of Fun** (`Cartoon Anvil`), **Bang for Your Buck** (`Bamboo Firecracker`), **Wild Card** (`Lucky Cards`), **Wish Fulfilled** (`Paper Lantern`), và **Pin Cushion** (`Voodoo Doll`).
+- Bài mới: `round-159`; chạy qua cùng `rarity`, `armor`, `round-100`, `round-130`, `book-arsenal`.

@@ -750,3 +750,15 @@ body.pad button:focus{outline:4px solid #fff;outline-offset:3px}#ultBtn.full .pk
 /* Có thêm Blind Date thì xuống hàng trước khi nút bán bị ép mất số. */
 #info .do .row:has([data-info^="blind:"]){display:flex;flex-wrap:wrap;gap:9px}
 #info .do .row:has([data-info^="blind:"]) button{flex:1 0 auto;padding-inline:7px;white-space:nowrap}
+
+/* Đợt 159: Mix & Match trong Book -> Armor */
+.achs.mixes{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.mixcard{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:12px;border-left:7px solid var(--sc,var(--gold));text-align:left}
+.mixtop{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.mixtop b{display:flex;align-items:center;gap:6px;font:800 24px/1 var(--disp)}
+.mixsets{display:flex;align-items:center;gap:4px;font:800 18px/1 var(--disp)}
+.mixsets img{width:30px;height:30px;object-fit:contain;background:var(--tan);padding:2px}
+.mixsets i{font-style:normal;opacity:.7}
+.mixsets em{font-style:normal;background:var(--tan);padding:3px 8px;font-size:16px}
+.mixcard p{margin:0;font-size:19px;line-height:1.15}
+.mixcard.dark{opacity:.75}.mixcard.dark .mixsets img{filter:grayscale(.7)}

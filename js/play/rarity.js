@@ -50,6 +50,33 @@ const MYTHS = {
     if (e.thor > W.time || W.shots.length > 110) return; e.thor = W.time + .55; still({ x: e.x, y: e.y, hide: 1, t: .55, fin() { if (e.dead) return; skyBolt(e.x, e.y); if (!quiet('rematch', .1)) tone(1300, 300, .12, 'square', .03); hurtFoe(e, o.sd * .65, 0, 0, sub(o, '#8ff0ff')); } }); } },
   guong: { name: 'Time to Reflect', s: 'The beam bounces off whoever it hits', pow: 'The beam bounces off whoever it hits first, up to 2 times. Nobody else around? It comes right back.', hit(e, o, d) {
     if ((o.rf = (o.rf || 0) + 1) > 2) return; const q = foesIn(400, e.x, e.y).filter(z => z !== e && hyp(z.x - e.x, z.y - e.y) > 40)[0]; if (q) ray(e.x, e.y, Math.atan2(q.y - e.y, q.x - e.x), 330 * area(), 12, o.sd * .75, o, e); else { W.fx.push({ k: 'flash', x: e.x, y: e.y, r: 30, t: .12, T: .12 }); hurtFoe(e, o.sd * .5, 0, 0, sub(o, '#e0c8ff')); } } },
+  // Đợt 159: Myth II — 8 vũ khí Myth mới (tổng 20)
+  phitieu: { name: 'Star Treatment', s: 'Every 3rd throw fans 5 shadow stars', pow: 'Every third throw unleashes a fan of five piercing shadow stars.', fire({ g, x, y, a, d, op }) {
+    if ((g.mn = (g.mn || 0) + 1) % 3) return;
+    for (const b of [-.38, -.19, 0, .19, .38]) shot({ id: 'my_phitieu', x, y, vx: Math.cos(a + b) * 620, vy: Math.sin(a + b) * 620, rot: a + b, spin: 24, t: .6, pierce: 3, size: 28, r: 14, dmg: d * .78, o: op, hi: 1 }); } },
+  pizza: { name: 'Extra Cheesy', s: 'Hits drop burning cheese pools', pow: 'Every hit drops a bubbling cheese pool that slows and burns monsters.', hit(e, o) {
+    afflict(e, 'slow'); if (W.zones.length < 40) W.zones.push({ x: e.x, y: e.y, r: 44 * area(), t: 2.2, tick: .1, dmg: o.sd * .28, fx: 1, w: 'pizza', st: o.st, q: o.q, qv: o.qv }); } },
+  riu: { name: 'Axe to Grind', s: 'Giant blazing axe returns to you', pow: 'Throws a giant blazing axe that carves back to you and burns everyone it hits.', shot(s, { o }) {
+    s.ret = o; s.size *= 1.3; s.r *= 1.25; }, hit(e, o) { if (!e.dead) afflict(e, 'burn', o.sd * .4); } },
+  anvil: { name: 'Ton of Fun', s: 'Drops a golden meteor anvil nearby', pow: 'Every attack also calls down a golden meteor anvil that crushes and stuns.', fire({ o, e, d, op, mine }) {
+    const pos = { x: e.x + rnd(-28, 28), y: e.y + rnd(-28, 28) }; keep(pos, 32);
+    still({ id: 'my_anvil', x: pos.x, y: pos.y - 360, ty: pos.y, t: .5, size: 84, rot: .3, tick(s, dt) { s.y = Math.min(s.ty, s.y + 760 * dt); }, fin(s) {
+      const br = 104 * area(); boom(pos.x, pos.y, br, d * 1.15, { ...op, big: 1, daze: 1 }); if (mine) jolt(5); } }); } },
+  phao: { name: 'Bang for Your Buck', s: 'Kills erupt into chain fireworks', pow: 'Every monster it defeats bursts into fireworks that hurt everyone around.', kill(e, o) {
+    boom(e.x, e.y, 92 * area(), o.sd * .95, sub(o, '#ff8a3a')); sparks(e.x, e.y, rnd(TAU), 8, '#ffd23f', 320); } },
+  cards: { name: 'Wild Card', s: 'Every 3rd hand deals a homing Joker', pow: 'Every third attack deals a giant homing golden Joker that always crits and explodes.', fire({ g, x, y, a, d, op }) {
+    if ((g.mn = (g.mn || 0) + 1) % 3) return;
+    shot({ id: 'my_cards', x, y, vx: Math.cos(a) * 420, vy: Math.sin(a) * 420, v: 580, home: 1, t: 2.2, spin: 14, size: 46, r: 22, end: 'boom', dmg: d * 1.85, o: { ...op, crit: 1 }, hi: 1 }); } },
+  den: { name: 'Wish Fulfilled', s: 'Floating sky lantern zaps foes', pow: 'Releases a drifting sky lantern that zaps nearby monsters with firebolts for 4 seconds.', fire({ e, d, op }) {
+    if (W.shots.filter(s => s.id === 'my_den').length >= 4) return;
+    let cd = .2;
+    still({ id: 'my_den', x: e.x, y: e.y - 24, t: 4, size: 54, tick(s, dt) {
+      s.y += Math.sin(W.time * 4 + s.x) * 14 * dt; if ((cd -= dt) > 0) return; cd = .55;
+      const t = nearest(s.x, s.y, 200 * area()); if (!t) return;
+      bolt(s.x, s.y, t, d * 1.35, op); if (!t.dead) afflict(t, 'burn', d * .8); } }); } },
+  voodoo: { name: 'Pin Cushion', s: 'Curse splashes to the whole crowd', pow: 'Every hit sends a pink shockwave from the target, hurting and slowing everyone near it.', hit(e, o) {
+    if (e.pinT > W.time) return; e.pinT = W.time + .28; ring(e.x, e.y, 112 * area(), '#ff7ad0', .28);
+    for (const q of foesIn(112 * area(), e.x, e.y).slice(0, 5)) if (q !== e) { hurtFoe(q, o.sd * .45, 0, 0, sub(o, '#ff9ad0')); if (!q.dead) afflict(q, 'slow'); } } },
 };
 const offAng = (a, b) => { const q = (a - b) % TAU; return q > Math.PI ? q - TAU : q < -Math.PI ? q + TAU : q; };
 const sub = (o, c) => ({ dot: 1, w: o.w, pal: o.pal, c }); // sát thương phụ: không gọi tật thêm lần nữa
@@ -126,6 +153,14 @@ Object.assign(ART, {
   my_note: redye('nota', { '#ffd23f': '#ff8a3a', '#fff6c8': '#ffe9b0' }),
   my_pillar: [['#ffe9b0', el(0, 47, 34, 6), 0], ['#ffc83d', rr(-17, -46, 34, 88, 2), 5], ['#fff0a0', 'M-13 -42H-6V38H-13Z', 0], ['#d8901e', 'M8 -42H14V38H8Z', 0], ['#1fa87a', rr(-23, -52, 46, 13, 3), 5], ['#1fa87a', rr(-23, 36, 46, 13, 3), 5], ['#e8352b', 'M-17 28Q-2 34 17 18V8Q-2 24 -17 18ZM-17 2Q-2 8 17 -8V-18Q-2 -2 -17 -8ZM-17 -24Q-2 -20 17 -34V-39H8Q-4 -30 -17 -34Z', 0]],
   my_whale: [['#e8f4ff', 'M-52 -30Q-40 -28 -36 -14Q-20 -34 14 -32Q50 -28 52 2Q52 26 18 28Q-18 30 -34 6Q-44 10 -54 2Q-44 -4 -44 -10Q-54 -14 -52 -30Z', 4], ['#b8d0ec', 'M52 4Q50 26 18 28Q-16 30 -32 8Q-10 20 20 16Q42 14 52 4Z', 0], ['#ffffff', 'M-16 -22Q8 -32 30 -24Q8 -22 -10 -12Z', 0], [INK, el(32, -4, 3.4, 4), 0], [N, 'M26 -13L38 -10', 3.5], [N, 'M50 8Q38 14 26 8', 3], ['#b8d0ec', 'M4 14Q0 34 -14 36Q-12 22 -8 14Z', 3.5], [N, 'M16 -33Q14 -44 4 -46M16 -33Q18 -46 28 -46', 4.5, '#8fd8ff']],
+  my_phitieu: [...redye('phitieu', { '#aab7c4': '#5a3a9a', '#eef3f4': '#d48aff', '#5d6b78': '#24143a' }), ['#ffd23f', el(0, 0, 9), 4]],
+  my_pizza: [...redye('pizza', { '#f2b33d': '#ffe15a', '#d88a28': '#ff9a2e', '#c8281e': '#ff4a2e' }), ['#fff6c8', 'M-22 18Q-10 38 6 24Q20 40 28 16', 5]],
+  my_riu: [...redye('riu', { '#aab7c4': '#ff7a2e', '#eef3f4': '#ffe88a', '#8b5a2e': '#3a2458' }), ['#ff4a1a', 'M14 -38Q34 -48 42 -26Q26 -24 14 -38Z', 4]],
+  my_anvil: [...redye('anvil', { '#4a5066': '#d89a28', '#8a92ac': '#ffe88a', '#6a7088': '#b87618' }), ...tiara(0, -24, .95)],
+  my_phao: [...redye('phao', { '#c8281e': '#7a2ad0', '#f2b33d': '#ffd23f', '#5b9a4f': '#ff8a2e' }), ['#ffe88a', star(6, 16, 7, 16, -28), 3]],
+  my_cards: [...redye('cards', { '#fff8ea': '#ffe88a', '#e8313a': '#7a2ad0' }), ['#ffd23f', star(5, 16, 7, 12, 4), 4]],
+  my_den: [...redye('den', { '#e5391f': '#ff9a2e', '#f2b33d': '#fff3a0', '#c8281e': '#d84a1a' }), ['#9fd8ff', el(0, -4, 10), 4]],
+  my_voodoo: [...redye('voodoo', { '#c89a5a': '#8a5ad0', '#d8b070': '#b88af0', '#e8313a': '#ff6ab8' }), ['#ffd23f', el(-34, -18, 7), 4], ['#8ff0ff', el(34, -18, 7), 4]],
 });
 for (const k in MYTHS) if (TILT.has(k)) TILT.add('my_' + k);
 Object.assign(ART, { // tật: hình trắng đen trên nền màu, nhìn cỡ 20 điểm vẫn ra
