@@ -44,6 +44,16 @@ const r=await p.evaluate(([ch,N,PATCH,MAP,DG,MODE])=>{G.manual=true;if(PATCH)eva
   {const j=W.job;if(j&&!j.end){const o=j.k==='cargo'?cartAt(j):j.k==='fire'?j:j.k==='nests'?W.foes.filter(e=>e.id==='nest0'&&!e.dead).sort((a,b)=>hyp(a.x-P.x,a.y-P.y)-hyp(b.x-P.x,b.y-P.y))[0]:null;if(o){const dx=o.x-P.x,dy=o.y-P.y,d=hyp(dx,dy)||1,m=j.k==='nests'?150:90;if(d>m)via(o.x,o.y,2.4)}}}
   if(W.sky?.pot)via(W.sky.pot.x,W.sky.pot.y,2.2); // tới chân cầu vồng
   let q=null,bd=1e9;for(const o of W.drops){const d=hyp(o.x-P.x,o.y-P.y);if(d<bd){bd=d;q=o}}
+  // Chủ động dùng dấu, đốt tre và mảnh gốm khi còn đủ khoảng trống.
+  if (hyp(x,y)<1.5 && !foesIn(91).length && !W.bad.some(s=>hyp(s.x-P.x,s.y-P.y)<105)) {
+    if (W.hem?.ready && W.hem.marks.length>=4) { input.x=input.y=0; return; }
+    const near = o => hyp(o.x-P.x,o.y-P.y)<138;
+    const joint = W.bamboo?.n < 5 && W.bamboo.loose.find(o=>o.t<=0 && near(o));
+    const chip = W.handcraft?.shards.find(o=>o.age>=.23 && near(o));
+    const paint = W.handcraft?.paint.find(o=>o.age>.75 && near(o) && foesIn(118,o.x,o.y).length);
+    const mark = joint || chip || paint;
+    if (mark) via(mark.x,mark.y,1.65);
+  }
   if(q)via(q.x,q.y,.9);else{x-=P.x/800;y-=P.y/800;const e=nearest(P.x,P.y,1200);const V=VILS[G.run.vil],rg=V?V.reach:Math.max(...W.guns.map(g=>WEAPONS[g.id].range*W.s.range));if(V&&G.run.vil==='quetz'&&e){const l=hyp(e.x-P.x,e.y-P.y)||1;x+=-(e.y-P.y)/l*1.6;y+=(e.x-P.x)/l*1.6}if(e&&hyp(e.x-P.x,e.y-P.y)-e.r>rg*.8){via(e.x,e.y,.8)}}
   if(W.k.rock&&W.rock&&!W.rock.back&&hyp(W.rock.vx,W.rock.vy)<200){const q=W.rock,e=nearest(q.x,q.y,700);if(e){const l=hyp(e.x-q.x,e.y-q.y)||1,tx=q.x-(e.x-q.x)/l*50,ty=q.y-(e.y-q.y)/l*50,on=hyp(tx-P.x,ty-P.y);const gx=on<28?q.x:tx,gy=on<28?q.y:ty,d=hyp(gx-P.x,gy-P.y)||1;x+=(gx-P.x)/d*2.2;y+=(gy-P.y)/d*2.2}}if(W.k.ride&&(W.ride?!q||bd>260:!(W.rideCd>0))){const e=foesIn(520).find(e=>W.ride?!e.f.boss&&!e.f.champ:canRide(e)&&!(e.cast>0)||e.f.boss);if(e){const d=hyp(e.x-P.x,e.y-P.y)||1,m=W.ride?1.6:2.6;x+=(e.x-P.x)/d*m;y+=(e.y-P.y)/d*m}}if(hyp(x,y)<.35){x=y=0} if(W.k.nap&&!W.napCd&&!W.ult){const e=nearest(P.x,P.y,900),m=e?hyp(e.x-P.x,e.y-P.y)-e.r:999;if(m>(W.nap>0?22:75)&&!W.bad.some(b=>hyp(b.x-P.x,b.y-P.y)<50)&&!W.haz.some(h=>!h.safe&&!h.ray&&hyp(h.x-P.x,h.y-P.y)<h.r+20)){input.x=input.y=0;return}} if(W.k.still){const e=nearest(P.x,P.y,900);if((!e||hyp(e.x-P.x,e.y-P.y)-e.r>105)&&!W.bad.some(b=>hyp(b.x-P.x,b.y-P.y)<120)&&W.p.still<1.2&&(W.time%2.2)<1){input.x=input.y=0;return}} if(Math.random()<.12){x+=rnd(-2,2);y+=rnd(-2,2)} if(W.walls&&!airy()){const n=hyp(x,y),l=hyp(P.x,P.y)||1,ux=P.x/l,uy=P.y/l,vr=n?(x*ux+y*uy)/n:0;for(let i=0;i<3;i++){const k=WALLS[i].r-l;if(Math.abs(k)>75||k*vr<=0||Math.abs(vr)<.25)continue;const [g,s]=wallGap(i,Math.atan2(P.y,P.x),13);if(g<=0)continue;let t=y*ux-x*uy;if(g<150)t=n*s;else if(Math.abs(t)<n*.4)t=n*(Math.sign(t)||s);x=-uy*t;y=ux*t;break}} // trước mặt là tường thì men theo tường tới cổng
   if(hasTwist('mirror')){x=-x;y=-y}input.x=x;input.y=y};

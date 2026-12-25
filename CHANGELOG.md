@@ -1098,3 +1098,14 @@ Vũ khí có linh hồn sau hai lần Fuse hoặc đạt Forbidden IV. Tám tín
 - Bot ở Torii Story, Danger 5, mặc trọn bộ từ đầu: Dye Hard 3/10, Glaze of Glory 6/10, Print Charming 6/10, Feat of Clay để đối chiếu 5/10. Các nhóm dùng cùng hạt giống ban đầu.
 - Đã xem bốn đợt ở năm cỡ khung Chromium, gồm cảnh trong trận, thẻ kiểu đánh và bảng giáp.
 - Kiểm tra cuối: 143 bài qua, tính cả các bài chạy lại riêng. Fuzz qua 56 ván, monkey qua 1.010 lượt bấm. `save-size` chạy 4.031 lần đóng băng và dựng lại trong 136 giây. Đối chiếu từng trường phát hiện lịch và danh sách đội quái có thể lệch, tái hiện được cả trên đợt 151. Giới hạn riêng của bài này tăng lên 180 giây.
+
+## Đợt 156 — Soát lỗi và cân bằng (25/12/2026)
+
+- Continue giữ lịch đội quái, kể cả khi không còn đội nào. Giữ đồng hồ Roll Call và Seams Legit, khôi phục liên kết giữa đòn đang chạy với linh hồn vũ khí chính hoặc phụ. Thử cả bản lưu trước đợt 156.
+- Mỗi xe hàng và xiên chỉ bắt quái dọc phần đường nó vừa đi qua. Hai món Handle with Care dán chung vẫn luân phiên riêng. Kiểm tra quái bị giữ biến mất đúng lúc hết wave, không được tính thêm hạ gục.
+- Sửa túi thứ ba của Three Bags Full rơi tim thiếu giá trị hồi máu. Tim tương tự trong bản lưu cũ vẫn nhặt được.
+- Joint Venture nối tre nhanh hơn, thêm máu và tốc độ. Hem and Haw kéo cụm quái ra xa chân tướng để dễ nhìn và đỡ tự vây mình, bớt tia khi tuyệt chiêu đánh dấu nhiều con. Giảm giáp của Glaze of Glory và sát thương bản in của Print Charming.
+- Bot Danger 3, 12 ván mỗi nhóm trên từng map: Joint Venture từ 5 lên 6 trận thắng ở Bronze Drum và từ 1 lên 3 ở Torii Story. Hem and Haw từ 9 xuống 7 ở Bronze Drum và từ 6 xuống 5 ở Torii Story. Đòn gánh và xiên thắng 6/12 so với 5/12 của Ivory Bamboo và Katana ở Torii Story. Kiểu đánh cấp IV ở Danger 5 thắng 9/12 khi giữ kiểu thường, 8/12 với kiểu thứ nhất, 10/12 với kiểu thứ hai.
+- Bot mặc trọn bộ từ đầu ở Torii Story, Danger 4. Dye Hard và Feat of Clay đều thắng 7/12. Glaze of Glory từ 11 xuống 8/12. Print Charming từ 11 xuống 6/12. Cùng hạt giống ban đầu, mỗi nhóm còn ít ván.
+- Bài `round-156` thử lưu giữa cảnh hỗn hợp và giả lập xoá trắng hình tướng/quái ở wave 6. Kho hình phục hồi trong Chromium, đã soi sân đông ở năm cỡ khung. Còn chờ thử trên điện thoại thật.
+- Tổng cộng 145/145 bài qua sau khi chạy lại bài Extra Cheese. Bản cuối đạt 4.051 lần lưu rồi dựng lại, fuzz 123 ván, fuzz nhắm đúng đội hình từng lỗi 333 ván và monkey 1.261 lượt bấm.

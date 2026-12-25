@@ -83,7 +83,7 @@ const CRY = {
       q.n++; puff(q.x, q.y, '#c8a068', 12); jolt(4); const x = Math.round(q.x), y = Math.round(q.y);
       if (q.n === 1) { for (let i = 0; i < 6; i++) W.drops.push({ id: 'ngoc', x, y, v: 1 + G.run.wave * .5, vx: Math.cos(i / 6 * TAU) * 170, vy: Math.sin(i / 6 * TAU) * 170, t: 0 }); say(x, y - 44, 'Sack 1!', '#8df0b0', 1); S.coin(); }
       if (q.n === 2) { say(x, y - 44, 'Firecrackers!', '#ff9a5a', 1); boom(x, y, 130, 26 * (1 + .3 * G.run.wave) * W.s.dmg, { dot: 1 }); }
-      if (q.n === 3) { W.drops.push({ id: 'timmau', x, y, vx: 0, vy: 0, t: 0 }); return 1; } q.s = 1; q.u = .5; q.t = Math.min(q.t + 1.5, 18);
+      if (q.n === 3) { W.drops.push({ id: 'timmau', x, y, v: CFG.heartHp, vx: 0, vy: 0, t: 0 }); return 1; } q.s = 1; q.u = .5; q.t = Math.min(q.t + 1.5, 18);
     }, aim: q => [q.x, q.y],
     top(q) { const f = Math.floor(W.time * (q.s ? 16 : 8)) % 4, y = q.y - 6 - (f % 2 ? 2 : 0); shadow(q.x, q.y + 32, 24); if (q.n < 3) put('c_sack', 40, q.x - q.f * 25, y + 2, { flip: q.f }); put(`c_babi@${f}${q.s ? 'a' : ''}`, 60, q.x, q.y - 6, { flip: q.f }); if (q.n < 2) put('c_sack', 34, q.x - q.f * 13, y + 17, { flip: -q.f }); if (q.n < 1) put('c_sack', 32, q.x + q.f * 23, y + 15, { flip: q.f }); } },
 };

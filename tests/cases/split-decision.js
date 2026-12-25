@@ -37,7 +37,7 @@ const L=await p.evaluate(()=>{G.manual=true;G.mute=true;META.st.waves=99;const b
  {st('bola',1);const q=[foe(100),foe(160,50),foe(160,-50)];run(30);W.guns[0].t=99;run(5);const a=lost(q[1]);ok(W.shots.some(s=>s.tie),'khong troi');draw();hurtFoe(q[0],1000);run(2);const got=lost(q[1])-a;ok(got>1&&got<=1000,'troi ma khong lan '+got);run(260);ok(!W.shots.length,'day khong tan')}
  {st('dieu',1);const q=[foe(100),foe(-120),foe(0,140)];run(130);ok(all(q),'Kite Club bo sot '+q.map(lost))}
  {st('dieu',2);const e=foe(140);run(3);W.guns[0].t=99;run(30);const a=lost(e);run(60);ok(a===0&&lost(e)>0,'Key Moment danh som')}
- {st('pizza',1);const e=foe(120);run(80);ok(W.shots.some(s=>s.id==='cheese')&&e.slow>0,'khong dinh pho mai');run(900);ok(W.shots.filter(s=>s.id==='cheese').length<=4,'nhieu pho mai qua')}
+ {st('pizza',1);const e=foe(120);e.sp=.01;run(80,()=>{e.kx=e.ky=0});ok(W.shots.some(s=>s.id==='cheese')&&e.slow>0,'khong dinh pho mai');run(900);ok(W.shots.filter(s=>s.id==='cheese').length<=4,'nhieu pho mai qua')}
  {st('pizza',2);foe(120);run(30);W.guns[0].t=99;run(40);const n=W.shots.filter(s=>s.id==='slice').length;ok(n>=5,'khong rai mieng '+n);W.foes=[];const s=W.shots.find(s=>s.id==='slice'),e=foe(s.x,s.y);run(3);ok(lost(e)>0&&W.shots.filter(s=>s.id==='slice').length<n,'giam vao khong dau')}
  {st('globe',1);const e=foe(120,0,1);foe(130,60);run(3);W.guns[0].t=99;let m=0;run(80,()=>{m=Math.max(m,W.shots.filter(s=>s.id==='shard').length)});ok(m===6,'khong vo bang '+m)}
  {st('globe',2);const e=foe(80);let ice=0;run(240,()=>{ice=Math.max(ice,e.ice)});ok(lost(e)>0&&ice>0&&W.shots.filter(s=>s.frost).length===1,'Cold Shoulder '+[lost(e),ice])}

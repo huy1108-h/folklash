@@ -68,14 +68,14 @@ const ARMOR = {
   straw: { name: 'The Last Straw', c: '#e0b84a', two: { spd: .06 }, s: 'Get hurt, leave a dummy', pow: 'When you get hurt, a straw dummy takes your place. Monsters go for it, then it bursts. Ready every 8 seconds.', hat: ['Hay There', { hp: 4, spd: .03 }], top: ['Thatch All Folks', { regen: .15, hp: 4 }], boot: ['Hit the Hay', { spd: .05, pick: .2 }] },
   thorn: { name: 'The Thorn Identity', c: '#5fae5a', two: { dmg: .06 }, s: 'Touch it and regret it', pow: 'Monsters that touch you get pricked. Every hit you take fires 12 needles.', hat: ['Looking Sharp', { dmg: .04, hp: 3 }], top: ['Do Not Touch', { armor: 2 }], boot: ['Pins and Needles', { hp: 3, armor: 1 }] },
   dye: { name: 'Dye Hard', c: '#d55d95', two: { spd: .06 }, s: 'Retrace steps to splash dye', pow: 'Leave colored footprints as you run. Step on an old print to splash dye to both sides.', hat: ['Hue Hood', { hp: 3, as: .04 }], top: ['Tie Dye For', { dmg: .05, spd: .04 }], boot: ['Sole Spectrum', { spd: .06, pick: .1 }] },
-  glaze: { name: 'Glaze of Glory', c: '#649bd9', two: { hp: 4 }, s: 'Collect shards to mend armor', pow: 'Four plates give +1 armor each. A plate breaks when you take a hit. Pick up its shard to restore that armor.', hat: ['Cobalt Crown', { hp: 4, armor: 1 }], top: ['Crack-Up Carapace', { armor: 2 }], boot: ['Kiln Walkers', { hp: 4, spd: .04 }] },
+  glaze: { name: 'Glaze of Glory', c: '#649bd9', two: { hp: 4 }, s: 'Collect shards to mend armor', pow: 'Four plates give +0.75 armor each. A plate breaks when you take a hit. Pick up its shard to restore that armor.', hat: ['Cobalt Crown', { hp: 4, armor: 1 }], top: ['Crack-Up Carapace', { armor: 1 }], boot: ['Kiln Walkers', { hp: 4, spd: .04 }] },
   dongho: { name: 'Print Charming', c: '#a3b66a', two: { range: .06 }, s: 'Prints spring up when stepped on', pow: 'Monsters you defeat leave woodblock prints. The next monster to step onto a print brings it to life for one strike.', hat: ['Woodblock Cap', { crit: .04, hp: 3 }], top: ['Hand-Pressed Vest', { armor: 1, dmg: .05 }], boot: ['Ink Stompers', { spd: .05, pick: .1 }] },
 };
 const GEARS = {}; for (const s in ARMOR) for (const k of GEAR_SLOTS) GEARS[`${s}_${k}`] = { suit: s, slot: k, name: ARMOR[s][k][0], st: ARMOR[s][k][1], price: 21 };
 const goods = o => (o.gear ? GEARS : o.gun ? WEAPONS : ITEMS)[o.id];
 const GEAR_UP = [1, 1.4, 1.8, 2.3], gearRa = (r, slot) => r.gear?.[slot] ? r.gearR?.[slot] || 0 : 0;
 const gearSt = (id, ra = 0) => Object.fromEntries(Object.entries(GEARS[id].st).map(([k, v]) => { const n = v * GEAR_UP[ra]; return [k, !ra ? v : k === 'hp' ? Math.round(n) : k === 'armor' ? Math.round(n * 2) / 2 : Math.max(Math.round(n * 100), Math.round(v * 100) + ra) / 100]; }));
-const LEGEND_SUIT = { metal: 'The breath burns 70% harder', shell: 'The shell is back after 8 seconds', air: 'Gusts come almost twice as often', paper: '7 in 10 monsters become cranes', bear: '10 kills are enough', gold: '13 gems are enough', clay: 'The twin hits for 34% damage', weld: 'They strike twice as hard', straw: 'A bigger, harder burst, ready every 5 seconds', thorn: '20 needles, and sharper pricks', dye: 'Splashes hit 50% harder and reach farther', glaze: 'Each repaired plate restores 1.5 armor', dongho: 'Prints strike 50% harder and last 2 seconds longer' };
+const LEGEND_SUIT = { metal: 'The breath burns 70% harder', shell: 'The shell is back after 8 seconds', air: 'Gusts come almost twice as often', paper: '7 in 10 monsters become cranes', bear: '10 kills are enough', gold: '13 gems are enough', clay: 'The twin hits for 34% damage', weld: 'They strike twice as hard', straw: 'A bigger, harder burst, ready every 5 seconds', thorn: '20 needles, and sharper pricks', dye: 'Splashes hit 50% harder and reach farther', glaze: 'Each repaired plate restores 1.25 armor', dongho: 'Prints strike 50% harder and last 2 seconds longer' };
 const legendSuit = r => !!fullSuit(r.gear) && GEAR_SLOTS.every(k => gearRa(r, k) > 1);
 const SOLD = .45, gearWorth = r => q => r.gear?.[q] ? Math.round(GEARS[`${r.gear[q]}_${q}`].price * RAR_PRICE[gearRa(r, q)] * SOLD) : 0; // tháo ra bán lại được từng này
 const suitCount = (gear, s) => GEAR_SLOTS.filter(k => gear?.[k] === s).length, topSuit = gear => Object.keys(ARMOR).find(s => suitCount(gear, s) > 1) || '', fullSuit = gear => Object.keys(ARMOR).find(s => suitCount(gear, s) > 2) || '';
@@ -244,7 +244,7 @@ ART.dongho_stamp = [['#d7ad73','M-40 -36H40V36H-40Z',6],['#655545','M-32 -28H33V
 const CRAFT_SUIT = ['dye','glaze','dongho'], DYE_TONES = ['#f78db2','#f6bf6b','#82d4b8'];
 for (const [i, color] of DYE_TONES.entries()) ART['dye_step' + i] = ART.dye_step.map(([c, ...shape]) => [c === '#e55c96' ? color : c, ...shape]);
 const craftGear = () => W.handcraft ||= { paint: [], shards: [], prints: [], burst: [], dist: 0, x: W.p.x, y: W.p.y };
-const plateArmor = () => W.suit === 'glaze' ? (4 - (W.handcraft?.shards.length || 0)) * leg(1, 1.5) : 0;
+const plateArmor = () => W.suit === 'glaze' ? (4 - (W.handcraft?.shards.length || 0)) * leg(.75, 1.25) : 0;
 function goodHandcraft(f) {
   const q = f?.handcraft;
   if (!q) return;
@@ -273,7 +273,7 @@ function leavePrint(e, op) {
   if (W.suit !== 'dongho' || op?.print || e.f.boss || e.f.prize || e.f.egg || e.pal) return;
   const q = craftGear();
   if (q.prints.length >= 7) q.prints.shift();
-  q.prints.push({ x: e.x, y: e.y, id: BEAST[e.id] ? e.id : 'cuongthi', t: leg(5, 7) });
+  q.prints.push({ x: e.x, y: e.y, id: BEAST[e.id] ? e.id : 'cuongthi', t: leg(4.5, 6.5) });
 }
 
 function stepHandcraft(dt) {
@@ -317,12 +317,12 @@ function stepHandcraft(dt) {
     q.burst = q.burst.filter(o => o.t > 0);
     for (const o of q.prints) {
       o.t -= dt;
-      if (o.t <= 0 || o.t > leg(4.65,6.65)) continue;
+      if (o.t <= 0 || o.t > leg(4.15,6.15)) continue;
       const prey = foesIn(25,o.x,o.y).find(e => !e.pal && !(e.air > 0));
       if (!prey) continue;
       if (q.burst.length >= 7) q.burst.shift();
       q.burst.push({ x:o.x,y:o.y,id:o.id,t:.36 });
-      for (const e of foesIn(75,o.x,o.y)) hurtFoe(e,leg(27,40.5)*ultD(),(e.x-o.x)*3,(e.y-o.y)*3,{c:'#e5ba76',print:1});
+      for (const e of foesIn(75,o.x,o.y)) hurtFoe(e,leg(23,34.5)*ultD(),(e.x-o.x)*3,(e.y-o.y)*3,{c:'#e5ba76',print:1});
       o.t = 0;
     }
     q.prints = q.prints.filter(o => o.t > 0);

@@ -46,7 +46,7 @@ function stepBamboo(dt) {
 
   if (q.sweep) {
     const s = q.sweep, u = Math.min(1, s.u + dt / .22);
-    bambooArc(s, s.a + s.arc * s.u, s.a + s.arc * u, bambooReach(s.n), (5 + s.n * 3.1) * k.bambooCut * ultD(), q.serial);
+    bambooArc(s, s.a + s.arc * s.u, s.a + s.arc * u, bambooReach(s.n), (8 + s.n * 3.55) * k.bambooCut * ultD(), q.serial);
     s.u = u;
     if (u === 1) { bambooScatter(q, s); q.sweep = null; }
   }
@@ -151,8 +151,8 @@ function drawBamboo() {
 
 ART.bamboo_joint = [[N, 'M-37 1H37', 25, '#273e27'], [N, 'M-37 0H37', 17, '#80aa4a'], [N, 'M-30 -4H30', 5, '#cfe989'], [N, 'M-36 -11V11M36 -11V11', 7, '#577534'], ['#f5dc92', el(36, 0, 3, 7), 0]];
 ART.bamboo_roll = [...ART.bamboo_joint, [N, 'M-24 23C-49 10 -40 -29 -12 -36C10 -43 33 -30 35 -15', 6, '#eed480'], ['#eed480', 'M22 -19L39 -7L47 -26Z', 3]];
-CHARS.bamboo = { name: 'Joint Venture', s: 'Builds a bamboo pole and swings it on sharp turns', ic: 'bamboo_joint', from: 'Vietnam', gun: 'tre', perk: 'Stick Together', desc: 'Run straight to grow up to 8 bamboo joints behind you. Turn sharply to sweep with the pole and scatter its joints. Run over loose joints to snap them back on.', bad: '−6% weapon damage.', st: { dmg: -.06, hp: 8 }, k: { bamboo: 100, bambooLong: 0, bambooCut: 1, bambooGrab: 30 }, tal: [
-  ['Fasten Up', 'Grow a joint every 75 distance instead of 100', { k: { bamboo: -25 } }, 'bamboo_joint'],
+CHARS.bamboo = { name: 'Joint Venture', s: 'Builds a bamboo pole and swings it on sharp turns', ic: 'bamboo_joint', from: 'Vietnam', gun: 'tre', perk: 'Stick Together', desc: 'Run straight to grow up to 8 bamboo joints behind you. Turn sharply to sweep with the pole and scatter its joints. Run over loose joints to snap them back on.', bad: '−3% weapon damage.', st: { dmg: -.03, hp: 12, spd: .04 }, k: { bamboo: 82, bambooLong: 0, bambooCut: 1, bambooGrab: 36 }, tal: [
+  ['Fasten Up', 'Grow a joint every 62 distance instead of 82', { k: { bamboo: -20 } }, 'bamboo_joint'],
   ['Long Division', 'The pole holds 2 more joints', { k: { bambooLong: 2 } }, 'bamboo_roll'],
   ['Swing Shift', 'Turn sweeps deal 35% more damage', { k: { bambooCut: .35 } }, 'i_dmg'],
 ] };

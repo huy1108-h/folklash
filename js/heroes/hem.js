@@ -17,15 +17,15 @@ function goodHem(f) {
   for (const e of f.foes || []) { delete e.hemId; delete e.hemCatch; }
 }
 
-function hemMark(q, limit) {
+function hemMark(q, limit, trace = true) {
   const p = W.p, L = foesIn(W.k.hemRange * W.s.range, p.x, p.y);
   for (const e of L) {
     if (!hemValid(e) || q.marks.includes(e.hemId)) continue;
     const id = e.hemId ||= ++q.serial;
     q.marks.push(id);
     const a = Math.atan2(e.y - p.y, e.x - p.x);
-    W.fx.push({ k: 'slit', x: (p.x + e.x) / 2, y: (p.y + e.y) / 2, a, r: hyp(e.x - p.x, e.y - p.y) / 2, c: HEM_COLOR, t: .1, T: .1 });
-    hurtFoe(e, 4 * ultD(), 0, 0, { c: HEM_COLOR });
+    if (trace) W.fx.push({ k: 'slit', x: (p.x + e.x) / 2, y: (p.y + e.y) / 2, a, r: hyp(e.x - p.x, e.y - p.y) / 2, c: HEM_COLOR, t: .1, T: .1 });
+    hurtFoe(e, 4 * ultD(), 0, 0, { c: HEM_COLOR, noSparks: !trace });
     if (!quiet('hem', .08)) tone(750, 1050, .065, 'triangle', .07);
     if (--limit <= 0 || q.marks.length >= HEM_MAX) break;
   }
@@ -38,8 +38,12 @@ function hemBegin(q, power) {
   const boss = L.find(e => e.f.boss) || foesIn(235).find(e => e.f.boss && hemValid(e));
   if (boss && !boss.hemId) boss.hemId = ++q.serial;
   const dx = L.reduce((n, e) => n + e.x - p.x, 0) / L.length, dy = L.reduce((n, e) => n + e.y - p.y, 0) / L.length;
-  const l = hyp(dx, dy) || 1, reach = Math.min(l, 94);
-  q.pull = { x: boss?.x ?? p.x + dx / l * reach, y: boss?.y ?? p.y + dy / l * reach, boss: boss?.hemId || 0, marks: q.marks, t: HEM_TIME, power };
+  const l = hyp(dx, dy), reach = clamp(l, 112, 150);
+  const a = l >= 38 ? Math.atan2(dy, dx) : Math.atan2(-p.y, -p.x) || (p.face < 0 ? Math.PI : 0);
+  const target = { x: p.x + Math.cos(a) * reach, y: p.y + Math.sin(a) * reach };
+  keep(target, 32);
+  if (W.walls) blockAt(target, 14);
+  q.pull = { x: boss?.x ?? target.x, y: boss?.y ?? target.y, boss: boss?.hemId || 0, marks: q.marks, t: HEM_TIME, power };
   q.marks = []; q.ready = 0;
   act(p, 'spin', .31);
   if (!quiet('hemPull', .22)) noise(1400, 290, .24, .1, 1.2);
@@ -106,7 +110,7 @@ ART.hem_needle = [[N,'M-38 29L26 -16',10,INK],[N,'M-38 29L26 -16',5,'#e1e5ef'],[
 ART.hem_button = [['#ba4d79',el(0,0,39),7],['#fca9bd',el(-5,-6,27),0],...[-11,11].flatMap(x=>[-11,11].map(y=>[INK,el(x,y,5),0]))];
 CHARS.hem = { name: 'Hem and Haw', from: 'Germany', gun: 'snip', ic: 'hem_needle', perk: 'Common Thread', s: 'Tags monsters. Stand still to pull the thread',
   desc: 'Needles mark up to seven monsters. Stand still for 0.55 seconds to pull them together. Seven marks burst into buttons. Bosses stay put and take extra damage for every monster pulled into them.',
-  bad: '−6% move speed.', st: { spd: -.06, hp: 6 }, k: { hem: .57, hemPause: .55, hemRange: 285, hemDamage: 1 }, tal: [
+  bad: '−3% move speed.', st: { spd: -.03, hp: 6 }, k: { hem: .57, hemPause: .55, hemRange: 285, hemDamage: 1 }, tal: [
     ['Seam Allowance', 'Needles reach 75 farther', { k: { hemRange: 75 } }, 'hem_needle'],
     ['Needle Little Time', 'A needle marks a monster every 0.39 seconds', { k: { hem: -.18 } }, 'hem_button'],
     ['Rip at the Seams', 'Thread pulls hit 30% harder', { k: { hemDamage: .3 } }, 'i_dmg'],
@@ -115,7 +119,7 @@ STARTERS.hem = ['snip','phitieu','whip']; SKIN.hem = '#9a5d48';
 ULTS.hem = { name: 'Seams Legit', s: 'Mark the crowd and pull with extra force', ic: 'hem_button', T: .75, on() {
   const q = W.hem ||= hemNew();
   if (q.pull) q.marks = [...q.pull.marks];
-  if (q.marks.length < HEM_MAX) hemMark(q, HEM_MAX - q.marks.length);
+  if (q.marks.length < HEM_MAX) hemMark(q, HEM_MAX - q.marks.length, false);
   hemBegin(q, 1.65);
 } };
 

@@ -223,7 +223,7 @@ ACH.push(
 const TURN_SPAN = { anchor: 1.08, sling: .48, bridge: 2.9, marcher: 2.6, streak: 1.7, popper: .85, links: 1.35, pinata: 1.38 };
 function turnWork(c, k, more = {}) {
   const run = W.turnWork ||= { n: 0, L: [] };
-  const t = TURN_SPAN[k], q = { k, t, ox: c.o.x, oy: c.o.y, x: c.e.x, y: c.e.y, a: c.a, d: c.d, op: c.op, tick: 0, mine: c.mine, ...more };
+  const t = TURN_SPAN[k], q = { k, t, ox: c.o.x, oy: c.o.y, x: c.e.x, y: c.e.y, a: c.a, d: c.d, op: c.op, slot: spiritSlot(c), tick: 0, mine: c.mine, ...more };
   if (run.L.length >= 48) return;
   run.L.push(q);
   c.g.away = Math.min(t, .65);

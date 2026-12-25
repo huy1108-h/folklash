@@ -123,12 +123,24 @@ function startFight() {
 const FROZEN = ['handcraft', 'turnWork', 'hem', 'stalls', 'bamboo', 'cry', 'cryAt', 'straw', 'sky', 'hearts', 'hyd', 'walls', 'dish', 't', 'time', 'hits', 'gold', 'thirstT', 'spawnT', 'got', 'shotN', 'perkT', 'trailT', 'guardT', 'boltT', 'fren', 'frenT', 'lavaT', 'bossHp', 'rage', 'juice', 'winded', 'starT', 'eye', 'surfT', 'surf', 'wantN', 'wantAt', 'combo', 'boatGot', 'gateCd', 'lanes', 'laneT', 'gold1', 'goldT', 'promo', 'wax', 'late', 'troy', 'troyed', 'pastN', 'soldN', 'itchT', 'hungT', 'rainT', 'chap', 'chapN', 'nap', 'napCd', 'gilt', 'rock', 'nose', 'noseA', 'noseFull', 'kill0', 'dareTop', 'dareBad', 'dareEnd', 'shrine', 'shrineN', 'shrineAt', 'job', 'gearT', 'gearN', 'gearOn', 'show', 'showT', 'showN', 'wyrm', 'drape', 'crack', 'stinky', 'zaps', 'wells', 'hill', 'hillT', 'rideCd', 'tro', 'buddy', 'iron', 'ironN', 'odin', 'odinN', 'bugN', 'gangs', 'gangAt', 'gangN', 'fin', 'ed', 'hol', 'crowd', 'sec', 'moon', 'rit', 'door', 'room', 'vil', 'near', 'idle', 'road', 'smack', 'mom', 'momT', 'chillN', 'shy', 'refund', 'colds', 'swells', 'cutT', 'stuntT', 'massT', 'meatT', 'meatK', 'teaT', 'mess', 'sap', 'bit', 'nemN', 'stapT', 'cls', 'frank', 'fs', 'burpT'], FROZEN_LISTS = ['marks', 'bad', 'drops', 'zones', 'haz', 'terra'];
 function freezeFight() {
   const o = { p: W.p, foes: [...W.foes.filter(e => !e.dead), ...(W.ride ? [{ ...W.ride.e, x: W.p.x + 90, y: W.p.y }] : [])].map(({ f, ...e }) => e) }; for (const k of [...FROZEN, ...FROZEN_LISTS]) if (W[k] !== undefined) o[k] = W[k]; if (o.buddy) o.buddy = { ...o.buddy, guns: undefined };
+  if (!W.over && W.ult && (W.k.bamboo || W.k.hem)) o.heroUlt = W.ult.t;
   return JSON.parse(JSON.stringify(o, (k, v) => typeof v === 'number' ? Math.round(v * 1000) / 1000 : v));
 }
 function thawFight(o) {
-  o = JSON.parse(JSON.stringify(o)); for (const k of [...FROZEN, ...FROZEN_LISTS]) if (o[k] !== undefined) W[k] = o[k];
-  goodHandcraft(W); goodTurnWork(W); goodHem(W); goodStalls(W); goodBamboo(W); if (W.k.bamboo && W.bamboo?.roll) W.ult = { t: W.bamboo.roll.t, spd: 1, as: 0, arm: 1 };
-  if (W.buddy) W.buddy.guns = buddyGun(G.run); Object.assign(W.p, o.p); W.p.hp = Math.min(W.p.hp, W.s.hp); W.foes = o.foes.map(e => ({ ...e, f: mutF(e) })); if (W.sky && !goodSkyFight(W.sky)) W.sky = newSky(G.run); if (W.hearts && !goodHearts(W.hearts)) W.hearts = hbNew(); if (W.hyd && !goodHyd(W.hyd)) W.hyd = hydNew(); if (W.straw && !['x', 'y', 't'].every(k => isFinite(W.straw[k]))) W.straw = null; W.slowT = 1; // chậm lại một nhịp cho kịp nhìn
+  o = JSON.parse(JSON.stringify(o));
+  // Bản lưu không hẹn đội quái thì bỏ cả lịch mới mà startFight vừa bốc.
+  if (!Number.isFinite(o.gangAt)) { delete o.gangAt; delete W.gangAt; }
+  for (const k of [...FROZEN, ...FROZEN_LISTS]) if (o[k] !== undefined) W[k] = o[k];
+  goodHandcraft(W); goodTurnWork(W); goodHem(W); goodStalls(W); goodBamboo(W);
+  if (W.k.bamboo || W.k.hem) {
+    const u = ultOf(G.run), pull = W.k.hem && W.hem?.pull;
+    const t = o.heroUlt ?? (pull?.power > 1 ? u.T - HEM_TIME + pull.t : W.k.bamboo ? W.bamboo?.roll?.t : undefined);
+    if (Number.isFinite(t) && t > 0 && t <= u.T) W.ult = { t, spd: 1, as: 0, arm: 1 };
+  }
+  if (W.buddy) W.buddy.guns = buddyGun(G.run);
+  for (const q of W.stalls?.list || []) resumeShotSpirit(q);
+  for (const q of W.turnWork?.L || []) resumeShotSpirit(q);
+  Object.assign(W.p, o.p); W.p.hp = Math.min(W.p.hp, W.s.hp); W.foes = o.foes.map(e => ({ ...e, f: mutF(e) })); if (W.sky && !goodSkyFight(W.sky)) W.sky = newSky(G.run); if (W.hearts && !goodHearts(W.hearts)) W.hearts = hbNew(); if (W.hyd && !goodHyd(W.hyd)) W.hyd = hydNew(); if (W.straw && !['x', 'y', 't'].every(k => isFinite(W.straw[k]))) W.straw = null; W.slowT = 1; // chậm lại một nhịp cho kịp nhìn
 }
 const mapUp = v => v > 1 ? swell(G.run, 1 + (v - 1) * (1 - .13 * Math.min(5, G.run.danger || 0))) : v; // map khó cộng thêm Danger cao thì dồn quá dốc, nên hãm bớt phần của map
 function spawnFoe(id, x, y) {
@@ -172,7 +184,8 @@ function hurtFoe(e, d, kx = 0, ky = 0, o = {}) {
   if (!o.dot) {
     if (!o.pal) clawHit(); hitSound(o.w); if (!boss || W.time - (e.lit || -1) > .35) { e.flash = .08; e.lit = W.time; }
     const ha = kx || ky ? Math.atan2(ky, kx) : Math.atan2(e.y - W.p.y, e.x - W.p.x); e.hx = Math.cos(ha); e.hy = Math.sin(ha); e.pop = .16;
-    const hx = e.x - e.hx * e.r * .6, hy = e.y - e.hy * e.r * .6; sparks(hx, hy, ha, crit ? 5 : 2, crit ? '#ffe15a' : '#fff8ea');
+    const hx = e.x - e.hx * e.r * .6, hy = e.y - e.hy * e.r * .6;
+    if (!o.noSparks) sparks(hx, hy, ha, crit ? 5 : 2, crit ? '#ffe15a' : '#fff8ea');
     if (crit) { S.crit(); if (sure) freeze(.07, .3); jolt(sure ? 6 : 3); critFx(e, set, d, hx, hy, ha, sure); if (e.dead) return; } // chảy máu có thể giết ngay trong đòn, đừng giết thêm lần nữa
     const m = boss ? 0 : 1 / (1 + e.r / 30) * (e.f.champ ? .2 : 1) * (hasTwist('bouncy') ? 2.6 : 1) * (1 + W.s.shove); e.kx += kx * m; e.ky += ky * m; if (e.solid > 0 && !(e.sn > 0)) rxPush(e);
   }
@@ -541,7 +554,7 @@ function step(dt) {
   if (W.boss && W.k.gold && !W.over && (W.pickT = (W.pickT ?? 1) - dt) <= 0) { W.pickT = .8; const e = W.foes.find(e => e.f.boss && !e.dead); if (e) { const a = Math.atan2(p.y - e.y, p.x - e.x), l = Math.min(700, hyp(p.x - e.x, p.y - e.y) * 3.2); W.drops.push({ id: 'ngoc', x: e.x, y: e.y, v: 2.2, vx: Math.cos(a) * l, vy: Math.sin(a) * l, t: 0 }); } }
   if (!W.boss && !W.over && !isStory(run)) { const o = Math.ceil(W.t); W.t -= dt; const n = Math.ceil(W.t); if (n !== o && n <= 5 && n > 0) sfx(600, 600, .07, 'square', .04); if (W.t <= 0) endWave(); }
 }
-function collect(q, k = 1) { if (q.id === 'steak') { if (k === 1) eatSteak(q); return; } if (q.id === 'timmau') { if (k === 1) G.run.hearts = (G.run.hearts || 0) + 1; if (k === 1 && !(W.k.noHeart === 1)) heal(q.v); if (!W.k.noHeart) return; q = { id: 'ngoc', v: 4 + G.run.wave * .5 }; } if (k === 1) gearGem(q.v); const v = q.v * W.s.cash * k * (W.omen?.gem || 1); S.coin(); G.run.cash += v; W.got += v; if (k === 1 && hasRelic('r_hoard')) { const p = W.p, e = nearest(p.x, p.y, 420); if (e) { W.fx.push({ k: 'zap', pts: [[p.x, p.y - 20], [e.x, e.y]], x: p.x, y: p.y, t: .16, T: .16 }); hurtFoe(e, 15 * ultD(), 0, 0, { dot: 1, c: '#8ff0d0' }); } }
+function collect(q, k = 1) { if (q.id === 'steak') { if (k === 1) eatSteak(q); return; } if (q.id === 'timmau') { if (k === 1) G.run.hearts = (G.run.hearts || 0) + 1; if (k === 1 && !(W.k.noHeart === 1)) heal(Number.isFinite(q.v) ? q.v : CFG.heartHp); if (!W.k.noHeart) return; q = { id: 'ngoc', v: 4 + G.run.wave * .5 }; } if (k === 1) gearGem(q.v); const v = q.v * W.s.cash * k * (W.omen?.gem || 1); S.coin(); G.run.cash += v; W.got += v; if (k === 1 && hasRelic('r_hoard')) { const p = W.p, e = nearest(p.x, p.y, 420); if (e) { W.fx.push({ k: 'zap', pts: [[p.x, p.y - 20], [e.x, e.y]], x: p.x, y: p.y, t: .16, T: .16 }); hurtFoe(e, 15 * ultD(), 0, 0, { dot: 1, c: '#8ff0d0' }); } }
   if (W.k.gold && k === 1) { W.gold += q.v; while (W.gold >= W.k.gold) { W.gold -= W.k.gold; const p = W.p, e = nearest(p.x, p.y, 700); if (!e) break; tally('arrows'); const a = Math.atan2(e.y - p.y, e.x - p.x); for (const b of W.k.split3 ? [0, -.2, .2] : [0]) shot({ id: 'ten', x: p.x, y: p.y, vx: Math.cos(a + b) * 760, vy: Math.sin(a + b) * 760, rot: a + b, t: 1, dmg: W.k.goldDmg * ultD() * (b ? W.k.split3 : 1), size: b ? 38 : 50, r: 16, pierce: 99, hi: 1 }); act(p, 'iai', .2); } } }
 function endWave() {
   for (const q of W.drops) collect(q, .5); nemLeave(); W.drops = []; W.bad = []; W.shots = []; W.toys = []; W.marks = []; W.zones = []; W.haz = []; crewHush(); for (const e of W.foes) { if (e.dead) continue; e.dead = true; if (G.run.vil && e.f.folk) fleeAway(e); else puff(e.x, e.y, '#fff3da', 3); } W.over = 1.1; skyDone(); secretWave(); const won = settleDare(), job = settleJob(); toast(job ? job[1] + '!' : won ? `Dare won! +${won} gems` : 'Wave clear!'); S.win();

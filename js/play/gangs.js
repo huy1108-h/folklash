@@ -104,7 +104,14 @@ function gangOver(g, men, at) { // đội tan: mấy con còn lại ngơ ngác m
   for (let i = 0; i < n; i++) W.drops.push({ id: 'ngoc', x: at.x, y: at.y, v, vx: Math.cos(i / n * TAU) * 190, vy: Math.sin(i / n * TAU) * 190, t: 0 }); say(at.x, at.y - 52, q.out, '#ffe15a', 1); ring(at.x, at.y, 150, '#ffe15a', .45); puff(at.x, at.y, '#ffd23f', 14); jolt(6); S.up(); tally('gangs'); flag('gang', g.k);
 }
 function goodGangs(f) { // ván lưu: bỏ đội lạ, con nào mồ côi thì về làm quái thường
-  if (!f) return; const L = f.gangs = (Array.isArray(f.gangs) ? f.gangs : []).filter(g => GANGS[g?.k] && isFinite(g.x + g.y + g.a) && (g.k !== 'conga' || Array.isArray(g.path))), ok = id => L.some(g => g.id === id); if (!L.length) delete f.gangs; for (const e of f.foes) if (e.gang && !(ok(e.gang) && isFinite(e.slot))) quitGang(e); for (const m of f.marks) if (m.g && !ok(m.g)) delete m.g;
+  if (!f) return;
+  const L = (Array.isArray(f.gangs) ? f.gangs : []).filter(g => GANGS[g?.k] && isFinite(g.x + g.y + g.a) && (g.k !== 'conga' || Array.isArray(g.path)));
+  if (L.length || Array.isArray(f.gangs) && !f.gangs.length) f.gangs = L;
+  else delete f.gangs;
+  if (!Number.isFinite(f.gangAt)) delete f.gangAt;
+  const ok = id => L.some(g => g.id === id);
+  for (const e of f.foes) if (e.gang && !(ok(e.gang) && isFinite(e.slot))) quitGang(e);
+  for (const m of f.marks) if (m.g && !ok(m.g)) delete m.g;
 }
 
 /* ---------- vẽ ---------- */

@@ -47,7 +47,7 @@ Chủ dự án đã gọi một lượt từ đợt 135 tới 143, rồi thêm 1
 - 149 Weapons of Mass Discussion — Vũ khí có linh hồn sau hai lần Fuse hoặc đạt Forbidden IV. Tám tính cách, bốn mức Bond, bốn cặp đặc biệt. Tắt lời thoại ở Settings → Weapon talk.
 - 150 The Big Fix — Cân bằng, bảo toàn thuộc tính khi Merge, thu gọn bảng hấp thụ và Settings, thử lưu và Continue.
 
-Đợt nào đã xong thì xem `CHANGELOG.md`. Sau 150 thì dừng, đợi chủ dự án gọi từng đợt. Đừng tự thêm map hay chế độ mới khi các map hiện có chưa được người thật chơi thử.
+Đợt nào đã xong thì xem `CHANGELOG.md`. Sau 156 thì dừng, đợi chủ dự án gọi đợt mới. Đừng tự thêm map hay chế độ mới khi các map hiện có chưa được người thật chơi thử.
 
 Các đợt gần đây: 128 hoạt ảnh trùm dịch chuyển, 129 nút Night job hiện cả ở tướng đang khóa, 130 tủ huy hiệu và Book mới, 131 độ hiếm, 132 Bad Chemistry, 133 đội quái riêng của từng map, 134 kẻ thù riêng.
 
@@ -57,14 +57,14 @@ Ngày 25/12/2026, chủ dự án cho biết hầu hết lỗi cũ đã được 
 
 ### Các đợt sau 150 (25/12/2026)
 
-Chủ dự án đã duyệt các ý tưởng dưới đây và gọi làm tới hết đợt 155. Các chiêu thường tận dụng cách di chuyển sẵn có để chơi được bằng một ngón tay.
+Chủ dự án đã duyệt các ý tưởng dưới đây và gọi làm tới hết đợt 156. Các chiêu thường tận dụng cách di chuyển sẵn có để chơi được bằng một ngón tay.
 
 - **151 · Joint Venture (xong)** — Tướng lấy cảm hứng từ Cây tre trăm đốt. Đi thẳng thì từng đốt tre nối sau lưng thành cây sào, càng dài càng quét được xa. Bẻ ngoặt thì sào quét theo góc rẽ rồi rã thành từng đốt. Quay lại nhặt để ráp nhanh hoặc chạy tiếp lấy đốt mới. Tuyệt chiêu **Roll Call** gọi toàn bộ đốt còn trên sân bay xuyên quái về tay, ráp thành cây tre trăm đốt quét một vòng.
 - **152 · Stall Tactics (xong)** — Bốn vũ khí hàng rong và hai món hợp thể. Đòn gánh đánh hai đầu, thúng úp giữ quái nhỏ. Ghép thành **Handle with Care**, hai thúng thay phiên bắt quái rồi ném sang phía đối diện. Xiên nướng xâu quái thành hàng, quạt than thổi tàn lửa thành hình quạt. Ghép thành **Full Steam Ahead**, xe hàng lao xuyên đám đông, càng xâu được nhiều quái càng phun lửa rộng khi phanh.
 - **153 · Hem and Haw (xong)** — Tướng thợ may trong truyện Chú thợ may dũng cảm. Kim tự đánh dấu từng con khác nhau, tối đa bảy con. Dừng chân một nhịp để rút chỉ, kéo chúng về cùng một điểm. Rút sớm để thoát vây, đủ bảy thì cả cụm nổ bung thành cúc áo. Trùm đứng nguyên và chịu sát thương theo số quái bị kéo vào nó.
 - **154 · One Good Turn (xong)** — Thêm hai kiểu đánh cấp 4 cho mỗi món Yo-Yo, Tiki Turret, Hot Sauce và Voodoo Doll. Ví dụ Yo-Yo có thể quay lì ở đầu dây để người chơi kéo nó cắt ngang đàn quái, hoặc quấn lấy một con rồi quăng nó vào mục tiêu kế tiếp. Thẻ chọn diễn cả hai cảnh để nhìn là hiểu.
 - **155 · Dye Another Day (xong)** — Ba bộ giáp lấy cảm hứng từ nghề thủ công. Giáp nhuộm để lại dấu chân màu, giẫm lại dấu cũ thì màu bắn ra hai bên. Giáp gốm rạn từng mảng khi trúng đòn, nhặt mảnh vỡ để vá và hồi giáp. Giáp tranh Đông Hồ in bóng con quái vừa hạ xuống sàn, con tiếp theo giẫm lên sẽ bị bản in bật dậy đánh.
-- **156 · Soát lỗi và cân bằng** — Đo lại năm đợt trên bằng bot. Thử lưu lúc tre đang rã, chỉ đang rút và giáp đang vỡ. Kiểm tra quái bị bắt khi hết wave, vũ khí mới dán băng keo, hình trên điện thoại từ wave 6 và độ rõ của sân khi nhiều hiệu ứng cùng chạy.
+- **156 · Soát lỗi và cân bằng (xong)** — Đã đo lại bằng bot, thử lưu giữa chiêu, quái bị bắt khi hết wave, vũ khí dán băng keo và sân đông. Đã giả lập mất hình ở wave 6 trên Chromium. Còn cần chơi trên điện thoại thật để xác nhận.
 
 Chủ dự án từng hỏi về database. Câu trả lời lúc đó: chưa cần. Trang claude.ai đã có kho nhỏ cho từng tài khoản; chỉ cần database riêng khi đưa game lên mạng cho nhiều người chơi.
 
@@ -187,7 +187,7 @@ Mỗi khung hình: `frame()` gọi `turn()` (trong đó có `step(dt)`, mô ph�
 - Dữ liệu riêng của tuyệt chiêu nằm trong `W.ult`; đừng đặt tên `L` cho mảng khác loại, vì Sisyphew vẽ đá từ `W.ult.L`.
 - Con quái Rule of Thumb đang cưỡi (`W.ride.e`) đã rời `W.foes`; `freezeFight` tự trả nó về sân khi lưu.
 
-**Tre của Joint Venture.** `bamboo.js` giữ các đốt, cú quét lúc rẽ và Roll Call trong `W.bamboo`. `goodBamboo()` kiểm dữ liệu khi mở bản lưu; `thawFight()` dựng lại đồng hồ tuyệt chiêu khi đang gọi tre. Bài `hero-bamboo` kiểm cả ba đoạn: quét khi rẽ, tre bay về và vòng quét cuối.
+**Tre của Joint Venture.** `bamboo.js` giữ các đốt, cú quét lúc rẽ và Roll Call trong `W.bamboo`. `goodBamboo()` kiểm dữ liệu khi mở bản lưu. `thawFight()` khôi phục đồng hồ Roll Call và Seams Legit từ `heroUlt`. Bài `hero-bamboo` kiểm cả ba đoạn: quét khi rẽ, tre bay về và vòng quét cuối.
 
 **Vũ khí mới.** Viết tiếp vào `weapons.js`, lấy phần cuối file (Reel Deal trở đi) làm mẫu: `ART`, `WEAPONS`, `POSE`, `FIRE`, `MORE[id]`; thêm id vào hàng `case` dài trong `stepGun()` (`game.js`). Món để lại trên sân thì vào `W.toys` và có hàm trong `CRAFT`. Hợp thể khai báo `fuse: ['a', 'b']`; mỗi vũ khí gốc chỉ thuộc một công thức đôi. Món ghép ba có thêm `tri: 1` và `fuse: ['<món hợp thể>', '<món gốc>']`; `partsOf(id)` cho mọi nguyên liệu nó ăn được để lên cấp, `setsOf(id)` cho các hệ (tối đa ba, `set3`).
 
@@ -289,6 +289,7 @@ MODE=rush node tests/run.js bot giong 10       # bot chạy Boss Rush; MODE=endl
 ```
 
 - Các bài thường chạy như ngày không có lễ (`run.js` thêm `?plain`), để Giáng Sinh hay Tết không làm lệch kết quả. Bài `holiday`, `fuzz`, `monkey`, `bot` theo ngày thật. Cửa giấu (Off the Map) cũng không tự mở trong các bài thường, trừ bài `doors`.
+- `fuzz` in hạt giống của lượt chạy. Dùng `FUZZ_SEED` để chạy lại cùng chuỗi ván.
 - `HỎNG` là lỗi thật. `chập chờn` là sai lúc chạy chung nhưng chạy riêng thì qua, thường do máy bận.
 - Mỗi bài trong `tests/cases/` là một file độc lập; sai thì in `SAI` kèm dữ liệu. Ảnh chụp màn hình rơi vào `tests/out/` (không commit).
 - Thêm nội dung mới thì thêm một bài. Lấy `heroes-son-thumb.js` làm mẫu.

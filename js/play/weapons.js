@@ -304,10 +304,10 @@ const STALL_TIME = { baskettrap: .52, handlecare: .88, skewer: .4, steamcart: .5
 function stallLoad(c) {
   const q = W.stalls ||= { serial: 0, list: [], side: {} };
   const { id } = c.g, a = lane(c.o, c.rg, 24), t = STALL_TIME[id];
-  const shot = { id, n: ++q.serial, t, a, x: c.o.x, y: c.o.y, d: c.d, rg: c.rg, up: !!c.up, op: c.op, held: [], hit: [] };
+  const shot = { id, n: ++q.serial, t, a, x: c.o.x, y: c.o.y, d: c.d, rg: c.rg, up: !!c.up, op: c.op, slot: spiritSlot(c), held: [], hit: [] };
   if (id === 'baskettrap') { shot.x = c.e.x; shot.y = c.e.y; stallCatch(shot, c.e, 1); }
   if (id === 'handlecare') {
-    const key = (c.mine ? 'main' : c.op.pal ? 'pal' : 'other') + (c.g.i || 0);
+    const key = (c.mine ? 'main' : c.op.pal ? 'pal' : 'other') + (c.g.i || 0) + (c.g.host ? 't' : '');
     const side = q.side[key] = (q.side[key] || -1) * -1;
     const x = Math.cos(a + side * .85), y = Math.sin(a + side * .85);
     const prey = foesIn(c.rg, c.o.x, c.o.y).find(e => liftable(e) && (e.x - c.o.x) * x + (e.y - c.o.y) * y > 14) || c.e;
@@ -359,6 +359,7 @@ function stepStalls(dt) {
   const list = W.stalls?.list;
   if (!list?.length || W.over) return;
   for (const q of list) {
+    const prev = 1 - q.t / STALL_TIME[q.id];
     q.t = Math.max(0, q.t - dt);
     const x = Math.cos(q.a), y = Math.sin(q.a), travel = q.id === 'steamcart' ? Math.min(q.rg * .97, 290) : Math.min(q.rg, 245);
     const u = 1 - q.t / STALL_TIME[q.id];
@@ -366,7 +367,7 @@ function stepStalls(dt) {
       const reach = u * travel;
       for (const e of foesIn(reach + 28, q.x, q.y)) {
         const dx = e.x - q.x, dy = e.y - q.y, along = dx * x + dy * y;
-        if (along < -8 || along > reach + e.r || Math.abs(dx * y - dy * x) > e.r + 22 || q.hit.includes(e.stallId)) continue;
+        if (along < prev * travel - e.r - 8 || along > reach + e.r || Math.abs(dx * y - dy * x) > e.r + 22 || q.hit.includes(e.stallId)) continue;
         const n = e.stallId ||= ++W.stalls.serial;
         q.hit.push(n);
         hurtFoe(e, q.d * (q.id === 'steamcart' ? .7 : 1), 0, 0, q.op);

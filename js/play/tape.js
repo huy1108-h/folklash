@@ -36,6 +36,21 @@ const makeGuns = run => run.weapons.map((w, i) => { const g = newGun(w, i); if (
 function fireGun(g, dt, o, mul = 1) { stepGun(g, dt, o, mul); if (g.sub) stepGun(g.sub, dt, o, mul * SIDE); }
 const withSubs = L => L.some(g => g.sub) ? L.flatMap(g => g.sub ? [g.sub, g] : [g]) : L; // món phụ vẽ trước, nằm sau lưng món chính
 const subPos = (g, o) => { const [x, y] = gunPos(g.host, o), s = Math.cos(g.host.a) < 0 ? 1 : -1; return [x + s * 9, y + 13]; };
+// Đòn kéo dài lưu vị trí của vũ khí để vào lại vẫn cộng Bond cho đúng cây.
+const spiritSlot = c => c.op.spirit && Number.isInteger(c.g.i) ? [c.g.i, c.g.host ? 1 : 0] : undefined;
+function resumeShotSpirit(q) {
+  if (!q.op.spirit) return;
+  const guns = q.op.pal ? W.buddy?.guns || [] : W.guns;
+  if (Array.isArray(q.slot)) {
+    const [i, sub] = q.slot, g = guns[i], w = sub ? g?.sub : g;
+    if (w?.id === q.op.w && w.soul) q.op.spirit = w.soul;
+    else delete q.op.spirit;
+    return;
+  }
+  // Bản cũ chưa lưu ô. Chỉ nối lại khi có đúng một cây cùng loại và tính cách.
+  const match = withSubs(guns).filter(w => w.id === q.op.w && w.soul?.i === q.op.spirit.i);
+  if (match.length === 1) q.op.spirit = match[0].soul;
+}
 
 /* ---------- giao diện ---------- */
 Object.assign(ART, {
