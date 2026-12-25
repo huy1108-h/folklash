@@ -1127,3 +1127,9 @@ Vũ khí có linh hồn sau hai lần Fuse hoặc đạt Forbidden IV. Tám tín
 - **Pink Slip Party** rải giấy thôi việc khi hạ Nemesis. **Gold File** thêm khung vàng cho hồ sơ Nemesis trong Book.
 - **Foam Padding** giảm 15% máu tối đa của Nemesis. **Fine Print** bỏ kháng hệ vũ khí trong lần tái đấu. Chọn tối đa một món lúc nhận hẹn. Bài `bounty-office` thử mua, bỏ hẹn, dùng món và tiếp tục từ bản lưu.
 - Bot Samurai ở Bronze Drum, Danger 3, thử 10 ván mỗi nhóm với Nemesis cấp Manager kháng Blade. Hạ được 5/9 lần gặp khi để trống, 8/10 với Foam Padding và 10/10 với Fine Print.
+
+## Thu gọn shop ngoài ván vào Market (25/12/2026)
+
+- Gom nút **Black Bazaar** và **Bounties** ngoài màn chính thành một nút **Market** duy nhất với biểu tượng sạp hàng riêng.
+- Bên trong Market chia theo từng tab (**Bazaar**, **Bounties**), hiển thị sẵn số tiền tệ của từng quầy, nhớ tab mở gần nhất và sẵn chỗ nối thêm các quầy ngoài ván về sau.
+- Đã kiểm tra lại giao diện ở 5 cỡ khung Chromium, `widths` (21 cỡ màn hình), `home-shelf`, `bounty-office`, `wild-fusion`, `book-arsenal`, `round-100`, cùng `monkey` (938 lượt bấm) và `fuzz` (88 ván), đều sạch.

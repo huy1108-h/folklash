@@ -67,7 +67,8 @@ const {chromium}=require('playwright');
       r.weapons=[x];ok(goodRun(r).weapons[0].soul,'saved soul');
       // Đường đi thật từ quầy chợ tới một trận rồi tải lại.
       closeInfo();openStart();delete META.st.bazaar[0];const before=pearls();
-      document.querySelector('#start [data-info="baz:0"]').click();
+      document.querySelector('#start [data-info="market"]').click();
+      document.querySelector('#info [data-info="baz:0"]').click();
       document.querySelector('[data-order=buy]').click();
       ok(pearls()===before-15&&blackOwn(0),'price');
       blackTrade(0,'buy');ok(pearls()===before-15,'double purchase');

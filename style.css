@@ -647,7 +647,6 @@ body.pad button:focus{outline:4px solid #fff;outline-offset:3px}#ultBtn.full .pk
 .blackShop>b{display:flex;align-items:center;justify-content:center;gap:6px}
 @media(max-height:480px) and (min-width:540px){
  #start .knobs{gap:4px;left:6px} #start .knob{width:44px;height:44px}
- #start .knob.blackSlot{position:fixed;left:calc(72% + 6px);top:14px}
  .blackShop{display:grid;grid-template-columns:46% 1fr;gap:4px 12px;width:min(100%,575px);align-items:center}
  .blackShop .blackGrid{grid-row:2/5;grid-column:1}
  .blackShop h3,.blackShop p{margin:2px;font-size:16px}
@@ -655,7 +654,7 @@ body.pad button:focus{outline:4px solid #fff;outline-offset:3px}#ultBtn.full .pk
  .blackShop details{grid-column:2}
 }
 
-.blackShop h2{display:flex;align-items:center;justify-content:center;gap:7px;padding-right:12px}
+.blackShop h2{display:flex;align-items:center;justify-content:center;gap:7px}
 .blackShop h2 img{width:42px;height:42px;image-rendering:pixelated}
 .blackShop .row {display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 .blackShop .row button{width:auto;min-height:44px;font-size:18px}
@@ -666,11 +665,18 @@ body.pad button:focus{outline:4px solid #fff;outline-offset:3px}#ultBtn.full .pk
 
 .blackFeed{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));width:min(390px,100%);gap:5px}
 
-/* Quầy Nemesis */
-#start .bountyDoor{background:#ffdab8}
+/* Chợ ngoài ván (gom Black Bazaar, Bounty Office và các quầy về sau) */
+#start .marketDoor{background:#ffdab8}
+.marketHub{width:100%;display:grid;gap:10px}
+.marketTabs{display:flex;flex-wrap:wrap;gap:6px;padding-right:58px;align-items:center;border-bottom:3px solid #1a0e1e24;padding-bottom:8px}
+.marketTabs button{margin:0;min-height:44px;padding:5px 10px;font-size:20px;background:var(--tan);color:var(--ink);gap:6px}
+.marketTabs button.on{background:var(--gold)}
+.marketTabs .ic{width:22px;height:22px}
+.marketTabs b{background:var(--ink);color:#fff;font-size:16px;line-height:1;padding:2px 6px}
+.marketBody{width:100%}
+#info .card:has(>.marketHub){width:min(670px,94vw)}
 .bountyOffice{width:100%;display:grid;gap:12px;text-align:left}
-#info .card:has(>.bountyOffice){width:min(670px,94vw)}
-.bountyHead{display:flex;align-items:center;flex-wrap:wrap;gap:7px 14px;padding-right:50px}
+.bountyHead{display:flex;align-items:center;flex-wrap:wrap;gap:7px 14px}
 .bountyHead h2{margin:0}
 .bountyHead b{display:flex;align-items:center;gap:4px;color:#6e3a49;font-size:20px}
 .bountyHead .ic{width:23px;height:23px}
@@ -693,11 +699,14 @@ body.pad button:focus{outline:4px solid #fff;outline-offset:3px}#ultBtn.full .pk
 .bountyTools .ic{width:20px;height:20px}
 .bountyActions{display:contents}
 .pola.bountyFrame{background:#ffe8a8;box-shadow:var(--px),inset 0 0 0 3px #b27b38}
-@media(min-width:641px){#start .bountyDoor{position:absolute;right:max(3vw,14px);top:62px;min-height:44px;font-size:23px}}
-@media(max-width:640px){#start .c1,#start .c2,#start .bountyDoor{grid-column:span 2;font-size:20px;gap:4px;padding-inline:2px}#start .cups .ic{width:22px;height:22px}}
+@media(min-width:641px){#start .marketDoor{position:absolute;right:max(3vw,14px);top:62px;min-height:44px;font-size:23px}}
+@media(max-width:640px){#start .c1,#start .c2,#start .marketDoor{grid-column:span 2;font-size:20px;gap:4px;padding-inline:2px}#start .cups .ic{width:22px;height:22px}}
+@media(max-width:420px){.marketTabs button{padding:4px 8px;font-size:18px;gap:4px}}
 @media(max-width:540px){.bountyOffice section{grid-template-columns:1fr}}
 @media(max-height:480px) and (min-width:641px){
- #start .bountyDoor{top:55px}
+ #start .marketDoor{top:50px;min-height:40px;padding:3px 10px;font-size:20px}
+ .marketHub{gap:6px}
+ .marketTabs{padding-bottom:6px}
  .nemq:has(.bountyTools) .bountyActions{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:12px}
  .bountyActions .tals{width:auto}
  .bountyActions .skip{min-height:46px}

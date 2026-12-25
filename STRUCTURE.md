@@ -230,7 +230,7 @@ Cột "Tìm chữ" là chữ để tìm (Ctrl+F) trong file đó.
 | Muốn sửa | File | Tìm chữ |
 |---|---|---|
 | Màu chính của game | `style.css`, mấy dòng đầu | `:root` |
-| Màn hình chính, kệ năm chế độ | `js/ui/ui.js` | `drawStart`, `shelfHTML` |
+| Màn hình chính, kệ năm chế độ, chợ ngoài ván (Market) | `js/ui/ui.js` | `drawStart`, `shelfHTML`, `OUT_SHOPS`, `marketHTML` |
 | Chọn tướng, chọn map | `js/ui/ui.js` | `drawMenu`, `drawMaps`; cảnh map: `mapWide`, `mapThumb` trong `js/maps/maps.js` |
 | Awards, bìa Book và 13 trang của Book | `js/ui/book.js` | `const BOOK`, `PAGE_DRAW` |
 | Vũ khí Forbidden, linh hồn, Blind Date và Forbidden Fusion trong Book | `js/ui/book.js`, `js/play/rarity.js`, `js/play/tape.js` | `arsenalWeapons`, `arsenalRecipes`, `BLACK_COMBOS`, `recordWildRecipe` |

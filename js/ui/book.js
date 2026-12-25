@@ -112,7 +112,7 @@ function arsenalBookInfo(kind, id) {
       return note('i_up', `${['I → II', 'II → III', 'III → IV'][n]} · ${task}`, String(need));
     }).join('');
     return title(blackIcon({ i, gold }), q[0]) + `<p>${q[2]}</p>` +
-      note('blackpearl', own ? 'Owned' : 'Black Bazaar', own ? 'Equip it from the Black Bazaar on the main menu.' : `${q[1]} Black Pearls at the Black Bazaar on the main menu.`) +
+      note('blackpearl', own ? 'Owned' : 'Black Bazaar', own ? 'Equip it from Market → Black Bazaar on the main menu.' : `${q[1]} Black Pearls at Market → Black Bazaar on the main menu.`) +
       '<p>Slot 7 in regular and Endless runs. Resets to Awakening I each run.</p>' +
       tasks + note('blackpearl', 'Mastery', `${mastery}/3 awakenings to IV. Gilded replaces the first task with 40 kills and adds a fire blast at IV.`) +
       `<details><summary>Earn Black Pearls</summary>${PEARL_SOURCES}</details>`;

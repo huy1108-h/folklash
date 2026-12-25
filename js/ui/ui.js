@@ -32,8 +32,8 @@ const SND = '<svg viewBox="0 0 12 12" width="24" height="24" shape-rendering="cr
 const NOTE = '<svg viewBox="0 0 12 12" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 1h7v2H4zM4 1h1v8H4zM10 1h1v7h-1zM2 8h3v3H2zM8 7h3v3H8z" fill="currentColor"/></svg>';
 const FULL = '<svg viewBox="0 0 12 12" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 1h4v1H2v3H1zM7 1h4v4h-1V2H7zM1 7h1v3h3v1H1zM10 7h1v4H7v-1h3z" fill="currentColor"/></svg>';
 const knobs = () => knob('mute', !G.mute, 'Sound', SND, level('mute', 'soft')) + knob('music', !G.quietMusic, 'Music', NOTE, level('quietMusic', 'softMusic')) + knob('sets', true, 'Settings', GEAR);
-function drawStart() { // nút lớn, kệ năm chế độ (mỗi chế độ một bức tranh), rồi Awards và Book
-  $('start').classList.toggle('has', !!RUN.run); $('start').innerHTML = `${purse()}<div class="knobs">${knobs()}${holBtn()}<button class="knob holb blackSlot" data-info="baz:0" title="Black Bazaar" aria-label="Black Bazaar">${ic("blackpearl")}</button></div><h1><img class="logo" src="${logo ||= logoURL()}" alt="Folklash"></h1><nav>${RUN.run ? `<button class="gold go cont" data-act="continue">${img(lookOf(RUN.run), 100)}<span>Continue<small>${waveName(RUN.run)}</small></span></button><button class="newg" data-act="menu">New game</button>` : `<button class="gold go" data-act="menu">${PLAY}Play</button>`}<div class="shelf">${shelfHTML()}</div><button class="cups c1" data-act="ach">${ic('cup')}Awards${claimable() ? `<b>${claimable()}</b>` : ''}</button><button class="cups c2" data-act="book">${ic('book')}Book${giftsDue() ? `<b>${giftsDue()}</b>` : ''}</button><button class="cups bountyDoor" data-k="bounty" data-info="bounty" aria-label="Bounty Office">${ic('n_token')}Bounties</button></nav><small>Fire, snow and petal effects: pixelfx (MIT)</small>`; hangArt();
+function drawStart() { // nút lớn, kệ năm chế độ (mỗi chế độ một bức tranh), rồi Awards, Book và Market
+  $('start').classList.toggle('has', !!RUN.run); $('start').innerHTML = `${purse()}<div class="knobs">${knobs()}${holBtn()}</div><h1><img class="logo" src="${logo ||= logoURL()}" alt="Folklash"></h1><nav>${RUN.run ? `<button class="gold go cont" data-act="continue">${img(lookOf(RUN.run), 100)}<span>Continue<small>${waveName(RUN.run)}</small></span></button><button class="newg" data-act="menu">New game</button>` : `<button class="gold go" data-act="menu">${PLAY}Play</button>`}<div class="shelf">${shelfHTML()}</div><button class="cups c1" data-act="ach">${ic('cup')}Awards${claimable() ? `<b>${claimable()}</b>` : ''}</button><button class="cups c2" data-act="book">${ic('book')}Book${giftsDue() ? `<b>${giftsDue()}</b>` : ''}</button><button class="cups marketDoor" data-k="market" data-info="market" aria-label="Market">${ic('market_stall')}Market</button></nav><small>Fire, snow and petal effects: pixelfx (MIT)</small>`; hangArt();
 }
 function shelfHTML() {
   const t = taleOf(dayKey()), done = taleDone(dayKey()), n = pageCount(), pg = STORY[Math.min(n, THE_END)], T = TALL[Math.max(0, TALL.findIndex((q, i) => tallOpen(i) && !tallWon(i)))], me = tourHero(), stars = tourBest(me), won = ic('i_check', 'Won');
@@ -185,17 +185,31 @@ function drawShop() {
   if (key && !info) $('shop').querySelector(`[data-k="${key}"]`)?.focus({ preventScroll: true }); keepSave();
 }
 
+/* ---------- chợ ngoài ván: gom mọi quầy đặc biệt vào một bảng ---------- */
+let marketTab = 'baz';
+const OUT_SHOPS = [
+  { id: 'baz', name: 'Bazaar', full: 'Black Bazaar', ic: 'blackpearl', info: 'baz:0', val: () => pearls(), draw: v => bazaarHTML(+v || 0) },
+  { id: 'bounty', name: 'Bounties', full: 'Bounty Office', ic: 'n_token', info: 'bounty', val: () => nemTokens(), draw: () => nemOfficeHTML() },
+];
+const marketInfo = (id, sub) => { const s = OUT_SHOPS.find(q => q.id === id) || OUT_SHOPS.find(q => q.id === marketTab) || OUT_SHOPS[0]; return s.id === 'baz' ? `baz:${+sub || 0}` : s.info; };
+function marketHTML(id, v) {
+  marketTab = id;
+  const s = OUT_SHOPS.find(q => q.id === id) || OUT_SHOPS[0];
+  return `<div class="marketHub"><div class="marketTabs" role="tablist" aria-label="Market stalls">${OUT_SHOPS.map(q => `<button role="tab" aria-selected="${q.id === s.id}" aria-label="${q.full}, ${q.val()}" class="${q.id === s.id ? 'on' : ''}" data-info="${q.info}">${ic(q.ic)}<span>${q.name}</span><b>${q.val()}</b></button>`).join('')}</div><div class="marketBody">${s.draw(v)}</div></div>`;
+}
+
 /* ---------- bảng chi tiết: chỉ hiện khi bấm vào ---------- */
 function openInfo(k) {
-  const [t, v, u] = k.split(':'), r = G.run; let h = '';
+  let [t, v, u] = k.split(':'), r = G.run, h = '';
+  if (t === 'market') { k = marketInfo(v, u); [t, v, u] = k.split(':'); }
   const gun = (id, lv, more, own) => { const w = WEAPONS[id], sp = own && splitOf(own); return `<div class="ia">${img(own ? gunPic(own) : id, 130)}<h2>${own ? gunName(own) : w.name}</h2><div class="chips">${[...new Set(setsOf(id))].map(q => chip('s_' + q, SETS[q].name, q)).join('')}${gunChips(id, lv, own ? stickSt(own) : 0)}</div>${own && splits(own) && (sp || swappable(r, own)) ? forkHTML(own, r.weapons.indexOf(own), swappable(r, own)) : `<p>${w.desc}</p>`}${more ? `<div class="do">${more}</div>` : ''}</div><div class="ib">${own ? wildNote(own) + sideRow(own) + quirkNote(own) + stickNote(own) : ''}${w.fx ? note(FXS[w.fx[0]][1], `${FXS[w.fx[0]][0]} ${Math.round(w.fx[1] * 100)}%`, FXS[w.fx[0]][2]) : ''}${note(SETS[w.set].crit[1], SETS[w.set].crit[0], SETS[w.set].crit[2])}${reactNote(id)}${sp ? '' : `<p class="up ${lv >= 3 ? 'on' : ''}">${stars(3)}<span>${w.up}</span></p>`}${lv < SP_LV ? forkRow(id) : ''}${recipe(id)}</div>`; };
   if (t === 'c') { const mo = G.phase === 'menu' ? nightOn(v) : r?.char === v && !!nightOf(r), c = mo ? NIGHTS[v] : CHARS[v], U = mo && ULTS[v + '~'] || ULTS[v]; h = `${img(mo ? v + '~' : v, 130)}<h2>${mo ? c.title : c.name}</h2>${clsTag(v)}<p><b>${c.perk}.</b> ${c.desc}</p><p class="bad">${c.bad}</p><p class="ultp">${img(U.ic, 100)}<span><b>${U.name}</b>${U.s}</span></p>${G.phase === 'menu' ? rankRow(v) : ''}${evoRow(v)}${bestieRow(v)}${talList(c, v)}`; }
   if (t === 'T') { if (!r?.tape) return closeInfo(); h = tapeInfo(r, v, u); } if (t === 'z') h = vilInfo(v); if (t === 'n') h = nightInfo(v); if (t === 'b') h = doorInfo(v);
   if (t === 'o') { const o = r.offers[+v]; h = o.gear ? gearInfo(r, o.id, o) : o.gun ? gun(o.id, o.lv, '', o) : item(o.id); }
   if (t === 'e') { if (!r.gear?.[v]) return closeInfo(); h = gearInfo(r, `${r.gear[v]}_${v}`); }
   if(t==='feed'&&r.weapons[+v]) h=img(gunPic(r.weapons[+v]),110)+'<h2>Absorb '+gunName(r.weapons[+v])+'?</h2><p>'+blackPromise(r.black,r.weapons[+v].id)+'</p><p>Consumed for this run. Stickers and sidekicks return.</p><div class="row"><button data-info="forbidden:">Back</button><button class="gold" data-absorb="'+v+'">Fuse</button></div>';
-  if (t==='baz') h=bazaarHTML(+v);
-  if (t === 'bounty' && !$('start').hidden) h = nemOfficeHTML();
+  if (t === 'baz' && !$('start').hidden) h = marketHTML('baz', +v || 0);
+  if (t === 'bounty' && !$('start').hidden) h = marketHTML('bounty');
   if (t==='forbidden' && r.black) h=blackInfo(r.black);
   if (t === 'blind') h=blindPanel(+v);
   if (t === 'bk') h = arsenalBookInfo(v, u);
