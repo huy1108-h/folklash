@@ -233,6 +233,7 @@ Cột "Tìm chữ" là chữ để tìm (Ctrl+F) trong file đó.
 | Màn hình chính, kệ năm chế độ | `js/ui/ui.js` | `drawStart`, `shelfHTML` |
 | Chọn tướng, chọn map | `js/ui/ui.js` | `drawMenu`, `drawMaps`; cảnh map: `mapWide`, `mapThumb` trong `js/maps/maps.js` |
 | Awards, bìa Book và 13 trang của Book | `js/ui/book.js` | `const BOOK`, `PAGE_DRAW` |
+| Vũ khí Forbidden, linh hồn, Blind Date và Forbidden Fusion trong Book | `js/ui/book.js`, `js/play/rarity.js`, `js/play/tape.js` | `arsenalWeapons`, `arsenalRecipes`, `BLACK_COMBOS`, `recordWildRecipe` |
 | Bảng Boss Rush | `js/play/modes.js` | `openRushes` |
 | Shop | `js/ui/ui.js` | `drawShop` |
 | Bảng chi tiết khi bấm vào một món | `js/ui/ui.js` | `openInfo` |

@@ -99,6 +99,17 @@ const WILD_SECRET = [
 ];
 const wildSecret = w => WILD_SECRET.findIndex(([a,b]) => [w.id,...(w.chain || [])].includes(a) && [w.id,...(w.chain || [])].includes(b));
 const wildPic = w => w.chain && wildSecret(w) >= 0 ? 'wild_' + wildSecret(w) : '';
+function recordWildRecipe(w) {
+  if (!w?.chain?.length || gymHeld) return;
+  const i = wildSecret(w);
+  if (i < 0 || META.st.wildRecipes?.[i]) return;
+  flag('wildRecipes', i);
+  saveMeta();
+}
+function recordRunWildRecipes(r) {
+  if (!r || gymHeld || !plainRun(r)) return;
+  for (const w of [...arms(r), ...(r.buddy?.g || []), ...(r.sold || []), ...(r.haunt?.guns || []), r.heir]) recordWildRecipe(w);
+}
 WILD_SECRET.forEach((q,i) => {
   ART['wild_'+i] = [[q[4], ['M-40 0A40 40 0 1 0 40 0A40 40 0 1 0 -40 0','M-36 -42H36V28L20 44H-36Z','M-44 -24H44V40H-44ZM-35 -38H-8V-28H-35Z','M-44 -30H8V-42H40V4H22V36H-30V14H-44Z'][i],6],
     ['#241934', [el(0,0,22),'M-22 -23H22V-15H-22ZM-22 -4H12V4H-22ZM-22 15H21V22H-22Z','M-30 0H30V30H-30ZM-28 -18H-14V-6H-28Z','M-22 -20H18V0H4V9H-6V-8H8V-12H-22ZM-6 14H4V24H-6Z'][i],0]];
@@ -134,7 +145,7 @@ function blindFuse(i,j) {
   const r=G.run, a=r.weapons[i], b=r.weapons[j];
   if (G.phase!=='shop'||!wildFits(a,b)) return;
   const chain=[...(a.chain||[]),b.id,...(b.chain||[])];
-  wildRoll(a,a,b); a.chain=chain;
+  wildRoll(a,a,b); a.chain=chain; recordWildRecipe(a);
   passSticker(a,b); r.weapons.splice(j,1); tally('fused'); syncHp(r); fresh='fuse'; S.up(); return a;
 }
 function wildNote(w) {

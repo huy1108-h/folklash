@@ -49,7 +49,7 @@ function hangArt() { const L = [...document.querySelectorAll('img[data-art]')]; 
 const purse = () => `<span class="wallet" role="img" aria-label="${coins()} coins">${ic('coin')}${coins()}</span>`;
 const waveName = r => r.won ? 'Boss beaten' : r.vil ? VILS[r.vil].name : isStory(r) ? `Page ${r.story + 1}` : r.rush ? `Boss ${r.rush.n + 1}/${RUSH.length}` : isTour(r) ? `Stop ${stopAt(r) + 1}/${STOPS.length}` : isBoss(r.wave) ? 'Boss' : 'Wave ' + (r.wave + 1);
 // Vào lại ván đang dở, đúng chỗ đã thoát: giữa trận, lúc chọn kỹ năng, hoặc ở shop
-function enterRun(r) { const { fight, won, ...run } = JSON.parse(JSON.stringify(r)); G.run = run; if (won) { startFight(); if (fight) thawFight(fight); goEndless(); } else if (fight) go(fight); else if (r.pick === 'meet') openMeet(); else if (r.pick === 'relic') openRelic(); else if (r.pick === 'road') openRoads(); else if (r.pick === 'nem') openNem(); else if (r.pick === 'ceo') openCeo(); else if (r.pick === 'stop') openStops(); else if (r.pick) openTalent(); else if (r.wave && !r.vil) toShop(); else go(); }
+function enterRun(r) { const { fight, won, ...run } = JSON.parse(JSON.stringify(r)); G.run = run; recordRunWildRecipes(run); if (won) { startFight(); if (fight) thawFight(fight); goEndless(); } else if (fight) go(fight); else if (r.pick === 'meet') openMeet(); else if (r.pick === 'relic') openRelic(); else if (r.pick === 'road') openRoads(); else if (r.pick === 'nem') openNem(); else if (r.pick === 'ceo') openCeo(); else if (r.pick === 'stop') openStops(); else if (r.pick) openTalent(); else if (r.wave && !r.vil) toShop(); else go(); }
 function continueRun() { const r = goodRun(RUN.run); if (r) enterRun(r); else { setRun(null); openStart(); } }
 function openStart() { G.phase = 'menu'; save = null; gather(); drawStart(); show('start'); }
 const atHome = f => { if ($('start').hidden) openStart(); f(); }; // mở một bảng trên màn chính, đang ở đâu cũng được
@@ -153,9 +153,9 @@ function buy(i) {
   if (o.gear) { afterBuy(r, o); return wearPiece(r, o.id, o.ra); } if (!o.gun) r.items[o.id] = (r.items[o.id] || 0) + 1; afterBuy(r, o); if (!o.gun) return; else if (r.weapons.length < maxGuns(r)) r.weapons.push(gunCopy(o)); else if (!arms(r).some(w => grows(w, o))) { const g = gunCopy(o); r.weapons.push(g); return fuse(g); } else { const w = arms(r).find(w => grows(w, o)); takeRare(w, o); if (o.tp) passTape(w, o); if (++w.lv === 3) { S.up(); toast('Ultimate!'); } if (undecided(w) && !hostOf(w)) return w; }
 }
 function reroll() { const r = G.run, c = rerollCost(); if (r.cash < c) return; r.cash -= c; spend(r, c); tally('rerolls'); r.rerolls++; rollOffers(r); S.buy(); }
-function merge(w, m = mate(w)) { const r = G.run; if (!m || !grows(w, m)) return; w.lv++; if(w.id!==m.id)inheritWild(w,m); passSticker(w, m); r.weapons.splice(r.weapons.indexOf(m), 1); fresh = w.lv; if (w.lv === 3) S.up(); else S.buy(); }
+function merge(w, m = mate(w)) { const r = G.run; if (!m || !grows(w, m)) return; w.lv++; if(w.id!==m.id)inheritWild(w,m); recordWildRecipe(w); passSticker(w, m); r.weapons.splice(r.weapons.indexOf(m), 1); fresh = w.lv; if (w.lv === 3) S.up(); else S.buy(); }
 function fuse(w, into) { // into: muốn ra món nào khi có nhiều công thức
-  const r = G.run, L = partners(w), P = L.find(q => q.id === into) || L[0]; if (!P) return; const { o } = P, g = { id: P.id, lv: WEAPONS[P.id].tri ? Math.max(w.lv, o.lv) : fuseLv(w, o) }; wildRoll(g,w,o); passSticker(g, w, o); r.weapons[r.weapons.indexOf(w)] = g; r.weapons.splice(r.weapons.indexOf(o), 1);
+  const r = G.run, L = partners(w), P = L.find(q => q.id === into) || L[0]; if (!P) return; const { o } = P, g = { id: P.id, lv: WEAPONS[P.id].tri ? Math.max(w.lv, o.lv) : fuseLv(w, o) }; wildRoll(g,w,o); recordWildRecipe(g); passSticker(g, w, o); r.weapons[r.weapons.indexOf(w)] = g; r.weapons.splice(r.weapons.indexOf(o), 1);
   fresh = 'fuse'; S.up(); S.big(); flag('fuse', g.id); tally('fused'); return g;
 }
 
@@ -197,6 +197,7 @@ function openInfo(k) {
   if (t==='baz') h=bazaarHTML(+v);
   if (t==='forbidden' && r.black) h=blackInfo(r.black);
   if (t === 'blind') h=blindPanel(+v);
+  if (t === 'bk') h = arsenalBookInfo(v, u);
   if (t === 'g') { const w = r.weapons[+v]; if (!w) return closeInfo(); const [fu, up] = mixBtns(w); h = gun(w.id, w.lv, !$('pause').hidden ? '' : `${fu ? `<div class="fuses">${fu}</div>` : ''}<div class="row">${up}${r.weapons.some(b=>wildFits(w,b))?'<button data-info="blind:'+v+'">Blind Date</button>':''}${r.tape && canTape(r, w) && r.weapons.filter(o => canTape(r, o)).length > 1 ? `<button data-info="T:${v}">${ic('i_tape')}Tape</button>` : ''}${isHyde(r) ? `<button data-hyde="${v}" title="Give to ${HYD_SIDE[w.hy ^ 1].name}">${ic(HYD_SIDE[w.hy ^ 1].ic)}To ${HYD_SIDE[w.hy ^ 1].name.split(' ').pop()}</button>` : ''}<button data-sell="${v}">Sell ${ic('ngoc')}${sellPrice(w)}</button>${w.st ? `<button data-peel="${v}">Peel ${ic('st_' + w.st)}</button>` : ''}${r.buddy ? `<button data-give="${v}" ${canGive(r, w) ? '' : 'disabled'} title="${twin(r, w) ? 'Merges with theirs' : fits(r.buddy.id, w.id) ? 'Full power' : '70% power'}">Give ${ic(r.buddy.id)}${twin(r, w) ? ic('i_up') : fits(r.buddy.id, w.id) ? ic('timmau') : ''}</button>` : ''}</div>`, w); }
   if (t === 'w') h = gun(v, 1, u && !gunOpen(chosen, +u) ? `<p class="lockn">${ic('i_lock')}<span>Clear ${START_AT[u]} waves with ${CHARS[chosen].name}: ${heroWaves(chosen)}/${START_AT[u]}</span></p>` : G.phase === 'menu' ? `${gunLog(v)}<button data-gym="${v}">${PLAY}Try it</button>` : '');
   if (t === 'k') { if (!packOpen(r)) return closeInfo(); h = packInfo(r); }

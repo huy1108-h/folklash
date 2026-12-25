@@ -81,7 +81,7 @@ function drawCover() {
   $('ach').innerHTML = `<header>${backBtn('home', 'Back to start menu')}<h1>Book <small>${pct}%</small></h1>${purse()}</header><section class="bcover">${L.length ? `<h2>Almost there</h2><div class="nearby">${L.map(({ a, n, t, v }) => `<button data-info="a:${a.id}" data-k="a${a.id}">${medal(a, metalOf(a, n), 60)}<span><b>${a.name}</b><span class="bar"><i style="width:${v / t.need * 100}%"></i><q>${v.toLocaleString('en-US')}/${t.need.toLocaleString('en-US')}</q></span></span></button>`).join('')}</div>` : ''}
     <h2>Pages <small>${K.filter(k => pageRate(k) >= 1).length}/${K.length}</small></h2><div class="bpages">${K.map(k => { const [n, all] = BOOK[k][2](), r = pageRate(k); return `<button data-page="${k}" class="${r >= 1 ? 'full' : ''} ${giftDue(k) ? 'due' : ''}">${img(BOOK[k][1], 100)}<b>${pageName(k)}</b><small>${n}/${all}</small><s><i style="width:${r * 100}%"></i></s></button>`; }).join('')}</div></section>`;
 }
-function openBook() { G.phase = 'menu'; tab = 'book'; $('news').classList.remove('on'); drawAch(); show('ach'); $('ach').scrollTop = 0; turnPage(); }
+function openBook() { G.phase = 'menu'; tab = 'book'; recordRunWildRecipes(RUN.run); for (const w of META.past?.guns || []) { recordWildRecipe(w); recordWildRecipe(w.tp); } $('news').classList.remove('on'); drawAch(); show('ach'); $('ach').scrollTop = 0; turnPage(); }
 const turnPage = () => { const b = $('ach').querySelector('.tabs [aria-pressed=true]') || $('ach').querySelector('.bpages button') || $('ach').querySelector('.back'), n = b.parentElement; if (n.className === 'tabs') n.scrollLeft = b.offsetLeft - n.clientWidth / 2 + b.offsetWidth / 2; b.focus({ preventScroll: true }); }; // hàng trang vuốt ngang: trang đang mở nằm giữa
 function toCover() { const was = page; page = 'top'; drawAch(); $('ach').scrollTop = 0; $('ach').querySelector(`[data-page=${was}]`)?.focus({ preventScroll: true }); }
 const PAGE_DRAW = { top: () => drawCover(), hero: () => drawHeroes(), gun: () => drawGunPage(), item: () => drawItems(), npc: () => drawNpcs(), foe: () => drawFoes(), nem: () => drawNems(), cry: () => drawCryBook(), rel: () => drawRelicBook(), suit: () => drawWardrobe(), stk: () => drawAlbum(), rec: () => drawRecords(), sec: () => drawSecrets(), mix: () => drawMix() };
@@ -90,15 +90,101 @@ const drawBook = () => { (PAGE_DRAW[page] || PAGE_DRAW.top)(); const n = $('ach'
 /* ---------- các trang dạng ô nhỏ ---------- */
 const tile = (key, pic, on, tip, more = '', c = '') => `<button class="tl ${on ? '' : 'dark'} ${c}" data-k="${key}" data-info="${key}" title="${tip}" aria-label="${tip}">${pic}${more}</button>`, tiles = (h, L) => `${h ? `<h2 class="bh">${h}</h2>` : ''}<section class="tiles">${L.join('')}</section>`;
 const rows = L => `<div class="logs">${L.filter(q => q[2] || q[2] === 0).map(([i, t, v]) => `<span>${ic(i)}${t}<b>${typeof v === 'number' ? v.toLocaleString('en-US') : v}</b></span>`).join('')}</div>`;
+const wildRecipeSeen = i => !!META.st.wildRecipes?.[i];
+const MUTATION_IC = ['bola', 'i_crit', 'i_range', 'i_dice', 'i_as'];
+const TEMPER_IC = ['i_dmg', 'hia', 'i_as', 'i_fuse', 'i_armor', 'i_dice', 'crown', 'e_slow'];
+const BOND_INFO = ['A new spirit. Its personality determines how to earn Bond.', '+10% weapon damage.', 'Fire an extra shuriken every sixth shot.', 'Release a soul burst every twelfth shot.'];
+const TEMPER_PAIR_INFO = {
+  '0,4': ['i_armor', 'Blocks a hit at low health and bursts around you every fourth shot.'],
+  '1,3': ['hia', 'Every fifth shot can finish a weakened monster.'],
+  '5,6': ['crown', 'Each shot has a one-in-four chance to deal four times damage. The rest deal a quarter.'],
+  '0,7': ['e_slow', 'Alternate between slowing monsters and dealing double damage.'],
+};
+const arsenalTile = (key, icon, title, on = true, more = '') => tile('bk:' + key, img(icon, 100), on, title, more);
+function arsenalBookInfo(kind, id) {
+  const title = (icon, name) => `${img(icon, 130)}<h2>${name}</h2>`;
+  if (kind === 'forbid') {
+    const i = Number(id), q = FORBIDDEN[i];
+    if (!q) return '';
+    const own = blackOwn(i), mastery = Math.min(3, blackRank(i)), gold = own && mastery === 3;
+    const tasks = [1, 2, 3].map((lv, n) => {
+      const [, need, task] = blackTask({ i, lv, gold: 0 });
+      return note('i_up', `${['I → II', 'II → III', 'III → IV'][n]} · ${task}`, String(need));
+    }).join('');
+    return title(blackIcon({ i, gold }), q[0]) + `<p>${q[2]}</p>` +
+      note('blackpearl', own ? 'Owned' : 'Black Bazaar', own ? 'Equip it from the Black Bazaar on the main menu.' : `${q[1]} Black Pearls at the Black Bazaar on the main menu.`) +
+      '<p>Slot 7 in regular and Endless runs. Resets to Awakening I each run.</p>' +
+      tasks + note('blackpearl', 'Mastery', `${mastery}/3 awakenings to IV. Gilded replaces the first task with 40 kills and adds a fire blast at IV.`) +
+      `<details><summary>Earn Black Pearls</summary>${PEARL_SOURCES}</details>`;
+  }
+  if (kind === 'blind') return title('i_fuse', 'Blind Date') +
+    '<p>In a regular or Endless shop, keep one weapon and give it up to four echoes from other weapons. Each echo triggers the next.</p>' +
+    note('i_fuse', 'Mutations', '25% chance of one mutation. A 1% Abomination roll gives three.') +
+    note('i_lock', 'Secret recipes', 'Find a special combination to reveal its recipe in the Book.');
+  if (kind === 'mutation') {
+    if (id === 'abomination') return title('c_crown', 'Abomination') + '<p>A 1% fusion roll gives three different mutations.</p>';
+    const q = WILD_TRAITS[id];
+    return q ? title(MUTATION_IC[id], q[0]) + `<p>${q[1]}.</p>` : '';
+  }
+  if (kind === 'wild') {
+    const q = WILD_SECRET[id];
+    if (!q) return '';
+    if (!wildRecipeSeen(id)) return title('i_lock', '???') + '<p>Discover this recipe through Blind Date.</p>';
+    const [a, b, name, effect] = q;
+    return title('wild_' + id, name) + `<p>${effect}.</p><div class="chips">${chip(a, WEAPONS[a].name)}${chip(b, WEAPONS[b].name)}</div>`;
+  }
+  if (kind === 'fusion') {
+    if (id === undefined) return title('blackpearl', 'Forbidden Fusion') + '<p>At Awakening IV, absorb one weapon in the shop. Its echo fires every third attack for the rest of the run. Five pairs have special effects.</p><p>The absorbed weapon’s sticker and taped sidekick return to your inventory.</p>';
+    const pair = BLACK_COMBOS[id];
+    if (!pair) return '';
+    const [i, w] = pair;
+    return title(blackIcon({ i }), 'Forbidden Fusion') + `<div class="chips">${chip(blackIcon({ i }), FORBIDDEN[i][0])}${chip(w, WEAPONS[w].name)}</div><p>${blackPromise({ i }, w)}</p>`;
+  }
+  if (kind === 'spirit') return title('blackpearl', 'Living Weapons') + '<p>Fuse a weapon twice or awaken a Forbidden weapon to IV to give it a spirit. Combine two spirits listed under Spirit Pairs to unlock a pair ability. Find Weapon talk in Settings.</p>' +
+    bondName.map((name, i) => note('blackpearl', name, BOND_INFO[i])).join('');
+  if (kind === 'temper') {
+    const q = TEMPER[id];
+    return q ? title(TEMPER_IC[id], q[0]) + `<p>${q[1]}.</p>` + note('blackpearl', 'Bond task', `${q[2]} · ${q[3]} per rank`) : '';
+  }
+  if (kind === 'pair' && Object.hasOwn(TEMPER_PAIR, id)) {
+    const people = id.split(',').map(i => chip(TEMPER_IC[i], TEMPER[i][0])).join('');
+    const [icon, effect] = TEMPER_PAIR_INFO[id];
+    return title(icon, TEMPER_PAIR[id]) + `<div class="chips">${people}</div><p>${effect}</p>`;
+  }
+  return '';
+}
+
+function arsenalRecipes() {
+  return tiles(`Blind Date <small>${WILD_SECRET.filter((_, i) => wildRecipeSeen(i)).length}/${WILD_SECRET.length}</small>`, [arsenalTile('blind', 'i_fuse', 'Blind Date'),
+    ...WILD_SECRET.map((q, i) => {
+      const seen = wildRecipeSeen(i);
+      return arsenalTile('wild:' + i, seen ? 'wild_' + i : 'i_lock', seen ? q[2] : 'Undiscovered recipe', seen);
+    })]) +
+    tiles('Mutations', [...WILD_TRAITS.map(([name], i) => arsenalTile('mutation:' + i, MUTATION_IC[i], name)),
+      arsenalTile('mutation:abomination', 'c_crown', 'Abomination')]) +
+    tiles('Forbidden Fusion', [arsenalTile('fusion', 'blackpearl', 'Forbidden Fusion'),
+      ...BLACK_COMBOS.map(([i, w], j) => arsenalTile('fusion:' + j, w, FORBIDDEN[i][0] + ' + ' + WEAPONS[w].name))]);
+}
+
+function arsenalWeapons() {
+  const count = FORBIDDEN.filter((_, i) => blackOwn(i)).length;
+  return tiles(`Forbidden <small>${count}/${FORBIDDEN.length}</small>`, FORBIDDEN.map(([name], i) => {
+    const own = blackOwn(i), gold = own && blackRank(i) >= 3;
+    return arsenalTile('forbid:' + i, blackIcon({ i, gold }), name, own, gold ? `<i>${ic('i_check', 'Gilded unlocked')}</i>` : '');
+  })) +
+    tiles('Living Weapons', [arsenalTile('spirit', 'blackpearl', 'Living Weapons'),
+      ...TEMPER.map(([name], i) => arsenalTile('temper:' + i, TEMPER_IC[i], name))]) +
+    tiles('Spirit Pairs', Object.entries(TEMPER_PAIR).map(([key, name]) => arsenalTile('pair:' + key, TEMPER_PAIR_INFO[key][0], name)));
+}
 function drawMix() { // sổ công thức: món hợp thể nào chưa làm ra thì chỉ thấy bóng
   const got = META.st.fuse || {}, cell = (k, c = '') => `<button class="slot ${c}" data-info="w:${k}" data-k="w${k}" aria-label="${WEAPONS[k].name}">${img(k, 100)}${setBadge(WEAPONS[k].set)}</button>`;
-  $('ach').innerHTML = `${bookTop()}<section class="achs book">${reactHTML()}<h2>Fusions <small>${PAIRS.filter(k => got[k]).length}/${PAIRS.length}</small></h2>${PAIRS.map(f => { const [a, b] = WEAPONS[f].fuse, on = got[f]; return `<article class="ach"><div class="mix">${cell(a)}<i>+</i>${cell(b)}<i>=</i>${on ? cell(f, 'lv3') : `<div class="slot dark" role="img" aria-label="Not discovered yet">${img(f, 100)}</div>`}</div><b>${on ? WEAPONS[f].name : '???'}</b><p>${on ? WEAPONS[f].s : `${WEAPONS[a].name} + ${WEAPONS[b].name}`}</p></article>`; }).join('')}<h2>Triple Threats <small>${TRIPLES.filter(k => got[k]).length}/${TRIPLES.length}</small></h2>${TRIPLES.map(f => { const [a, b] = WEAPONS[f].fuse, on = got[f]; return `<article class="ach"><div class="mix">${cell(a)}<i>+</i>${cell(b)}<i>=</i>${on ? cell(f, 'lv3') : `<div class="slot dark" role="img" aria-label="Not discovered yet">${img(f, 100)}</div>`}</div><b>${on ? WEAPONS[f].name : '???'}</b><p>${on ? WEAPONS[f].s : `${WEAPONS[a].name} + ${WEAPONS[b].name}`}</p></article>`; }).join('')}${dishBook()}</section>`;
+  $('ach').innerHTML = `${bookTop()}<section class="achs book">${reactHTML()}<h2>Fusions <small>${PAIRS.filter(k => got[k]).length}/${PAIRS.length}</small></h2>${PAIRS.map(f => { const [a, b] = WEAPONS[f].fuse, on = got[f]; return `<article class="ach"><div class="mix">${cell(a)}<i>+</i>${cell(b)}<i>=</i>${on ? cell(f, 'lv3') : `<div class="slot dark" role="img" aria-label="Not discovered yet">${img(f, 100)}</div>`}</div><b>${on ? WEAPONS[f].name : '???'}</b><p>${on ? WEAPONS[f].s : `${WEAPONS[a].name} + ${WEAPONS[b].name}`}</p></article>`; }).join('')}<h2>Triple Threats <small>${TRIPLES.filter(k => got[k]).length}/${TRIPLES.length}</small></h2>${TRIPLES.map(f => { const [a, b] = WEAPONS[f].fuse, on = got[f]; return `<article class="ach"><div class="mix">${cell(a)}<i>+</i>${cell(b)}<i>=</i>${on ? cell(f, 'lv3') : `<div class="slot dark" role="img" aria-label="Not discovered yet">${img(f, 100)}</div>`}</div><b>${on ? WEAPONS[f].name : '???'}</b><p>${on ? WEAPONS[f].s : `${WEAPONS[a].name} + ${WEAPONS[b].name}`}</p></article>`; }).join('')}${dishBook()}</section>${arsenalRecipes()}`;
 }
 function drawRelicBook() { const got = META.st.relics || {}; $('ach').innerHTML = `${bookTop()}<section class="achs foes">${Object.entries(RELICS).map(([k, q]) => `<article class="ach foe ${got[k] ? '' : 'dark'}">${img(k, 100)}<div><b>${got[k] ? q.name : '???'}</b><p>${got[k] ? q.s : 'Beat a champion wave to find relics'}</p></div></article>`).join('')}</section>`; }
 function drawHeroes() { const won = META.st.hero || {}, gold = META.st.gold || {}; $('ach').innerHTML = `${bookTop()}${Object.values(CLASSES).map(q => tiles(`${ic(q.ic)}${q.name}`, q.L.map(h => tile('h:' + h, img(h, 100), heroWaves(h), CHARS[h].name, rarPips({ ra: heroRank(h) }) + (won[h] ? `<i>${ic(gold[h] ? 'cup' : 'i_check', 'Won')}</i>` : ''), rarCls({ ra: heroRank(h) }))))).join('')}`; }
 function drawGunPage() {
   const got = new Set(gunsSeen()), lv = META.st.gl || {}, ra = META.st.wr || {}, my = mythsSeen(), one = k => WEAPONS[k].fuse && !got.has(k) ? `<div class="tl dark" role="img" aria-label="Not discovered yet">${img(k, 100)}</div>` : tile('w:' + k, img(k, 100), got.has(k), WEAPONS[k].name, rarPips({ ra: ra[k] }) + (lv[k] ? stars(lv[k]) : ''), rarCls({ ra: ra[k] }));
-  $('ach').innerHTML = `${bookTop()}${Object.keys(SETS).map(s => tiles(SETS[s].name, BASE_GUNS.filter(k => WEAPONS[k].set === s).map(one))).join('')}${tiles('Fusions', PAIRS.map(one))}${tiles('Triple Threats', TRIPLES.map(one))}${tiles(`Myths <small>${my.length}/${Object.keys(MYTHS).length}</small>`, Object.keys(MYTHS).map(k => tile('r:my_' + k, img('my_' + k, 100), my.includes(k), my.includes(k) ? MYTHS[k].name : '???', '', my.includes(k) ? 'rar3' : '')))}`;
+  $('ach').innerHTML = `${bookTop()}${Object.keys(SETS).map(s => tiles(SETS[s].name, BASE_GUNS.filter(k => WEAPONS[k].set === s).map(one))).join('')}${tiles('Fusions', PAIRS.map(one))}${tiles('Triple Threats', TRIPLES.map(one))}${tiles(`Myths <small>${my.length}/${Object.keys(MYTHS).length}</small>`, Object.keys(MYTHS).map(k => tile('r:my_' + k, img('my_' + k, 100), my.includes(k), my.includes(k) ? MYTHS[k].name : '???', '', my.includes(k) ? 'rar3' : '')))}${arsenalWeapons()}`;
 }
 function drawItems() {
   const got = META.st.it || {}, K = Object.keys(ITEMS), part = (h, f) => tiles(h, K.filter(f).map(k => tile((got[k] ? 'i:' : 'u:') + k, img(k, 100), got[k], got[k] ? ITEMS[k].name : '???', got[k] > 1 ? `<small>×${got[k]}</small>` : '')));

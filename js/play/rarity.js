@@ -169,6 +169,7 @@ FORBIDDEN.forEach((q,i)=>{
 });
 const blackOwn=i=>!!META.st.bazaar?.[i], blackRank=i=>META.st['awaken'+i]||0;
 const pearls=()=>Math.max(0,(META.st.pearls||0)-FORBIDDEN.reduce((s,q,i)=>s+(blackOwn(i)?q[1]:0),0));
+const PEARL_SOURCES = 'Danger 3 / 4 / 5 wins +1 / 2 / 3 · Boss Rush +4 · Daily first win +1 · Every fifth Endless wave +1';
 function pearlPay(r,win=false,daily=0) {
   if (r.gym||isTale(r)||isTour(r)||r.vil) return;
   const key='p'+r.wave;
@@ -192,7 +193,7 @@ function bazaarHTML(i) {
   <h3>${q[0]}</h3><p>${q[2]}</p><p>Slot 7 · Standard & Endless · Resets to I each run</p>
   <div class="row">${!own?btn('buy','Buy & equip · '+q[1],pearls()<q[1]):(eq?btn('off','Remove'):'')+(!eq||pick.blackGold?btn('base','Equip'):'')+(rank>=3&&(!eq||!pick.blackGold)?btn('gold','Gilded'):'')}</div>
   <p>Mastery · ${Math.min(rank,3)}/3 awakenings to IV<br>Gilded swaps the first quest for 40 kills and adds a fire blast.</p>
-  <details><summary>Earn pearls</summary>Danger 3 / 4 / 5 wins +1 / 2 / 3 · Boss Rush +4 · Daily first win +1 · Every fifth Endless wave +1</details></div>`;
+  <details><summary>Earn pearls</summary>${PEARL_SOURCES}</details></div>`;
 }
 function packBlack(r) {
   const {blackPick:i,blackGold}=store.get();
@@ -315,9 +316,14 @@ function blackAbsorb(j){
   if(w.tp){r.weapons.push(w.tp);delete w.tp;}
   keepSticker(w);syncHp(r);S.up();fresh='fuse';drawShop();openInfo('forbidden:');
 }
+const BLACK_COMBOS = [
+  [0, 'gay', 'A piercing beam'], [2, 'durian', 'Eight rolling durians'],
+  [3, 'sung', 'Three dice bullets'], [5, 'dan', 'A sound blast'],
+  [6, 'phao', 'A rocket', 'Kills with this weapon also explode.'],
+];
 function blackPromise(q,id){
-  const bonus={'0gay':'A piercing beam','2durian':'Eight rolling durians','3sung':'Three dice bullets','5dan':'A sound blast','6phao':'Explosive kills and a rocket'};
-  return (bonus[q.i+id]||WEAPONS[id].name+' echo')+' every third attack.';
+  const combo = BLACK_COMBOS.find(([i, w]) => i === q.i && w === id);
+  return (combo?.[2] || WEAPONS[id].name + ' echo') + ' every third attack.' + (combo?.[3] ? ' ' + combo[3] : '');
 }
 function blackFusion(q){
   if(q.fed)return note(q.fed,'Forbidden Fusion',blackPromise(q,q.fed));

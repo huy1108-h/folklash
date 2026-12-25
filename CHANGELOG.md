@@ -1109,3 +1109,9 @@ Vũ khí có linh hồn sau hai lần Fuse hoặc đạt Forbidden IV. Tám tín
 - Bot mặc trọn bộ từ đầu ở Torii Story, Danger 4. Dye Hard và Feat of Clay đều thắng 7/12. Glaze of Glory từ 11 xuống 8/12. Print Charming từ 11 xuống 6/12. Cùng hạt giống ban đầu, mỗi nhóm còn ít ván.
 - Bài `round-156` thử lưu giữa cảnh hỗn hợp và giả lập xoá trắng hình tướng/quái ở wave 6. Kho hình phục hồi trong Chromium, đã soi sân đông ở năm cỡ khung. Còn chờ thử trên điện thoại thật.
 - Tổng cộng 145/145 bài qua sau khi chạy lại bài Extra Cheese. Bản cuối đạt 4.051 lần lưu rồi dựng lại, fuzz 123 ván, fuzz nhắm đúng đội hình từng lỗi 333 ván và monkey 1.261 lượt bấm.
+
+## Bổ sung Book cho đợt 146–149 (25/12/2026)
+
+- **Recipes** có Blind Date, năm đột biến, Abomination, bốn công thức bí mật và năm cặp Forbidden Fusion. Công thức bí mật hiện khi ghép được và giữ qua các ván.
+- **Weapons** có đủ tám vũ khí Forbidden, nhiệm vụ Awakening, điều kiện Gilded, tám tính cách Living Weapons, bốn bậc Bond và bốn cặp linh hồn đặc biệt.
+- Book nhận lại công thức bí mật nếu vũ khí vẫn nằm trong bản lưu cũ. Tiến độ nhận quà của từng trang giữ theo các mục sưu tầm cũ. Bài `book-arsenal` kiểm các mục mới, tải lại trang và bản lưu cũ.
