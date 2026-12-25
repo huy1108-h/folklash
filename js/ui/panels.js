@@ -38,10 +38,10 @@ function drawEmber(q) {
 // Bảng Settings: mọi tuỳ chọn ở một chỗ, mở từ màn chính hoặc lúc tạm dừng.
 const GEAR = '<svg viewBox="0 0 12 12" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true"><path d="M5 0h2v2h1V1h2v2h1v2h1v2h-1v2h-1v2H8v-1H7v2H5v-2H4v1H2V9H1V7H0V5h1V3h1V1h2v1h1zM5 4H4v1H3v2h1v1h1v1h2V8h1V7h1V5H8V4H7V3H5z" fill="currentColor"/></svg>';
 const OPTS = [
-  {id:'banter',name:'Weapon talk',s:'Living weapon chatter',on:()=>!G.noBanter},
   { id: 'mute', name: 'Sound', s: 'Hits, coins, doom', lv: ['mute', 'soft'] }, { id: 'music', name: 'Music', s: 'One tune per map', lv: ['quietMusic', 'softMusic'] },
   { id: 'still', name: 'Screen shake', s: 'Big hits rattle the screen', on: () => !G.still }, { id: 'nums', name: 'Damage numbers', s: 'See every hit', on: () => !G.noNum },
   { id: 'auto', name: 'Auto ultimate', s: 'Fires by itself in a crowd', on: () => !!G.autoUlt }, { id: 'lefty', name: 'Left-handed', s: 'Ultimate button on the left', on: () => !!G.lefty },
+  {id:'banter',name:'Weapon talk',s:'Living weapon chatter',on:()=>!G.noBanter},
 ];
 const setHand = () => document.body.classList.toggle('lefty', !!G.lefty);
 let setsBack = null;

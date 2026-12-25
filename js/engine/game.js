@@ -175,7 +175,7 @@ function hurtFoe(e, d, kx = 0, ky = 0, o = {}) {
     if (crit) { S.crit(); if (sure) freeze(.07, .3); jolt(sure ? 6 : 3); critFx(e, set, d, hx, hy, ha, sure); if (e.dead) return; } // chảy máu có thể giết ngay trong đòn, đừng giết thêm lần nữa
     const m = boss ? 0 : 1 / (1 + e.r / 30) * (e.f.champ ? .2 : 1) * (hasTwist('bouncy') ? 2.6 : 1) * (1 + W.s.shove); e.kx += kx * m; e.ky += ky * m; if (e.solid > 0 && !(e.sn > 0)) rxPush(e);
   }
-  if(o.spirit?.i===7&&o.spirit.pair!=='0,7')d=Math.min(d,Math.max(0,e.hp-1));
+  if(o.spare)d=Math.min(d,Math.max(0,e.hp-1));
   if (!o.dot && !o.pal && d > (W.smack || 0)) W.smack = d; if (o.pal) buddyDealt(Math.min(d, Math.max(0, e.hp))); else if (o.w) { const q = G.run.dealt ||= {}; q[o.w] = (q[o.w] || 0) + Math.min(d, Math.max(0, e.hp)); } if (W.gym) W.gym.sum += Math.min(d, Math.max(0, e.hp)); if(G.run.black?.i===4&&!o.black){const q=G.run.black,v=Math.min(d,Math.max(0,e.hp));q.bank+=v;blackProgress(q,'bank',v);}
   e.hp -= d; weigh(e); if (W.ties?.length && !o.tie) tieHurt(e, d); if (e.hb && !o.hb) hbHurt(e, d); if (e.f.boss && finCatch(e)) return;
   if (boss) { charge(d / W.bossHp * ULT_NEED * 2); W.sum = (W.sum || 0) + d; if (crit) W.sumC = 1; if (W.time - (W.sumT || 0) > .3) { say(e.x, e.y - 90, Math.round(W.sum), W.sumC ? '#ffd23f' : '#fff', 1); W.sum = W.sumC = 0; W.sumT = W.time; } }
@@ -320,8 +320,8 @@ function stepGun(g, dt, o, mul = 1) {
   if (k.six && !w.melee && ++W.shotN % k.six === 0) { d *= k.sixMul; g.hot = op.hot = 1; if (k.fan6) evoSix(o, d, op, e); say(x, y - 16, 'Bang!', '#ffd23f', 1); act(o, 'spin', .32); } else g.hot = 0; if (T) stickFire(g, o, d, op); if (g.ra) quirkFire(g, op, d); const my = g.ra > 2 && MYTHS[g.q], pic = my && g.q === g.id ? 'my_' + g.id : 0, big = (g.hot ? 1.6 : 1) * (g.ra ? quirkRg(g) : 1);
   const go = (id, v, t, more = {}, b = a) => { const s = shot({ id, x, y, vx: Math.cos(b) * v, vy: Math.sin(b) * v, t, dmg: d, rot: b, o: op, hi: up, ...more, size: (more.size || 30) * big }); if (g.q === 'wide' && s.r > 0) s.r *= quirkRg(g); if (pic && id === g.id) s.pic = pic; my?.shot?.(s, { g }); return s; };
   const cone = (half, from = o) => { for (const q of W.foes) { const dx = q.x - from.x, dy = q.y - from.y, l = hyp(dx, dy) || 1; if (l > rg + q.r) continue; let z = Math.abs(Math.atan2(dy, dx) - a); if (z > Math.PI) z = TAU - z; if (z < half || l < q.r + 24) hurtFoe(q, d, dx / l * 280, dy / l * 280, op); } }; // sát người thì góc nào cũng trúng
-  if(mine&&g.soul){op.spirit=g.soul;d*=spiritPulse(g.soul,e,d,g.id);if(!d)return;}
-  if (mine && (g.chain || g.mut)) d=wildFire(g,e,x,y,a,d,op);
+  if((mine||o===W.buddy)&&g.soul){op.spirit=g.soul;op.spare=g.soul.pair==='0,7'?g.soul.shot%2===0:g.soul.i===7;d*=spiritPulse(g.soul,e,d,g.id);if(!d)return;}
+  if ((mine || o===W.buddy) && (g.chain || g.mut)) d=wildFire(g,e,x,y,a,d,op);
   my?.fire?.({ g, o, e, a, rg, d, op, up, mine, x, y, go, cone }); if (sp) return void sp.go({ g, o, e, a, rg, d, op, up, mine, x, y, go, cone });
   switch (g.id) {
     case 'katana': g.swing = g.T = .16; if (mine) kick(a, 2); W.fx.push({ k: 'arc', x: o.x, y: o.y, r: rg, a, h: 1.1, t: .16, T: .16, hi: up }); cone(1.1); if (up) go('song', 520, .6, { pierce: 9, size: 56, r: 26, dmg: d * .6 }); break;
@@ -667,7 +667,7 @@ const q = pose(p), hop = p.moving ? Math.abs(Math.sin(p.walk)) * 6 : 0, rage = (
   drawCrewTop(); drawCryTop(); drawWanted(); drawWish(); drawJobTop(); drawEdTop(); drawHolTop(); drawCrowdTop(); drawRookRun(); drawShowTop(); drawWallsTop(); drawToysTop(); drawTroy(); drawGearTop(); drawLootTop(); drawBuddyTop(); drawEvoTop(); drawGangTop(); drawNemTop(); drawFinTop(); drawMeteors(); drawStory(); drawNap(vw, vh); drawGold(); drawNose(); drawFan(); if (W.k.sew) drawFrank(); drawHearts(); drawCookTop(); drawMoonTop(); if (run.vil) drawVilTop(); drawDoorTop(); if (W.ult) ultOf(run).draw?.(W.ult); for (const s of W.shots) { const up = s.lob ? Math.sin(clamp(s.t / s.T, 0, 1) * Math.PI) * 70 : 0; if (s.hide || s.low) continue; if (s.lob) shadow(s.x, s.y, 11); put(s.pic || s.id, s.size, s.x, s.y - up, { sx: s.sx, sy: s.sy, rot: s.run || s.sway || s.kite ? Math.sin(W.time * (s.run ? 18 : s.sway ? 14 : 4) + s.y * (s.run ? 1 : 0)) * .12 : s.spin ? W.time * s.spin : s.rot || 0, flip: s.flip || 1 }); }
   for (const b of W.bad) if (b.old) { cx.globalAlpha = .75; cx.fillStyle = '#6a3ad0'; cx.beginPath(); cx.arc(b.x, b.y, 18, 0, TAU); cx.fill(); cx.globalAlpha = 1; cx.strokeStyle = '#ffb0e0'; cx.lineWidth = 3; cx.stroke(); }
   for (const b of W.bad) put(b.id, b.sz || (b.old ? 26 : 30), b.x, b.y, b.aim ? { rot: Math.atan2(b.vy, b.vx) } : b.id === 'luama' || b.id === 'hoama' || b.id === 'p_note' || b.id === 'p_q' ? {} : { rot: W.time * 5 });
-  drawFx(); drawSkyTop(ox, oy, vw, vh); drawHolSky(ox, oy, vw, vh); drawTxt();
+  drawFx(); drawSkyTop(ox, oy, vw, vh); drawHolSky(ox, oy, vw, vh); drawTxt(ox,oy,vw,vh);
   const low = p.hp < W.s.hp * .3 && !W.lost ? .22 + (calm ? 0 : Math.sin(W.time * 6) * .08) : 0, red = Math.max(low, W.hurtT * 1.3);
   if (red > 0) { cx.setTransform(dpr, 0, 0, dpr, 0, 0); const g = cx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .32, w / 2, h / 2, hyp(w, h) * .55); g.addColorStop(0, 'rgba(200,20,10,0)'); g.addColorStop(1, `rgba(200,20,10,${red})`); cx.fillStyle = g; cx.fillRect(0, 0, w, h); }
   if (W.omen || hasTwist('dark')) { // sương mù và trăng máu phủ lên sân
@@ -697,9 +697,15 @@ function drawFx() { // hạt, tia, vòng sáng
     else { const e2 = f.a - f.h + 2 * f.h * Math.min(1, q * 1.6); cx.fillStyle = f.c || (f.hi ? '#ffd23fb0' : '#fff8eaaa'); cx.beginPath(); cx.arc(f.x, f.y, f.r, f.a - f.h, e2); cx.arc(f.x + Math.cos(f.a) * f.r * .2, f.y + Math.sin(f.a) * f.r * .2, f.r * .62, e2, f.a - f.h, true); cx.fill(); cx.strokeStyle = '#fff'; cx.lineWidth = 4; cx.beginPath(); cx.arc(f.x, f.y, f.r, f.a - f.h, e2); cx.stroke(); } cx.globalAlpha = 1;
   }
 }
-function drawTxt() { // số sát thương và chữ nổi
+function drawTxt(ox,oy,vw,vh) { // số sát thương và chữ nổi
   cx.textAlign = 'center'; cx.lineJoin = 'round';
-  for (const t of W.txt) { const age = t.T - t.t, pop = age < .1 ? 1 + (t.big ? .9 : .45) * (1 - age / .1) : 1; cx.globalAlpha = Math.min(1, t.t * 3); if (inkDry()) { word(t.s, t.big ? 36 : 25, (t.big ? 36 : 25) * pop, t.x, t.y, t.c); continue; } lettering(cx, Math.round((t.big ? 36 : 25) * pop)); cx.strokeStyle = INK; cx.strokeText(t.s, t.x, t.y); cx.fillStyle = t.c; cx.fillText(t.s, t.x, t.y); } cx.globalAlpha = 1;
+  for (const t of W.txt) {
+    if(t.banter){
+      const x=clamp(t.x,ox+104,ox+vw-104),y=clamp(t.y,oy+45,oy+vh-35),l=t.s.length*5+16;
+      cx.globalAlpha=Math.min(1,t.t*3);cx.fillStyle='#2b1a42';cx.fillRect(x-l,y-17,l*2,33);
+      cx.fillRect(x-6,y+16,12,5);word(t.s,25,18,x,y,t.c);continue;
+    }
+    const age = t.T - t.t, pop = age < .1 ? 1 + (t.big ? .9 : .45) * (1 - age / .1) : 1; cx.globalAlpha = Math.min(1, t.t * 3); if (inkDry()) { word(t.s, t.big ? 36 : 25, (t.big ? 36 : 25) * pop, t.x, t.y, t.c); continue; } lettering(cx, Math.round((t.big ? 36 : 25) * pop)); cx.strokeStyle = INK; cx.strokeText(t.s, t.x, t.y); cx.fillStyle = t.c; cx.fillText(t.s, t.x, t.y); } cx.globalAlpha = 1;
 }
 function drawThumb(dpr) { // cần điều khiển trên điện thoại
   if (input.stick) { const s = input.stick; cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.fillStyle = '#fff3'; cx.beginPath(); cx.arc(s.x, s.y, 52, 0, TAU); cx.fill(); cx.fillStyle = '#fffb'; cx.beginPath(); cx.arc(s.x + s.dx * 42, s.y + s.dy * 42, 22, 0, TAU); cx.fill(); }

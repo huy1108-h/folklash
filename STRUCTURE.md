@@ -100,7 +100,7 @@ folklash/
 │   └── ui/             GIAO DIỆN
 │       ├── ui.js           Menu, shop, bảng chi tiết, tạm dừng, cuối ván, phím bấm
 │       ├── meta.js         Xu, giá tướng, thành tựu gốc, Passport, lưu tiến trình
-│       ├── book.js         Màn Awards, bảng Pins, Book (bìa, 11 trang, quà), mọi câu chuyện trong sổ
+│       ├── book.js         Màn Awards, bảng Pins, Book (bìa, 13 trang, quà), mọi câu chuyện trong sổ
 │       └── panels.js       Settings, mã lưu, câu nói của tướng, tay cầm
 │
 ├── pixelfx/            Thư viện hiệu ứng của người khác (giấy phép MIT). Đừng sửa
@@ -153,13 +153,13 @@ Cột "Tìm chữ" là chữ để tìm (Ctrl+F) trong file đó.
 | Muốn sửa | File | Tìm chữ |
 |---|---|---|
 | Chỉ số, mô tả, tài năng của 15 tướng đầu | `js/play/data.js` | tên tướng |
-| Chỉ số, mô tả, tài năng của 12 tướng sau | file của tướng đó trong `js/heroes/` | `CHARS` |
+| Chỉ số, mô tả, tài năng của 15 tướng sau | file của tướng đó trong `js/heroes/` | `CHARS` |
 | Tiến hoá (Plot Twist): việc phải làm, sức mạnh, hình dạng mới | `js/play/evolve.js` | `const EVO` |
 | Kiểu đánh của vũ khí cấp 4 (Split Decision) | `js/play/split.js` | `const SPLIT` |
 | Bộ phận quái Frank khâu được: sức mạnh, hình, loài nào cho phần gì | `js/heroes/frank.js` | `PART`, `PART_OF`, `PART_ART` |
 | Lớp tướng: ai thuộc lớp nào, 15 kỹ năng của lớp, nút lọc | `js/heroes/classes.js` | `const CLASSES`, `BRING` |
 | Hạng tướng: bao nhiêu wave thì lên, tài năng thứ tư | `js/heroes/ranks.js` | `RANK_AT`, `const FOURTH` |
-| Tuyệt chiêu | `js/play/ult.js`; năm tướng cuối ở `boulder.js`, `peak.js`, `fan.js` | `ULTS` |
+| Tuyệt chiêu | `js/play/ult.js`; tướng về sau trong `js/heroes/` | `ULTS` |
 | Hình tướng | `js/engine/pix.js`, tướng sau ở file riêng | `HERO` |
 | Cảnh quê nhà phía sau | `js/art/scenes.js`, tướng sau ở file riêng | `LANDS` |
 | Câu nói quanh lửa trại | `js/ui/panels.js` | `QUIPS` |
@@ -230,7 +230,7 @@ Cột "Tìm chữ" là chữ để tìm (Ctrl+F) trong file đó.
 | Màu chính của game | `style.css`, mấy dòng đầu | `:root` |
 | Màn hình chính, kệ năm chế độ | `js/ui/ui.js` | `drawStart`, `shelfHTML` |
 | Chọn tướng, chọn map | `js/ui/ui.js` | `drawMenu`, `drawMaps`; cảnh map: `mapWide`, `mapThumb` trong `js/maps/maps.js` |
-| Awards, bìa Book và 11 trang của Book | `js/ui/book.js` | `const BOOK`, `PAGE_DRAW` |
+| Awards, bìa Book và 13 trang của Book | `js/ui/book.js` | `const BOOK`, `PAGE_DRAW` |
 | Bảng Boss Rush | `js/play/modes.js` | `openRushes` |
 | Shop | `js/ui/ui.js` | `drawShop` |
 | Bảng chi tiết khi bấm vào một món | `js/ui/ui.js` | `openInfo` |

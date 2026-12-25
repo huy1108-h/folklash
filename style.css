@@ -610,3 +610,48 @@ body.pad button:focus{outline:4px solid #fff;outline-offset:3px}#ultBtn.full .pk
  .blackShop .row{grid-column:1;grid-row:5}
  .blackShop details{grid-column:2}
 }
+
+.blackShop h2{display:flex;align-items:center;justify-content:center;gap:7px;padding-right:12px}
+.blackShop h2 img{width:42px;height:42px;image-rendering:pixelated}
+.blackShop .row {display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.blackShop .row button{width:auto;min-height:44px;font-size:18px}
+.blackShop .blackGrid button{position:relative}
+.blackGrid button.gold:after{content:"";position:absolute;inset:2px;pointer-events:none;border:2px solid #f4cbff}
+@media(max-width:400px){.blackShop h2{font-size:29px}.blackShop h2 img{width:33px;height:33px}}
+@media(max-height:480px){.blackShop h2{font-size:24px}.blackShop h2 img{width:30px;height:30px}}
+
+.blackFeed{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));width:min(390px,100%);gap:5px}
+.blackFeed button{display:grid;place-items:center;gap:2px;padding:4px 0;height:auto;min-width:0;min-height:48px}
+.blackFeed img{width:34px;height:34px;image-rendering:pixelated}
+.blackFeed .stars{transform:scale(.7)}
+@media(max-width:380px){.blackFeed{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-height:480px){#info .card:has(.blackFeed){display:grid;grid-template-columns:30% 1fr;align-items:center;gap:4px}
+#info .card:has(.blackFeed)>.x{grid-column:2;grid-row:1;align-self:start}
+#info .card:has(.blackFeed)>h2{grid-column:2;grid-row:1;margin-right:42px}
+#info .card:has(.blackFeed)>img{grid-column:1;grid-row:1/4;width:75px;height:75px;margin:auto}
+#info .card:has(.blackFeed)>h2{font-size:25px}
+#info .card:has(.blackFeed)>p{font-size:15px;margin:2px}
+#info .card:has(.blackFeed)>:nth-child(n+6){grid-column:1/-1}
+.blackFeed{margin:auto}}
+
+@media(max-height:480px){
+ #sets .opts{gap:5px}
+ #sets .opts button{font-size:15px;min-height:44px;padding:3px 10px}
+ #sets .opts button b{font-size:17px}
+ #sets .card{gap:6px}
+}
+
+@media(min-height:481px) and (max-height:780px){
+ #sets .card{gap:6px;padding:14px;max-height:96vh;overflow:auto}
+ #sets .opts{gap:5px}
+ #sets .opts button{min-height:46px;padding-block:3px;font-size:16px}
+ #sets .opts button b{font-size:19px}
+}
+@media(min-width:640px) and (min-height:481px) and (max-height:670px){
+ #sets .card{width:min(690px,96vw)}
+ #sets .opts{grid-template-columns:repeat(2,1fr)}
+}
+
+/* Có thêm Blind Date thì xuống hàng trước khi nút bán bị ép mất số. */
+#info .do .row:has([data-info^="blind:"]){display:flex;flex-wrap:wrap;gap:9px}
+#info .do .row:has([data-info^="blind:"]) button{flex:1 0 auto;padding-inline:7px;white-space:nowrap}

@@ -88,21 +88,32 @@ WILD_SECRET.forEach((q,i) => {
   ART['wild_'+i] = [[q[4], ['M-40 0A40 40 0 1 0 40 0A40 40 0 1 0 -40 0','M-36 -42H36V28L20 44H-36Z','M-44 -24H44V40H-44ZM-35 -38H-8V-28H-35Z','M-44 -30H8V-42H40V4H22V36H-30V14H-44Z'][i],6],
     ['#241934', [el(0,0,22),'M-22 -23H22V-15H-22ZM-22 -4H12V4H-22ZM-22 15H21V22H-22Z','M-30 0H30V30H-30ZM-28 -18H-14V-6H-28Z','M-22 -20H18V0H4V9H-6V-8H8V-12H-22ZM-6 14H4V24H-6Z'][i],0]];
 });
+// Merge giữ đặc tính kể cả khi bấm từ phía món thường.
+function inheritWild(to,w){
+  if(!w.chain&&!w.mut&&!w.soul&&!w.joins)return;
+  if(w.chain)to.chain=[...(to.chain||[]),...w.chain].slice(0,4);
+  if(w.mut&&w.mut.length>(to.mut?.length||0))to.mut=w.mut;
+  if(w.soul&&(!to.soul||w.soul.bond>to.soul.bond))to.soul=w.soul;
+  to.joins=Math.max(to.joins||0,w.joins||0);
+}
 function checkWild(w) {
   checkSpirit(w);
+  if(!Number.isInteger(w.spinCount)||w.spinCount<0||w.spinCount>5)delete w.spinCount;
   if (!Array.isArray(w.chain) || !w.chain.length || w.chain.length>4 || !w.chain.every(id=>typeof id==='string' && Object.hasOwn(WEAPONS,id))) delete w.chain;
   if (!Array.isArray(w.mut) || ![1,3].includes(w.mut.length) || !w.mut.every(n=>Number.isInteger(n)&&n>=0&&n<5)) delete w.mut;
 }
-function wildRoll(g,a,b,roll=Math.random()) {
+function wildRoll(g,a,b,roll) {
   spiritMerge(g,a,b);
   const chain = [...(a.chain||[]), ...(b.chain||[])];
   if (chain.length) g.chain = chain.slice(0,4);
+  if(!plainRun(G.run))return;
+  roll??=Math.random();
   if (roll < .01) {
     const pool=[0,1,2,3,4]; g.mut=Array.from({length:3},()=>pool.splice(Math.floor(rnd(pool.length)),1)[0]);
   } else if (a.mut || b.mut || roll < .26) g.mut = a.mut || b.mut || [Math.floor(rnd(5))];
 }
 function wildFits(a,b) {
-  return a && b && a!==b && a.id!==b.id && (a.chain?.length||0)+(b.chain?.length||0)<4;
+  return plainRun(G.run) && a && b && a!==b && a.id!==b.id && (a.chain?.length||0)+(b.chain?.length||0)<4;
 }
 function blindFuse(i,j) {
   const r=G.run, a=r.weapons[i], b=r.weapons[j];
@@ -125,24 +136,40 @@ function blindPanel(i) {
 function echoChain(ids,x,y,a,d,op,size=1) {
   if (!ids.length || W.shots.length>180) return;
   const [id,...rest]=ids, w=WEAPONS[id], speed=id==='sung'?720:id==='durian'?310:490;
+  const returning=['bumer','nonla','yoyo','pizza'].includes(id);
+  const heavy=['anvil','gay','tre','chop'].includes(id);
+  if(id==='voodoo'){
+    const t=foesIn(480,x,y).sort((p,q)=>q.hp-p.hp)[0];if(t)a=Math.atan2(t.y-y,t.x-x);
+  }
   let spent=false;
   const follow=(e,s)=>{
     if (spent) return; spent=true;
-    if (id==='phao'||id==='den') boom(s.x,s.y,68,d,op);
+    if (id==='phao'||id==='den'||id==='anvil') boom(s.x,s.y,68,d,op);
+    if(id==='bua'||id==='dieu'){
+      const t=nearest(s.x,s.y,190,s.hit);if(t)bolt(s.x,s.y,t,d*.7,op);
+    }
+    if(id==='den'||id==='sauce'||id==='ink')W.zones.push({x:s.x,y:s.y,t:1.3,tick:0,r:46,dmg:d*.26,psn:id==='ink',fx:1,w:op.w});
+    if(id==='gourd'||id==='reel'||id==='lao')for(const t of foesIn(110,s.x,s.y))if(!t.f.boss&&!t.f.champ){t.kx=(W.p.x-t.x)*1.7;t.ky=(W.p.y-t.y)*1.7;}
+    if(id==='dan'||id==='tre'||id==='brolly'){ring(s.x,s.y,88,'#9ddbff',.25);boom(s.x,s.y,88,d*.5,op);}
+    if(id==='globe')snowburst(s.x,s.y,62,d*.5,op,.45);
     if (w.fx && !e.dead) afflict(e,w.fx[0],d);
     const next=nearest(s.x,s.y,520,s.hit);
     if (rest.length) echoChain(rest,s.x,s.y,next?Math.atan2(next.y-s.y,next.x-s.x):a,d*.85,op,size);
   };
-  shot({id,x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,t:id==='bumer'?.42:1,dmg:d,o:op,r:13*size,size:31*size,
+  shot({id,x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,t:returning ? .42 : 1,dmg:d,o:op,r:(heavy?20:13)*size,size:(heavy?43:31)*size,
+    wrap:id==='bola',flare:id==='guong',
     rot:a,spin:w.set==='ban'?0:12,pierce:w.set==='ben'||id==='riu'||id==='bumer'?4:0,kb:w.set==='nang'?.8:.12,
-    ret:id==='bumer'?W.p:null,bounce:id==='durian'?2:0,on:follow});
+    ret:returning?W.p:null,bounce:['durian','dep','top','cards','phitieu'].includes(id)?2:0,on:follow});
 }
 function wildFire(g,e,x,y,a,d,op) {
   const m=g.mut||[], has=n=>m.includes(n)||m.includes(4)&&G.run.wave%4===n;
   const o={...op,dot:1}, size=has(2)?3:1;
   if(has(2)) g.t*=1.28;
-  if(has(3)) { g.roulette=(g.roulette||0)+1; d*=g.roulette%6?.35:10; }
-  if(g.chain) echoChain(g.chain,x,y,a,d*.55,o,size);
+  if(has(3)) {
+    const h=G.run.weapons[g.i], w=g.host?h?.tp:h;
+    if(w){w.spinCount=((w.spinCount||0)+1)%6;d*=w.spinCount ? .35 : 10;}
+  }
+  if(g.chain) echoChain(g.chain,x,y,a,d*.36,o,size);
   if(has(0)) for(const b of [-.22,.22]) echoChain([g.id],x,y,a+b,d*.35,o,.65*size);
   if(has(1)) echoChain([g.id],x,y,a+Math.PI,d*.75,o,size);
   if(has(2)&&!g.chain) echoChain([g.id],x,y,a,d*.8,o,size);
@@ -171,7 +198,7 @@ const bondName=['Stranger','Acquaintance','Besties','Soulbound'];
 const newSpirit=i=>({i,n:0,bond:0,shot:0,heat:0,guard:0,food:0});
 function checkSpirit(w){
   const s=w.soul;
-  if(!s||!Number.isInteger(s.i)||!TEMPER[s.i]||![0,1,2,3].includes(s.bond)||![s.n,s.shot,s.heat,s.guard,s.food].every(v=>Number.isFinite(v)&&v>=0)||s.pair&&!Object.hasOwn(TEMPER_PAIR,s.pair))delete w.soul;
+  if(!s||!Number.isInteger(s.i)||!TEMPER[s.i]||![0,1,2,3].includes(s.bond)||![s.n,s.shot,s.heat,s.guard,s.food].every(v=>Number.isFinite(v)&&v>=0)||s.pair&&(typeof s.pair!=='string'||!Object.hasOwn(TEMPER_PAIR,s.pair)))delete w.soul;
   if(!Number.isInteger(w.joins)||w.joins<1)delete w.joins;
 }
 function spiritMerge(g,a,b){
@@ -202,7 +229,9 @@ function spiritPulse(s,e,d,id){
   const dealt=G.run.dealt||{},lead=i===2&&(dealt[id]||0)>=Math.max(0,...Object.values(dealt));
   if(i===1&&far||i===2&&lead||i===4&&p.hp<W.s.hp/2||win||i===6&&s.shot%8===0||i===7&&foesIn(175).length>=3)bondUp(s);
   if(!G.noBanter&&!calm&&W.time>=(W.talkAt||0)&&(s.shot===1||s.shot%16===0)){
-    W.talkAt=W.time+8;say(p.x,p.y-95,TEMPER[i][4],'#f2bfff',1);
+    W.talkAt=W.time+8;
+    const line=W.boss?'That one is mine!':p.hp<W.s.hp*.25?'Stay with me!':TEMPER[i][4];
+    const bubble=say(p.x,p.y-80,line,'#ffe6ff');if(bubble){bubble.banter=1;bubble.t=bubble.T=1.4;}
   }
   if(i===7&&s.pair!=='0,7')afflict(e,'slow',d);
   const brutal=s.pair==='0,7'&&s.shot%2===0;
@@ -233,6 +262,7 @@ function spiritBlock(){
 }
 function spiritStep(dt){
   for(const g of W.guns){
+    if(!g.soul&&!g.sub?.soul)continue;
     for(const w of g.sub?[g,g.sub]:[g])if(w.soul){
       const s=w.soul;s.heat=Math.max(0,s.heat-dt);
       if(s.i===0&&s.heat>0)w.t-=dt*.18;

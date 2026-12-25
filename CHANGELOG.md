@@ -1045,3 +1045,11 @@ Món Forbidden cấp IV hấp thụ một vũ khí trong shop tới hết ván, 
 ## Đợt 149 — Weapons of Mass Discussion (25/12/2026)
 
 Vũ khí có linh hồn sau hai lần Fuse hoặc đạt Forbidden IV. Tám tính cách, bốn mức Bond, bốn cặp đặc biệt. Tắt lời thoại ở Settings → Weapon talk.
+
+## Đợt 150 — The Big Fix (25/12/2026)
+
+- Giữ đặc tính khi Merge từ phía món thường. Đạn phụ có thêm cách đánh theo món, gồm sét lan, vùng lửa, đòn kéo và đạn quay về. Lưu số phát Russian Roulette trên vũ khí. Tách lời thoại thành bóng chữ, giới hạn tần suất.
+- Giảm sát thương đầu ván của Forbidden, chỉnh nhiệm vụ khó lên cấp. Loan Sword nay cần đánh trúng 18 lần để lên II. Cho bot thử cả tám món và tự chọn Blind Date, Forbidden Fusion.
+- Sửa nút Sell tràn ở 340×640 và 667×375, bảng Settings cao quá khung 1280×720. Thu gọn danh sách hấp thụ, cho xem tác dụng trước khi chốt. Thêm hình người bán và màu riêng của nhánh Gilded.
+- Đo thử khi cân bằng, Sprout ở Torii Story Danger 5, cùng hạt giống ban đầu, 16 ván mỗi bên. Bot thường thắng 4, bot thử chợ và ghép mới thắng 6. Mẫu nhỏ, chưa đại diện cho mọi tướng.
+- Đã chạy bộ 139 bài. Hai bài Settings và widths báo lỗi, sửa rồi chạy lại cùng wild-fusion và info-dialogs đều qua. monsters-local-2 và save-size qua khi chạy riêng. Fuzz 61 ván, monkey 717 lần bấm không báo lỗi. Đã xem giao diện qua năm cỡ khung Chromium, chưa thử điện thoại thật.

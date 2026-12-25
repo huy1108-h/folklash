@@ -154,6 +154,13 @@ const FORBIDDEN = [
  ['Dead Letter',25,'Marks nearby targets. Every third pulse executes weak foes.','M-44 -34L0 -24L44 -34V33L0 43L-44 33Z'],
  ['Royal Flush',35,'Collect five cards from kills. A pair, flush or straight powers the blast.','M-42 -24L0 -41L12 -14L38 -9L26 43L-15 36L-26 23Z']
 ];
+ART.bazkeeper=[
+  ['#492364','M-41 39V15L-26 3L-32 -16L-16 -37L14 -43L32 -17L26 4L41 15V39Z',6],
+  ['#ab68d4','M-32 -16L-16 -37L14 -43L0 -28L-26 -4Z',0],
+  ['#201632','M-23 -10L0 -23L23 -10V8L0 19L-23 8Z',3],
+  ['#75ffef','M-15 -8H-7V3H-15ZM7 -8H15V3H7Z',0],
+  ['#ffc046','M-28 9L0 23L28 9V17L0 32L-28 17Z',0],['#ab78fe',el(0,27,8),4]
+];
 ART.blackpearl=[['#7c49c9',el(0,0,41),6],['#201633',el(1,-3,32),0],['#9ae7ee',el(-10,-15,9),0],['#ebc6ff','M14 0L19 13L32 18L19 23L14 36L9 23L-4 18L9 13Z',0]];
 FORBIDDEN.forEach((q,i)=>{
   for(const alt of [0,1]) ART['forbid'+i+alt]=[[alt?'#ffc75a':'#bd83ff',q[3],6],
@@ -180,8 +187,8 @@ const blackIcon=q=>'forbid'+q.i+(q.gold?1:0);
 function bazaarHTML(i) {
   const pick=store.get(),q=FORBIDDEN[i],own=blackOwn(i),eq=pick.blackPick===i,rank=blackRank(i);
   const btn=(a,s,dis=false)=>`<button data-trade="${i}" data-order="${a}" ${dis?'disabled':''}>${s}</button>`;
-  return `<div class="blackShop"><h2>Black Bazaar</h2><b>${ic('blackpearl')} ${pearls()} Black Pearls</b>
-  <div class="blackGrid">${FORBIDDEN.map(([name,c],j)=>`<button class="${j===i?'gold':''}" data-info="baz:${j}" aria-label="${name}">${img('forbid'+j+0,80)}<small>${pick.blackPick===j?'On':blackOwn(j)?'Owned':c}</small></button>`).join('')}</div>
+  return `<div class="blackShop"><h2>${img("bazkeeper",80)}Black Bazaar</h2><b>${ic('blackpearl')} ${pearls()} Black Pearls</b>
+  <div class="blackGrid">${FORBIDDEN.map(([name,c],j)=>`<button class="${j===i?'gold':''}" data-info="baz:${j}" aria-label="${name}">${img('forbid'+j+(pick.blackPick===j&&pick.blackGold?1:0),80)}<small>${pick.blackPick===j?'On':blackOwn(j)?'Owned':c}</small></button>`).join('')}</div>
   <h3>${q[0]}</h3><p>${q[2]}</p><p>Slot 7 · Standard & Endless · Resets to I each run</p>
   <div class="row">${!own?btn('buy','Buy & equip · '+q[1],pearls()<q[1]):(eq?btn('off','Remove'):'')+(!eq||pick.blackGold?btn('base','Equip'):'')+(rank>=3&&(!eq||!pick.blackGold)?btn('gold','Gilded'):'')}</div>
   <p>Mastery · ${Math.min(rank,3)}/3 awakenings to IV<br>Gilded swaps the first quest for 40 kills and adds a fire blast.</p>
@@ -196,6 +203,9 @@ function checkBlack(r){
   const q=r.black;
   if(q&&typeof q==='object'){
     checkSpirit(q);
+    if(q.lv!==4)delete q.soul;
+    if(!(Number.isInteger(q.face)&&q.face>=1&&q.face<=6))delete q.face;
+    if(q.ax==null||q.ay==null||q.angle==null){delete q.ax;delete q.ay;delete q.angle;}
     if(q.lv!==4||typeof q.fed!=='string'||!Object.hasOwn(WEAPONS,q.fed))delete q.fed;
     if(!Number.isSafeInteger(q.echo))q.echo=0;
   }
@@ -204,13 +214,14 @@ function checkBlack(r){
 }
 function blackTask(q){
   if(q.lv===4)return ['awake',0,'Fully awake'];
-  const first=[['kill',60,'Slay with the sword'],['strike',35,'Land arrow hits'],['eat',5,'Swallow shots'],['faces',6,'Roll every face'],['bank',800,'Record damage'],['reflect',4,'Reflect shots'],['mark',24,'Write names'],['hand',5,'Play hands']];
+  const first=[['blade',18,'Strike foes with the sword'],['strike',35,'Land arrow hits'],['eat',3,'Swallow shots'],['faces',6,'Roll every face'],['bank',800,'Record damage'],['reflect',2,'Reflect shots'],['mark',24,'Write names'],['hand',5,'Play hands']];
   if(q.lv===1)return q.gold?['all',40,'Slay foes']:first[q.i];
   if(q.lv===2)return q.i===3?['safe',3,'Roll without taking a hit']:['elite',1,'Defeat an elite'];
-  return !q.i?['wait',20,'Survive without the sword (s)']:q.i===3?['six',1,'Defeat an elite on six']:['kill',30,'Slay with this weapon'];
+  return !q.i?['wait',20,'Survive without the sword (s)']:q.i===3?['six',1,'Defeat an elite on six']:['kill',12,'Slay with this weapon'];
 }
 function blackProgress(q,event,n=1) {
-  const [kind,need]=blackTask(q); if(q.lv===4||event!==kind)return;
+  if(q.lv===4)return;
+  const [kind,need]=blackTask(q); if(event!==kind)return;
   q.n+=n;if(q.n<need)return;
   q.lv++; q.n=0;
   if(q.lv===4){q.soul=newSpirit(spiritKind[q.i]);tally('awaken'+q.i);saveMeta();}
@@ -231,28 +242,34 @@ function blackDraw(q) {
   const p=W.p, flying=q.i===1&&q.ax!=null;
   if(!q.i&&q.lv>=3)put("pet_shell",40,p.x-45,p.y-25);
   if(q.i||q.lv!==3)put(blackIcon(q),28+q.lv*4,flying?q.ax:p.x,flying?q.ay:p.y-67,{rot:flying?q.angle:0});
+  if(q.soul?.bond===3)put('blackpearl',18,p.x+23,p.y-68);
   const n=blackTask(q)[1];
   if(n){cx.fillStyle='#231632';cx.fillRect(p.x-18,p.y-46,36,4);cx.fillStyle='#e5aaff';cx.fillRect(p.x-18,p.y-46,36*q.n/n,4);}
 }
 function blackStep(q,dt) {
-  const p=W.p, id=blackIcon(q), o={black:1,dot:1,c:'#deb3ff'}; let d=(6+4*q.lv)*W.s.dmg;
+  const p=W.p, id=blackIcon(q), o={black:1,dot:1,c:'#deb3ff'}; let d=(4+3*q.lv)*W.s.dmg;
   if(!q.i&&q.lv===3)return blackProgress(q,'wait',dt);
-  q.t=Math.max(0,q.t-dt);
+  if(q.soul?.heat>0)q.soul.heat=Math.max(0,q.soul.heat-dt);
+  q.t=Math.max(0,q.t-dt*(q.soul?.heat>0?1.18:1));
+  if(q.t&&q.i!==1)return;
   const e=nearest(p.x,p.y,550);if(!e)return;
-  if(!q.t&&q.soul&&q.i!==1){o.spirit=q.soul;d*=spiritPulse(q.soul,e,d,"black");}
+  if(!q.t&&q.soul&&q.i!==1){o.spirit=q.soul;o.spare=q.soul.pair==='0,7'?q.soul.shot%2===0:q.soul.i===7;d*=spiritPulse(q.soul,e,d,"black");}
   if(q.i===1){
     q.ax??=p.x;q.ay??=p.y;
     const target=nearest(q.ax,q.ay,850)||e;
     q.angle=Math.atan2(target.y-q.ay,target.x-q.ax);
     if(hyp(target.x-q.ax,target.y-q.ay)>target.r+9){q.ax+=Math.cos(q.angle)*dt*530;q.ay+=Math.sin(q.angle)*dt*530;return;}
-    if(q.t)return; q.t=.55;if(q.soul){o.spirit=q.soul;d*=spiritPulse(q.soul,target,d,"black");}hurtFoe(target,d,0,0,o);blackProgress(q,'strike');q.ax=p.x;q.ay=p.y;
+    if(q.t)return; q.t=.55;if(q.soul){o.spirit=q.soul;d*=spiritPulse(q.soul,target,d,"black");}hurtFoe(target,d,0,0,o);blackProgress(q,'strike');q.angle+=Math.PI*.65;
+    q.ax=target.x+Math.cos(q.angle)*65;q.ay=target.y+Math.sin(q.angle)*65;
   }else{
-    if(q.t)return;
-    q.t=[.8,.55,1.6,1,2,1,1.2,1][q.i];q.beat++;
+    q.t=[1,.55,1.6,1,2,1,1.2,1][q.i];q.beat++;
     const a=Math.atan2(e.y-p.y,e.x-p.x);
     const fire=(pic=id,b=a,m=1)=>shot({id:pic,x:p.x,y:p.y,vx:Math.cos(b)*510,vy:Math.sin(b)*510,t:1,rot:b,size:34,dmg:d*m,o,pierce:q.lv-1});
     switch(q.i){
-      case 0:fire();if(q.lv===4){fire('forbid00',a+.32);boom(p.x,p.y,92,d,o);}break;
+      case 0:
+        fire().on=()=>blackProgress(q,'blade');
+        if(q.lv===4){fire('forbid00',a+.32);boom(p.x,p.y,92,d,o);}
+        break;
       case 2:case 5:{
         const j=W.bad.findIndex(b=>hyp(b.x-p.x,b.y-p.y)<190);
         const b=j<0?null:W.bad.splice(j,1)[0];
@@ -289,16 +306,26 @@ function blackAbsorb(j){
   const r=G.run,q=r.black,w=r.weapons[j];
   if(G.phase!=='shop'||!q||q.lv!==4||q.fed||!w)return;
   q.fed=w.id; q.echo=0;
+  if(q.soul&&w.soul){
+    const pair=[q.soul.i,w.soul.i].sort().join(',');
+    if(TEMPER_PAIR[pair])q.soul.pair=pair;
+  }
+  if(q.soul?.i===3){q.soul.food++;bondUp(q.soul);}
   r.weapons.splice(j,1);
   if(w.tp){r.weapons.push(w.tp);delete w.tp;}
   keepSticker(w);syncHp(r);S.up();fresh='fuse';drawShop();openInfo('forbidden:');
 }
+function blackPromise(q,id){
+  const bonus={'0gay':'A piercing beam','2durian':'Eight rolling durians','3sung':'Three dice bullets','5dan':'A sound blast','6phao':'Explosive kills and a rocket'};
+  return (bonus[q.i+id]||WEAPONS[id].name+' echo')+' every third attack.';
+}
 function blackFusion(q){
-  if(q.fed)return note(q.fed,'Forbidden Fusion',WEAPONS[q.fed].name+' echoes every third attack.');
+  if(q.fed)return note(q.fed,'Forbidden Fusion',blackPromise(q,q.fed));
   if(q.lv!==4)return '<p>Reach IV to absorb a weapon.</p>';
   if(G.phase!=='shop')return '<p>Visit the shop to fuse.</p>';
-  return '<p>Consume one weapon for this run. Stickers and sidekicks return to your bag.</p><div class="wildList">'+G.run.weapons.map((w,i)=>
-    '<button data-info="feed:'+i+'">'+ic(gunPic(w))+gunName(w)+' '+stars(w.lv)+'</button>').join('')+'</div>';
+  if(!G.run.weapons.length)return '<p>Buy a weapon to absorb.</p>';
+  return '<p>Pick a weapon to absorb</p><div class="blackFeed">'+G.run.weapons.map((w,i)=>
+    '<button data-info="feed:'+i+'" aria-label="'+gunName(w)+'" title="'+gunName(w)+'">'+img(gunPic(w),80)+stars(w.lv)+'</button>').join('')+'</div>';
 }
 function blackEcho(q,e,d,o){
   if(!q.fed||++q.echo%3)return;

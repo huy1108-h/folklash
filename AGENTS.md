@@ -24,7 +24,7 @@ Giữa các ván, xu dùng để mở tướng, map, thú cưng, Campfire. Trong
 
 ### Đang có
 
-30 tướng, 13 map, mỗi map một đội 6 tới 9 loại quái riêng (48 loại chỉ có từ đợt 133), 40 vũ khí gốc, 20 món hợp thể và 4 món ghép ba (Triple Threat), 62 món đồ (4 món nguyền rủa, 14 chiến lợi phẩm trùm, 4 món của CEO), 17 món ăn, 6 kiểu thời tiết, kẻ thù riêng (Nothing Personal, 4 chức), 5 lớp tướng, 12 kỹ năng chung và 15 kỹ năng riêng theo lớp, 10 bộ giáp, 12 sticker (mỗi miếng bốn bản: thường, Shiny, Holo, Misprint), bốn bậc độ hiếm (Rumor, Tale, Legend, Myth), 12 tật và 12 vũ khí Myth, mỗi tướng có hạng tự cày và tài năng thứ tư, 20 bảo vật, 19 người lạ, 8 thú cưng mua bằng xu và 3 con là quà của Book, 14 trang phục (10 bộ là quà của Book), 8 dạng tiến hoá, 24 vũ khí có hai kiểu đánh ở cấp 4, 5 đội quái, 13 màn Encore, 20 tuyệt chiêu đôi, 8 dịp lễ (mỗi dịp một trò và một cái mũ), 180 huy hiệu (123 cái có ba bậc đồng, bạc, vàng), 15 phản ứng đủ mọi cặp hiệu ứng cộng một cú nổ lớn, mỗi cái ba cấp, ghim được ba cái lên tướng, Book 13 trang, 8 sinh vật bí ẩn (Cryptid Currency), 20 thành tựu bí mật và 13 cánh cửa giấu (trả bằng Hush Money), 8 nghề tay trái (mua bằng Hush Money). Chế độ: Danger 1–5, Endless, Daily Tale, Boss Rush, 18 Tall Tales, truyện 12 chương và chương kết (The Missing Pages), 13 trang kể lại từ phía trùm (The Other Side, mua bằng Hush Money), Home and Away (lưu diễn năm chặng, mỗi tướng có 4 map hợp và 4 map kỵ), Practice.
+30 tướng, 13 map, mỗi map một đội 6 tới 9 loại quái riêng (48 loại chỉ có từ đợt 133), 40 vũ khí gốc, 8 vũ khí Forbidden, 20 món hợp thể và 4 món ghép ba (Triple Threat), 62 món đồ (4 món nguyền rủa, 14 chiến lợi phẩm trùm, 4 món của CEO), 17 món ăn, 6 kiểu thời tiết, kẻ thù riêng (Nothing Personal, 4 chức), 5 lớp tướng, 12 kỹ năng chung và 15 kỹ năng riêng theo lớp, 10 bộ giáp, 12 sticker (mỗi miếng bốn bản: thường, Shiny, Holo, Misprint), bốn bậc độ hiếm (Rumor, Tale, Legend, Myth), 12 tật và 12 vũ khí Myth, mỗi tướng có hạng tự cày và tài năng thứ tư, 20 bảo vật, 19 người lạ, 8 thú cưng mua bằng xu và 3 con là quà của Book, 14 trang phục (10 bộ là quà của Book), 8 dạng tiến hoá, 24 vũ khí có hai kiểu đánh ở cấp 4, 5 đội quái, 13 màn Encore, 20 tuyệt chiêu đôi, 8 dịp lễ (mỗi dịp một trò và một cái mũ), 180 huy hiệu (123 cái có ba bậc đồng, bạc, vàng), 15 phản ứng đủ mọi cặp hiệu ứng cộng một cú nổ lớn, mỗi cái ba cấp, ghim được ba cái lên tướng, Book 13 trang, 8 sinh vật bí ẩn (Cryptid Currency), 20 thành tựu bí mật và 13 cánh cửa giấu (trả bằng Hush Money), 8 nghề tay trái (mua bằng Hush Money). Chế độ: Danger 1–5, Endless, Daily Tale, Boss Rush, 18 Tall Tales, truyện 12 chương và chương kết (The Missing Pages), 13 trang kể lại từ phía trùm (The Other Side, mua bằng Hush Money), Home and Away (lưu diễn năm chặng, mỗi tướng có 4 map hợp và 4 map kỵ), Practice.
 
 ## 2. Đang ở đâu, làm gì tiếp
 
@@ -40,13 +40,14 @@ Chủ dự án đã gọi một lượt từ đợt 135 tới 143, rồi thêm 1
 - 142 Cryptid Currency (xong): tám sinh vật bí ẩn băng qua sân, bắt được thì có xu trả thay một món trong shop.
 - 143 Spring Cleaning (xong): chỉ sửa lỗi, cân bằng, gọn giao diện.
 - 144 Dressed to Impress (xong): mỗi trang phục có hạt bay riêng và một tính năng nhỏ.
+- 145 Old Flame (xong): Campfire lớn dần, món ăn mang theo, cân bằng toàn game.
 - 146 Fusion Confusion — Blind Date giữ đòn gốc, thêm chuỗi đạn theo nguyên liệu, tối đa bốn món phụ. Năm đột biến, 1% Abomination và bốn công thức bí mật. Kiểm tra bằng wild-fusion.
 - 147 The Black Bazaar — Black Pearl mua tám món Forbidden ở màn chính. Ô riêng trong ván thường và Endless. Awakening I–IV theo nhiệm vụ, ba lần đạt IV mở nhánh Gilded vĩnh viễn.
 - 148 Forbidden Fusion — Món Forbidden cấp IV hấp thụ một vũ khí trong shop tới hết ván, có năm cặp đặc biệt. Giữ lại sticker và món dán. Bài wild-fusion kiểm cả trạng thái đã ghép.
 - 149 Weapons of Mass Discussion — Vũ khí có linh hồn sau hai lần Fuse hoặc đạt Forbidden IV. Tám tính cách, bốn mức Bond, bốn cặp đặc biệt. Tắt lời thoại ở Settings → Weapon talk.
-- 145 Old Flame (xong): Campfire lớn dần, món ăn mang theo, cân bằng toàn game.
+- 150 The Big Fix — Cân bằng, bảo toàn thuộc tính khi Merge, thu gọn bảng hấp thụ và Settings, thử lưu và Continue.
 
-Đợt nào đã xong thì xem `CHANGELOG.md`. Sau 145 thì dừng, đợi chủ dự án gọi từng đợt. Đừng tự thêm map hay chế độ mới khi các map hiện có chưa được người thật chơi thử.
+Đợt nào đã xong thì xem `CHANGELOG.md`. Sau 150 thì dừng, đợi chủ dự án gọi từng đợt. Đừng tự thêm map hay chế độ mới khi các map hiện có chưa được người thật chơi thử.
 
 Các đợt gần đây: 128 hoạt ảnh trùm dịch chuyển, 129 nút Night job hiện cả ở tướng đang khóa, 130 tủ huy hiệu và Book mới, 131 độ hiếm, 132 Bad Chemistry, 133 đội quái riêng của từng map, 134 kẻ thù riêng.
 
@@ -54,16 +55,16 @@ Muốn biết phần nào đã lên GitHub thì so `git log origin/main..main`.
 
 Ngày 25/12/2026, chủ dự án cho biết hầu hết lỗi cũ đã được sửa. Riêng lỗi mất hình từ khoảng wave 6 vẫn cần xác nhận cụ thể trên điện thoại thật.
 
-### Ý tưởng mới sau đợt 145 (25/12/2026)
+### Ý tưởng để dành sau đợt 150 (25/12/2026)
 
 Thứ tự dưới đây chỉ là đề xuất, chưa duyệt triển khai. Các chiêu thường tận dụng cách di chuyển sẵn có để chơi được bằng một ngón tay.
 
-- **146 · Joint Venture** — Tướng lấy cảm hứng từ Cây tre trăm đốt. Đi thẳng thì từng đốt tre nối sau lưng thành cây sào, càng dài càng quét được xa. Bẻ ngoặt thì sào quét theo góc rẽ rồi rã thành từng đốt. Quay lại nhặt để ráp nhanh hoặc chạy tiếp lấy đốt mới. Tuyệt chiêu **Roll Call** gọi toàn bộ đốt còn trên sân bay xuyên quái về tay, ráp thành cây tre trăm đốt quét một vòng.
-- **147 · Stall Tactics** — Bốn vũ khí hàng rong và hai món hợp thể. Đòn gánh đánh hai đầu, thúng úp giữ quái nhỏ. Ghép thành **Handle with Care**, hai thúng thay phiên bắt quái rồi ném sang phía đối diện. Xiên nướng xâu quái thành hàng, quạt than thổi tàn lửa thành hình quạt. Ghép thành **Full Steam Ahead**, xe hàng lao xuyên đám đông, càng xâu được nhiều quái càng phun lửa rộng khi phanh.
-- **148 · Hem and Haw** — Tướng thợ may trong truyện Chú thợ may dũng cảm. Kim tự đánh dấu từng con khác nhau, tối đa bảy con. Dừng chân một nhịp để rút chỉ, kéo chúng về cùng một điểm. Rút sớm để thoát vây, đủ bảy thì cả cụm nổ bung thành cúc áo. Trùm đứng nguyên và chịu sát thương theo số quái bị kéo vào nó.
-- **149 · One Good Turn** — Thêm hai kiểu đánh cấp 4 cho mỗi món Yo-Yo, Tiki Turret, Hot Sauce và Voodoo Doll. Ví dụ Yo-Yo có thể quay lì ở đầu dây để người chơi kéo nó cắt ngang đàn quái, hoặc quấn lấy một con rồi quăng nó vào mục tiêu kế tiếp. Thẻ chọn diễn cả hai cảnh để nhìn là hiểu.
-- **150 · Dye Another Day** — Ba bộ giáp lấy cảm hứng từ nghề thủ công. Giáp nhuộm để lại dấu chân màu, giẫm lại dấu cũ thì màu bắn ra hai bên. Giáp gốm rạn từng mảng khi trúng đòn, nhặt mảnh vỡ để vá và hồi giáp. Giáp tranh Đông Hồ in bóng con quái vừa hạ xuống sàn, con tiếp theo giẫm lên sẽ bị bản in bật dậy đánh.
-- **151 · Soát lỗi và cân bằng** — Đo lại năm đợt trên bằng bot. Thử lưu lúc tre đang rã, chỉ đang rút và giáp đang vỡ. Kiểm tra quái bị bắt khi hết wave, vũ khí mới dán băng keo, hình trên điện thoại từ wave 6 và độ rõ của sân khi nhiều hiệu ứng cùng chạy.
+- **151 · Joint Venture** — Tướng lấy cảm hứng từ Cây tre trăm đốt. Đi thẳng thì từng đốt tre nối sau lưng thành cây sào, càng dài càng quét được xa. Bẻ ngoặt thì sào quét theo góc rẽ rồi rã thành từng đốt. Quay lại nhặt để ráp nhanh hoặc chạy tiếp lấy đốt mới. Tuyệt chiêu **Roll Call** gọi toàn bộ đốt còn trên sân bay xuyên quái về tay, ráp thành cây tre trăm đốt quét một vòng.
+- **152 · Stall Tactics** — Bốn vũ khí hàng rong và hai món hợp thể. Đòn gánh đánh hai đầu, thúng úp giữ quái nhỏ. Ghép thành **Handle with Care**, hai thúng thay phiên bắt quái rồi ném sang phía đối diện. Xiên nướng xâu quái thành hàng, quạt than thổi tàn lửa thành hình quạt. Ghép thành **Full Steam Ahead**, xe hàng lao xuyên đám đông, càng xâu được nhiều quái càng phun lửa rộng khi phanh.
+- **153 · Hem and Haw** — Tướng thợ may trong truyện Chú thợ may dũng cảm. Kim tự đánh dấu từng con khác nhau, tối đa bảy con. Dừng chân một nhịp để rút chỉ, kéo chúng về cùng một điểm. Rút sớm để thoát vây, đủ bảy thì cả cụm nổ bung thành cúc áo. Trùm đứng nguyên và chịu sát thương theo số quái bị kéo vào nó.
+- **154 · One Good Turn** — Thêm hai kiểu đánh cấp 4 cho mỗi món Yo-Yo, Tiki Turret, Hot Sauce và Voodoo Doll. Ví dụ Yo-Yo có thể quay lì ở đầu dây để người chơi kéo nó cắt ngang đàn quái, hoặc quấn lấy một con rồi quăng nó vào mục tiêu kế tiếp. Thẻ chọn diễn cả hai cảnh để nhìn là hiểu.
+- **155 · Dye Another Day** — Ba bộ giáp lấy cảm hứng từ nghề thủ công. Giáp nhuộm để lại dấu chân màu, giẫm lại dấu cũ thì màu bắn ra hai bên. Giáp gốm rạn từng mảng khi trúng đòn, nhặt mảnh vỡ để vá và hồi giáp. Giáp tranh Đông Hồ in bóng con quái vừa hạ xuống sàn, con tiếp theo giẫm lên sẽ bị bản in bật dậy đánh.
+- **156 · Soát lỗi và cân bằng** — Đo lại năm đợt trên bằng bot. Thử lưu lúc tre đang rã, chỉ đang rút và giáp đang vỡ. Kiểm tra quái bị bắt khi hết wave, vũ khí mới dán băng keo, hình trên điện thoại từ wave 6 và độ rõ của sân khi nhiều hiệu ứng cùng chạy.
 
 Chủ dự án từng hỏi về database. Câu trả lời lúc đó: chưa cần. Trang claude.ai đã có kho nhỏ cho từng tài khoản; chỉ cần database riêng khi đưa game lên mạng cho nhiều người chơi.
 
@@ -189,6 +190,10 @@ Mỗi khung hình: `frame()` gọi `turn()` (trong đó có `step(dt)`, mô ph�
 **Vũ khí mới.** Viết tiếp vào `weapons.js`, lấy phần cuối file (Reel Deal trở đi) làm mẫu: `ART`, `WEAPONS`, `POSE`, `FIRE`, `MORE[id]`; thêm id vào hàng `case` dài trong `stepGun()` (`game.js`). Món để lại trên sân thì vào `W.toys` và có hàm trong `CRAFT`. Hợp thể khai báo `fuse: ['a', 'b']`; mỗi vũ khí gốc chỉ thuộc một công thức đôi. Món ghép ba có thêm `tri: 1` và `fuse: ['<món hợp thể>', '<món gốc>']`; `partsOf(id)` cho mọi nguyên liệu nó ăn được để lên cấp, `setsOf(id)` cho các hệ (tối đa ba, `set3`).
 
 **Băng keo và món phụ (Duct Tales).** Tất cả ở `tape.js`. `run.tape` là số cuộn, hạ tinh anh được một. Món phụ là `w.tp`, một vũ khí đủ thứ (cấp, độ hiếm, sticker, kiểu đánh) nhưng không có món phụ riêng. Đếm hay tìm món đang có thì dùng `arms(run)` (gồm cả món phụ), không phải `run.weapons`. Món mang băng keo bị ăn, hợp thể hay bán thì gọi `passTape`/`loosen` để món phụ không mất. Trong trận món phụ là `g.sub` của món chính (không nằm trong `W.guns`): gọi `fireGun(g, …)` thay vì `stepGun` để cả hai cùng đánh, vẽ qua `withSubs`. Ghép ba giữ cấp cao nhất của hai món (ghép đôi thì lấy trung bình).
+
+**Blind Date và Living Weapons.** `tape.js` giữ `chain` (tối đa bốn id), `mut`, `joins`, `spinCount` và `soul` trên vũ khí. Đòn phụ dùng `echoChain`, mỗi mắt xích chỉ gọi mắt tiếp theo một lần. Kiểm tra dữ liệu bằng `checkWild` và `checkSpirit`. Chơi thường và Endless mới có Blind Date, đột biến và linh hồn.
+
+**Black Bazaar.** Trong `rarity.js`, thứ tự `FORBIDDEN` là khóa lưu, chỉ nối cuối. Ngọc kiếm ở `META.st.pearls`, món đã mua ở `META.st.bazaar`, cấp thông thạo tính theo số lần lên IV. Trang bị chọn riêng trên máy. `run.black` là ô độc lập, qua màn mới giữ nguyên, ván mới về cấp I. Đổi nhiệm vụ thì sửa `blackTask` và sự kiện tương ứng. Bài `wild-fusion` kiểm cả bốn đợt. Bot với `PATCH="window.WILD=window.BAZ=1"` thử ghép tự do và lần lượt trang bị tám món, LOG in id/cấp/đã hấp thụ/số món có linh hồn trong túi.
 
 **Map mới.** Lấy `court.js` hoặc `splash.js` làm mẫu: `MAPS`, `BOSS`, `BEAST`, `FOES`, `LANDS`, `FLOOR`, ba mảng `RUSH…`, và nhạc trong `music.js`. Luật riêng của map có hàm `step…` gọi trong `step()`, hàm vẽ gọi trong `draw()`, trạng thái thêm vào `FROZEN`. Quái có `dip: 1` thì lúc `e.down > 0` là đang lặn (chỉ thấy gợn nước), xem `goUnder()`. Map có `walls: 1` (Shell Shocked) thì chân bị tường chặn: muốn cái gì tự đi tới đâu thì hỏi hướng ở `gateway(x, y, tx, ty)`, muốn đặt cái gì xuống sân thì tránh bán kính của `WALLS`. Trùm có chiêu tự lo việc đi lại thì móc vào `stepFoe` **trước** dòng `bossFlow`, và đừng đặt `e.cast` mỗi bước kẻo chiêu chạy chậm gấp mấy lần.
 

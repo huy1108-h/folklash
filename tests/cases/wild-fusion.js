@@ -65,6 +65,31 @@ const {chromium}=require('playwright');
       }
       const x=gun('nonla');x.joins=1;spiritMerge(x,x,gun('gay'));ok(x.soul,'living weapon');
       r.weapons=[x];ok(goodRun(r).weapons[0].soul,'saved soul');
+      // Đường đi thật từ quầy chợ tới một trận rồi tải lại.
+      closeInfo();openStart();delete META.st.bazaar[0];const before=pearls();
+      document.querySelector('#start [data-info="baz:0"]').click();
+      document.querySelector('[data-order=buy]').click();
+      ok(pearls()===before-15&&blackOwn(0),'price');
+      blackTrade(0,'buy');ok(pearls()===before-15,'double purchase');
+      closeInfo();newRun('giong','drum',3);
+      const rr=G.run;ok(rr.black.i===0,'equipped');
+      rr.weapons=[{...gun('katana'),chain:['sung','phao'],soul:newSpirit(0),mut:[3],spinCount:5}];
+      startFight();W.p.inv=500;W.spawnT=999;spawnFoe('chantinh',66,0);W.foes.at(-1).hp=1e5;
+      for(let i=0;i<100;i++){step(.02);if(i%4===0)draw()}
+      const copy=goodRun({...rr,fight:freezeFight()});
+      ok(copy?.fight?.time>0&&copy.black.n>0&&copy.weapons[0].soul.shot>0,'continue');
+      G.run=copy;startFight();thawFight(copy.fight);step(.02);draw();
+      ok(W.time>=2&&W.guns[0].soul.shot>0,'resume');
+      const invalid=goodRun({...rr,black:{...rr.black,i:88}});
+      ok(invalid&&!invalid.black,'bad save');
+      const old=pearls();for(const [extra,day] of [[{daily:'2026-12-25'},1],[{rush:{}},0],[{endless:true,wave:LAST+5},0]]){const run={...extra,wave:extra.wave??8};pearlPay(run,true,day);pearlPay(run,true,day)}
+      ok(pearls()===old+6,'payouts');
+      for(let i=0;i<8;i++){
+        const q=copy.black={...rr.black,i,lv:4,soul:newSpirit(spiritKind[i]),fed:BASE_GUNS[i],echo:2};
+        q.t=0;spawnFoe('chantinh',88,0);W.foes.at(-1).hp=5000;
+        for(let j=0;j<60;j++){step(.02);if(j%20===0)draw()}
+        ok(Number.isFinite(W.p.hp+q.t),'living '+i);
+      }
       // Mở rộng bài kiểm tra qua từng đợt
     });
     if(process.env.PICS) for(const [width,height] of [[1280,720],[390,844],[360,640],[844,390],[850,700]]) {
@@ -72,6 +97,8 @@ const {chromium}=require('playwright');
       await p.evaluate(()=>{G.run.weapons=['katana','sung','phao','bumer','bua','dan'].map(id=>({id,lv:2}));openShop();openInfo('blind:0')});
       await p.waitForTimeout(300);
       await p.screenshot({path:'wild'+width+'.png'});
+      await p.evaluate(()=>{closeInfo();G.run.black={...G.run.black,i:4,lv:4,soul:newSpirit(3)};delete G.run.black.fed;drawShop();document.querySelector('#shop [data-info="forbidden:"]').click()});
+      await p.waitForTimeout(200);await p.screenshot({path:'feed'+width+'.png'});
       for(const name of ['home','baz']){
         await p.evaluate(name=>{closeInfo();G.phase='start';show('start');drawStart();if(name==='baz') openInfo('baz:4')},name);
         await p.waitForTimeout(250);await p.screenshot({path:name+width+'.png'});

@@ -153,7 +153,7 @@ function buy(i) {
   if (o.gear) { afterBuy(r, o); return wearPiece(r, o.id, o.ra); } if (!o.gun) r.items[o.id] = (r.items[o.id] || 0) + 1; afterBuy(r, o); if (!o.gun) return; else if (r.weapons.length < maxGuns(r)) r.weapons.push(gunCopy(o)); else if (!arms(r).some(w => grows(w, o))) { const g = gunCopy(o); r.weapons.push(g); return fuse(g); } else { const w = arms(r).find(w => grows(w, o)); takeRare(w, o); if (o.tp) passTape(w, o); if (++w.lv === 3) { S.up(); toast('Ultimate!'); } if (undecided(w) && !hostOf(w)) return w; }
 }
 function reroll() { const r = G.run, c = rerollCost(); if (r.cash < c) return; r.cash -= c; spend(r, c); tally('rerolls'); r.rerolls++; rollOffers(r); S.buy(); }
-function merge(w, m = mate(w)) { const r = G.run; if (!m || !grows(w, m)) return; w.lv++; passSticker(w, m); r.weapons.splice(r.weapons.indexOf(m), 1); fresh = w.lv; if (w.lv === 3) S.up(); else S.buy(); }
+function merge(w, m = mate(w)) { const r = G.run; if (!m || !grows(w, m)) return; w.lv++; if(w.id!==m.id)inheritWild(w,m); passSticker(w, m); r.weapons.splice(r.weapons.indexOf(m), 1); fresh = w.lv; if (w.lv === 3) S.up(); else S.buy(); }
 function fuse(w, into) { // into: muốn ra món nào khi có nhiều công thức
   const r = G.run, L = partners(w), P = L.find(q => q.id === into) || L[0]; if (!P) return; const { o } = P, g = { id: P.id, lv: WEAPONS[P.id].tri ? Math.max(w.lv, o.lv) : fuseLv(w, o) }; wildRoll(g,w,o); passSticker(g, w, o); r.weapons[r.weapons.indexOf(w)] = g; r.weapons.splice(r.weapons.indexOf(o), 1);
   fresh = 'fuse'; S.up(); S.big(); flag('fuse', g.id); tally('fused'); return g;
@@ -193,7 +193,7 @@ function openInfo(k) {
   if (t === 'T') { if (!r?.tape) return closeInfo(); h = tapeInfo(r, v, u); } if (t === 'z') h = vilInfo(v); if (t === 'n') h = nightInfo(v); if (t === 'b') h = doorInfo(v);
   if (t === 'o') { const o = r.offers[+v]; h = o.gear ? gearInfo(r, o.id, o) : o.gun ? gun(o.id, o.lv, '', o) : item(o.id); }
   if (t === 'e') { if (!r.gear?.[v]) return closeInfo(); h = gearInfo(r, `${r.gear[v]}_${v}`); }
-  if(t==='feed'&&r.weapons[+v]) h=img(gunPic(r.weapons[+v]),110)+'<h2>Absorb '+gunName(r.weapons[+v])+'?</h2><p>This consumes the weapon for the rest of this run.</p><div class="row"><button data-info="forbidden:">Back</button><button class="gold" data-absorb="'+v+'">Fuse</button></div>';
+  if(t==='feed'&&r.weapons[+v]) h=img(gunPic(r.weapons[+v]),110)+'<h2>Absorb '+gunName(r.weapons[+v])+'?</h2><p>'+blackPromise(r.black,r.weapons[+v].id)+'</p><p>Consumed for this run. Stickers and sidekicks return.</p><div class="row"><button data-info="forbidden:">Back</button><button class="gold" data-absorb="'+v+'">Fuse</button></div>';
   if (t==='baz') h=bazaarHTML(+v);
   if (t==='forbidden' && r.black) h=blackInfo(r.black);
   if (t === 'blind') h=blindPanel(+v);
