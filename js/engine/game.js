@@ -229,7 +229,7 @@ function killFoe(e, o = {}) {
   if (!W.over) rxDeath(e); goldFall(e); dishKill(e); ghostUp(e); moonKill(e, o); gearKill(e, o); lootKill(e); if (o.st) stickKill(e, o); if (o.q) quirkKill(e, o); if (hasRelic('r_pop') && !W.over && Math.random() < .22) boom(e.x, e.y, 84, 26 * ultD(), { dot: 1, c: '#ffd0a0' });
   if (W.k.bite && Math.random() < W.k.bite) { heal(1); tally('bites'); }
   if (run.vil) vilFall(e, o); else if (W.fx.length < 260) W.fx.push({ k: 'corpse', id: e.hero || e.look || e.id, size: e.f.size, x: e.x, y: e.y, vx: (e.hx || 0) * (e.f.boss ? 60 : 330), vy: (e.hy || 0) * (e.f.boss ? 60 : 330), flip: e.face, vr: (e.hx < 0 ? -1 : 1) * (e.f.boss ? 1 : 7), t: e.f.boss ? 1.5 : .34, T: e.f.boss ? 1.5 : .34 });
-  if (e.f.boss) { finBow(e); lootWon(e); evoBoss(); mapsBy(e.id); flag('boss', e.id); badgeBoss(e); if (W.foes.some(q => q !== e && q.f.boss && !q.dead)) { puff(e.x, e.y, BOSS[e.id].c, 60); jolt(14); S.big(); toast('One down!'); return; } if (W.lost) { W.lost = false; photo(); } W.over = 1.9; W.won = true; secretBoss(); buddyWin(); W.bad = []; puff(e.x, e.y, BOSS[e.id].c, 60); puff(e.x, e.y, '#fff8ea', 40); W.shake = 14; W.punch = 1; if (lively()) { W.stop = .16; W.slowT = 1.1; } S.big(); S.win(); for (const q of W.foes) if (q !== e && !q.dead) { q.dead = true; puff(q.x, q.y, '#fff3da', 5); } return; }
+  if (e.f.boss) { finBow(e); lootWon(e); evoBoss(); mapsBy(e.id); flag('boss', e.id); badgeBoss(e); if (W.foes.some(q => q !== e && q.f.boss && !q.dead)) { puff(e.x, e.y, BOSS[e.id].c, 60); jolt(14); S.big(); toast('One down!'); return; } if (W.lost) { W.lost = false; photo(); } luckyCredit(run, true); if (luckyActive(4) && !run.gym && lively()) { ring(e.x, e.y, 180, '#ffcf6e', .65); ring(e.x, e.y, 260, '#f7a3e7', .85); W.fx.push({ k: 'luckyStar', x: e.x, y: e.y, t: .85, T: .85 }); } W.over = 1.9; W.won = true; secretBoss(); buddyWin(); W.bad = []; puff(e.x, e.y, BOSS[e.id].c, 60); puff(e.x, e.y, '#fff8ea', 40); W.shake = 14; W.punch = 1; if (lively()) { W.stop = .16; W.slowT = 1.1; } S.big(); S.win(); for (const q of W.foes) if (q !== e && !q.dead) { q.dead = true; puff(q.x, q.y, '#fff3da', 5); } return; }
   puff(e.x, e.y, FOECOL[e.id], e.f.elite ? 18 : 6); if (e.f.elite) { ring(e.x, e.y, 110, '#ffd23f', .35); jolt(9); S.big(); W.punch = .7; freeze(.09, 0); }
   if (!W.boss && !sceneLate() && !(hasTwist('rush') && !e.f.elite && Math.random() < .5)) for (let v = e.f.cash; v > 0; v -= 5) W.drops.push({ id: 'ngoc', x: e.x, y: e.y, v: Math.min(5, v), vx: rnd(-160, 160) * (e.f.elite ? 1 : .4), vy: rnd(-160, 160) * (e.f.elite ? 1 : .4), t: 0 });
   if (W.sk.frenzy) { W.fren = Math.min(10, W.fren + 1); W.frenT = 4; }
@@ -263,8 +263,8 @@ function hurtMe(d, by) {
     if (reborn) evoTick('tam');
   } else { p.hp = 0; W.over = 1.3; W.lost = true; setRun(null); puff(p.x, p.y, '#c8281e', 40); S.big(); if (lively()) { W.stop = .18; W.slowT = .6; } }
 }
-function ray(x, y, a, l, r, dmg, o = {}, skip) { // tia nắng: trúng mọi con trên một đường thẳng
-  const c = Math.cos(a), s = Math.sin(a); W.fx.push({ k: 'beam', x, y, a, l, r, c: '#ffc21f', t: .2, T: .2 });
+function ray(x, y, a, l, r, dmg, o = {}, skip, beam = '#ffc21f') { // tia nắng: trúng mọi con trên một đường thẳng
+  const c = Math.cos(a), s = Math.sin(a); W.fx.push({ k: 'beam', x, y, a, l, r, c: beam, t: .2, T: .2 });
   for (const e of W.foes) { if (e === skip) continue; const u = (e.x - x) * c + (e.y - y) * s, v = Math.abs((e.y - y) * c - (e.x - x) * s); if (u > -e.r && u < l + e.r && v < e.r + r) hurtFoe(e, dmg, c * 60, s * 60, o); }
 }
 function boom(x, y, r, dmg, o = {}) {
@@ -558,6 +558,7 @@ function step(dt) {
 function collect(q, k = 1) { if (q.id === 'steak') { if (k === 1) eatSteak(q); return; } if (q.id === 'timmau') { if (k === 1) G.run.hearts = (G.run.hearts || 0) + 1; if (k === 1 && !(W.k.noHeart === 1)) heal(Number.isFinite(q.v) ? q.v : CFG.heartHp); if (!W.k.noHeart) return; q = { id: 'ngoc', v: 4 + G.run.wave * .5 }; } if (k === 1) gearGem(q.v); const v = q.v * W.s.cash * k * (W.omen?.gem || 1); S.coin(); G.run.cash += v; W.got += v; if (k === 1 && hasRelic('r_hoard')) { const p = W.p, e = nearest(p.x, p.y, 420); if (e) { W.fx.push({ k: 'zap', pts: [[p.x, p.y - 20], [e.x, e.y]], x: p.x, y: p.y, t: .16, T: .16 }); hurtFoe(e, 15 * ultD(), 0, 0, { dot: 1, c: '#8ff0d0' }); } }
   if (W.k.gold && k === 1) { W.gold += q.v; while (W.gold >= W.k.gold) { W.gold -= W.k.gold; const p = W.p, e = nearest(p.x, p.y, 700); if (!e) break; tally('arrows'); const a = Math.atan2(e.y - p.y, e.x - p.x); for (const b of W.k.split3 ? [0, -.2, .2] : [0]) shot({ id: 'ten', x: p.x, y: p.y, vx: Math.cos(a + b) * 760, vy: Math.sin(a + b) * 760, rot: a + b, t: 1, dmg: W.k.goldDmg * ultD() * (b ? W.k.split3 : 1), size: b ? 38 : 50, r: 16, pierce: 99, hi: 1 }); act(p, 'iai', .2); } } }
 function endWave() {
+  luckyCredit(G.run);
   for (const q of W.drops) collect(q, .5); nemLeave(); W.drops = []; W.bad = []; W.shots = []; W.toys = []; W.marks = []; W.zones = []; W.haz = []; crewHush(); for (const e of W.foes) { if (e.dead) continue; e.dead = true; if (G.run.vil && e.f.folk) fleeAway(e); else puff(e.x, e.y, '#fff3da', 3); } W.over = 1.1; skyDone(); secretWave(); const won = settleDare(), job = settleJob(); toast(job ? job[1] + '!' : won ? `Dare won! +${won} gems` : 'Wave clear!'); S.win();
 }
 function finishFight() {
@@ -610,7 +611,7 @@ function drawGuns(o, guns, al = 1) {
     }
     const kb = (g.kick || 0) * (w.melee ? 0 : 11), gx = x - Math.cos(g.a) * kb, gy = y - Math.sin(g.a) * kb;
     if (g.lv >= 3 || g.ra > 2) { cx.globalAlpha = al * (.42 + Math.sin(W.time * 5 + g.i) * .14); cx.fillStyle = g.ra > 2 ? '#ff6a4a' : '#ffe15a'; cx.beginPath(); cx.arc(gx, gy, 21, 0, TAU); cx.fill(); cx.globalAlpha = 1; } // hào quang tuyệt kỹ; Myth thì đỏ, từ cấp 1
-    put(gunPic(g), (32 + g.lv * 2) * (g.host ? .8 : 1), gx, gy, AIM.has(g.id) ? { rot: g.a + (g.id === 'bua' && g.swing ? Math.sin(q * 3) * .9 : 0), fy: left ? -1 : 1, a: al } : { a: al }); if (g.sub) put('tapeon', 20, gx - Math.cos(g.a) * 6, gy + 7, { rot: -.5, a: al }); if (g.st) drawStick(g, gx + Math.cos(g.a) * 5, gy + Math.sin(g.a) * 5 + 3, al);
+    put(o === W.p ? luckyGunPic(g) : gunPic(g), (32 + g.lv * 2) * (g.host ? .8 : 1), gx, gy, AIM.has(g.id) ? { rot: g.a + (g.id === 'bua' && g.swing ? Math.sin(q * 3) * .9 : 0), fy: left ? -1 : 1, a: al } : { a: al }); if (g.sub) put('tapeon', 20, gx - Math.cos(g.a) * 6, gy + 7, { rot: -.5, a: al }); if (g.st) drawStick(g, gx + Math.cos(g.a) * 5, gy + Math.sin(g.a) * 5 + 3, al);
     if (who && AIM.has(g.id) && g.id !== 'bohung') hand(gx - Math.cos(g.a) * 9, gy - Math.sin(g.a) * 9 + (g.id === 'sung' || g.id === 'newyear' ? 5 : 0), al, who);
   }
 }
@@ -700,6 +701,7 @@ function drawFx() { // hạt, tia, vòng sáng
     if (f.k === 'dot') { const r = f.r * Math.min(1, f.t * 4), u = r * .55; cx.fillStyle = f.c; cx.fillRect(f.x - r, f.y - u, r * 2, u * 2); if (r > 2.5) cx.fillRect(f.x - u, f.y - r, u * 2, r * 2); continue; } // hạt vuông vát góc: hợp hình pixel, nhẹ hơn hình tròn nhiều
     const q = 1 - f.t / f.T; if (f.k === 'bit') { drawBit(f, q); continue; }
     if (f.k === 'line') { cx.strokeStyle = f.c; cx.lineWidth = 4 * (1 - q) + 1; cx.beginPath(); cx.moveTo(f.x, f.y); cx.lineTo(f.x - f.vx * .045, f.y - f.vy * .045); cx.stroke(); continue; }
+    if (f.k === 'luckyStar') { const scale = .7 + q; put('lucky_curtain', 96, f.x, f.y - q * 32, { a: 1 - q, sx: scale, sy: scale }); continue; }
     if (f.k === 'beam') { cx.save(); cx.translate(f.x, f.y); cx.rotate(f.a); for (const [c, m] of [[f.c, 1], ['#ffffff', .45]]) { cx.fillStyle = c; cx.fillRect(0, -f.r * m * (1 - q), f.l, f.r * 2 * m * (1 - q)); } cx.restore(); continue; }
     if (f.k === 'slit') { cx.save(); cx.translate(f.x, f.y); cx.rotate(f.a); const l = f.r * Math.min(1, .3 + q * 2.4), m = f.r * .1 * (1 - q); for (const [c, u] of [[f.c, 1], ['#fff', .45]]) { cx.fillStyle = c; cx.beginPath(); cx.moveTo(-l, 0); cx.quadraticCurveTo(0, -m * u * 2, l, 0); cx.quadraticCurveTo(0, m * u * 2, -l, 0); cx.fill(); } cx.restore(); continue; }
     if (f.k === 'aim') { const m = f.r * (1.9 - Math.min(1, q * 2.5) * .9); cx.globalAlpha = 1 - q * q; cx.strokeStyle = '#ff3b2e'; cx.lineWidth = 4; cx.beginPath(); cx.arc(f.x, f.y, m, 0, TAU); for (let i = 0; i < 4; i++) { const b = i * Math.PI / 2; cx.moveTo(f.x + Math.cos(b) * m * .55, f.y + Math.sin(b) * m * .55); cx.lineTo(f.x + Math.cos(b) * m * 1.35, f.y + Math.sin(b) * m * 1.35); } cx.stroke(); cx.globalAlpha = 1; continue; }

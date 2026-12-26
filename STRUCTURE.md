@@ -146,6 +146,7 @@ Cột "Tìm chữ" là chữ để tìm (Ctrl+F) trong file đó.
 | Súng chỉ nâng cấp bằng Tune Up (tới cấp V) | `js/play/data.js`, `js/play/weapons.js` | `tuneOnly`, `tuneGun`, `TUNE_V` |
 | Thoát hoặc chơi lại ván từ Pause | `js/ui/ui.js` | `runActions`, `leaveFight`, `replayRun` |
 | Thành tựu gốc và xu thưởng | `js/ui/meta.js` | `const ACH` |
+| Lucky Draw, vé, luân phiên và trang Limited | `js/play/events.js`, `js/play/weapons.js`, `js/ui/book.js` | `luckyCredit`, `luckyWallet`, `LUCKY_ITEMS`, `drawLimitedBook` |
 | Nhiệm vụ Ongoing, Daily và Weekly, gồm thưởng tiền Market | `js/play/events.js`, `js/ui/book.js` | `QUESTS`, `DATED_QUESTS`, `TIMED_CURRENCY_QUESTS`, `drawQuestBoard` |
 | Thành tựu mới, bậc bạc và vàng | `js/play/badges.js` | `ACH.push`, `const RANKS` |
 | Huy hiệu nằm ở kệ nào, ghim lên cho sức mạnh gì | `js/play/badges.js` | `const SHELVES`, `POWERS = {` |
@@ -235,7 +236,7 @@ Cột "Tìm chữ" là chữ để tìm (Ctrl+F) trong file đó.
 | Màu chính của game | `style.css`, mấy dòng đầu | `:root` |
 | Màn hình chính, kệ năm chế độ, chợ ngoài ván (Market) | `js/ui/ui.js` | `drawStart`, `shelfHTML`, `OUT_SHOPS`, `marketHTML` |
 | Chọn tướng, chọn map | `js/ui/ui.js` | `drawMenu`, `drawMaps`; cảnh map: `mapWide`, `mapThumb` trong `js/maps/maps.js` |
-| Awards, bìa Book và 13 trang của Book | `js/ui/book.js` | `const BOOK`, `PAGE_DRAW` |
+| Awards, bìa Book và 15 trang của Book | `js/ui/book.js` | `const BOOK`, `PAGE_DRAW` |
 | Vũ khí Forbidden, linh hồn, Blind Date và Forbidden Fusion trong Book | `js/ui/book.js`, `js/play/rarity.js`, `js/play/tape.js` | `arsenalWeapons`, `arsenalRecipes`, `BLACK_COMBOS`, `recordWildRecipe` |
 | Bảng Boss Rush | `js/play/modes.js` | `openRushes` |
 | Shop | `js/ui/ui.js` | `drawShop` |

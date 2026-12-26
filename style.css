@@ -669,6 +669,33 @@ body.pad button:focus{outline:4px solid #fff;outline-offset:3px}#ultBtn.full .pk
 
 /* Chợ ngoài ván (gom Black Bazaar, Bounty Office và các quầy về sau) */
 #start .marketDoor{background:#ffdab8}
+
+/* Lucky Draw */
+.lucky{display:grid;gap:9px;text-align:left;color:var(--ink)}
+.lucky-hero{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;background:#31214e;color:#fff5d9;border:3px solid var(--ink)}
+.lucky-hero h2{color:#ffda84;font-size:clamp(27px,5vw,39px)}
+.lucky-hero h3{font:800 clamp(21px,4vw,29px)/1 var(--disp);margin-top:3px}
+.lucky-hero p{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:18px;color:#ffe6ec}
+.lucky-hero p small{background:#54366b;color:#fff3ba;padding:3px 6px;font-size:16px}
+.lucky-hero button{flex:none;width:86px;height:76px;padding:3px;background:#634080}
+.lucky-hero button img{width:100%;height:100%}
+.lucky-wallet,.lucky-book-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;background:#f1ddf5;padding:5px 8px;border:2px solid var(--ink);font-size:18px}
+.lucky-wallet b,.lucky-book-head b,.lucky-result{display:flex;align-items:center;gap:4px}
+.lucky-wallet b .ic,.lucky-book-head .ic,.lucky-result .ic{width:24px;height:24px}
+.lucky-wallet span{margin-left:auto}
+.lucky-pity{font-size:18px;font-weight:700;color:#512e70}
+.lucky-prizes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.lucky-prizes button{min-width:0;margin:0;padding:5px;display:flex;justify-content:flex-start;gap:4px;text-align:left;font-size:18px;background:#f9e9fa}
+.lucky-prizes button img{width:37px;height:37px;flex:none}
+.lucky-prizes small{display:block;margin-top:2px;font-size:15px;color:#613984}
+.lucky .row{width:100%}.lucky .row button{margin:0}
+.lucky-result{background:#ffe09a;padding:5px 8px;font-size:19px;font-weight:700;border-left:3px solid #be7935}
+.lucky details{font-size:17px;color:#4b315c}.lucky summary{cursor:pointer;font-weight:800;min-height:28px}.lucky details p{font-size:17px}
+.lucky-book-head{width:min(1080px,94vw);margin:12px auto;color:var(--ink)}.lucky-book-head button{margin-left:auto}
+.ach.favh.lucky-profile{outline:3px solid #ffce7c;outline-offset:-4px;box-shadow:inset 0 0 0 7px #894968}
+@media(max-width:520px){.lucky-prizes button{display:grid;justify-items:center;text-align:center;align-content:start;font-size:16px}.lucky-prizes button img{width:30px;height:30px}.lucky-hero button{width:70px;height:63px}.lucky-wallet span{margin-left:0}}
+@media(max-height:480px) and (min-width:600px){.lucky{grid-template-columns:.95fr 1.05fr;gap:6px 8px}.lucky-hero{grid-row:span 3}.lucky-wallet{font-size:17px}.lucky-result,.lucky details{grid-column:1/-1}.lucky-prizes button img{width:25px;height:25px}.lucky-prizes button{font-size:15px}.lucky .row button{font-size:19px}}
+
 .marketHub{width:100%;display:grid;gap:10px}
 .marketTabs{display:flex;flex-wrap:wrap;gap:6px;padding-right:58px;align-items:center;border-bottom:3px solid #1a0e1e24;padding-bottom:8px}
 .marketTabs button{margin:0;min-height:44px;padding:5px 10px;font-size:20px;background:var(--tan);color:var(--ink);gap:6px}

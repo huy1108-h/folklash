@@ -654,6 +654,25 @@ Object.assign(ART, {
 Object.assign(POSE, { runmill: 'shoot', backpay: 'shoot', rubberstamp: 'shoot' });
 Object.assign(FIRE, { runmill: FIRE.sung, backpay: FIRE.sung, rubberstamp: FIRE.dep });
 
+// Biến thể ngoại hình giữ cùng hình dáng theo cấp, thêm màu và dấu riêng.
+const LUCKY_PALETTES = {
+  runmill: { base: ['#25184b', '#fb51ba', '#6cfff9', '#2dc8e9', '#bffcff'], v: ['#2c1558', '#ff57c3', '#65fff1', '#defff7', '#2c1558'], accent: '#65fff1', sigil: 'M-39 -24H-34V-29H-28V-24H-23V-19H-28V-14H-34V-19H-39Z' },
+  backpay: { base: ['#152344', '#b18df9', '#88dcff', '#554787'], v: ['#172746', '#cfa5fb', '#70a9eb', '#dcf7ff', '#172746'], accent: '#e2f8ff', sigil: 'M-11 -25H11L6 -33H-6Z' },
+  rubberstamp: { base: ['#701842', '#fb7195', '#ffdfc4', '#ffb9cd', '#bd315a'], v: ['#701842', '#fd5887', '#ffccdc', '#ffe4c0', '#bd315a'], accent: '#fff3cf', sigil: 'M-33 -25L-39 -31L-36 -37L-30 -37L-26 -31Z' },
+};
+for (const [id, q] of Object.entries(LUCKY_PALETTES)) {
+  for (const [suffix, colors] of [['', q.base], ['_v', q.v]]) {
+    ART['neon_' + id + suffix] = ART[id + suffix].map(([fill, path, weight, stroke], i) => fill === N ? [fill, path, weight, colors[i] || stroke] : [colors[i] || fill, path, weight, stroke]);
+    ART['neon_' + id + suffix].push([q.accent, q.sigil, 3]);
+  }
+}
+Object.assign(ART, {
+  lucky_ticket: [['#f995c6', 'M-43 -25H43V-12Q25 0 43 12V25H-43V12Q-25 0 -43 -12Z', 6], ['#ffe2a5', 'M0 -17L6 -6L18 0L6 6L0 17L-6 6L-18 0L-6 -6Z', 4]],
+  lucky_mark: [['#ffc863', el(0, 0, 34), 6], ['#f28584', el(0, 0, 25), 4], ['#fff1ac', 'M0 -18L5 -5L18 0L5 5L0 18L-5 5L-18 0L-5 -5Z', 4]],
+  lucky_frame: [['#76436a', rr(-37, -35, 74, 70, 8), 6], ['#ffd69b', rr(-24, -22, 48, 44, 4), 4], ['#fff5b4', 'M-34 -32H-25V-24H-34Z M25 -32H34V-24H25Z M-34 24H-25V32H-34Z M25 24H34V32H25Z', 3]],
+  lucky_curtain: [['#f68dc2', 'M0 -43L9 -16L35 -26L23 -6L44 5L19 10L22 37L0 24L-22 37L-19 10L-44 5L-23 -6L-35 -26L-9 -16Z', 5], ['#ffdd77', 'M0 -25L6 -7L24 0L6 7L0 25L-6 7L-24 0L-6 -7Z', 4]],
+});
+
 const TUNE_PRICE = [22, 40, 65, 165];
 const TUNE_V = {
   runmill: ['Overdrive', 'Running for a quarter-second fires a longer, wider piercing shot.'],
@@ -691,14 +710,14 @@ function tuneGun(r, w) {
 }
 function galleryHit(c, e, dmg, color) {
   const dx = e.x - c.x, dy = e.y - c.y, a = Math.atan2(dy, dx);
-  W.fx.push({ k: 'beam', x: c.x, y: c.y, a, l: hyp(dx, dy), r: 2.5, c: color, t: .11, T: .11 });
+  W.fx.push({ k: 'beam', x: c.x, y: c.y, a, l: hyp(dx, dy), r: 2.5, c: luckyTint(c, color), t: .11, T: .11 });
   hurtFoe(e, dmg, Math.cos(a) * 65, Math.sin(a) * 65, c.op);
 }
 Object.assign(MORE, {
   runmill(c) {
     if (!c.mine || (W.p.trot || 0) < (c.up ? .25 : .5)) return galleryHit(c, c.e, c.d, '#8de6de');
     const v = c.g.lv === 5;
-    ray(c.x, c.y, c.a, c.rg * (v ? 1.25 : 1.05), v ? 30 : c.up ? 15 : 7, c.d, v ? { ...c.op, c: '#83fff0' } : c.op);
+    ray(c.x, c.y, c.a, c.rg * (v ? 1.25 : 1.05), v ? 30 : c.up ? 15 : 7, c.d, v ? { ...c.op, c: '#83fff0' } : c.op, undefined, luckyTint(c, '#ffc21f'));
   },
   backpay(c) {
     const v = c.g.lv === 5, dx = c.e.x - c.o.x, dy = c.e.y - c.o.y;
@@ -715,7 +734,7 @@ Object.assign(MORE, {
     if (marked) {
       delete e.rubberUntil;
       const size = (v ? 130 : c.up ? 90 : 64) * area();
-      ring(e.x, e.y, size, '#ff98bc', .3);
+      ring(e.x, e.y, size, luckyTint(c, '#ff98bc'), .3);
       puff(e.x, e.y, '#ffbaca', 6);
       for (const q of foesIn(size, e.x, e.y)) hurtFoe(q, c.d * (v ? .9 : .65), 0, 0, { ...c.op, dot: 1, c: '#ff98bc' });
     } else if (!e.dead) e.rubberUntil = W.time + (v ? 4 : c.up ? 3 : 2);

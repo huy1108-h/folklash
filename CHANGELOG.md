@@ -1233,6 +1233,11 @@ Vũ khí có linh hồn sau hai lần Fuse hoặc đạt Forbidden IV. Tám tín
 - Bot Samurai ở Bronze Drum, Danger 3, mua được cấp V trong cả 10 ván và thắng 9/10. Lượt so sánh giới hạn ở cấp IV thắng 10/10. Hai lượt dùng cùng hạt giống ban đầu.
 - Toàn bộ 156 bài qua sau khi chạy lại các bài trượt ở lượt đầu. Monkey qua 789 lượt bấm. Fuzz hạt `527361` qua 53 ván. Hạt `39986986` vượt ngưỡng kiểm tra 400 viên đạn ở Endless wave 21, tái hiện cùng số đạn (405) trên bản trước đợt 161.
 
-### Ý tưởng đợt 163 · Limited banner
+## 163 · Lucky Draw (26/12/2026)
 
-- Thử một banner vật phẩm Limited với vé riêng kiếm từ nhiệm vụ tuần và các mốc chơi. Công khai tỉ lệ, có mốc bảo đảm và đổi đồ trùng thành tiến độ đổi món. Cần chốt loại đồ Limited và cách kiếm vé trước khi triển khai.
+- Mở **Market → Lucky Draw**. Banner đổi vào 00:00 thứ Bảy theo UTC+7. Kỳ đầu là **Neon Overdrive** cho Run of the Mill, tiếp theo là **Midnight Ledger** cho Back Pay và **Cherry Seal** cho Rubber Stamp. Viền Passport **Marquee Frame** và hiệu ứng hạ trùm **Curtain Call** có trong cả ba kỳ.
+- Qua mỗi wave trước trùm trong ván thường nhận 1 điểm và hạ trùm nhận 3. Cứ 10 điểm tự đổi 1 vé, tối đa 2 vé mỗi tuần. Giữ vé và tối đa 9 điểm lẻ qua tuần. Điểm được lưu ngay và cùng một wave trong một ván chỉ tính một lần.
+- Mỗi vé quay một lượt. Tỉ lệ món nổi bật 20%, hai món còn lại mỗi món 40%. Lượt thứ tám bảo đảm món nổi bật sau bảy lượt hụt. Bộ đếm đi qua kỳ mới. Đồ trùng nhận 1 tem, 3 tem đổi một skin từ kỳ đã qua.
+- Thêm **Book → Limited** để xem bộ sưu tập, trang bị và đổi tem. Các phần thưởng là ngoại hình.
+- Bài `lucky-draw` kiểm mốc thứ Bảy, điểm khi qua wave và hạ trùm, tải lại, hạn mức, mốc bảo đảm, đổi tem và gộp biên nhận. Đã xem banner ở năm cỡ khung.
+- Bot Samurai ở Bronze Drum, Danger 3, kiếm đủ hai vé sau hai ván thắng. Hai lượt đo trước và sau với cùng hạt giống đều thắng 10/10. Toàn bộ 157 bài qua sau khi cập nhật bài kiểm 15 trang Book. Fuzz qua 44 ván, monkey qua 749 lượt bấm.

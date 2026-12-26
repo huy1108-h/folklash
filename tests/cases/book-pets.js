@@ -1,4 +1,4 @@
-// Trang Pets trong Book (14 trang): danh sách 11 thú cưng, mua/chọn ngay trong sổ, đếm wave cùng thú cưng, quà trọn trang Best in Show, 5 cỡ màn hình
+// Trang Pets trong Book (15 trang): danh sách 11 thú cưng, mua/chọn ngay trong sổ, đếm wave cùng thú cưng, quà trọn trang Best in Show, 5 cỡ màn hình
 const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch(), errs = [], bad = [];
@@ -11,7 +11,7 @@ const { chromium } = require('playwright');
     const out = [], ok = (c, m) => { if (!c) out.push(m); };
 
     // 1. BOOK.pet & GIFTS.pet & Best in Show outfit
-    ok(Object.keys(BOOK).length === 14 && !!BOOK.pet, '14 trang Book');
+    ok(Object.keys(BOOK).length === 15 && !!BOOK.pet, '15 trang Book');
     ok(GIFTS.pet === 'skin' && giftName('pet') === 'Best in Show', 'qua Best in Show');
     const [n0, all] = BOOK.pet[2]();
     ok(all === 11 && n0 === 0, 'dem ban dau ' + [n0, all]);

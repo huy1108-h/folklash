@@ -137,7 +137,7 @@ ACH.push({ id: 'wanted', name: 'Bounty Hunter', s: 'Catch 10 wanted monsters', i
 const favHero = () => { const h = Object.entries(META.st.hw || {}).filter(([k, n]) => CHARS[k] && n > 0).sort((a, b) => b[1] - a[1])[0]; return h ? h[0] : ''; };
 function drawRecords() {
   const s = META.st, fav = favHero(), row = (i, name, v) => `<article class="ach rec">${img(i, 80)}<b>${name}</b><em>${v}</em></article>`, n = v => (v || 0).toLocaleString('en-US');
-  $('ach').innerHTML = `${bookTop()}${passHTML()}<section class="achs recs">${fav ? `<article class="ach favh">${img(fav, 130)}<div><p>Favorite hero</p><b>${CHARS[fav].name}</b></div><em>${n(s.hw[fav])} waves</em></article>` : ''}${[['riu', 'Runs', n(s.runs)], ['cup', 'Wins', n(s.wins)], ['i_skull', 'Highest Danger won', s.wins ? s.dwin || 0 : '–'], ['k_wind', 'Best endless wave', s.deep ? s.deep : '–'], ['i_as', 'Best Boss Rush', rushBest() ? clock(rushBest()) : s.rushN ? `${s.rushN}/${RUSH.length}` : '–'], ['hia', 'Waves cleared', n(s.waves)], ['i_dmg', 'Monsters defeated', n(s.kills)], ['nhannguu', 'Champions defeated', n(s.minos)], ['wanted', 'Bounties caught', n(s.wanted)], ['toad', 'Golden Toads caught', n(s.toads)], ['past0', 'Own ghosts defeated', n(s.ghosts)], ['jar', 'Clay jars broken', n(s.jars)], ['e_shock', 'Ultimates used', n(s.ults)]].map(a => row(...a)).join('')}</section>`;
+  $('ach').innerHTML = `${bookTop()}${passHTML()}<section class="achs recs">${fav ? `<article class="ach favh${luckyActive(3) ? ' lucky-profile' : ''}">${img(fav, 130)}<div><p>Favorite hero</p><b>${CHARS[fav].name}</b></div><em>${n(s.hw[fav])} waves</em></article>` : ''}${[['riu', 'Runs', n(s.runs)], ['cup', 'Wins', n(s.wins)], ['i_skull', 'Highest Danger won', s.wins ? s.dwin || 0 : '–'], ['k_wind', 'Best endless wave', s.deep ? s.deep : '–'], ['i_as', 'Best Boss Rush', rushBest() ? clock(rushBest()) : s.rushN ? `${s.rushN}/${RUSH.length}` : '–'], ['hia', 'Waves cleared', n(s.waves)], ['i_dmg', 'Monsters defeated', n(s.kills)], ['nhannguu', 'Champions defeated', n(s.minos)], ['wanted', 'Bounties caught', n(s.wanted)], ['toad', 'Golden Toads caught', n(s.toads)], ['past0', 'Own ghosts defeated', n(s.ghosts)], ['jar', 'Clay jars broken', n(s.jars)], ['e_shock', 'Ultimates used', n(s.ults)]].map(a => row(...a)).join('')}</section>`;
 }
 
 // Miếu nhỏ: có wave mọc lên một cái miếu, treo sẵn hình điều ước. Đứng trong vòng đủ lâu thì được cộng chỉ số tới hết ván.
@@ -236,4 +236,164 @@ function hudDare() { // ô nhỏ dưới đồng hồ: lời thách hoặc việ
 }
 function settleDare() { // hết wave: thắng thì trả ngọc, trả về số ngọc
   const q = dareLive(); if (!q || W.dareEnd < 0 || q.done && !(W.dareEnd > 0)) return 0; const n = darePay(G.run); G.run.cash += n; W.got += n; tally('dares'); return n;
+}
+
+// Lucky Draw: mỗi kỳ bắt đầu lúc 0 giờ thứ Bảy theo UTC+7, cùng một mốc trên mọi máy.
+const LUCKY_WEEK = 7 * 86400000, LUCKY_FIRST = Date.UTC(2026, 11, 25, 17);
+const LUCKY_RATE = 10, LUCKY_CAP = 2, LUCKY_PITY = 8, LUCKY_TRADE = 3;
+const LUCKY_ITEMS = [
+  { name: 'Neon Overdrive', art: 'neon_runmill_v', gun: 'runmill', tint: '#54faff', title: 'Tune Up', desc: 'Run of the Mill skin with cyan shot trails.' },
+  { name: 'Midnight Ledger', art: 'neon_backpay_v', gun: 'backpay', tint: '#ca8bff', title: 'Night Shift', desc: 'Back Pay skin with violet shot trails.' },
+  { name: 'Cherry Seal', art: 'neon_rubberstamp_v', gun: 'rubberstamp', tint: '#ff637f', title: 'Signed & Sealed', desc: 'Rubber Stamp skin with cherry-red shot trails.' },
+  { name: 'Marquee Frame', art: 'lucky_frame', slot: 'frame', desc: 'Lights up your profile on the Passport page.' },
+  { name: 'Curtain Call', art: 'lucky_curtain', slot: 'finish', desc: 'Adds a gold starburst when the last boss falls.' },
+];
+const LUCKY_HEADS = 3;
+const luckyWeek = (now = Date.now()) => Math.max(0, Math.floor((now - LUCKY_FIRST) / LUCKY_WEEK));
+const luckyHead = week => week % LUCKY_HEADS;
+const luckyOwn = i => !!META.own['limited_' + i];
+const luckySlot = i => LUCKY_ITEMS[i].gun || LUCKY_ITEMS[i].slot;
+let luckyLooks = {}, luckyResult = null, luckyClock = 0;
+function loadLuckyLooks() {
+  const saved = store.get().luckyLooks || {};
+  luckyLooks = Object.fromEntries(LUCKY_ITEMS.flatMap((q, i) => luckyOwn(i) && saved[luckySlot(i)] === i ? [[luckySlot(i), i]] : []));
+}
+const luckyActive = i => luckyLooks[luckySlot(i)] === i;
+const luckyGunPic = g => luckyLooks[g.id] === undefined ? gunPic(g) : 'neon_' + g.id + (g.lv === 5 ? '_v' : '');
+const luckyTint = (c, fallback) => c.mine ? LUCKY_ITEMS[luckyLooks[c.g.id]]?.tint || fallback : fallback;
+const luckyEligible = r => plainRun(r) && !r.vil && !r.endless && !r.room;
+
+function luckyWallet(week = luckyWeek()) {
+  const weeks = {};
+  for (const clears of Object.values(META.st.luckyRuns || {})) {
+    for (const [wave, stamp] of Object.entries(clears)) {
+      if (stamp > 0 && stamp <= week + 1) weeks[stamp - 1] = (weeks[stamp - 1] || 0) + (+wave === LAST ? 3 : 1);
+    }
+  }
+  let earned = 0, points = 0, weekly = 0;
+  for (const key of Object.keys(weeks)) {
+    const total = Math.min((LUCKY_CAP + 1) * LUCKY_RATE - 1, points + weeks[key]);
+    const count = Math.floor(total / LUCKY_RATE);
+    earned += count;
+    points = total % LUCKY_RATE;
+    if (+key === week) weekly = count;
+  }
+  const log = META.st.luckyPulls || {}, pulls = Object.keys(log).sort().map(k => log[k]);
+  let streak = 0, marks = 0;
+  for (const draw of pulls) {
+    streak = draw.featured ? 0 : Math.min(LUCKY_PITY - 1, streak + 1);
+    marks += draw.duplicate ? 1 : 0;
+  }
+  const exchanges = Object.keys(META.st.luckyTrade || {}).length;
+  return { tickets: Math.max(0, earned - pulls.length), points, weekly, streak, marks: Math.max(0, marks - exchanges * LUCKY_TRADE) };
+}
+const luckyId = () => Array.from(crypto.getRandomValues(new Uint32Array(2))).join('-');
+function luckyRunId(r) {
+  if (!r.luckyId && !G.manual && luckyEligible(r)) r.luckyId = luckyId();
+}
+function luckyCredit(r, boss = false, now = Date.now()) {
+  if (!luckyEligible(r) || gymHeld || (boss ? r.wave !== LAST : r.wave >= LAST)) return;
+  const week = luckyWeek(now), s = META.st;
+  // Mỗi ván có một mã để tải lại đúng lúc qua wave vẫn chỉ tính một lần.
+  if (!r.luckyId) return;
+  const saved = s.luckyRuns?.[r.luckyId];
+  if (saved?.[r.wave]) return;
+  const before = luckyWallet(week);
+  if (before.weekly === LUCKY_CAP && before.points === LUCKY_RATE - 1) return;
+  const journal = s.luckyRuns ||= {}, clears = journal[r.luckyId] ||= {};
+  clears[r.wave] = week + 1;
+  if (luckyWallet(week).tickets > before.tickets) news.push({ ic: 'lucky_ticket', name: 'Lucky Ticket', s: 'Ready to use in the Market' });
+  saveMeta();
+}
+function luckyRoll(week, unit = Math.random()) {
+  if (week !== luckyWeek()) return null;
+  const w = luckyWallet(week);
+  if (!w.tickets) return null;
+  const head = luckyHead(week), isHead = w.streak === LUCKY_PITY - 1 || unit < .2;
+  const i = isHead ? head : unit < .6 ? 3 : 4;
+  const duplicate = luckyOwn(i);
+  // Mỗi lượt có biên nhận riêng để hai bản lưu gộp được cả lượt đã tiêu lẫn món đã mở.
+  const pulls = META.st.luckyPulls ||= {}, last = Object.keys(pulls).sort().at(-1);
+  const at = Math.max(Date.now(), last ? +last.split('-')[0] + 1 : 0);
+  pulls[at + '-' + luckyId()] = { item: i, featured: +isHead, duplicate: +duplicate };
+  META.own['limited_' + i] = 1;
+  saveMeta();
+  return { i, duplicate, week };
+}
+const luckyPast = (i, week = luckyWeek()) => i < LUCKY_HEADS && i < week && i !== luckyHead(week);
+function luckyExchange(i) {
+  if (!luckyPast(i) || luckyOwn(i) || luckyWallet().marks < LUCKY_TRADE) return false;
+  (META.st.luckyTrade ||= {})[i] = 1;
+  META.own['limited_' + i] = 1;
+  saveMeta();
+  return true;
+}
+function luckyTime(week, now = Date.now()) {
+  const left = Math.max(0, Math.ceil((LUCKY_FIRST + (week + 1) * LUCKY_WEEK - now) / 1000));
+  const days = Math.floor(left / 86400), hours = Math.floor(left / 3600);
+  return days ? `${days}d ${hours % 24}h` : hours ? `${hours}h ${Math.floor(left / 60) % 60}m` : clock(left);
+}
+function luckyCountdown() {
+  clearTimeout(luckyClock);
+  const el = $('info').querySelector('[data-lucky-week]');
+  if (info !== 'lucky' || !el) return;
+  const week = +el.dataset.luckyWeek;
+  if (luckyWeek() !== week) { luckyResult = null; openInfo('lucky'); return; }
+  el.textContent = luckyTime(week);
+  luckyClock = setTimeout(luckyCountdown, 1000);
+}
+function luckyHTML() {
+  const week = luckyWeek(), i = luckyHead(week), q = LUCKY_ITEMS[i], w = luckyWallet(week), guaranteed = w.streak === LUCKY_PITY - 1;
+  const won = luckyResult?.week === week && luckyResult;
+  return `<section class="lucky">
+    <div class="lucky-hero"><div><h2>Lucky Draw</h2><p>${q.title} <small data-lucky-week="${week}">${luckyTime(week)}</small></p><h3>${q.name}</h3></div><button data-info="limited:${i}" aria-label="Preview ${q.name}">${img(q.art, 130)}</button></div>
+    <div class="lucky-wallet"><b>${ic('lucky_ticket', 'Tickets')}${w.tickets}</b><b>${ic('lucky_mark', 'Stamps')}${w.marks}</b><span>${w.weekly}/${LUCKY_CAP} tickets this week · ${w.points}/${LUCKY_RATE} points</span></div>
+    <p class="lucky-pity">${guaranteed ? 'Featured reward guaranteed' : `${w.streak}/${LUCKY_PITY} toward the featured guarantee`}</p>
+    <div class="lucky-prizes">${[i, 3, 4].map((j, k) => `<button data-info="limited:${j}">${img(LUCKY_ITEMS[j].art, 60)}<span>${LUCKY_ITEMS[j].name}<small>${guaranteed ? k ? '0%' : '100%' : k ? '40%' : '20%'}${luckyOwn(j) ? ' · Owned' : ''}</small></span></button>`).join('')}</div>
+    <div class="row"><button class="gold" data-lucky-roll="${week}" ${w.tickets ? '' : 'disabled'}>Draw ${ic('lucky_ticket', 'Tickets')}1</button><button data-act="limitedbook">Limited Book</button></div>
+    ${won ? `<p class="lucky-result" tabindex="-1" role="status">${ic(LUCKY_ITEMS[won.i].art)}${LUCKY_ITEMS[won.i].name}${won.duplicate ? ' · +1 stamp' : ' · Unlocked'}</p>` : ''}
+    <details><summary>How to earn tickets</summary><p>Standard runs give 1 point per wave and 3 for the final boss. Every 10 points earns a ticket, up to 2 per week. Up to 9 leftover points, unused tickets and guarantee progress carry over. New banners start Saturday at 00:00 (UTC+7). Duplicates give 1 stamp.</p></details>
+  </section>`;
+}
+function drawLimitedBook() {
+  const w = luckyWallet();
+  $('ach').innerHTML = `${bookTop()}<div class="lucky-book-head">${ic('lucky_mark', 'Stamps')}<b>${w.marks}</b><span>${LUCKY_TRADE} stamps redeem a past featured skin.</span><button data-act="luckymarket">Lucky Draw</button></div>${tiles('Cosmetics', LUCKY_ITEMS.map((q, i) => tile('limited:' + i, img(q.art, 100), true, q.name, luckyOwn(i) ? `<i>${ic('i_check', luckyActive(i) ? 'Equipped' : 'Owned')}</i>` : `<i>${ic('i_lock', 'Unowned')}</i>`)))}`;
+}
+function limitedInfo(i) {
+  const q = LUCKY_ITEMS[i], w = luckyWallet(), on = luckyOwn(i), archive = luckyPast(i);
+  return `${img(q.art, 130)}<h2>${q.name}</h2><p>${q.desc}</p><div class="row"><button data-act="backlimited">Back</button>${on ? `<button class="gold" data-lucky-equip="${i}">${luckyActive(i) ? 'Unequip' : 'Equip'}</button>` : archive ? `<button class="gold" data-lucky-trade="${i}" ${w.marks < LUCKY_TRADE ? 'disabled' : ''}>Redeem ${ic('lucky_mark', 'Stamps')}${LUCKY_TRADE}</button>` : ''}</div>`;
+}
+async function luckySpend(d, key) {
+  const transact = () => {
+    if (info !== key || G.phase !== 'menu') return;
+    mergeMeta(store.get().meta);
+    if (d.luckyRoll !== undefined) {
+      luckyResult = luckyRoll(+d.luckyRoll);
+      if (luckyResult) S.up();
+      openInfo('lucky');
+      $('info').querySelector('.lucky-result')?.focus({ preventScroll: true });
+    } else {
+      if (luckyExchange(+d.luckyTrade)) S.up();
+      openInfo(key);
+    }
+  };
+  if (navigator.locks) await navigator.locks.request('folklash.lucky', transact);
+  else transact();
+}
+function luckyTap(d) {
+  if (d.act === 'limitedbook') { page = 'limited'; openBook(); return true; }
+  if (d.act === 'luckymarket') { openStart(); openInfo('lucky'); return true; }
+  if (d.act === 'backlimited') { if ($('ach').hidden) openInfo('lucky'); else closeInfo(); return true; }
+  if (d.luckyRoll !== undefined || d.luckyTrade !== undefined) { void luckySpend(d, info); return true; }
+  if (d.luckyEquip === undefined) return false;
+  const i = +d.luckyEquip;
+  if (G.phase !== 'menu' || !luckyOwn(i)) return true;
+  const slot = luckySlot(i);
+  if (luckyActive(i)) delete luckyLooks[slot];
+  else luckyLooks[slot] = i;
+  store.set({ luckyLooks });
+  S.buy();
+  if (!$('ach').hidden) drawBook();
+  openInfo('limited:' + i);
+  return true;
 }

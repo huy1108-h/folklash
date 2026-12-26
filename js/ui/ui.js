@@ -190,6 +190,7 @@ let marketTab = 'baz';
 const OUT_SHOPS = [
   { id: 'baz', name: 'Bazaar', full: 'Black Bazaar', ic: 'blackpearl', info: 'baz:0', draw: v => bazaarHTML(+v || 0) },
   { id: 'bounty', name: 'Bounties', full: 'Bounty Office', ic: 'n_token', info: 'bounty', draw: () => nemOfficeHTML() },
+  { id: 'lucky', name: 'Lucky Draw', full: 'Lucky Draw', ic: 'lucky_ticket', info: 'lucky', draw: () => luckyHTML() },
   { id: 'cry', name: 'Cryptids', full: 'Blurry Mart', ic: 'cryp', info: 'cryshop', draw: () => cryShopHTML() },
 ];
 const marketInfo = (id, sub) => { const s = OUT_SHOPS.find(q => q.id === id) || OUT_SHOPS.find(q => q.id === marketTab) || OUT_SHOPS[0]; return s.id === 'baz' ? `baz:${+sub || 0}` : s.info; };
@@ -204,7 +205,7 @@ function openInfo(k) {
   let [t, v, u] = k.split(':'), r = G.run, h = '';
   if (t === 'run-exit') { if (!canLeaveFight() || !RUN_ACTIONS[v]) return; const [name, desc] = RUN_ACTIONS[v]; h = `<div class="run-confirm"><h2>${name}?</h2><p>${desc}</p><div class="row"><button data-act="close">Cancel</button><button class="danger-btn" data-run-exit="${v}">${name}</button></div></div>`; }
   if (t === 'market') { k = marketInfo(v, u); [t, v, u] = k.split(':'); }
-  const gun = (id, lv, more, own) => { const w = WEAPONS[id], sp = own && splitOf(own); return `<div class="ia">${img(own ? gunPic(own) : id, 130)}<h2>${own ? gunName(own) : w.name}</h2><div class="chips">${[...new Set(setsOf(id))].map(q => chip('s_' + q, SETS[q].name, q)).join('')}${gunChips(id, lv, own ? stickSt(own) : 0)}</div>${own && splits(own) && (sp || swappable(r, own)) ? forkHTML(own, r.weapons.indexOf(own), swappable(r, own)) : `<p>${w.desc}</p>`}${more ? `<div class="do">${more}</div>` : ''}</div><div class="ib">${own ? wildNote(own) + sideRow(own) + quirkNote(own) + stickNote(own) : ''}${w.fx ? note(FXS[w.fx[0]][1], `${FXS[w.fx[0]][0]} ${Math.round(w.fx[1] * 100)}%`, FXS[w.fx[0]][2]) : ''}${note(SETS[w.set].crit[1], SETS[w.set].crit[0], SETS[w.set].crit[2])}${reactNote(id)}${sp ? '' : `<p class="up ${lv >= 3 ? 'on' : ''}">${stars(3)}<span>${w.up}</span></p>`}${lv < SP_LV ? forkRow(id) : ''}${tuneOnly(id) ? tuneNote(id, lv) : recipe(id)}</div>`; };
+  const gun = (id, lv, more, own) => { const w = WEAPONS[id], sp = own && splitOf(own); return `<div class="ia">${img(own ? luckyGunPic(own) : id, 130)}<h2>${own ? gunName(own) : w.name}</h2><div class="chips">${[...new Set(setsOf(id))].map(q => chip('s_' + q, SETS[q].name, q)).join('')}${gunChips(id, lv, own ? stickSt(own) : 0)}</div>${own && splits(own) && (sp || swappable(r, own)) ? forkHTML(own, r.weapons.indexOf(own), swappable(r, own)) : `<p>${w.desc}</p>`}${more ? `<div class="do">${more}</div>` : ''}</div><div class="ib">${own ? wildNote(own) + sideRow(own) + quirkNote(own) + stickNote(own) : ''}${w.fx ? note(FXS[w.fx[0]][1], `${FXS[w.fx[0]][0]} ${Math.round(w.fx[1] * 100)}%`, FXS[w.fx[0]][2]) : ''}${note(SETS[w.set].crit[1], SETS[w.set].crit[0], SETS[w.set].crit[2])}${reactNote(id)}${sp ? '' : `<p class="up ${lv >= 3 ? 'on' : ''}">${stars(3)}<span>${w.up}</span></p>`}${lv < SP_LV ? forkRow(id) : ''}${tuneOnly(id) ? tuneNote(id, lv) : recipe(id)}</div>`; };
   if (t === 'c') { const mo = G.phase === 'menu' ? nightOn(v) : r?.char === v && !!nightOf(r), c = mo ? NIGHTS[v] : CHARS[v], U = mo && ULTS[v + '~'] || ULTS[v]; h = `${img(mo ? v + '~' : v, 130)}<h2>${mo ? c.title : c.name}</h2>${clsTag(v)}<p><b>${c.perk}.</b> ${c.desc}</p><p class="bad">${c.bad}</p><p class="ultp">${img(U.ic, 100)}<span><b>${U.name}</b>${U.s}</span></p>${G.phase === 'menu' ? rankRow(v) : ''}${evoRow(v)}${bestieRow(v)}${talList(c, v)}`; }
   if (t === 'T') { if (!r?.tape) return closeInfo(); h = tapeInfo(r, v, u); } if (t === 'z') h = vilInfo(v); if (t === 'n') h = nightInfo(v); if (t === 'b') h = doorInfo(v);
   if (t === 'o') { const o = r.offers[+v]; h = o.gear ? gearInfo(r, o.id, o) : o.gun ? gun(o.id, o.lv, '', o) : item(o.id); }
@@ -213,6 +214,8 @@ function openInfo(k) {
   if (t === 'baz' && !$('start').hidden) h = marketHTML('baz', +v || 0);
   if (t === 'bounty' && !$('start').hidden) h = marketHTML('bounty');
   if (t === 'cryshop' && !$('start').hidden) h = marketHTML('cry');
+  if (t === 'lucky' && !$('start').hidden) h = marketHTML('lucky');
+  if (t === 'limited') { if (!LUCKY_ITEMS[v] || G.phase !== 'menu') return; h = limitedInfo(+v); }
   if (t==='forbidden' && r.black) h=blackInfo(r.black);
   if (t === 'blind') h=blindPanel(+v);
   if (t === 'bk') h = arsenalBookInfo(v, u);
@@ -233,7 +236,7 @@ function openInfo(k) {
   if (t === 'rx') h = reactInfo(v); if (t === 'cl') h = clsInfo(v); if (t === 'fr') h = partInfo(+v);
   if (t === 'p') { const q = SKILLS[v], n = r.skills[v]; h = `${img(q.ic, 130)}<h2>${q.name}</h2><ul class="tier">${q.v.map((x, i) => `<li class="${n === i + 1 ? 'on' : ''}"><b>Level ${i + 1}</b><span>${q.t(x)}</span></li>`).join('')}</ul>`; }
   if (t === 't') { const q = SETS[v], m = setTier(setCount(r)[v] || 0); h = `${img('s_' + v, 130)}<h2>${q.name} set</h2><ul class="tier">${q.v.map((x, i) => `<li class="${m === i + 1 ? 'on' : ''}"><b>${(i + 1) * 2} weapons</b>${chip(STAT[q.stat][0], num(x, '%'), '', STAT[q.stat][1])}</li>`).join('')}</ul>${note(q.crit[1], q.crit[0], q.crit[2])}<div class="with">${BASE_GUNS.filter(w => WEAPONS[w].set === v).map(w => ic(w, WEAPONS[w].name)).join('')}</div>`; }
-  $('news').classList.remove('on'); if (!info) back = document.activeElement?.dataset?.k; info = k; $('info').innerHTML = `<div class="card ${fresh ? 'fresh' : ''} ${fresh === 3 || fresh === 'fuse' || fresh === 'suit' || fresh === 'dish' || fresh === 'tape' ? 'ult' : ''}" role="dialog" aria-modal="true">${fresh === 3 ? '<p class="ultt">Ultimate!</p>' : fresh === 'fuse' ? '<p class="ultt">Fusion!</p>' : fresh === 'suit' ? '<p class="ultt">Full set!</p>' : fresh === 'dish' ? '<p class="ultt">Order up!</p>' : fresh === 'tape' ? '<p class="ultt">Taped!</p>' : ''}<button class="x" data-act="close" aria-label="Close">${XX}</button>${h}</div>`; $('info').hidden = false; fresh = 0; $('info').querySelector('[data-act=close]').focus({ preventScroll: true }); if ($('info').querySelector('[data-demo]')) playDemos(); if ($('info').querySelector('[data-art]')) hangArt();
+  $('news').classList.remove('on'); if (!info) back = document.activeElement?.dataset?.k; info = k; $('info').innerHTML = `<div class="card ${fresh ? 'fresh' : ''} ${fresh === 3 || fresh === 'fuse' || fresh === 'suit' || fresh === 'dish' || fresh === 'tape' ? 'ult' : ''}" role="dialog" aria-modal="true">${fresh === 3 ? '<p class="ultt">Ultimate!</p>' : fresh === 'fuse' ? '<p class="ultt">Fusion!</p>' : fresh === 'suit' ? '<p class="ultt">Full set!</p>' : fresh === 'dish' ? '<p class="ultt">Order up!</p>' : fresh === 'tape' ? '<p class="ultt">Taped!</p>' : ''}<button class="x" data-act="close" aria-label="Close">${XX}</button>${h}</div>`; $('info').hidden = false; fresh = 0; $('info').querySelector('[data-act=close]').focus({ preventScroll: true }); if ($('info').querySelector('[data-demo]')) playDemos(); if ($('info').querySelector('[data-art]')) hangArt(); if (t === 'lucky') luckyCountdown();
 }
 const XX = '<svg viewBox="0 0 9 9" width="22" height="22" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 1h1V0h2v1h1v1h1V1h1V0h2v1h1v2H8v1H7v1h1v1h1v2H8v1H6V8H5V7H4v1H3v1H1V8H0V6h1V5h1V4H1V3H0z" fill="currentColor"/></svg>';
 // Phần trăm sát thương mỗi vũ khí đã gây ra trong ván
@@ -335,7 +338,7 @@ function hud() {
   if (!$('hint').hidden && (W.moved = (W.moved || 0) + (p.moving ? 1 : 0)) > 25) $('hint').hidden = true;
 }
 function go(fight) {
-  const r = G.run; document.activeElement?.blur(); if (!fight) secretGo(); startFight(); if (fight) thawFight(fight); keepFight(); rankIn(!fight); fitIn(!fight); $('pips').innerHTML = pipsHTML(r.wave); $('cashIc').src = iconURL('ngoc', 44); $('perkIc').src = iconURL(who(r).ic, 44); $('perkIc').alt = who(r).perk; $('ultIc').src = iconURL(ultOf(r).ic, 100); $('ultBtn').setAttribute('aria-label', 'Ultimate: ' + ultOf(r).name); seen.u = -1;
+  const r = G.run; document.activeElement?.blur(); if (!fight) secretGo(); startFight(); if (fight) thawFight(fight); luckyRunId(r); keepFight(); rankIn(!fight); fitIn(!fight); $('pips').innerHTML = pipsHTML(r.wave); $('cashIc').src = iconURL('ngoc', 44); $('perkIc').src = iconURL(who(r).ic, 44); $('perkIc').alt = who(r).perk; $('ultIc').src = iconURL(ultOf(r).ic, 100); $('ultBtn').setAttribute('aria-label', 'Ultimate: ' + ultOf(r).name); seen.u = -1;
   $('hint').hidden = r.wave > 0; $('hud').classList.toggle('vil', !!r.vil); show('hud'); if (r.room) return; if (isStory(r)) tellScene(); toast(isStory(r) ? sceneTip(r).name : isTall(r) && r.wave === TALL[r.tall].from ? TWISTS[r.tw[0]].name + '!' : W.boss ? bossMaps(r).map(m => FOES[MAPS[m].boss].name).join(' & ') : W.omen ? W.omen.name : W.sky ? WX[W.sky.k].name : isTour(r) && !(r.wave % 2) ? MAPS[r.map].name : `Wave ${r.wave + 1}`);
 }
 
@@ -399,7 +402,7 @@ document.addEventListener('click', e => {
   if (e.target.id === 'info') return closeInfo();
   if (e.target === $('daily')) return closeDaily(); if (e.target === $('pets')) return closePets(); if (e.target === $('sets')) return closeSets(); if (e.target === $('info')) return closeInfo(); // bấm ra ngoài bảng là đóng
   const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset, r = G.run; wakeAudio(); if(d.trade) return blackTrade(+d.trade,d.order); if (d.bountyBuy) return nemBuy(d.bountyBuy); if (d.cryBuy) return cryBuy(d.cryBuy); if (d.cryEquip) return cryEquip(d.cryEquip); if (b.id === 'pauseBtn') return pauseGame(true);
-  if (d.set) return takeSet(d.set); if (d.tale) { S.buy(); return openTall(); } if (d.tall) { S.buy(); return openTallOne(+d.tall); } if (d.telltall) return playTall(+d.telltall); if (storyTap(d) || tourTap(d)) return; if (d.night) return takeNight(d.night); if (d.room) return playRoom(d.room); if (d.runExit) return leaveFight(d.runExit); if (d.act === 'exitpractice') return exitPractice(); if (d.info) return openInfo(d.info); if (d.gym) return openGym(d.gym); if (gymHeld && gymTap(d)) return; if (d.act === 'close') return closeInfo();
+  if (d.set) return takeSet(d.set); if (d.tale) { S.buy(); return openTall(); } if (d.tall) { S.buy(); return openTallOne(+d.tall); } if (d.telltall) return playTall(+d.telltall); if (storyTap(d) || tourTap(d)) return; if (d.night) return takeNight(d.night); if (d.room) return playRoom(d.room); if (luckyTap(d)) return; if (d.runExit) return leaveFight(d.runExit); if (d.act === 'exitpractice') return exitPractice(); if (d.info) return openInfo(d.info); if (d.gym) return openGym(d.gym); if (gymHeld && gymTap(d)) return; if (d.act === 'close') return closeInfo();
   if (d.relic) return takeRelic(d.relic); if (d.pet) return takePet(d.pet); if (d.fit) return takeFit(+d.fit); if (d.camp) return takeCamp(d.camp); if (d.snack) return takeSnack(d.snack); if (d.start) return takeStart(d.start);
   if (d.cls !== undefined) return takeCls(d.cls, d.turn);
   if (d.char) { chosen = d.char; S.buy(); const t = $('menu').scrollTop; drawMenu(); setStage('pick', chosen); $('menu').scrollTop = t; $('menu').querySelector(`[data-char=${chosen}]`).focus({ preventScroll: true }); return; }
@@ -438,7 +441,7 @@ addEventListener('keydown', e => {
   if (!G.paused) { if (e.code === 'Space' && !e.repeat) castUlt(); input.keys.add(e.code); if (/^(Arrow|Space)/.test(e.code)) e.preventDefault(); }
 });
 addEventListener('keyup', e => input.keys.delete(e.code)); addEventListener('blur', () => pauseGame(true)); // Mở game ở hai tab: tab kia vừa lưu gì thì gộp vào đây, không thì lần lưu sau của tab này đè mất.
-addEventListener('storage', e => { if (e.key !== 'tuxu') return; const s = store.get(); mergeMeta(s.meta); if (takeRun(s.run) && !$('start').hidden) drawStart(); else if (tab === 'quest' && !$('ach').hidden) drawQuestBoard(); });
+addEventListener('storage', e => { if (e.key !== 'tuxu') return; const s = store.get(); mergeMeta(s.meta); loadLuckyLooks(); if (takeRun(s.run) && !$('start').hidden) drawStart(); else if (tab === 'quest' && !$('ach').hidden) drawQuestBoard(); });
 // Rời trang thì ghi lên kho ngay, đừng đợi nhịp: máy khác mở ra là thấy đúng chỗ đang chơi.
 const leaving = () => { runCell.push(); metaCell.push(); }; addEventListener('pagehide', () => { keepFight(); leaving(); }); document.addEventListener('visibilitychange', () => { if (document.hidden) { pauseGame(true); leaving(); } });
 $('ultBtn').addEventListener('pointerdown', e => { e.preventDefault(); castUlt(); }); $('ultBtn').addEventListener('click', e => { if (!e.detail) castUlt(); });
@@ -449,7 +452,7 @@ for (const t of ['pointerup', 'pointercancel']) cv.addEventListener(t, e => { if
 
 /* ---------- khởi động; ván đang chơi được giữ khi trang cập nhật bản mới ---------- */
 function boot(d) {
-  loadMeta(); if (CHARS[store.get().char]) chosen = store.get().char; setTimeout(setHand); G.mute = !!store.get().mute; G.still = !!store.get().still; G.quietMusic = !!store.get().quietMusic; for (const k of ['soft', 'softMusic', 'noNum', 'autoUlt', 'lefty']) G[k] = !!store.get()[k]; const r = goodRun(d?.save);
+  loadMeta(); loadLuckyLooks(); if (CHARS[store.get().char]) chosen = store.get().char; setTimeout(setHand); G.mute = !!store.get().mute; G.still = !!store.get().still; G.quietMusic = !!store.get().quietMusic; for (const k of ['soft', 'softMusic', 'noNum', 'autoUlt', 'lefty']) G[k] = !!store.get()[k]; const r = goodRun(d?.save);
   if (r && !r.fight && (r.wave || r.pick)) enterRun(r); else openStart();
   document.fonts?.load('900 20px Handjet'); document.fonts?.load('20px "Jersey 20"', '0'); requestAnimationFrame(frame); openCloud();
 }

@@ -125,7 +125,7 @@ function quirkKill(e, o) {
 /* ---------- giao diện: khung màu và vài chấm nhỏ; chữ chỉ hiện khi chạm vào ---------- */
 const rarCls = w => w.ra ? ' rar' + w.ra : '', rarPips = w => w.ra ? `<span class="rp" role="img" aria-label="${RAR[w.ra].name}" title="${RAR[w.ra].name}">${'<i></i>'.repeat(w.ra)}</span>` : '';
 const rarTag = ra => ra ? `<span class="rtag rar${ra}">${RAR[ra].name}</span>` : '';
-const gunFace = g => img(gunPic(g), 100) + stkBadge(g) + rarPips(g) + stars(g.lv) + sideFace(g);
+const gunFace = g => img(luckyGunPic(g), 100) + stkBadge(g) + rarPips(g) + stars(g.lv) + sideFace(g);
 const quirkLine = o => mythic(o) ? `<p>${MYTHS[o.q].s}</p>` : `<p class="qk">${ic(quirkOf(o).ic)}<span>${quirkOf(o).name}</span></p>`;
 const quirkNote = w => { const q = quirkOf(w); return q ? `<p class="ultp rar${w.ra}">${img(q.ic, 100)}<span><b>${mythic(w) ? WEAPONS[w.id].name : q.name}<em>${RAR[w.ra].name}</em></b>${q.s}</span></p>` : ''; };
 const keepsQuirk = (a, b) => { const w = (b.ra || 0) > (a.ra || 0) ? b : a; return a.ra && b.ra ? `<span class="kq" title="Keeps ${quirkOf(w).name}">${ic(quirkOf(w).ic, 'Keeps ' + quirkOf(w).name)}</span>` : ''; }; // hai món đều hiếm: báo trước tật nào ở lại
