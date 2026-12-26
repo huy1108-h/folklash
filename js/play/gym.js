@@ -11,8 +11,8 @@ const GYM_FOES = { dummy: ['Dummies', 'dummy', 4], horde: ['Monsters', 'cuongthi
 let gymHeld = null, gymSet = null; // META thật được cất trong lúc tập; gymSet nhớ đồ đang thử
 const gymOn = () => !!gymHeld;
 function openGym(gun) { // vào sân từ màn chọn tướng, hoặc từ bảng chi tiết của một vũ khí
-  closeInfo(); if (!gymHeld) { gymHeld = { meta: META, run: G.run }; META = JSON.parse(JSON.stringify(META)); }
-  if (gymSet?.char !== chosen || !!gymSet.moon !== nightOn(chosen)) gymSet = { char: chosen, foe: gymSet?.foe || 'dummy', lv: gymSet?.lv || 1, guns: [startGun(chosen)], tal: [], moon: nightOn(chosen) ? 1 : 0 }; if (gun) gymSet.guns = [gun]; gymGo();
+  closeInfo(); if (!gymHeld) { gymHeld = { meta: META, run: G.run, book: !$('ach').hidden, top: $('ach').scrollTop }; META = JSON.parse(JSON.stringify(META)); }
+  if (gymSet?.char !== chosen || !!gymSet.moon !== nightOn(chosen)) gymSet = { char: chosen, foe: gymSet?.foe || 'dummy', lv: gymSet?.lv || 1, guns: [startGun(chosen)], tal: [], moon: nightOn(chosen) ? 1 : 0 }; if (gun) gymSet.guns = [gun]; if (!gymSet.guns.some(tuneOnly)) gymSet.lv = Math.min(gymSet.lv, 4); gymGo();
 }
 function gymGo() {
   const q = gymSet, lv = q.lv; G.run = { gym: 1, char: q.char, map: gymMap(), danger: 0, seed: 0, omens: {}, meets: {}, coins: 0, healed: 0, wave: GYM_FOES[q.foe][2], cash: 0, relics: [], weapons: q.guns.map(id => ({ ...gymGun(q, id), ...(q.sp && lv >= SP_LV && SPLIT[id] && { sp: q.sp }) })), items: {}, gear: q.suit ? { hat: q.suit, top: q.suit, boot: q.suit } : {}, gearR: { hat: q.ra || 0, top: q.ra || 0, boot: q.ra || 0 }, talents: q.tal.slice(), deaths: 0, kills: 0, rerolls: 0, offers: [], skills: {}, patches: 0, pet: '', hp: 1, max: 1, ...(q.evo && EVO[q.char] ? { evo: { n: 0, on: 1 } } : {}), ...(q.moon && { moon: 1 }), ...(q.char === 'frank' && { frank: gymBody(q) }) };
@@ -21,7 +21,7 @@ function gymGo() {
   if (q.foe === 'gang') { W.spawnT = 1e9; W.gym.wait = 0; W.gym.k = 0; }
   toast(q.foe === 'boss' ? FOES[bossOf(G.run)].name : 'Practice');
 }
-const gymGun = (q, id) => ({ id, lv: q.lv, ...(!q.ra ? {} : q.ra > 2 && MYTHS[id] ? { ra: 3, q: id } : { ra: Math.min(q.ra, 2), q: q.qk || 'hop' }), ...(q.stk && { st: stkAt(q.stk, q.ra) }) }); // một nút độ hiếm chỉnh cả vũ khí, sticker và giáp
+const gymGun = (q, id) => ({ id, lv: Math.min(q.lv, gunMaxLv(id)), ...(!q.ra ? {} : q.ra > 2 && MYTHS[id] ? { ra: 3, q: id } : { ra: Math.min(q.ra, 2), q: q.qk || 'hop' }), ...(q.stk && { st: stkAt(q.stk, q.ra) }) }); // một nút độ hiếm chỉnh cả vũ khí, sticker và giáp
 const gymMap = () => { const m = store.get().map; return MAPS[m] && gymSet.foe === 'boss' ? m : 'drum'; };
 const gymDummy = ([x, y], i) => { spawnFoe('dummy', x, y); const e = W.foes[W.foes.length - 1]; e.spot = i; e.hp = e.hp0 *= 6; };
 function stepGym(dt) { // chạy đầu mỗi bước
@@ -37,12 +37,24 @@ function stepGym(dt) { // chạy đầu mỗi bước
 }
 const gymDps = () => { const L = W.gym.L, n = L.length - 1; return n > 0 ? (L[n] - L[0]) / (n * .25) : 0; };
 function leaveGym() { if (!gymHeld) return; META = gymHeld.meta; G.run = gymHeld.run; gymHeld = null; news = []; G.phase = 'menu'; G.paused = false; store.set({ meta: META }); }
+function exitPractice() {
+  if (!gymHeld || !G.run?.gym || G.run.room) return;
+  const { book, top } = gymHeld;
+  closeInfo();
+  input.keys.clear();
+  input.stick = null;
+  leaveGym();
+  if (book) {
+    openBook();
+    $('ach').scrollTop = top;
+  } else openMenu();
+}
 const gymPanel = (msg = '') => {
   const q = gymSet, c = who(q), L = [...BASE_GUNS, ...FUSED.filter(k => META.st.fuse?.[k])];
-  return `<div class="card gym"><section><h2>${img(meKey({ char: q.char, moon: q.moon, gear: q.suit ? { hat: q.suit, top: q.suit, boot: q.suit } : {}, evo: { on: q.evo }, ...(q.char === 'frank' && { frank: gymBody(q) }) }), 100)}Practice</h2><div class="slots">${[0, 1, 2, 3, 4, 5].map(i => q.guns[i] ? `<button class="slot lv${q.lv}${rarCls(gymGun(q, q.guns[i]))}" data-gdrop="${i}" aria-label="Remove ${gunName(gymGun(q, q.guns[i]))}">${gunFace(gymGun(q, q.guns[i]))}</button>` : '<div class="slot empty"></div>').join('')}</div>
-    <div class="seg" role="group" aria-label="Weapon level">${[1, 2, 3, 4].map(n => `<button data-glv="${n}" aria-pressed="${q.lv === n}" aria-label="Level ${n}">${stars(n)}</button>`).join('')}</div><div class="seg grar" role="group" aria-label="Rarity">${RAR.map((x, n) => `<button class="rar${n}" data-grar="${n}" aria-pressed="${(q.ra || 0) === n}" aria-label="${x.name}" title="${x.name}"><span class="rp">${'<i></i>'.repeat(n || 1)}</span></button>`).join('')}</div><div class="seg opp" role="group" aria-label="Opponents">${Object.entries(GYM_FOES).map(([k, f]) => `<button data-gfoe="${k}" aria-pressed="${q.foe === k}">${ic(f[1] || MAPS[MAPS[store.get().map] ? store.get().map : 'drum'].boss)}${f[0]}</button>`).join('')}</div>
+  return `<div class="card gym"><section><h2>${img(meKey({ char: q.char, moon: q.moon, gear: q.suit ? { hat: q.suit, top: q.suit, boot: q.suit } : {}, evo: { on: q.evo }, ...(q.char === 'frank' && { frank: gymBody(q) }) }), 100)}Practice</h2><div class="slots">${[0, 1, 2, 3, 4, 5].map(i => q.guns[i] ? `<button class="slot lv${gymGun(q, q.guns[i]).lv}${rarCls(gymGun(q, q.guns[i]))}" data-gdrop="${i}" aria-label="Remove ${gunName(gymGun(q, q.guns[i]))}">${gunFace(gymGun(q, q.guns[i]))}</button>` : '<div class="slot empty"></div>').join('')}</div>
+    <div class="seg" role="group" aria-label="Weapon level">${(q.guns.some(tuneOnly) ? [1, 2, 3, 4, 5] : [1, 2, 3, 4]).map(n => `<button data-glv="${n}" aria-pressed="${q.lv === n}" aria-label="Level ${n}">${stars(n)}</button>`).join('')}</div><div class="seg grar" role="group" aria-label="Rarity">${RAR.map((x, n) => `<button class="rar${n}" data-grar="${n}" aria-pressed="${(q.ra || 0) === n}" aria-label="${x.name}" title="${x.name}"><span class="rp">${'<i></i>'.repeat(n || 1)}</span></button>`).join('')}</div><div class="seg opp" role="group" aria-label="Opponents">${Object.entries(GYM_FOES).map(([k, f]) => `<button data-gfoe="${k}" aria-pressed="${q.foe === k}">${ic(f[1] || MAPS[MAPS[store.get().map] ? store.get().map : 'drum'].boss)}${f[0]}</button>`).join('')}</div>
     <div class="seg gtal" role="group" aria-label="Talents">${c.tal.map((t, i) => `<button data-gtal="${i}" aria-pressed="${q.tal.includes(i)}" aria-label="${t[0]}: ${t[1]}" title="${t[0]}">${img(t[3], 60)}</button>`).join('')}${q.ra ? `<button data-gquirk="1" class="gs" aria-label="Quirk: ${QUIRKS[q.qk || 'hop'].name}" title="Quirk">${img(QUIRKS[q.qk || 'hop'].ic, 100)}</button>` : ''}<button data-gsky="1" class="gs" aria-label="Weather: ${(WX[q.sky] || CLEAR).name}" title="Weather">${img((WX[q.sky] || CLEAR).ic, 100)}</button>${q.lv >= SP_LV && q.guns.some(k => SPLIT[k]) ? `<button data-gsplit="1" class="gsp" aria-pressed="${!!q.sp}" aria-label="Split Decision: style ${q.sp || 'none'}" title="Split Decision">${img('i_split', 100)}${q.sp ? `<b>${q.sp}</b>` : ''}</button>` : ''}${q.char === 'frank' ? `<button data-gbody="1" class="gs" aria-label="New body parts" title="New body parts">${img('igorkit', 100)}</button>` : ''}${EVO[q.char] ? `<button data-gevo="1" aria-pressed="${!!q.evo}" aria-label="Plot Twist: ${EVO[q.char].name}" title="Plot Twist">${img(EVO[q.char].ic, 100)}</button>` : ''}<button data-gsuit="1" class="gs ${q.suit ? '' : 'none'}" aria-pressed="${!!q.suit}" aria-label="Armor set: ${q.suit ? ARMOR[q.suit].name : 'none'}">${img(`${q.suit || 'metal'}_hat`, 100)}</button><button data-gstk="1" class="gs ${q.stk ? '' : 'none'}" aria-pressed="${!!q.stk}" aria-label="Sticker on every weapon: ${q.stk ? STICKERS[stkAt(q.stk, q.ra)].name : 'none'}">${img('st_' + (q.stk ? stkAt(q.stk, q.ra) : 'gold'), 100)}</button></div><p class="gmsg">${msg || `<b>${c.name}</b> ${c.s}`}</p></section>
-    <div class="ggrid">${L.map(k => `<button class="slot ${q.guns.includes(k) ? 'on' : ''}" data-gadd="${k}" aria-label="${WEAPONS[k].name}: ${WEAPONS[k].s}">${img(k, 100)}</button>`).join('')}</div><div class="row"><button class="gold" data-act="resume">${PLAY}Go</button><button data-act="menu">Heroes</button></div></div>`;
+    <div class="ggrid">${L.map(k => `<button class="slot ${q.guns.includes(k) ? 'on' : ''}" data-gadd="${k}" aria-label="${WEAPONS[k].name}: ${WEAPONS[k].s}">${img(k, 100)}</button>`).join('')}</div><div class="row"><button class="gold" data-act="resume">${PLAY}Go</button><button data-act="exitpractice">Exit Practice</button></div></div>`;
 };
 let gymDirty = 0;
 function gymTap(d) { // bấm trong bảng: đổi đồ rồi vẽ lại, giữ chỗ cuộn và nút đang đứng
@@ -59,6 +71,7 @@ function gymTap(d) { // bấm trong bảng: đổi đồ rồi vẽ lại, giữ
   else if (d.gsplit) { q.sp = ((q.sp || 0) + 1) % 3; m = q.sp ? q.guns.filter((k, i, L) => SPLIT[k] && L.indexOf(k) === i).map(k => `<b>${SPLIT[k][q.sp - 1].name}</b> ${SPLIT[k][q.sp - 1].s}`).join('<br>') : '<b>No split</b>'; key = '[data-gsplit]'; }
   else if (d.gsuit) { const L = ['', ...Object.keys(ARMOR)]; q.suit = L[(L.indexOf(q.suit || '') + 1) % L.length]; m = q.suit ? `<b>${ARMOR[q.suit].name}</b> ${ARMOR[q.suit].pow}` : '<b>No armor</b>'; key = '[data-gsuit]'; }
   else if (d.gstk) { const L = ['', ...Object.keys(STICKS)]; q.stk = L[(L.indexOf(q.stk || '') + 1) % L.length]; m = q.stk ? `<b>${STICKERS[stkAt(q.stk, q.ra)].name}</b> ${STICKERS[stkAt(q.stk, q.ra)].pow}` : '<b>No sticker</b>'; key = '[data-gstk]'; } else return false;
+  if (!q.guns.some(tuneOnly)) q.lv = Math.min(q.lv, 4);
   gymDirty = 1; S.buy(); const a = $('pause').querySelector('.ggrid'), top = a.scrollTop, all = $('pause').querySelector('.card').scrollTop; $('pause').innerHTML = gymPanel(m); $('pause').querySelector('.ggrid').scrollTop = top; $('pause').querySelector('.card').scrollTop = all; $('pause').querySelector(key)?.focus({ preventScroll: true }); return true;
 }
 function gymResume() { if (!gymDirty) return false; gymDirty = 0; gymGo(); return true; }

@@ -593,7 +593,7 @@ const put = (id, size, x, y, { rot = 0, flip = 1, fy = 1, sx = 1, sy = 1, white 
 // Khung hình của nhân vật: bước đi, thở, chớp mắt
 const gait = (id, o, t) => id + (o.moving ? '@w' + Math.floor(t * 9) % 4 : t % 3.4 < .12 ? '@b' : Math.floor(t * 2.4) % 2 ? '@i1' : '');
 const shadow = (x, y, r) => { if (r > 0) cx.drawImage(stamp('~shade', 48, 17, c => { c.fillStyle = '#4a240f55'; c.beginPath(); c.ellipse(24, 8.5, 23.5, 8, 0, 0, TAU); c.fill(); }), x - r, y - r * .35, r * 2, r * .7); };
-const AIM = new Set(['katana', 'riu', 'tre', 'gay', 'banhmi', 'sung', 'no', 'bua', 'bohung', 'dan', 'slashlight', 'bamboom', 'monkey', 'zeppelin', 'newyear', 'guong', 'lao', 'sauce', 'brolly']), SPINNER = new Set(['tre', 'bamboom']);
+const AIM = new Set(['katana', 'riu', 'tre', 'gay', 'banhmi', 'sung', 'no', 'bua', 'bohung', 'dan', 'slashlight', 'bamboom', 'monkey', 'zeppelin', 'newyear', 'guong', 'lao', 'sauce', 'brolly', 'runmill', 'backpay', 'rubberstamp']), SPINNER = new Set(['tre', 'bamboom']);
 
 const BURST = new Path2D(star(6, 1, .38));
 const auraAt = (x, y, r, t) => { const p = new Path2D(); for (let i = 0; i <= 18; i++) { const a = i / 18 * TAU, up = Math.max(0, -Math.sin(a)), q = r * (1 + (i % 2 ? .16 : 0) + up * (.25 + Math.sin(t * 18 + i * 2) * .14)); p.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } return p; };

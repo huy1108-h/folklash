@@ -5,7 +5,7 @@ PAGES.splice(0, PAGES.length, ...Object.keys(FOES).filter(k => !k.endsWith('0') 
 const store = { get() { try { return JSON.parse(localStorage.tuxu || '{}'); } catch { return {}; } }, set(o) { try { localStorage.tuxu = JSON.stringify({ ...this.get(), ...o }); } catch { } } };
 G.noBanter=!!store.get().noBanter;
 let fresh = 0, chosen = 'giong', info = null, save = null, toastT, back = null;
-const show = id => { hush(); if (id !== 'hud' && id !== 'pause') leaveGym(); $('shop').inert = $('talent').inert = $('start').inert = $('menu').inert = $('ach').inert = false; for (const k of ['start', 'menu', 'maps', 'ach', 'shop', 'talent', 'hud', 'pause', 'end', 'daily', 'pets', 'sets']) $(k).hidden = !(k === id || (k === 'hud' && id === 'pause')); closeInfo(); if (id !== 'hud' && id !== 'pause') $('toast').classList.remove('on'); $('news').classList.toggle('low', id === 'hud'); setStage(id === 'start' ? 'start' : id === 'menu' ? 'pick' : '', id === 'menu' ? chosen : ''); };
+const show = id => { hush(); if (id !== 'hud' && id !== 'pause') leaveGym(); $('shop').inert = $('talent').inert = $('start').inert = $('menu').inert = $('ach').inert = false; for (const k of ['start', 'menu', 'maps', 'ach', 'shop', 'talent', 'hud', 'pause', 'end', 'daily', 'pets', 'sets']) $(k).hidden = !(k === id || (k === 'hud' && id === 'pause')); closeInfo(); if (id !== 'hud' && id !== 'pause') $('toast').classList.remove('on'); $('gymExit').hidden = id !== 'hud' || !G.run?.gym || !!G.run.room; $('news').classList.toggle('low', id === 'hud'); setStage(id === 'start' ? 'start' : id === 'menu' ? 'pick' : '', id === 'menu' ? chosen : ''); };
 function toast(s) { if (G.manual) return; $('toast').textContent = s; $('toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('on'), 1200); }
 const keepSave = () => { save = JSON.parse(JSON.stringify(G.run)); setRun(save); };
 let savedAt = 0;
@@ -19,7 +19,7 @@ const num = (v, t) => { const a = Math.abs(v), s = t === '%' ? Math.round(a * 10
 const chip = (icon, text, cls = '', label = '') => `<span class="chip ${cls}">${ic(icon, label)}${text}</span>`;
 const chips = st => Object.entries(st).filter(([k, v]) => STAT[k] && v !== undefined).map(([k, v]) => chip(STAT[k][0], num(v, STAT[k][2]), v < 0 ? 'neg' : 'pos', STAT[k][1])).join('');
 const setBadge = q => `<span class="sb ${q}" title="${SETS[q].name}">${ic('s_' + q, SETS[q].name)}</span>`;
-const stars = lv => `<span class="stars" aria-label="Level ${lv}">${'<i></i>'.repeat(lv)}</span>`;
+const stars = lv => lv === 5 ? '<span class="stars tune-v" aria-label="Level 5">V</span>' : `<span class="stars" aria-label="Level ${lv}">${'<i></i>'.repeat(lv)}</span>`;
 const sec = x => x.toFixed(1) + 's';
 const gunChips = (id, lv, T = 0) => chip('i_dmg', Math.round(WEAPONS[id].dmg * CFG.lvDmg[lv - 1] * (1 + (T.dmg || 0))), T.dmg ? 'pos' : '', 'Damage') + chip('i_as', sec(WEAPONS[id].cd * CFG.lvCd[lv - 1] / (1 + (T.as || 0))), T.as ? 'pos' : '', 'Time between attacks') + (T.crit || T.range ? chips({ crit: T.crit, range: T.range }) : '');
 const fxChip = id => { const f = WEAPONS[id].fx; return f ? `<span class="chip fx">${ic(FXS[f[0]][1], FXS[f[0]][0])}</span>` : ''; };
@@ -122,9 +122,9 @@ function embark() { if (mapOpen(spot)) return newRun(chosen, spot); if (buyMap(s
 
 const refreshMeta = () => { if (!$('start').hidden) drawStart(); else if (!$('menu').hidden) drawMenu(); else if (!$('maps').hidden) drawMaps(); else if (!$('ach').hidden) drawAch(); };
 
-function newRun(char, map = G.run?.map || 'drum', danger = Math.min(dangerMax(), store.get().danger || 0), tale = null, rush = null) {
+function newRun(char, map = G.run?.map || 'drum', danger = Math.min(dangerMax(), store.get().danger || 0), tale = null, rush = null, starter = startGun(char)) {
   wakeAudio(); if (!tale) store.set(rush ? { char } : { char, map }); tally('runs'); logAdd(char, 'r');
-  G.run = { char, map, danger, seed: Math.floor(Math.random() * 3), omens: drawOmens(), meets: drawMeets(), coins: 0, healed: 0, wave: 0, cash: startGems() + (tale ? 0 : campLv('gem') * 8), relics: [], weapons: [{ id: tale ? CHARS[char].gun : startGun(char), lv: 1 }], items: {}, talents: [], deaths: 0, kills: 0, rerolls: 0, offers: [], skills: {}, patches: 0, ...(rush ? { rush } : {}), pet: tale ? '' : petNow(), ...(tale ? {} : { pins: pinsNow() }), ...(!tale && nightOn(char) ? { moon: 1 } : {}), ...(tale ? { daily: tale.day, tw: tale.tw } : {}) };
+  G.run = { char, map, danger, seed: Math.floor(Math.random() * 3), omens: drawOmens(), meets: drawMeets(), coins: 0, healed: 0, wave: 0, cash: startGems() + (tale ? 0 : campLv('gem') * 8), relics: [], starter: tale ? CHARS[char].gun : starter, weapons: [{ id: tale ? CHARS[char].gun : starter, lv: 1 }], items: {}, talents: [], deaths: 0, kills: 0, rerolls: 0, offers: [], skills: {}, patches: 0, ...(rush ? { rush } : {}), pet: tale ? '' : petNow(), ...(tale ? {} : { pins: pinsNow() }), ...(!tale && nightOn(char) ? { moon: 1 } : {}), ...(tale ? { daily: tale.day, tw: tale.tw } : {}) };
   if(!tale) packBlack(G.run); packSnacks(G.run); if (!tale && !rush) { bookHol(G.run); packCryGear(G.run); } if (!tale) { bookGhost(G.run); bookNem(G.run); rollSky(G.run); } if (hasTwist('payday')) G.run.cash += 50; if (hasTwist('armed')) G.run.weapons.push(...tale.guns.map(id => ({ id, lv: 1 }))); if (!rush) go();
 }
 
@@ -202,8 +202,9 @@ function marketHTML(id, v) {
 /* ---------- bảng chi tiết: chỉ hiện khi bấm vào ---------- */
 function openInfo(k) {
   let [t, v, u] = k.split(':'), r = G.run, h = '';
+  if (t === 'run-exit') { if (!canLeaveFight() || !RUN_ACTIONS[v]) return; const [name, desc] = RUN_ACTIONS[v]; h = `<div class="run-confirm"><h2>${name}?</h2><p>${desc}</p><div class="row"><button data-act="close">Cancel</button><button class="danger-btn" data-run-exit="${v}">${name}</button></div></div>`; }
   if (t === 'market') { k = marketInfo(v, u); [t, v, u] = k.split(':'); }
-  const gun = (id, lv, more, own) => { const w = WEAPONS[id], sp = own && splitOf(own); return `<div class="ia">${img(own ? gunPic(own) : id, 130)}<h2>${own ? gunName(own) : w.name}</h2><div class="chips">${[...new Set(setsOf(id))].map(q => chip('s_' + q, SETS[q].name, q)).join('')}${gunChips(id, lv, own ? stickSt(own) : 0)}</div>${own && splits(own) && (sp || swappable(r, own)) ? forkHTML(own, r.weapons.indexOf(own), swappable(r, own)) : `<p>${w.desc}</p>`}${more ? `<div class="do">${more}</div>` : ''}</div><div class="ib">${own ? wildNote(own) + sideRow(own) + quirkNote(own) + stickNote(own) : ''}${w.fx ? note(FXS[w.fx[0]][1], `${FXS[w.fx[0]][0]} ${Math.round(w.fx[1] * 100)}%`, FXS[w.fx[0]][2]) : ''}${note(SETS[w.set].crit[1], SETS[w.set].crit[0], SETS[w.set].crit[2])}${reactNote(id)}${sp ? '' : `<p class="up ${lv >= 3 ? 'on' : ''}">${stars(3)}<span>${w.up}</span></p>`}${lv < SP_LV ? forkRow(id) : ''}${tuneOnly(id) ? note('i_up', 'Tune Up', 'Use gems in the shop to upgrade this weapon through level IV.') : recipe(id)}</div>`; };
+  const gun = (id, lv, more, own) => { const w = WEAPONS[id], sp = own && splitOf(own); return `<div class="ia">${img(own ? gunPic(own) : id, 130)}<h2>${own ? gunName(own) : w.name}</h2><div class="chips">${[...new Set(setsOf(id))].map(q => chip('s_' + q, SETS[q].name, q)).join('')}${gunChips(id, lv, own ? stickSt(own) : 0)}</div>${own && splits(own) && (sp || swappable(r, own)) ? forkHTML(own, r.weapons.indexOf(own), swappable(r, own)) : `<p>${w.desc}</p>`}${more ? `<div class="do">${more}</div>` : ''}</div><div class="ib">${own ? wildNote(own) + sideRow(own) + quirkNote(own) + stickNote(own) : ''}${w.fx ? note(FXS[w.fx[0]][1], `${FXS[w.fx[0]][0]} ${Math.round(w.fx[1] * 100)}%`, FXS[w.fx[0]][2]) : ''}${note(SETS[w.set].crit[1], SETS[w.set].crit[0], SETS[w.set].crit[2])}${reactNote(id)}${sp ? '' : `<p class="up ${lv >= 3 ? 'on' : ''}">${stars(3)}<span>${w.up}</span></p>`}${lv < SP_LV ? forkRow(id) : ''}${tuneOnly(id) ? tuneNote(id, lv) : recipe(id)}</div>`; };
   if (t === 'c') { const mo = G.phase === 'menu' ? nightOn(v) : r?.char === v && !!nightOf(r), c = mo ? NIGHTS[v] : CHARS[v], U = mo && ULTS[v + '~'] || ULTS[v]; h = `${img(mo ? v + '~' : v, 130)}<h2>${mo ? c.title : c.name}</h2>${clsTag(v)}<p><b>${c.perk}.</b> ${c.desc}</p><p class="bad">${c.bad}</p><p class="ultp">${img(U.ic, 100)}<span><b>${U.name}</b>${U.s}</span></p>${G.phase === 'menu' ? rankRow(v) : ''}${evoRow(v)}${bestieRow(v)}${talList(c, v)}`; }
   if (t === 'T') { if (!r?.tape) return closeInfo(); h = tapeInfo(r, v, u); } if (t === 'z') h = vilInfo(v); if (t === 'n') h = nightInfo(v); if (t === 'b') h = doorInfo(v);
   if (t === 'o') { const o = r.offers[+v]; h = o.gear ? gearInfo(r, o.id, o) : o.gun ? gun(o.id, o.lv, '', o) : item(o.id); }
@@ -343,7 +344,34 @@ function pauseGame(on) { if (G.phase !== 'fight') return; G.paused = on; secretP
 // Đang có gì: 6 ô vũ khí, rồi nội tại của tướng, tài năng và kỹ năng. Bấm vào thì xem chi tiết, không mua bán ở đây.
 const kitHTML = r => `<div class="kit">${r.vil ? '' : `<h3>Weapons</h3><div class="slots${isHyde(r) ? ' hyd' : ''}">${hydFaces(r)}${slotList(r).map((i, j) => { const g = r.weapons[i]; return g ? `<button class="slot${hydCls(r, j)} lv${g.lv}${rarCls(g)}" data-k="s${i}" data-info="g:${i}" aria-label="${gunName(g)} level ${g.lv}">${gunFace(g)}${share(r, g)}</button>` : `<div class="slot${hydCls(r, j)} empty"></div>`; }).join('')}</div>`}
   <h3>${r.vil ? 'Moves' : 'Skills'}</h3><div class="items">${blackTile(r)}${tourTile(r)}${nemTile(r)}${pinTiles(r)}${snackTiles(r)}${dishTiles(r)}${evoTile(r)}${buddyTile(r)}${fitTile(r)}${gearTiles(r)}<button class="it tal" data-k="c" data-info="${r.vil ? 'z:' + r.vil : 'c:' + r.char}" aria-label="${who(r).perk}">${img(who(r).ic, 100)}</button>${partTiles(r)}${r.vil ? `<button class="it tal" data-k="u" data-info="z:${r.vil}" aria-label="${ultOf(r).name}">${img(ultOf(r).ic, 100)}</button>` : ''}${r.talents.map(t => `<button class="it tal" data-k="l${t}" data-info="l:${t}" aria-label="${who(r).tal[t][0]}">${img(who(r).tal[t][3], 100)}</button>`).join('')}${relicTiles(r)}${Object.entries(r.skills).map(([id, q]) => `<button class="it sk" data-k="p${id}" data-info="p:${id}" aria-label="${SKILLS[id].name} level ${q}">${img(SKILLS[id].ic, 100)}${q > 1 ? `<b>${q}</b>` : ''}</button>`).join('')}</div></div>`;
-const drawPause = () => { $('pause').innerHTML = W?.room && G.phase === 'fight' ? roomPanel() : gymHeld ? gymPanel() : `<div class="card">${img(meKey(G.run), 130)}${skulls(G.run.danger)}${G.run.tw ? `<p class="twchips">${G.run.tw.map(k => `<span class="chip ${TWISTS[k].good ? 'pos' : 'neg'}">${ic(TWISTS[k].ic)}${TWISTS[k].name}</span>`).join('')}</p>` : ''}${isStory(G.run) ? `<p class="goal">${ic(sceneTip(G.run).ic)}<span><b>${sceneTip(G.run).name}</b>${sceneTip(G.run).s}</span></p>` : ''}${kitHTML(G.run)}<div class="acts"><button class="gold" data-act="resume">${PLAY}Resume</button><div class="row kn">${knobs()}</div><button data-act="home">${HOME}Main menu</button>${RUN.run ? `<p class="keep">${ic('i_check')}Saved. Continue any time</p>` : ''}</div></div>`; };
+const RUN_ACTIONS = {
+  restart: ['Restart', 'Start this run over from the beginning.'],
+  end: ['End the Run', 'Clear this run and return to the main menu.'],
+};
+const canLeaveFight = () => G.phase === 'fight' && G.paused && !gymHeld && !W?.over;
+const runActions = () => canLeaveFight() ? '<div class="row run-actions">' + Object.entries(RUN_ACTIONS).map(([key, [name]]) => `<button class="${key === 'end' ? 'danger-btn' : ''}" data-k="run-${key}" data-info="run-exit:${key}">${name}</button>`).join('') + '</div>' : '';
+function leaveFight(action) {
+  if (!canLeaveFight() || !RUN_ACTIONS[action] || info !== 'run-exit:' + action) return;
+  const r = G.run;
+  closeInfo();
+  bankCry(r);
+  saveMeta();
+  save = null;
+  setRun(null);
+  G.run = null;
+  G.paused = false;
+  if (action === 'restart') replayRun(r);
+  else openStart();
+}
+function replayRun(r) {
+  if (isTall(r)) return playTall(r.tall);
+  if (isStory(r)) return playStory(r.story, r.char);
+  if (isTour(r)) return newTour(r.char);
+  if (r.rush) return newRush(r.char);
+  if (r.daily) return playTale(r.daily);
+  newRun(r.char, r.map, r.danger, null, null, r.starter || startGun(r.char));
+}
+const drawPause = () => { $('pause').innerHTML = W?.room && G.phase === 'fight' ? roomPanel() : gymHeld ? gymPanel() : `<div class="card">${img(meKey(G.run), 130)}${skulls(G.run.danger)}${G.run.tw ? `<p class="twchips">${G.run.tw.map(k => `<span class="chip ${TWISTS[k].good ? 'pos' : 'neg'}">${ic(TWISTS[k].ic)}${TWISTS[k].name}</span>`).join('')}</p>` : ''}${isStory(G.run) ? `<p class="goal">${ic(sceneTip(G.run).ic)}<span><b>${sceneTip(G.run).name}</b>${sceneTip(G.run).s}</span></p>` : ''}${kitHTML(G.run)}<div class="acts"><button class="gold" data-act="resume">${PLAY}Resume</button><div class="row kn">${knobs()}</div><button data-act="home">${HOME}Main menu</button>${runActions()}${RUN.run ? `<p class="keep">${ic('i_check')}Saved. Continue any time</p>` : ''}</div></div>`; };
 // Ở shop và màn chọn kỹ năng cũng mở được bảng này. Màn phía sau vẫn còn nguyên, chỉ khoá lại.
 const HOME = '<svg class="house" viewBox="0 0 13 12" width="24" height="22" shape-rendering="crispEdges" aria-hidden="true"><path d="M6 0h1v1h1v1h1v1h1v1h1v1h1v1h1v1h-2v5H8V8H5v4H2V7H0V6h1V5h1V4h1V3h1V2h1V1h1z" fill="currentColor"/></svg>';
 const homeBtn = () => `<button class="homeb" data-k="home" data-act="leave" aria-label="Menu">${HOME}</button>`;
@@ -371,7 +399,7 @@ document.addEventListener('click', e => {
   if (e.target.id === 'info') return closeInfo();
   if (e.target === $('daily')) return closeDaily(); if (e.target === $('pets')) return closePets(); if (e.target === $('sets')) return closeSets(); if (e.target === $('info')) return closeInfo(); // bấm ra ngoài bảng là đóng
   const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset, r = G.run; wakeAudio(); if(d.trade) return blackTrade(+d.trade,d.order); if (d.bountyBuy) return nemBuy(d.bountyBuy); if (d.cryBuy) return cryBuy(d.cryBuy); if (d.cryEquip) return cryEquip(d.cryEquip); if (b.id === 'pauseBtn') return pauseGame(true);
-  if (d.set) return takeSet(d.set); if (d.tale) { S.buy(); return openTall(); } if (d.tall) { S.buy(); return openTallOne(+d.tall); } if (d.telltall) return playTall(+d.telltall); if (storyTap(d) || tourTap(d)) return; if (d.night) return takeNight(d.night); if (d.room) return playRoom(d.room); if (d.info) return openInfo(d.info); if (d.gym) return openGym(d.gym); if (gymHeld && gymTap(d)) return; if (d.act === 'close') return closeInfo();
+  if (d.set) return takeSet(d.set); if (d.tale) { S.buy(); return openTall(); } if (d.tall) { S.buy(); return openTallOne(+d.tall); } if (d.telltall) return playTall(+d.telltall); if (storyTap(d) || tourTap(d)) return; if (d.night) return takeNight(d.night); if (d.room) return playRoom(d.room); if (d.runExit) return leaveFight(d.runExit); if (d.act === 'exitpractice') return exitPractice(); if (d.info) return openInfo(d.info); if (d.gym) return openGym(d.gym); if (gymHeld && gymTap(d)) return; if (d.act === 'close') return closeInfo();
   if (d.relic) return takeRelic(d.relic); if (d.pet) return takePet(d.pet); if (d.fit) return takeFit(+d.fit); if (d.camp) return takeCamp(d.camp); if (d.snack) return takeSnack(d.snack); if (d.start) return takeStart(d.start);
   if (d.cls !== undefined) return takeCls(d.cls, d.turn);
   if (d.char) { chosen = d.char; S.buy(); const t = $('menu').scrollTop; drawMenu(); setStage('pick', chosen); $('menu').scrollTop = t; $('menu').querySelector(`[data-char=${chosen}]`).focus({ preventScroll: true }); return; }
@@ -382,7 +410,7 @@ document.addEventListener('click', e => {
   if (G.phase === 'shop' && d.act !== 'leave' && $('pause').hidden) {
     if (d.split) { const [i, n] = d.split.split(':').map(Number); pickSplit(i, n); drawShop(); openInfo('g:' + i); return $('info').querySelector('.fk.on')?.focus({ preventScroll: true }); }
     if (d.merge) { const w = armAt(d.merge); merge(w, d.with ? armAt(d.with) : undefined); drawShop(); return openInfo('g:' + parseInt(armKey(w))); }
-    if (d.tune) { const w = armAt(d.tune); if (tuneGun(r, w)) { drawShop(); openInfo('g:' + parseInt(d.tune, 10)); } return; }
+    if (d.tune) { const w = armAt(d.tune); if (tuneGun(r, w)) { drawShop(); saveMeta(); openInfo('g:' + parseInt(d.tune, 10)); } return; }
     if(d.absorb) return blackAbsorb(+d.absorb);
     if(d.blind) { const g=blindFuse(+d.blind,+d.donor); drawShop(); return g && openInfo('g:'+r.weapons.indexOf(g)); }
     if (d.fuse) { const g = fuse(r.weapons[+d.fuse], d.into); drawShop(); return g && openInfo('g:' + r.weapons.indexOf(g)); }
@@ -396,7 +424,7 @@ document.addEventListener('click', e => {
     if (d.buy || d.cpay) { const g = d.cpay ? payCry(+d.cpay) : buy(+d.buy); if (g) { drawShop(); return openInfo(typeof g === 'string' ? g : 'g:' + r.weapons.indexOf(g)); } } else if (d.keep) r.offers[+d.keep].lock = !r.offers[+d.keep].lock; else if (d.act === 'patch') patchUp(); else if (d.act === 'reroll') { reroll(); drawShop(); return deal(); } else if (d.act === 'fight') return go();
     return drawShop();
   }
-  ({ soon: () => goSoon(b), gym: () => openGym(), continue: continueRun, deep: goEndless, start: pickHero, ach: openAch, quests: openQuestBoard, book: () => { page = 'top'; openBook(); }, cover: toCover, pins: () => openPets(drawPinBoard), rush: () => { chosen = tourHero(); $('daily').hidden = true; $('start').inert = false; newRush(chosen); }, rushes: () => atHome(openRushes), embark, nextt: () => { openStart(); $('daily').hidden = false; $('start').inert = true; openTallOne(r.tall + 1); }, talls: () => atHome(openTall), story: openStory, gotour: goTour, tours: () => atHome(openTour), hols: () => openHols(), hat: () => takeHol('hat'), holoff: () => takeHol('holoff'), party: () => takeHol('party'), story1: () => { openStart(); openStory(); }, nextpage: () => { openStart(); openPage(r.vil ? nextFlip(r.story) : r.story + 1); }, again: () => isTall(r) ? playTall(r.tall) : isStory(r) ? playStory(r.story, r.char) : isTour(r) ? newTour(r.char) : r.rush ? newRush(r.char) : r.daily ? playTale(r.daily) : newRun(r.char), daily: openDaily, pets: openPets, fits: openFits, camp: openCamp, unpets: closePets, undaily: closeDaily, tale: () => playTale(), menu: quitTo(openMenu), home: quitTo(openStart), leave: openLeave, outdoor: walkOut, resume: () => under() ? closeLeave() : pauseGame(false), sets: openSets, unsets: closeSets, tosets: () => { drawSets(); $('sets').querySelector('[data-set=code]').focus({ preventScroll: true }); }, cpcode: copyCode, ldcode: takeCode, cprun: flipRun, mute: () => { cycle('mute', 'soft'); redraw(d.act); }, music: () => { cycle('quietMusic', 'softMusic'); redraw(d.act); } })[d.act]?.();
+  ({ soon: () => goSoon(b), gym: () => openGym(), continue: continueRun, deep: goEndless, start: pickHero, ach: openAch, quests: openQuestBoard, book: () => { page = 'top'; openBook(); }, cover: toCover, pins: () => openPets(drawPinBoard), rush: () => { chosen = tourHero(); $('daily').hidden = true; $('start').inert = false; newRush(chosen); }, rushes: () => atHome(openRushes), embark, nextt: () => { openStart(); $('daily').hidden = false; $('start').inert = true; openTallOne(r.tall + 1); }, talls: () => atHome(openTall), story: openStory, gotour: goTour, tours: () => atHome(openTour), hols: () => openHols(), hat: () => takeHol('hat'), holoff: () => takeHol('holoff'), party: () => takeHol('party'), story1: () => { openStart(); openStory(); }, nextpage: () => { openStart(); openPage(r.vil ? nextFlip(r.story) : r.story + 1); }, again: () => replayRun(r), daily: openDaily, pets: openPets, fits: openFits, camp: openCamp, unpets: closePets, undaily: closeDaily, tale: () => playTale(), menu: quitTo(openMenu), home: quitTo(openStart), leave: openLeave, outdoor: walkOut, resume: () => under() ? closeLeave() : pauseGame(false), sets: openSets, unsets: closeSets, tosets: () => { drawSets(); $('sets').querySelector('[data-set=code]').focus({ preventScroll: true }); }, cpcode: copyCode, ldcode: takeCode, cprun: flipRun, mute: () => { cycle('mute', 'soft'); redraw(d.act); }, music: () => { cycle('quietMusic', 'softMusic'); redraw(d.act); } })[d.act]?.();
 });
 // Phím ở shop và màn chọn kỹ năng: số để mua hoặc chọn, R đổi hàng, Enter vào trận
 function runKeys(e) {

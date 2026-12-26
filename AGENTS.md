@@ -47,7 +47,7 @@ Chủ dự án đã gọi một lượt từ đợt 135 tới 143, rồi thêm 1
 - 149 Weapons of Mass Discussion — Vũ khí có linh hồn sau hai lần Fuse hoặc đạt Forbidden IV. Tám tính cách, bốn mức Bond, bốn cặp đặc biệt. Tắt lời thoại ở Settings → Weapon talk.
 - 150 The Big Fix — Cân bằng, bảo toàn thuộc tính khi Merge, thu gọn bảng hấp thụ và Settings, thử lưu và Continue.
 
-Đợt nào đã xong thì xem `CHANGELOG.md`. Sau 160 thì dừng, đợi chủ dự án gọi đợt mới. Đừng tự thêm tướng, map hay chế độ mới nếu chưa được gọi.
+Đợt nào đã xong thì xem `CHANGELOG.md`. Đã được gọi làm đợt 161 và 162. Đợt 163 là ý tưởng banner Limited, đợi chủ dự án chốt trước khi triển khai. Đừng tự thêm tướng, map hay chế độ mới nếu chưa được gọi.
 
 Các đợt gần đây: 128 hoạt ảnh trùm dịch chuyển, 129 nút Night job hiện cả ở tướng đang khóa, 130 tủ huy hiệu và Book mới, 131 độ hiếm, 132 Bad Chemistry, 133 đội quái riêng của từng map, 134 kẻ thù riêng.
 
@@ -198,7 +198,7 @@ Mỗi khung hình: `frame()` gọi `turn()` (trong đó có `step(dt)`, mô ph�
 
 **Băng keo và món phụ (Duct Tales).** Tất cả ở `tape.js`. `run.tape` là số cuộn, hạ tinh anh được một. Món phụ là `w.tp`, một vũ khí đủ thứ (cấp, độ hiếm, sticker, kiểu đánh) nhưng không có món phụ riêng. Đếm hay tìm món đang có thì dùng `arms(run)` (gồm cả món phụ), không phải `run.weapons`. Món mang băng keo bị ăn, hợp thể hay bán thì gọi `passTape`/`loosen` để món phụ không mất. Trong trận món phụ là `g.sub` của món chính (không nằm trong `W.guns`): gọi `fireGun(g, …)` thay vì `stepGun` để cả hai cùng đánh, vẽ qua `withSubs`. Ghép ba giữ cấp cao nhất của hai món (ghép đôi thì lấy trung bình).
 
-**Súng Tune Up.** Ba khẩu `runmill`, `backpay`, `rubberstamp` có cờ `tune`. Món có cờ này nâng cấp bằng ngọc qua `tuneGun` đến cấp IV, áp dụng cả khi dán làm món phụ. `tuneOnly` chặn Merge, Fuse, Blind Date và Forbidden Fusion. Dấu Rubber Stamp nằm trên quái ở `e.rubberUntil`, đi theo quái khi lưu.
+**Súng Tune Up.** Ba khẩu `runmill`, `backpay`, `rubberstamp` có cờ `tune`. Món có cờ này nâng cấp bằng ngọc qua `tuneGun` đến cấp V (giá gốc 165 ngọc cho IV → V), áp dụng cả khi dán làm món phụ. `tuneOnly` chặn Merge, Fuse, Blind Date và Forbidden Fusion. Dấu Rubber Stamp nằm trên quái ở `e.rubberUntil`, đi theo quái khi lưu.
 
 **Blind Date và Living Weapons.** `tape.js` giữ `chain` (tối đa bốn id), `mut`, `joins`, `spinCount` và `soul` trên vũ khí. Đòn phụ dùng `echoChain`, mỗi mắt xích chỉ gọi mắt tiếp theo một lần. Kiểm tra dữ liệu bằng `checkWild` và `checkSpirit`. Chơi thường và Endless mới có Blind Date, đột biến và linh hồn.
 

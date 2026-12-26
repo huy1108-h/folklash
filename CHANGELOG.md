@@ -1217,3 +1217,22 @@ Vũ khí có linh hồn sau hai lần Fuse hoặc đạt Forbidden IV. Tám tín
 - Thưởng tự cộng vào từng ví Market. Cập nhật chỗ hướng dẫn kiếm tiền trong Book và Market. Bài `quest-board` kiểm đủ thẻ, ví, đổi kỳ, gộp bản lưu và tiến độ nhiệm vụ truy nã.
 - Bot Samurai qua 10 ván Bronze Drum, Danger 3, nhận thêm 1 Cryptid Coin, 1 Black Pearl và 4 Bounty Tokens từ nhiệm vụ. Hai lượt dùng cùng hạt giống và đều thắng 10/10. Fuzz qua 28 ván, monkey qua 552 lượt bấm.
 - Toàn bộ 155 bài qua, có chạy lại Blurry Mart. Bài này đã được cố định ngày và tách kiểm tra Foil Cap khỏi hiệu ứng né ngẫu nhiên của Blurry Photo. Ba lượt chạy riêng sau đó đều qua.
+
+## 161 · Practice Exit & Run Actions (26/12/2026)
+
+- Thoát Practice ngay trên HUD hoặc trong Pause. Nếu vào từ Book, quay lại đúng trang đang đọc. Ván lưu và tiến trình thật vẫn giữ nguyên.
+- Trong Pause của trận thật, **Restart** bắt đầu lại theo chế độ đang chơi và **End the Run** đóng ván hiện tại. Hai nút đều hỏi xác nhận. Xu Cryptid chưa dùng được gửi vào Market như khi kết thúc ván.
+- Bài `run-actions` kiểm quay lại Book, giữ ván thật trong lúc tập, hủy xác nhận, chơi lại và xóa ván đã kết thúc. Đã xem giao diện ở năm cỡ khung.
+
+## 162 · Tune Up V (26/12/2026)
+
+- **Run of the Mill**, **Back Pay** và **Rubber Stamp** có cấp V với giá gốc 165 ngọc. Từ IV lên V tăng 50% sát thương cơ bản và giảm khoảng 12% thời gian giữa hai lần bắn.
+- **Overdrive** bắn xuyên xa và rộng hơn khi chạy. **Triple Entry** bắn ngược mạnh hơn và trúng tối đa ba quái phía sau. **Seal of Approval** giữ dấu 4 giây và làm cú nổ rộng, mạnh hơn.
+- Ba ngoại hình mới xuất hiện trong trận, shop, Practice và Book. Book hiện giá gốc, tác dụng và cấp cao nhất đã đạt. Súng dán làm món phụ vẫn nâng V và lưu được.
+- Bài `tune-up` kiểm ba hiệu ứng cấp V, giá, số ngọc thiếu, bản lưu, Book và túi đồ Practice có nhiều loại vũ khí.
+- Bot Samurai ở Bronze Drum, Danger 3, mua được cấp V trong cả 10 ván và thắng 9/10. Lượt so sánh giới hạn ở cấp IV thắng 10/10. Hai lượt dùng cùng hạt giống ban đầu.
+- Toàn bộ 156 bài qua sau khi chạy lại các bài trượt ở lượt đầu. Monkey qua 789 lượt bấm. Fuzz hạt `527361` qua 53 ván. Hạt `39986986` vượt ngưỡng kiểm tra 400 viên đạn ở Endless wave 21, tái hiện cùng số đạn (405) trên bản trước đợt 161.
+
+### Ý tưởng đợt 163 · Limited banner
+
+- Thử một banner vật phẩm Limited với vé riêng kiếm từ nhiệm vụ tuần và các mốc chơi. Công khai tỉ lệ, có mốc bảo đảm và đổi đồ trùng thành tiến độ đổi món. Cần chốt loại đồ Limited và cách kiếm vé trước khi triển khai.

@@ -48,7 +48,7 @@ folklash/
 │   │   ├── holiday.js      Holiday Spirits: lịch tám dịp lễ, trò giữa wave, mũ lễ, bảng Holidays
 │   │   ├── tour.js         Home and Away: map hợp và kỵ của từng tướng, năm chặng, khán giả
 │   │   ├── secrets.js      Open Secrets: 20 thành tựu bí mật, câu đồn, Hush Money
-│   │   ├── gym.js          Practice (sân tập)
+│   │   ├── gym.js          Practice (sân tập), cấu hình vũ khí và nút thoát về Book hoặc chọn tướng
 │   │   ├── badges.js       Huy hiệu: thành tựu mới, bậc đồng bạc vàng, kệ, sức mạnh khi ghim, bộ đếm trong trận
 │   │   ├── past.js         Bóng ma ván trước, vũ khí đã bán, đồ nguyền rủa
 │   │   ├── nemesis.js      ★ Nothing Personal: kẻ thù có tên và chức, chiêu công sở, đồ của CEO, Bounty Office và dụng cụ tái đấu
@@ -143,7 +143,8 @@ Cột "Tìm chữ" là chữ để tìm (Ctrl+F) trong file đó.
 | Kỹ năng bị động | `js/play/data.js` | `const SKILLS` |
 | Máu, tốc độ quái thường | `js/play/data.js` | `const FOES` |
 | Giá mua tướng bằng xu | `js/ui/meta.js` | `HERO_PRICE` |
-| Súng chỉ nâng cấp bằng Tune Up | `js/play/data.js`, `js/play/weapons.js` | `tuneOnly`, `tuneGun` |
+| Súng chỉ nâng cấp bằng Tune Up (tới cấp V) | `js/play/data.js`, `js/play/weapons.js` | `tuneOnly`, `tuneGun`, `TUNE_V` |
+| Thoát hoặc chơi lại ván từ Pause | `js/ui/ui.js` | `runActions`, `leaveFight`, `replayRun` |
 | Thành tựu gốc và xu thưởng | `js/ui/meta.js` | `const ACH` |
 | Nhiệm vụ Ongoing, Daily và Weekly, gồm thưởng tiền Market | `js/play/events.js`, `js/ui/book.js` | `QUESTS`, `DATED_QUESTS`, `TIMED_CURRENCY_QUESTS`, `drawQuestBoard` |
 | Thành tựu mới, bậc bạc và vàng | `js/play/badges.js` | `ACH.push`, `const RANKS` |

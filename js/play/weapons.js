@@ -639,13 +639,31 @@ Object.assign(ART, {
     ['#ffad63', 'M-38 -14H-20V11H-38ZM20 -14H38V11H20Z', 4], ['#dfb5f6', 'M-13 -11H13V9H-13Z', 4], [N, 'M-6 -4L-1 1L-6 6M6 -4L1 1L6 6', 3, '#59416a']],
   rubberstamp: [['#95384e', 'M-36 -22H18L34 -14V13H-1L-10 35H-24L-20 12H-36Z', 6],
     ['#f7a6b4', 'M-32 -19H15V-1H-32Z', 4], ['#fff0d7', rr(23, -21, 20, 39, 4), 6], ['#ffce82', rr(-23, -42, 28, 20, 5), 5], [N, 'M36 -12V10', 4, '#b94763']],
+  runmill_v: [['#24385a', 'M-46 -15H-27L-20 -30H9L22 -20H43L48 -13V9H14L2 19H-12L-23 38H-40L-31 12H-46Z', 6],
+    ['#65e5dc', 'M-39 -12H41V4H-39Z', 5], ['#ffe087', el(-3, -8, 17), 5], ['#faf1c9', 'M-6 -20L4 -14L8 -3L-2 5L-14 -1L-12 -13Z', 4],
+    [N, 'M19 -11V4M29 -11V4M39 -11V4', 3, '#24385a']],
+  backpay_v: [['#3d215c', 'M-29 -28H29L47 -18V17L29 24H9L-5 40H-24L-16 23H-29L-47 17V-18Z', 6],
+    ['#f6a750', 'M-47 -19H-29V18H-47Z M29 -19H47V18H29Z', 5], ['#ba78ea', 'M-26 -20H26V19H-26Z', 5],
+    ['#fff0a0', 'M0 -16L6 -5L18 0L6 5L0 16L-6 5L-18 0L-6 -5Z', 4], [N, 'M-46 -3H-32M32 -3H46', 4, '#5b3070']],
+  rubberstamp_v: [['#8a224b', 'M-44 -22H12L23 -29H39L48 -19V18L37 25H0L-14 41H-32L-25 16H-44Z', 6],
+    ['#ff86af', 'M-39 -17H19V5H-39Z', 4], ['#ffc96a', rr(-33, -43, 38, 24, 5), 5],
+    ['#fff0b9', 'M35 -24L46 -13V13L35 21L24 13V-13Z', 5], [N, 'M-26 -6L-19 0L-7 -12M34 -10V9', 4, '#9f3357']],
   rubberseal: [['#f599b2', 'M0 -39L13 -31L30 -29L32 -13L40 0L32 14L30 30L14 31L0 39L-13 31L-30 29L-32 14L-40 0L-32 -13L-30 -29L-13 -31Z', 7],
     [N, 'M-15 -5L-5 8L16 -12', 7, '#8b3850']],
 });
 Object.assign(POSE, { runmill: 'shoot', backpay: 'shoot', rubberstamp: 'shoot' });
 Object.assign(FIRE, { runmill: FIRE.sung, backpay: FIRE.sung, rubberstamp: FIRE.dep });
 
-const TUNE_PRICE = [22, 40, 65];
+const TUNE_PRICE = [22, 40, 65, 165];
+const TUNE_V = {
+  runmill: ['Overdrive', 'Running for a quarter-second fires a longer, wider piercing shot.'],
+  backpay: ['Triple Entry', 'Hits up to three foes behind you with stronger return fire.'],
+  rubberstamp: ['Seal of Approval', 'Marks last 4 seconds and burst farther for more damage.'],
+};
+function tuneNote(id, lv) {
+  const [name, desc] = TUNE_V[id];
+  return `<div class="tune-preview">${img(gunPic({ id, lv: 5 }), 60)}<div><b>V · ${name}</b><small>${lv < 5 ? `IV → V in shop · ${TUNE_PRICE[3]} gems<br>` : ''}+50% base damage · 12% shorter cooldown vs. IV</small>${desc}</div></div>`;
+}
 function tuneOffer(w) {
   const price = w && tuneOnly(w.id) && TUNE_PRICE[w.lv - 1];
   return price ? { id: w.id, price, gun: true } : null;
@@ -654,7 +672,7 @@ function tuneBtn(r, w) {
   const offer = tuneOffer(w);
   if (!offer) return '';
   const price = priceOf(r, offer);
-  return `<button class="gold" data-tune="${armKey(w)}" ${r.cash < price || tooWeak(r, offer) ? 'disabled' : ''}>Tune Up ${ic('ngoc', 'Gems')}${price}</button>`;
+  return `<button class="gold" data-tune="${armKey(w)}" ${r.cash < price || tooWeak(r, offer) ? 'disabled' : ''}>Tune Up${w.lv === 4 ? ' V' : ''} ${ic('ngoc', 'Gems')}${price}</button>`;
 }
 function tuneGun(r, w) {
   if (G.phase !== 'shop' || r !== G.run || !arms(r).includes(w)) return false;
@@ -679,26 +697,27 @@ function galleryHit(c, e, dmg, color) {
 Object.assign(MORE, {
   runmill(c) {
     if (!c.mine || (W.p.trot || 0) < (c.up ? .25 : .5)) return galleryHit(c, c.e, c.d, '#8de6de');
-    ray(c.x, c.y, c.a, c.rg * 1.05, c.up ? 15 : 7, c.d, c.op);
+    const v = c.g.lv === 5;
+    ray(c.x, c.y, c.a, c.rg * (v ? 1.25 : 1.05), v ? 30 : c.up ? 15 : 7, c.d, v ? { ...c.op, c: '#83fff0' } : c.op);
   },
   backpay(c) {
-    const dx = c.e.x - c.o.x, dy = c.e.y - c.o.y;
+    const v = c.g.lv === 5, dx = c.e.x - c.o.x, dy = c.e.y - c.o.y;
     const back = foesIn(c.rg, c.o.x, c.o.y)
       .filter(e => e !== c.e && !e.pup && (e.x - c.o.x) * dx + (e.y - c.o.y) * dy < 0)
-      .slice(0, c.up ? 2 : 1);
+      .slice(0, v ? 3 : c.up ? 2 : 1);
     galleryHit(c, c.e, c.d, '#f6c693');
-    for (const e of back) galleryHit(c, e, c.d * (c.up ? .62 : .72), '#d7a6ff');
+    for (const e of back) galleryHit(c, e, c.d * (v ? .8 : c.up ? .62 : .72), '#d7a6ff');
   },
   rubberstamp(c) {
-    const e = c.e, marked = e.rubberUntil > W.time, hp = e.hp;
+    const v = c.g.lv === 5, e = c.e, marked = e.rubberUntil > W.time, hp = e.hp;
     galleryHit(c, e, c.d, '#ff98bc');
     if (e.hp === hp && !e.dead) return;
     if (marked) {
       delete e.rubberUntil;
-      const size = (c.up ? 90 : 64) * area();
+      const size = (v ? 130 : c.up ? 90 : 64) * area();
       ring(e.x, e.y, size, '#ff98bc', .3);
       puff(e.x, e.y, '#ffbaca', 6);
-      for (const q of foesIn(size, e.x, e.y)) hurtFoe(q, c.d * .65, 0, 0, { ...c.op, dot: 1, c: '#ff98bc' });
-    } else if (!e.dead) e.rubberUntil = W.time + (c.up ? 3 : 2);
+      for (const q of foesIn(size, e.x, e.y)) hurtFoe(q, c.d * (v ? .9 : .65), 0, 0, { ...c.op, dot: 1, c: '#ff98bc' });
+    } else if (!e.dead) e.rubberUntil = W.time + (v ? 4 : c.up ? 3 : 2);
   },
 });

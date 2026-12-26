@@ -27,7 +27,7 @@ function loosen(t) { // món phụ rơi ra: còn ô thì về túi, hết ô th�
 }
 function passTape(to, w) { const t = w.tp; if (!t) return; delete w.tp; if (to.tp || hostOf(to)) loosen(t); else to.tp = t; } // món mang băng keo bị ăn hay hợp thể thì món phụ theo món mới
 function goodTape(w) { // bản lưu: món phụ lạ thì bỏ
-  const t = w?.tp; if (t === undefined) return; if (!t || !Object.hasOwn(WEAPONS, t.id || '') || ![1, 2, 3, 4].includes(t.lv)) return void delete w.tp; delete t.tp; delete t.hy; goodRa(t); if (t.st && !Object.hasOwn(STICKERS, t.st)) delete t.st; if (t.sp !== undefined && !(splits(t) && [1, 2].includes(t.sp))) { delete t.sp; delete t.spw; }
+  const t = w?.tp; if (t === undefined) return; if (!goodGunLv(t)) return void delete w.tp; delete t.tp; delete t.hy; goodRa(t); if (t.st && !Object.hasOwn(STICKERS, t.st)) delete t.st; if (t.sp !== undefined && !(splits(t) && [1, 2].includes(t.sp))) { delete t.sp; delete t.spw; }
 }
 
 /* ---------- trong trận ---------- */

@@ -6,7 +6,7 @@ const CFG = {
   talentAt: [2, 5],                         // hết wave 2 và wave 5 thì chọn tài năng riêng, các wave khác chọn kỹ năng
   rest: .3, patch: .2, patchPrice: (w, n) => Math.round((10 + 4 * w) * (1 + .6 * n)), // nghỉ thay vì học kỹ năng; mua hồi máu trong shop
   R: 620, maxFoes: 95, bossHp: 41000,
-  lvDmg: [1, 1.6, 2.5, 4], lvCd: [1, .93, .86, .78], lvPrice: [1, 2.1, 4.2, 8],
+  lvDmg: [1, 1.6, 2.5, 4, 6], lvCd: [1, .93, .86, .78, .69], lvPrice: [1, 2.1, 4.2, 8, 11],
 };
 
 // Độ khó: mỗi bậc thêm một thứ và giữ luôn các bậc dưới. Thắng bậc này thì mở bậc sau. Mỗi bậc +25% xu.
@@ -192,6 +192,8 @@ Object.assign(WEAPONS, {
 });
 const BASE_GUNS = Object.keys(WEAPONS).filter(k => !WEAPONS[k].fuse), FUSED = Object.keys(WEAPONS).filter(k => WEAPONS[k].fuse);
 const tuneOnly = id => !!WEAPONS[id]?.tune;
+const gunMaxLv = id => tuneOnly(id) ? 5 : 4;
+const goodGunLv = w => !!w && Object.hasOwn(WEAPONS, w.id) && Number.isInteger(w.lv) && w.lv >= 1 && w.lv <= gunMaxLv(w.id);
 const fusionOf = (a, b) => a !== b && !tuneOnly(a) && !tuneOnly(b) ? FUSED.find(k => WEAPONS[k].fuse.includes(a) && WEAPONS[k].fuse.includes(b)) : undefined;
 const PAIRS = FUSED.filter(k => !WEAPONS[k].tri), TRIPLES = FUSED.filter(k => WEAPONS[k].tri);
 const fusionWith = a => PAIRS.find(k => WEAPONS[k].fuse.includes(a)); // mỗi vũ khí thường có đúng một món hợp thể; bốn món gốc của đợt 141 còn thêm một món ghép ba
