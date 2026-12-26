@@ -102,7 +102,7 @@ folklash/
 │   └── ui/             GIAO DIỆN
 │       ├── ui.js           Menu, shop, bảng chi tiết, tạm dừng, cuối ván, phím bấm
 │       ├── meta.js         Xu, giá tướng, thành tựu gốc, Passport, lưu tiến trình
-│       ├── book.js         Màn Awards, bảng Pins, Book (bìa, 14 trang gồm trang Pets, quà), mọi câu chuyện trong sổ
+│       ├── book.js         Màn Awards và Quests, bảng Pins, Book (bìa, 14 trang gồm trang Pets, quà), mọi câu chuyện trong sổ
 │       └── panels.js       Settings, mã lưu, câu nói của tướng, tay cầm
 │
 ├── pixelfx/            Thư viện hiệu ứng của người khác (giấy phép MIT). Đừng sửa
@@ -144,6 +144,7 @@ Cột "Tìm chữ" là chữ để tìm (Ctrl+F) trong file đó.
 | Máu, tốc độ quái thường | `js/play/data.js` | `const FOES` |
 | Giá mua tướng bằng xu | `js/ui/meta.js` | `HERO_PRICE` |
 | Thành tựu gốc và xu thưởng | `js/ui/meta.js` | `const ACH` |
+| Nhiệm vụ Ongoing, Daily và Weekly | `js/play/events.js`, `js/ui/book.js` | `QUESTS`, `DATED_QUESTS`, `drawQuestBoard` |
 | Thành tựu mới, bậc bạc và vàng | `js/play/badges.js` | `ACH.push`, `const RANKS` |
 | Huy hiệu nằm ở kệ nào, ghim lên cho sức mạnh gì | `js/play/badges.js` | `const SHELVES`, `POWERS = {` |
 | Hạ bao nhiêu con thì sổ quái lên cấp | `js/play/badges.js` | `foeSteps` |

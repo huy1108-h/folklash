@@ -39,8 +39,33 @@ function badgeTile(a) {
 const pinSlots = () => { const L = pinList(); return Array.from({ length: PIN_MAX }, (_, i) => L[i] ? medal(achOf[L[i]], gotMetal(achOf[L[i]]), 60) : '<span class="med hole"></span>').join(''); };
 function openAch() { G.phase = 'menu'; tab = 'ach'; for (const a of ACH) META.seen[a.id] = Math.max(META.seen[a.id] || 0, achTier(a)); news = []; $('news').classList.remove('on'); drawAch(); show('ach'); $('ach').scrollTop = 0; }
 function drawAch() {
+  if (tab === 'quest') return drawQuestBoard();
   if (tab === 'book') return drawBook(); const due = ACH.filter(a => achTier(a) > gotTier(a)), tot = [0, 0, 0, 0]; for (const a of ACH) tot[metalOf(a, achTier(a))]++;
-  $('ach').innerHTML = `<header>${backBtn('home', 'Back to start menu')}<h1>Awards <small>${ACH.length - tot[0]}/${ACH.length}</small></h1>${purse()}</header><section class="bcase"><div class="mtot">${[3, 2, 1].map(m => `<span title="${METALS[m]} badges" role="img" aria-label="${tot[m]} ${METALS[m]}"><i class="m${m}"></i>${tot[m]}</span>`).join('')}</div>${due.length ? `<button class="gold" data-claim="*">Claim ${ic('coin', 'Coins')}${due.reduce((s, a) => s + tierPay(a, gotTier(a), achTier(a)), 0)}</button>` : ''}<button class="pinrow" data-act="pins" aria-label="Pins, ${pinList().length} of ${PIN_MAX}">${pinSlots()}<b>Pins</b></button></section>${questCards()}${Object.values(SHELVES).map(([name, , L]) => `<h2 class="bh">${name} <small>${L.filter(achDone).length}/${L.length}</small></h2><section class="shelfb">${L.map(badgeTile).join('')}</section>`).join('')}`;
+  $('ach').innerHTML = `<header>${backBtn('home', 'Back to start menu')}<h1>Awards <small>${ACH.length - tot[0]}/${ACH.length}</small></h1>${purse()}</header><section class="bcase"><div class="mtot">${[3, 2, 1].map(m => `<span title="${METALS[m]} badges" role="img" aria-label="${tot[m]} ${METALS[m]}"><i class="m${m}"></i>${tot[m]}</span>`).join('')}</div>${due.length ? `<button class="gold" data-claim="*">Claim ${ic('coin', 'Coins')}${due.reduce((s, a) => s + tierPay(a, gotTier(a), achTier(a)), 0)}</button>` : ''}<button class="pinrow" data-act="pins" aria-label="Pins, ${pinList().length} of ${PIN_MAX}">${pinSlots()}<b>Pins</b></button></section>${Object.values(SHELVES).map(([name, , L]) => `<h2 class="bh">${name} <small>${L.filter(achDone).length}/${L.length}</small></h2><section class="shelfb">${L.map(badgeTile).join('')}</section>`).join('')}`;
+}
+let questResetTimer;
+function openQuestBoard() {
+  G.phase = 'menu'; tab = 'quest';
+  if (openQuests()) saveMeta();
+  drawQuestBoard(); show('ach'); $('ach').scrollTop = 0;
+  $('ach').querySelector('.back').focus({ preventScroll: true });
+}
+function drawQuestBoard() {
+  const { periods, until } = questCalendar();
+  const card = q => `<article class="ach ${q.done ? 'questDone' : ''}">${img(q.ic, 100)}<div><b>${q.s}</b>${questBar(q)}</div>
+    <em>${q.done ? ic('i_check', 'Paid') : ic('coin', 'Coins')}${q.coin}</em></article>`;
+  const shelf = (title, hint, icon, L) => `<section class="questGroup"><h2>${ic(icon)}${title}${hint ? `<small>${hint}</small>` : ''}</h2><div class="questGrid">${L.map(card).join('')}</div></section>`;
+  const dated = ({ id, goals }) => goals.map((q, i) => {
+    const entry = META.st.qtime?.[id], done = !!entry?.['c' + i];
+    return { ...q, v: done ? q.need : Math.min(q.need, entry?.[i] || 0), done };
+  });
+  $('ach').innerHTML = `<header>${backBtn('home', 'Back to start menu')}<h1>Quests</h1>${purse()}</header><div class="questBoard">
+    ${shelf('Daily', 'Resets at midnight', 'cal', dated(periods[0]))}
+    ${shelf('Weekly', 'Resets Monday', 'quest_week', dated(periods[1]))}
+    ${shelf('Ongoing', '', 'quest_scroll', [0, 1, 2].map(questOf).filter(Boolean))}
+  </div>`;
+  clearTimeout(questResetTimer);
+  questResetTimer = setTimeout(() => { if (tab === 'quest' && !$('ach').hidden) drawQuestBoard(); }, Math.max(100, until - Date.now() + 100));
 }
 const tierLine = a => { const p = POWERS[a.pw], g = gotMetal(a), all = a.T.length > 1 ? [1, 2, 3].slice(0, a.T.length) : [metalOf(a, 1)]; return p.s(all.map(m => `<b class="${m === g ? 'on' : ''}">${p.v[m - 1]}</b>`).join(' / ')); };
 function badgeInfo(id) { // mở từ tủ huy hiệu, từ trang bìa Book, hoặc từ lúc tạm dừng (khi đó chỉ xem)

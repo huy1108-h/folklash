@@ -177,9 +177,8 @@ img{-webkit-touch-callout:none}
 #rowTxt{font:800 26px/1 var(--disp);color:var(--gold);text-shadow:0 2px 0 var(--ink),0 0 5px var(--ink);min-height:26px;margin-top:-4px}@media(max-height:480px){#rowTxt{font-size:21px}}
 .tals button kbd{justify-self:start;width:auto}
 @media(max-height:480px) and (min-width:641px){.char em{font-size:14px;padding-inline:0;justify-content:center}.char em .ic{display:none}}
-.quests{padding-bottom:0}.quests .ach{background:#ffe7a8}.quests .ach b{font-size:22px;line-height:1.05}.qrow{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 12px;font:800 20px/1 var(--disp)}.qrow span{display:flex;align-items:center;gap:5px;background:var(--tan);padding:4px 9px}.qrow .ic{width:24px;height:24px;object-fit:contain}
-@media(max-height:480px) and (min-width:641px){#end .qrow{grid-column:1/-1;font-size:18px}#end .qrow span{padding:2px 8px}.quests{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding-top:12px}.quests .ach{grid-template-columns:44px minmax(0,1fr) auto;padding:8px}.quests .ach b{font-size:18px}}
-@media(min-width:1000px){.quests{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.qrow{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 12px;font:800 20px/1 var(--disp)}.qrow span{display:flex;align-items:center;gap:5px;background:var(--tan);padding:4px 9px}.qrow .ic{width:24px;height:24px;object-fit:contain}
+@media(max-height:480px) and (min-width:641px){#end .qrow{grid-column:1/-1;font-size:18px}#end .qrow span{padding:2px 8px}}
 @media(min-width:641px) and (min-height:481px){.stats{align-self:start;padding-top:6px}}
 .recs .ach{grid-template-columns:44px minmax(0,1fr) auto;padding:8px 14px;align-items:center}.recs .ach>img{width:44px;height:44px;object-fit:contain}.recs .rec b{font-size:22px}.recs em{font:800 26px/1 var(--disp);white-space:nowrap}.recs .favh{grid-column:1/-1;grid-template-columns:84px minmax(0,1fr) auto;background:#ffe7a8}.recs .favh>img{width:84px;height:84px}.recs .favh p{margin:0}.recs .favh b{font-size:30px}
 .recs{gap:9px;align-content:start}.recs .ach{min-height:0}.recs .rec{padding-block:5px}
@@ -762,3 +761,36 @@ body.pad button:focus{outline:4px solid #fff;outline-offset:3px}#ultBtn.full .pk
 .mixsets em{font-style:normal;background:var(--tan);padding:3px 8px;font-size:16px}
 .mixcard p{margin:0;font-size:19px;line-height:1.15}
 .mixcard.dark{opacity:.75}.mixcard.dark .mixsets img{filter:grayscale(.7)}
+
+/* Bảng nhiệm vụ ngoài ván */
+.questBoard{width:min(1100px,100%);margin:0 auto;padding:17px max(3vw,14px) 28px;display:grid;gap:21px}
+.questGroup h2{display:flex;align-items:center;flex-wrap:wrap;gap:7px 10px;margin:0 0 10px;color:#fff;font:800 29px/1 var(--disp)}
+.questGroup h2 .ic{width:30px;height:30px}
+.questGroup h2 small{margin-left:auto;color:#ffe8ad;font-size:18px}
+.questGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:10px}
+.questGrid .ach{grid-template-columns:42px minmax(0,1fr) auto;gap:5px 9px;min-height:70px;padding:8px;background:#fff1d2}
+.questGrid .ach>img{width:42px;height:42px}
+.questGrid .ach b{display:block;font-size:21px;line-height:1}
+.questGrid .ach em{font-size:19px;gap:2px}
+.questGrid .ach em .ic{width:20px;height:20px}
+.questGrid .ach.questDone{background:#d4e9cd}
+.questGrid .questDone em{color:#245f4a}
+#start .questDoor{background:#ffdda9}
+@media(min-width:641px){
+ #start .startProgress{grid-area:1/1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+ #start .startProgress button{grid-area:auto;margin-inline:1px;padding:4px 2px;gap:3px;font-size:21px}
+ #start .startProgress .ic{width:23px;height:23px}
+}
+@media(min-width:641px) and (max-width:1000px){
+ #start .startProgress button{flex-direction:column;gap:1px;font-size:18px}
+ #start .startProgress .ic{width:20px;height:20px}
+}
+@media(max-width:640px){
+ #start nav{grid-template-columns:repeat(8,minmax(0,1fr))}
+ #start nav>*{grid-column:span 8}
+ #start .startProgress{display:contents}
+ #start.has .cont{grid-column:span 5}
+ #start.has .newg{grid-column:span 3}
+ #start .c1,#start .c2,#start .marketDoor,#start .questDoor{grid-column:span 2;flex-direction:column;gap:1px;font-size:18px;min-height:48px}
+ #start .cups .ic{width:20px;height:20px}
+}

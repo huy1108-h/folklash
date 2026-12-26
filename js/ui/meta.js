@@ -90,7 +90,7 @@ const ACH = [
 const tierVal = (a, i) => { const t = a.T?.[i] || a; return Math.min(t.need, Math.floor(t.val(META.st) || 0)); }, achVal = a => tierVal(a, 0), achDone = a => achVal(a) >= a.need;
 const achTier = a => (a.T || [a]).reduce((n, t, i) => n + (tierVal(a, i) >= t.need ? 1 : 0), 0), gotTier = a => Math.min(a.T?.length || 1, META.got[a.id] || 0), tierPay = (a, from, to) => (a.T || [a]).slice(from, to).reduce((n, t) => n + t.coin, 0);
 const startGems = () => ACH.reduce((n, a) => n + (META.got[a.id] ? a.gem || 0 : 0), 0);
-const coins = () => Math.max(0, (META.st.earned || 0) + ACH.reduce((n, a) => n + tierPay(a, 0, gotTier(a)), 0) + pagePay() - Object.keys(META.own).reduce((n, k) => n + (HERO_PRICE[k] || PETS[k.slice(4)]?.price || 0), 0) - Object.keys(META.maps).reduce((n, k) => n + (MAPS[k]?.price || 0), 0) - campSpent() - partyBill() - tipBill());
+const coins = () => Math.max(0, (META.st.earned || 0) + datedQuestTotal(META.st, true) + ACH.reduce((n, a) => n + tierPay(a, 0, gotTier(a)), 0) + pagePay() - Object.keys(META.own).reduce((n, k) => n + (HERO_PRICE[k] || PETS[k.slice(4)]?.price || 0), 0) - Object.keys(META.maps).reduce((n, k) => n + (MAPS[k]?.price || 0), 0) - campSpent() - partyBill() - tipBill());
 const ownsHero = id => !HERO_PRICE[id] || !!META.own[id];
 const mapOpen = id => { const m = MAPS[id]; return !m.price || !!META.maps[id] || !!META.st.boss?.[MAPS[m.after].boss]; };
 const mapsBy = b => { const L = Object.keys(MAPS).filter(k => !mapOpen(k) && MAPS[MAPS[k].after].boss === b); if (L.length && !W.gym) (G.run.opened ||= []).push(...L); }; // hạ trùm lần đầu thì map kế mở luôn, nhớ lại để cuối ván báo
@@ -98,7 +98,7 @@ const mapUps = r => { const L = r.opened || [], k = L[0]; return k ? `<button cl
 const claimable = () => ACH.filter(a => achTier(a) > gotTier(a)).length;
 
 /* ---------- ghi nhận ---------- */
-const tally = (k, n = 1) => { META.st[k] = (META.st[k] || 0) + n; };
+const tally = (k, n = 1) => { META.st[k] = (META.st[k] || 0) + n; if (G.run) datedQuestTick(k, n); };
 const peak = (k, v) => { if (v > (META.st[k] || 0)) META.st[k] = v; };
 const PAGES = Object.keys(FOES).filter(k => !k.endsWith('0')), slain = id => Math.max(META.st.foes?.[id] || 0, META.st.boss?.[id] ? 1 : 0); // sổ quái
 const countFoe = id => { const f = META.st.foes ||= {}, k = id.replace(/0$/, ''); if (id !== k && NOCOUNT.includes(id)) return; f[k] = (f[k] || 0) + 1; };
@@ -141,7 +141,7 @@ const vault = value => ({ ref: null, last: '', busy: false, timer: 0,
   },
   open(ref, take) { ref.onSnapshot(snap => { const d = snap.exists ? snap.data() : null; if (d) { this.last = JSON.stringify(d); take(d); } if (snap.metadata?.fromCache) return; this.ref = ref; this.later(); }, () => { this.ref = null; }); } });
 const metaCell = vault(() => gymHeld?.meta || META), runCell = vault(() => RUN);
-function saveMeta() { if (G.manual || gymHeld) return; store.set({ meta: META }); metaCell.later(); }
+function saveMeta() { if (G.manual || gymHeld) return; store.set({ meta: META }); G.questDirty = false; metaCell.later(); }
 
 /* ---------- ván đang dở ---------- */
 // t là lúc lưu: hai máy có hai ván khác nhau thì lấy ván mới hơn. run rỗng nghĩa là ván đã xong.
@@ -149,8 +149,9 @@ let RUN = { t: 0, run: null };
 function setRun(run, quiet, withMeta = false) {
   if (G.manual || gymHeld || (!run && !RUN.run)) return;
   RUN = { t: Date.now(), run: run && JSON.parse(JSON.stringify(run)) };
+  withMeta ||= G.questDirty;
   store.set(withMeta ? { run: RUN, meta: META } : { run: RUN });
-  if (withMeta) metaCell.later();
+  if (withMeta) { G.questDirty = false; metaCell.later(); }
   if (!quiet) runCell.later();
 }
 function goodRun(r) { // ván lưu phải khớp với luật hiện tại, thiếu thì bù, sai thì bỏ

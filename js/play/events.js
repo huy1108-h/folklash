@@ -23,9 +23,54 @@ function checkQuests() {
   if (done) { openQuests(); saveMeta(); } return done;
 }
 const questBar = q => `<span class="bar"><i style="width:${q.v / q.need * 100}%"></i><q>${q.v}/${q.need}</q></span>`;
-const questCards = () => { openQuests(); return `<section class="achs quests">${[0, 1, 2].map(questOf).filter(Boolean).map(q => `<article class="ach r1">${img(q.ic, 100)}<div><b>${q.s}</b>${questBar(q)}</div><em>${ic('coin', 'Coins')}${q.coin}</em></article>`).join('')}</section>`; };
 const questRow = () => `<div class="qrow" role="img" aria-label="Quests">${[0, 1, 2].map(questOf).filter(Boolean).map(q => `<span title="${q.s}">${ic(q.ic, q.s)}${q.v}/${q.need}</span>`).join('')}</div>`;
-ACH.push({ id: 'quest', name: 'Errand Runner', s: 'Finish 15 quests', ic: 'i_check', need: 15, val: s => s.quests, coin: 150, gem: 5 });
+
+/* Nhiệm vụ theo lịch địa phương. Mỗi cột chọn một việc riêng để tránh trùng mục tiêu. */
+const DATED_QUESTS = [
+  [['kills', 120, 750, 'i_dmg', 'Defeat % monsters'], ['waves', 4, 24, 'hia', 'Clear % waves']],
+  [['ults', 3, 18, 'i_as', 'Use your ultimate % times'], ['minos', 2, 9, 'nhannguu', 'Defeat % champions']],
+  [['jars', 4, 22, 'jar', 'Break % clay jars'], ['fused', 1, 5, 'i_fuse', 'Make % weapon fusion']],
+];
+const QUEST_COIN = [[10, 12, 15], [30, 40, 50]];
+const DATED_EVENTS = new Set(DATED_QUESTS.flat().map(([k]) => k));
+let questDate;
+function questCalendar(now = Date.now()) {
+  if (questDate && now >= questDate.start && now < questDate.until) return questDate;
+  const d = new Date(now), y = d.getFullYear(), m = d.getMonth(), day = d.getDate();
+  const ordinal = Math.floor(Date.UTC(y, m, day) / 86400000), week = Math.floor((ordinal + 3) / 7);
+  const periods = [ordinal, week].map((n, group) => ({
+    id: (group ? 'w' : 'd') + n,
+    goals: DATED_QUESTS.map((L, slot) => {
+      const [k, daily, weekly, ic, s] = L[(n + slot) % L.length], need = group ? weekly : daily;
+      return { k, need, ic, s: s.replace('%', need) + (k === 'fused' && need > 1 ? 's' : ''), coin: QUEST_COIN[group][slot] };
+    }),
+  }));
+  return questDate = { start: +new Date(y, m, day), until: +new Date(y, m, day + 1), periods };
+}
+function datedQuestTick(k, n, now) {
+  if (!DATED_EVENTS.has(k) || !G.run || G.run.gym || gymHeld || n <= 0) return;
+  for (const { id, goals } of questCalendar(now).periods) {
+    const slot = goals.findIndex(q => q.k === k);
+    if (slot < 0) continue;
+    const q = goals[slot], receipt = 'c' + slot, log = (META.st.qtime ||= {});
+    const entry = log[id] ||= {};
+    if (entry[receipt]) continue;
+    entry[slot] = Math.min(q.need, (entry[slot] || 0) + n);
+    G.questDirty = true;
+    if (entry[slot] === q.need) {
+      entry[receipt] = q.coin;
+      news.push({ ic: q.ic, name: `Quest done: +${q.coin} coins`, s: q.s });
+    }
+  }
+}
+function datedQuestTotal(st, coins) {
+  let total = 0;
+  for (const entry of Object.values(st.qtime || {})) {
+    for (const slot of ['c0', 'c1', 'c2']) if (Number.isFinite(entry?.[slot]) && entry[slot] > 0) total += coins ? entry[slot] : 1;
+  }
+  return total;
+}
+ACH.push({ id: 'quest', name: 'Errand Runner', s: 'Finish 15 quests', ic: 'i_check', need: 15, val: s => (s.quests || 0) + datedQuestTotal(s, false), coin: 150, gem: 5 });
 
 // Wanted: giữa wave có một con quái thường bị truy nã. Nó trâu hơn và bỏ chạy; hạ kịp giờ thì rơi nhiều ngọc và thêm xu.
 // Mọi thứ nằm trên chính con quái (want, want0), nên lưu giữa trận không cần gì thêm.

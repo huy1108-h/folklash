@@ -1193,3 +1193,12 @@ Vũ khí có linh hồn sau hai lần Fuse hoặc đạt Forbidden IV. Tám tín
   - Loại bỏ việc cấp phát mảng tạm trong `wallGap()` và `gateway()` ở mỗi bước mô phỏng 120 Hz.
 - **Kiểm tra thời tiết trên điện thoại:** đã đo và soi ảnh trên 4 cỡ màn hình điện thoại dọc & ngang (`390×844`, `360×640`, `844×390`, `640×360`); nút dự báo trong shop (`.skyb`), ô báo thời tiết trong trận (`#ills .sky`) và hiệu ứng mưa/tuyết/gió/nắng/sét/cầu vồng đều hiện đầy đủ, không tràn viền.
 - Kiểm tra 9/9 bài (`map-loa`, `map-sky`, `sky`, `smooth`, `slow-frames`, `round-100`, `round-156`, `widths`, `book-pets`) qua sạch, `NO DUPS`.
+
+## Bảng Quests riêng (26/12/2026)
+
+- Dời ba nhiệm vụ từ Awards sang **Quests → Ongoing**, giữ tiến độ và cách nhận xu tự động.
+- Thêm ba nhiệm vụ **Daily** và ba nhiệm vụ **Weekly**. Đổi ngày lúc 0 giờ và đổi tuần vào thứ Hai theo giờ địa phương. Cả hai nhóm tự trả xu, tính vào huy hiệu Errand Runner và bỏ qua Practice.
+- Bài `quest-board` kiểm đổi ngày, đổi tuần, tải lại, gộp bản lưu và đủ ô trên bảng Quests.
+- Sửa mốc số trang trong bài `nemesis` theo Book hiện tại đã có 14 trang.
+- Bot Samurai ở Bronze Drum, Danger 3, thắng 7/10 ở cả hai lượt chạy cùng hạt giống; lượt bật nhiệm vụ ngày và tuần hoàn thành đủ sáu mục, được thêm 157 xu.
+- Tổng cộng 154/154 bài qua sau khi chạy lại bài Nemesis. Fuzz qua 44 ván, monkey qua 488 lượt bấm và đã soi bảng Quests ở năm cỡ khung.
