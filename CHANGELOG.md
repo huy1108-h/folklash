@@ -1202,3 +1202,11 @@ Vũ khí có linh hồn sau hai lần Fuse hoặc đạt Forbidden IV. Tám tín
 - Sửa mốc số trang trong bài `nemesis` theo Book hiện tại đã có 14 trang.
 - Bot Samurai ở Bronze Drum, Danger 3, thắng 7/10 ở cả hai lượt chạy cùng hạt giống; lượt bật nhiệm vụ ngày và tuần hoàn thành đủ sáu mục, được thêm 157 xu.
 - Tổng cộng 154/154 bài qua sau khi chạy lại bài Nemesis. Fuzz qua 44 ván, monkey qua 488 lượt bấm và đã soi bảng Quests ở năm cỡ khung.
+
+## Súng Tune Up (26/12/2026)
+
+- **Run of the Mill** lên đạn xuyên khi chạy liên tục. **Back Pay** bắn thêm vào quái ở phía đối diện mục tiêu. **Rubber Stamp** đóng dấu lên quái, phát thứ hai kích nổ quanh nó.
+- Ba khẩu thuộc hệ Ranged, lên cấp II–IV bằng **Tune Up** trong shop với giá gốc 22, 40 và 65 ngọc. Không Merge, Fuse, Blind Date hay bị hút bởi Forbidden Fusion. Dán băng keo vẫn được.
+- Có hình riêng và thẻ trong Book. Bài `tune-up` kiểm đòn, dấu trong bản lưu, nâng món chính và phụ, cùng các đường ghép bị khóa.
+- Bot Samurai ở Bronze Drum, Danger 3, thắng 8/10 ván khi khởi đầu với ba súng mới và dùng Tune Up, so với 9/10 khi khởi đầu với Revolver, Magic Crossbow và Snow Globe. Hai nhóm dùng cùng hạt giống ban đầu.
+- 155/155 bài qua sau khi cập nhật bài kiểm công thức để chừa ba súng Tune Up. Fuzz qua 60 ván, monkey qua 448 lượt bấm và đã soi bảng Tune Up ở năm cỡ khung.

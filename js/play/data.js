@@ -186,9 +186,13 @@ Object.assign(WEAPONS, {
   fanfare: { name: 'Fanfare', s: 'Reflects shots with firework rockets', fuse: ['newyear', 'pfan'], tri: 1, set: 'ban', set2: 'nang', fx: ['burn', .5], price: 82, dmg: 28, cd: 1.05, range: 360, desc: 'Sweeps enemy shots back and fires a spread of exploding firework rockets.', up: 'Fires five rockets that split into sparks.' },
   loomdoom: { name: 'Loom & Doom', s: 'Bouncing sun-slaps stitch fiery threads', fuse: ['soleflare', 'spindle'], tri: 1, set: 'ban', set2: 'phep', set3: 'ben', fx: ['burn', .5], price: 82, dmg: 26, cd: 1.15, range: 340, desc: 'Bounces between monsters with sunbeams while stitching burning threads across their path.', up: 'Bounces to 6 foes and lays a second thread.' },
   geniepot: { name: 'Genie in a Pot', s: 'Smoke cauldron pulls and erupts', fuse: ['takeout', 'lamp'], tri: 1, set: 'nang', set2: 'phep', fx: ['burn', .55], price: 82, dmg: 38, cd: 1.85, range: 330, desc: 'Drops a sizzling smoke cauldron that sucks monsters in before bursting into homing embers.', up: 'Wider vortex that bursts into five blazing embers.' },
+  runmill: { name: 'Run of the Mill', s: 'Keep moving to pierce', set: 'ban', tune: 1, price: 22, dmg: 23, cd: 1, range: 300, desc: 'Run for half a second to turn single shots into piercing shots. Stopping resets the wind-up.', up: 'Winds up in a quarter of a second and pierces a wider lane.' },
+  backpay: { name: 'Back Pay', s: 'Fires at foes behind you', set: 'ban', tune: 1, price: 23, dmg: 24, cd: 1.05, range: 315, desc: 'Fires at the nearest foe and takes a second shot at one on the opposite side of you.', up: 'Can shoot two different foes on the opposite side.' },
+  rubberstamp: { name: 'Rubber Stamp', s: 'Stamp, then burst', set: 'ban', tune: 1, price: 23, dmg: 21, cd: .9, range: 300, desc: 'Tags a foe for 2 seconds. A second stamp on the same foe bursts and hits the crowd.', up: 'Tags last 3 seconds and burst across a wider area.' },
 });
 const BASE_GUNS = Object.keys(WEAPONS).filter(k => !WEAPONS[k].fuse), FUSED = Object.keys(WEAPONS).filter(k => WEAPONS[k].fuse);
-const fusionOf = (a, b) => FUSED.find(k => WEAPONS[k].fuse.includes(a) && WEAPONS[k].fuse.includes(b) && a !== b);
+const tuneOnly = id => !!WEAPONS[id]?.tune;
+const fusionOf = (a, b) => a !== b && !tuneOnly(a) && !tuneOnly(b) ? FUSED.find(k => WEAPONS[k].fuse.includes(a) && WEAPONS[k].fuse.includes(b)) : undefined;
 const PAIRS = FUSED.filter(k => !WEAPONS[k].tri), TRIPLES = FUSED.filter(k => WEAPONS[k].tri);
 const fusionWith = a => PAIRS.find(k => WEAPONS[k].fuse.includes(a)); // mỗi vũ khí thường có đúng một món hợp thể; bốn món gốc của đợt 141 còn thêm một món ghép ba
 const setsOf = id => { const w = WEAPONS[id]; return [w.set, w.set2, w.set3].filter(Boolean); };

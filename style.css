@@ -762,6 +762,11 @@ body.pad button:focus{outline:4px solid #fff;outline-offset:3px}#ultBtn.full .pk
 .mixcard p{margin:0;font-size:19px;line-height:1.15}
 .mixcard.dark{opacity:.75}.mixcard.dark .mixsets img{filter:grayscale(.7)}
 
+/* Giữ giá Tune Up bên trong nút khi đang có sticker hoặc món dán. */
+#info .do .row:has([data-tune]){flex-wrap:wrap}
+#info .do .row:has([data-tune]) button{flex:1 0 auto;padding-inline:8px}
+#info [data-tune]{font-size:21px;white-space:nowrap}
+
 /* Bảng nhiệm vụ ngoài ván */
 .questBoard{width:min(1100px,100%);margin:0 auto;padding:17px max(3vw,14px) 28px;display:grid;gap:21px}
 .questGroup h2{display:flex;align-items:center;flex-wrap:wrap;gap:7px 10px;margin:0 0 10px;color:#fff;font:800 29px/1 var(--disp)}

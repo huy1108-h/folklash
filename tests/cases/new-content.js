@@ -11,5 +11,5 @@ st({mamtom:1});spawnFoe('chantinh',60,0);W.foes[0].f={...W.foes[0].f,spd:0};for(
 const a=stats({...G.run,items:{}}).dmg,z=stats({...G.run,items:{matna:1}}).dmg;o.lone=Math.round((z-a)*100)===45;
 st({heo:1});G.run.cash=100;nextWave();o.pig=G.run.cash===112;G.run.pick=0;G.run.items={meo:1};openShop();o.free=rerollCost()===0;reroll();o.paid=rerollCost()===3+G.run.wave;
 st({},[{id:'durian',lv:1}]);const s=shot({id:'durian',x:R-40,y:0,vx:290,vy:0,t:2,roll:1,pierce:99,size:46,r:23});for(let i=0;i<20;i++)step(1/40);o.roll=s.vx<0;
-o.fuse=fusionOf('chakram','durian')==='duriangray'&&fusionOf('dep','guong')==='soleflare';o.cnt=[...new Set(BASE_GUNS.map(fusionWith))].length===PAIRS.length&&BASE_GUNS.every(fusionWith);o.art=Object.keys({...WEAPONS,...ITEMS}).filter(k=>!ART[k]);o.snd=Object.keys(WEAPONS).filter(k=>!FIRE[k]||!POSE[k]);return o});
+o.fuse=fusionOf('chakram','durian')==='duriangray'&&fusionOf('dep','guong')==='soleflare';const paired=BASE_GUNS.filter(k=>!tuneOnly(k));o.cnt=[...new Set(paired.map(fusionWith))].length===PAIRS.length&&paired.every(fusionWith);o.art=Object.keys({...WEAPONS,...ITEMS}).filter(k=>!ART[k]);o.snd=Object.keys(WEAPONS).filter(k=>!FIRE[k]||!POSE[k]);return o});
 ok('do moi',Object.entries(r).every(([k,v])=>v===true||Array.isArray(v)&&!v.length),r);console.log(errs);await b.close()})()

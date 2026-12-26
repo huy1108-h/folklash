@@ -143,6 +143,7 @@ Cột "Tìm chữ" là chữ để tìm (Ctrl+F) trong file đó.
 | Kỹ năng bị động | `js/play/data.js` | `const SKILLS` |
 | Máu, tốc độ quái thường | `js/play/data.js` | `const FOES` |
 | Giá mua tướng bằng xu | `js/ui/meta.js` | `HERO_PRICE` |
+| Súng chỉ nâng cấp bằng Tune Up | `js/play/data.js`, `js/play/weapons.js` | `tuneOnly`, `tuneGun` |
 | Thành tựu gốc và xu thưởng | `js/ui/meta.js` | `const ACH` |
 | Nhiệm vụ Ongoing, Daily và Weekly | `js/play/events.js`, `js/ui/book.js` | `QUESTS`, `DATED_QUESTS`, `drawQuestBoard` |
 | Thành tựu mới, bậc bạc và vàng | `js/play/badges.js` | `ACH.push`, `const RANKS` |

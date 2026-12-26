@@ -340,7 +340,7 @@ function blackStep(q,dt) {
 // Đợt 148. Chỉ lấy vũ khí chính. Trả sticker và món dán về túi.
 function blackAbsorb(j){
   const r=G.run,q=r.black,w=r.weapons[j];
-  if(G.phase!=='shop'||!q||q.lv!==4||q.fed||!w)return;
+  if(G.phase!=='shop'||!q||q.lv!==4||q.fed||!w||tuneOnly(w.id))return;
   q.fed=w.id; q.echo=0;
   if(q.soul&&w.soul){
     const pair=[q.soul.i,w.soul.i].sort().join(',');
@@ -364,9 +364,9 @@ function blackFusion(q){
   if(q.fed)return note(q.fed,'Forbidden Fusion',blackPromise(q,q.fed));
   if(q.lv!==4)return '<p>Reach IV to absorb a weapon.</p>';
   if(G.phase!=='shop')return '<p>Visit the shop to fuse.</p>';
-  if(!G.run.weapons.length)return '<p>Buy a weapon to absorb.</p>';
+  if(!G.run.weapons.some(w=>!tuneOnly(w.id)))return '<p>Find a weapon that can be absorbed.</p>';
   return '<p>Pick a weapon to absorb</p><div class="blackFeed">'+G.run.weapons.map((w,i)=>
-    '<button data-info="feed:'+i+'" aria-label="'+gunName(w)+'" title="'+gunName(w)+'">'+img(gunPic(w),80)+stars(w.lv)+'</button>').join('')+'</div>';
+    tuneOnly(w.id)?'':'<button data-info="feed:'+i+'" aria-label="'+gunName(w)+'" title="'+gunName(w)+'">'+img(gunPic(w),80)+stars(w.lv)+'</button>').join('')+'</div>';
 }
 function blackEcho(q,e,d,o){
   if(!q.fed||++q.echo%3)return;

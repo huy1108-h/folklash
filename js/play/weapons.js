@@ -630,3 +630,75 @@ function drawTrade(top) {
     put(c.gold ? 'clashfan' : 'cymbal', 52, c.x + gap, c.y - 10);
   }
 }
+
+// Súng đồ chơi: tia chỉ để vẽ. Vết mực nằm trên con quái nên đi theo bản lưu.
+Object.assign(ART, {
+  runmill: [['#25374e', 'M-43 -10H-25L-15 -21H27L44 -13V2H7L-4 14H-13L-22 34H-37L-31 10H-43Z', 6],
+    ['#52cbbc', 'M-26 -15H30V1H-26Z', 5], ['#ffdb77', el(1, -7, 14), 5], [N, 'M1 -15V1M-7 -7H9', 3, '#926447'], ['#f8f3de', 'M32 -13H47V1H32Z', 5]],
+  backpay: [['#653d81', 'M-41 -15H41L47 -7V9L36 16H5L-7 35H-23L-16 15H-39L-47 7V-6Z', 6],
+    ['#ffad63', 'M-38 -14H-20V11H-38ZM20 -14H38V11H20Z', 4], ['#dfb5f6', 'M-13 -11H13V9H-13Z', 4], [N, 'M-6 -4L-1 1L-6 6M6 -4L1 1L6 6', 3, '#59416a']],
+  rubberstamp: [['#95384e', 'M-36 -22H18L34 -14V13H-1L-10 35H-24L-20 12H-36Z', 6],
+    ['#f7a6b4', 'M-32 -19H15V-1H-32Z', 4], ['#fff0d7', rr(23, -21, 20, 39, 4), 6], ['#ffce82', rr(-23, -42, 28, 20, 5), 5], [N, 'M36 -12V10', 4, '#b94763']],
+  rubberseal: [['#f599b2', 'M0 -39L13 -31L30 -29L32 -13L40 0L32 14L30 30L14 31L0 39L-13 31L-30 29L-32 14L-40 0L-32 -13L-30 -29L-13 -31Z', 7],
+    [N, 'M-15 -5L-5 8L16 -12', 7, '#8b3850']],
+});
+Object.assign(POSE, { runmill: 'shoot', backpay: 'shoot', rubberstamp: 'shoot' });
+Object.assign(FIRE, { runmill: FIRE.sung, backpay: FIRE.sung, rubberstamp: FIRE.dep });
+
+const TUNE_PRICE = [22, 40, 65];
+function tuneOffer(w) {
+  const price = w && tuneOnly(w.id) && TUNE_PRICE[w.lv - 1];
+  return price ? { id: w.id, price, gun: true } : null;
+}
+function tuneBtn(r, w) {
+  const offer = tuneOffer(w);
+  if (!offer) return '';
+  const price = priceOf(r, offer);
+  return `<button class="gold" data-tune="${armKey(w)}" ${r.cash < price || tooWeak(r, offer) ? 'disabled' : ''}>Tune Up ${ic('ngoc', 'Gems')}${price}</button>`;
+}
+function tuneGun(r, w) {
+  if (G.phase !== 'shop' || r !== G.run || !arms(r).includes(w)) return false;
+  const offer = tuneOffer(w);
+  if (!offer || tooWeak(r, offer)) return false;
+  const price = priceOf(r, offer);
+  if (r.cash < price) return false;
+  r.cash -= price;
+  spend(r, price);
+  afterBuy(r, offer);
+  w.lv++;
+  syncHp(r);
+  fresh = w.lv;
+  S.up();
+  return true;
+}
+function galleryHit(c, e, dmg, color) {
+  const dx = e.x - c.x, dy = e.y - c.y, a = Math.atan2(dy, dx);
+  W.fx.push({ k: 'beam', x: c.x, y: c.y, a, l: hyp(dx, dy), r: 2.5, c: color, t: .11, T: .11 });
+  hurtFoe(e, dmg, Math.cos(a) * 65, Math.sin(a) * 65, c.op);
+}
+Object.assign(MORE, {
+  runmill(c) {
+    if (!c.mine || (W.p.trot || 0) < (c.up ? .25 : .5)) return galleryHit(c, c.e, c.d, '#8de6de');
+    ray(c.x, c.y, c.a, c.rg * 1.05, c.up ? 15 : 7, c.d, c.op);
+  },
+  backpay(c) {
+    const dx = c.e.x - c.o.x, dy = c.e.y - c.o.y;
+    const back = foesIn(c.rg, c.o.x, c.o.y)
+      .filter(e => e !== c.e && !e.pup && (e.x - c.o.x) * dx + (e.y - c.o.y) * dy < 0)
+      .slice(0, c.up ? 2 : 1);
+    galleryHit(c, c.e, c.d, '#f6c693');
+    for (const e of back) galleryHit(c, e, c.d * (c.up ? .62 : .72), '#d7a6ff');
+  },
+  rubberstamp(c) {
+    const e = c.e, marked = e.rubberUntil > W.time, hp = e.hp;
+    galleryHit(c, e, c.d, '#ff98bc');
+    if (e.hp === hp && !e.dead) return;
+    if (marked) {
+      delete e.rubberUntil;
+      const size = (c.up ? 90 : 64) * area();
+      ring(e.x, e.y, size, '#ff98bc', .3);
+      puff(e.x, e.y, '#ffbaca', 6);
+      for (const q of foesIn(size, e.x, e.y)) hurtFoe(q, c.d * .65, 0, 0, { ...c.op, dot: 1, c: '#ff98bc' });
+    } else if (!e.dead) e.rubberUntil = W.time + (c.up ? 3 : 2);
+  },
+});

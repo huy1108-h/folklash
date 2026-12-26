@@ -67,7 +67,7 @@ function mixBtns(w) { // nút hợp thể (mỗi công thức một nút) và n�
 }
 function sideRow(w) { // món phụ: một dòng dưới món chính
   const t = w.tp; if (!t) return ''; const r = G.run, shop = $('pause').hidden && G.phase === 'shop', m = shop && mates(t).find(o => o !== w), room = r.weapons.length < maxGuns(r);
-  return `<div class="sidebox"><span class="slot lv${t.lv}${rarCls(t)}">${gunFace(t)}</span><span class="sdn"><b>ft. ${gunName(t)}</b><small>Sidekick, ${Math.round(SIDE * 100)}% power</small></span>${shop ? `<span class="sdb">${m ? eatBtn(t, m, { gold: 1 }) : ''}<button data-untape="${r.weapons.indexOf(w)}" ${room ? '' : 'disabled'} title="${room ? 'The tape is used up' : 'Needs a free slot'}">Untape</button></span>` : ''}</div>`;
+  return `<div class="sidebox"><span class="slot lv${t.lv}${rarCls(t)}">${gunFace(t)}</span><span class="sdn"><b>ft. ${gunName(t)}</b><small>Sidekick, ${Math.round(SIDE * 100)}% power</small></span>${shop ? `<span class="sdb">${m ? eatBtn(t, m, { gold: 1 }) : tuneBtn(r, t)}<button data-untape="${r.weapons.indexOf(w)}" ${room ? '' : 'disabled'} title="${room ? 'The tape is used up' : 'Needs a free slot'}">Untape</button></span>` : ''}</div>`;
 }
 function tapeInfo(r, a, b) { // chọn món chính, chọn món phụ, rồi dán
   const [i, j] = [a, b].map(k => k === '' || k === undefined || !canTape(r, r.weapons[+k]) ? -1 : +k), A = r.weapons[i], B = i === j ? null : r.weapons[j], key = (x, y) => `T:${x < 0 ? '' : x}:${y < 0 ? '' : y}`;
@@ -139,7 +139,7 @@ function wildRoll(g,a,b,roll) {
   } else if (a.mut || b.mut || roll < .26) g.mut = a.mut || b.mut || [Math.floor(rnd(5))];
 }
 function wildFits(a,b) {
-  return plainRun(G.run) && a && b && a!==b && a.id!==b.id && (a.chain?.length||0)+(b.chain?.length||0)<4;
+  return plainRun(G.run) && a && b && a!==b && a.id!==b.id && !tuneOnly(a.id) && !tuneOnly(b.id) && (a.chain?.length||0)+(b.chain?.length||0)<4;
 }
 function blindFuse(i,j) {
   const r=G.run, a=r.weapons[i], b=r.weapons[j];
