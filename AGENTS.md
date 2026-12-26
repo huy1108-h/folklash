@@ -2,10 +2,11 @@
 
 Đọc hết file này trước khi sửa code. Nếu code nói khác file này thì tin code, rồi sửa lại file này.
 
-Ba file tài liệu, mỗi file một việc:
+Các file tài liệu, mỗi file một việc:
 - **AGENTS.md** (file này): hiểu game, hiểu ý chủ dự án, cách làm việc, chỗ dễ hỏng, cách thêm nội dung.
 - **[STRUCTURE.md](STRUCTURE.md)**: cây thư mục, muốn sửa gì thì mở file nào.
 - **[CHANGELOG.md](CHANGELOG.md)**: nhật ký cập nhật từ đầu.
+- **[IDEAS.md](IDEAS.md)**: nơi lưu các đề xuất từ đợt 164.
 
 ## 1. Game là gì
 
