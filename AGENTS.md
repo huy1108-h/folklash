@@ -79,6 +79,7 @@ Chủ dự án từng hỏi về database. Câu trả lời lúc đó: chưa c�
 - **Ý tưởng phải chỉnh chu mới đưa vào game.** Không làm sơ sài rồi cập nhật đại. Mỗi thứ mới phải có hình riêng, lối chơi khác những thứ đang có, lưu được giữa trận, đã đo bằng bot, và có bài kiểm tra.
 - **Mọi chữ trong game là tiếng Anh**: tên game, tướng, vũ khí, mô tả. Tên thích chơi chữ (Pinocchi-Oh-No, Reel Deal). Chú thích trong code là tiếng Việt.
 - **Ít chữ trên màn hình.** Hình và con số trước, một câu thật ngắn, bấm vào mới hiện mô tả đầy đủ.
+- **Cập nhật Book trong cùng đợt với game.** Khi thêm hoặc đổi vũ khí, công thức, giáp, thú cưng hay nội dung khác có chỗ trong Book, cập nhật trang và mục tương ứng ngay. Nếu mục tự hiện từ dữ liệu game, vẫn mở Book để kiểm hình, mô tả, cách mở khóa và tiến độ hoặc quà nếu có liên quan.
 - **Thư mục gọn.** Không thêm thư mục, không tạo file lẻ cho từng món nhỏ.
 - Giữ bản web. Đừng đổi sang engine, framework hay công cụ build nếu chủ dự án không yêu cầu.
 - Máu giữ nguyên từ wave này sang wave sau. Đây là chủ ý, không phải lỗi.
