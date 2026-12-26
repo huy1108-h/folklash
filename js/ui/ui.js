@@ -223,7 +223,7 @@ function openInfo(k) {
   if (t === 'y') h = evoInfo(r);
   if (t === 'v') h = tourInfo(r); if (t === 'nem') h = nemInfo(v); if (t === 'cr') h = cryPage(v); if (t === 'fit') h = fitInfo(r); if (t === 'snk') h = snackInfo(v); if (t === 'C') { if (!cryCoins(r).length) return closeInfo(); h = cryInfo(r); } if (t === 'cg') { if (!r?.cryGear) return closeInfo(); h = cryGearInfo(r); }
   if (t === 'd') { if (!r.dare) return; h = dareInfo(r); }
-  if (t === 'a') h = badgeInfo(v); if (t === 'h') h = heroInfo(v); if (t === 'x') h = foeInfo(v); if (t === 's') h = npcInfo(v); if (t === 'u') h = shyInfo(v); if (t === 'f') h = giftInfo(v, u);
+  if (t === 'a') h = badgeInfo(v); if (t === 'h') h = heroInfo(v); if (t === 'x') h = foeInfo(v); if (t === 's') h = npcInfo(v); if (t === 'pt') h = petInfo(v); if (t === 'u') h = shyInfo(v); if (t === 'f') h = giftInfo(v, u);
   if (t === 'i') h = item(v) + itemLog(v);
   if (t === 'q') h = `${img(v, 130)}<h2>${RELICS[v].name}</h2><p>${RELICS[v].s}</p>`;
   if (t === 'r') h = v.startsWith('my_') ? mythInfo(v.slice(3)) : albumInfo(v);

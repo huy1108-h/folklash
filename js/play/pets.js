@@ -8,7 +8,7 @@ const PETS = {
 };
 const petOwned = id => PETS[id].gift ? giftGot(PETS[id].gift) > 1 : !!META.own['pet_' + id], // con có gift là quà trọn trang trong Book, không bán
   petNow = () => { const id = store.get().pet; return PETS[id] && petOwned(id) ? id : ''; };
-function buyPet(id) { if (petOwned(id) || PETS[id].gift || coins() < PETS[id].price) return false; META.own['pet_' + id] = 1; saveMeta(); return true; }
+function buyPet(id) { if (petOwned(id) || PETS[id].gift || coins() < PETS[id].price) return false; META.own['pet_' + id] = 1; bookNews(); saveMeta(); return true; }
 Object.assign(BEAST, {
   pet_cat: { w: 44, h: 46, foot: 42, draw(p, o) { // mèo thần tài vẫy tay
     p.dx = 3; p.dy = 5;
@@ -38,7 +38,7 @@ Object.assign(BEAST, {
 /* ---------- trong trận ---------- */
 const PETSIZE = { cat: 38, calf: 46, raven: 40, chick: 36, drake: 44 };
 function stepPet(dt) {
-  const id = G.run.pet, p = W.p; if (!id || !PETS[id]) return; const q = W.pet ||= { x: p.x - 40, y: p.y + 20, cd: 1.5, face: 1, w: 0, act: 0 }, far = hyp(q.x - p.x, q.y - p.y); q.cd -= dt; q.act = Math.max(0, q.act - dt); if (far > 900) { q.x = p.x - 30; q.y = p.y; }
+  const id = G.run.pet, p = W.p; if (!id || !PETS[id]) return; const q = W.pet ||= { x: p.x - 40, y: p.y + 20, cd: 1.5, face: 1, w: 0, act: 0 }, far = hyp(q.x - p.x, q.y - p.y); q.cd -= dt * (fitIs('Best in Show') ? 1.25 : 1); q.act = Math.max(0, q.act - dt); if (far > 900) { q.x = p.x - 30; q.y = p.y; }
   let x = p.x - p.face * 46, y = p.y + 14, v = 250, stop = 8; const lvl = 1 + .3 * G.run.wave;
   if (id === 'cat') { let b = null, bd = 420; for (const o of W.drops) { if (o.pull || o.t < .4 || o.id !== 'ngoc') continue; const d = hyp(o.x - q.x, o.y - q.y) * .6 + hyp(o.x - p.x, o.y - p.y) * .4; if (d < bd) { bd = d; b = o; } } if (b) { x = b.x; y = b.y; v = 330; if (hyp(b.x - q.x, b.y - q.y) < 24) { b.pull = true; q.act = .2; } } }
   const ask = PETDO[id]?.(q, p, dt); if (ask) { x = ask.x; y = ask.y; v = ask.v; }

@@ -102,7 +102,7 @@ folklash/
 │   └── ui/             GIAO DIỆN
 │       ├── ui.js           Menu, shop, bảng chi tiết, tạm dừng, cuối ván, phím bấm
 │       ├── meta.js         Xu, giá tướng, thành tựu gốc, Passport, lưu tiến trình
-│       ├── book.js         Màn Awards, bảng Pins, Book (bìa, 13 trang, quà), mọi câu chuyện trong sổ
+│       ├── book.js         Màn Awards, bảng Pins, Book (bìa, 14 trang gồm trang Pets, quà), mọi câu chuyện trong sổ
 │       └── panels.js       Settings, mã lưu, câu nói của tướng, tay cầm
 │
 ├── pixelfx/            Thư viện hiệu ứng của người khác (giấy phép MIT). Đừng sửa

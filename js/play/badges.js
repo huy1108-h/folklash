@@ -15,7 +15,7 @@ function badgeBoss(e) { // vừa hạ một trùm
   const r = G.run; if (!plainish(r)) return; const d = (r.danger || 0) + 1, b = META.st.bd ||= {}; if (!r.rush && d > (b[e.id] || 0)) b[e.id] = d; if (!W.hits) flag('bc', e.id); if (W.p.hp >= W.s.hp) peak('fullhp', 1); if (plainRun(r)) peak('blink', Math.max(1, Math.round(1e3 - W.time)));
 }
 function badgeWave(r) { // vừa qua một wave và còn đi tiếp
-  if (!plainish(r)) return; logUp(r.char, 'b', r.rush ? 0 : r.wave + 1); if (W.k.grow) tally('grown'); if (r.wave < 2) return;
+  if (!plainish(r)) return; logUp(r.char, 'b', r.rush ? 0 : r.wave + 1); if (r.pet && PETS[r.pet]) (META.st.pw ||= {})[r.pet] = (META.st.pw[r.pet] || 0) + 1; if (W.k.grow) tally('grown'); if (r.wave < 2) return;
   if (!W.hits) tally('cleanN'); if (W.p.hp <= 5) tally('threadN'); if (!W.near) tally('space'); if (!W.idle) tally('ants');
 }
 function badgeWin(r) { // thắng một ván thường

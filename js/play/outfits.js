@@ -11,7 +11,8 @@ const SKINS = [{ name: 'Classic', pk: 'Plain Clothes', s: 'No tricks, all talent
   { name: 'First Edition', pk: 'Opening Line', s: 'The first kill of every wave drops 3 more gems', fx: { sh: 'page', c: ['#fff4d6', '#ffe8b8', '#ffffff'], up: -22 }, gift: 'hero', tint: (h, s, l) => l < .32 ? fromHsl(24, .45, .1 + l * .5) : s > .55 && (h < 22 || h > 335) ? fromHsl(8, .62, .2 + l * .42) : fromHsl(40, .52, .46 + l * .46) },
   { name: 'Blueprint', pk: 'Under Construction', s: 'Draws a work zone every 12 seconds. Attack 20% faster inside', fx: { sh: 'plus', c: ['#8fd0ff', '#ffffff', '#5a9ae8'], up: -8 }, gift: 'gun', tint: (h, s, l) => l > .6 || s > .7 && l > .45 ? fromHsl(204, .75, .5 + l * .44) : fromHsl(216, .72, .16 + l * .5) },
   { name: 'Ghosted', pk: 'See Right Through', s: 'Stay untouchable twice as long after getting hurt', fx: { sh: 'wisp', c: ['#c8f8ff', '#e8ffff', '#a0e0f0'], up: -40 }, gift: 'npc', tint: (h, s, l) => fromHsl(188 + l * 30, .4, .4 + l * .56) },
-  { name: 'Business Casual', pk: 'Direct Deposit', s: '+4 gems for every cleared wave', fx: { sh: 'bill', c: ['#7ad08a', '#a8e8b0', '#ffffff'], up: -14 }, gift: 'nem', tint: (h, s, l) => s > .6 && l > .4 && l < .72 ? fromHsl(356, .74, .24 + l * .4) : l > .68 ? fromHsl(212, .3, .5 + l * .47) : fromHsl(222, .24, .12 + l * .5) }];
+  { name: 'Business Casual', pk: 'Direct Deposit', s: '+4 gems for every cleared wave', fx: { sh: 'bill', c: ['#7ad08a', '#a8e8b0', '#ffffff'], up: -14 }, gift: 'nem', tint: (h, s, l) => s > .6 && l > .4 && l < .72 ? fromHsl(356, .74, .24 + l * .4) : l > .68 ? fromHsl(212, .3, .5 + l * .47) : fromHsl(222, .24, .12 + l * .5) },
+  { name: 'Best in Show', pk: 'Treats All Around', s: 'Your pet acts 25% faster, and every 25th kill drops a heart', fx: { sh: 'paw', c: ['#ffb870', '#ffe08a', '#ff8aa8'], up: -28 }, gift: 'pet', tint: (h, s, l) => s > .55 && l > .4 && (h < 35 || h > 320) ? fromHsl(342, .76, .28 + l * .44) : l > .72 ? fromHsl(38, .62, .48 + l * .44) : fromHsl(28, .48, .16 + l * .48) }];
 const skinOpen = (id, i) => SKINS[i].gift ? giftGot(SKINS[i].gift) > 1 : SKINS[i].gold ? !!META.st.gold?.[id] : heroWaves(id) >= SKINS[i].at;
 function skinNow(id) { try { const i = store.get().skin?.[id] || 0; return SKINS[i] && ownsHero(id) && skinOpen(id, i) ? i : 0; } catch { return 0; } }
 const toHsl = ([r, g, b]) => { r /= 255; g /= 255; b /= 255; const a = Math.max(r, g, b), z = Math.min(r, g, b), d = a - z, l = (a + z) / 2; return [d ? 60 * (a === r ? ((g - b) / d + 6) % 6 : a === g ? (b - r) / d + 2 : (r - g) / d + 4) : 0, d ? d / (1 - Math.abs(2 * l - 1)) : 0, l]; };
@@ -40,6 +41,7 @@ function bit(g, sh, c, x, y, r) { // vẽ bằng ô vuông là chính: nhẹ và
   else if (sh === 'page') { g.fillRect(x - r, y - r * 1.2, r * 2, r * 2.4); g.fillStyle = '#a8865a'; for (const k of [-.6, 0, .6]) g.fillRect(x - u * 1.3, y + r * k, k > 0 ? u * 1.6 : u * 2.6, Math.max(1, r * .25)); }
   else if (sh === 'plus') { g.fillRect(x - r * 1.2, y - r * .18, r * 2.4, r * .36); g.fillRect(x - r * .18, y - r * 1.2, r * .36, r * 2.4); }
   else if (sh === 'bill') { g.fillRect(x - r * 1.5, y - r * .8, r * 3, r * 1.6); g.fillStyle = '#23683c'; g.fillRect(x - u * .7, y - u * .8, u * 1.4, u * 1.6); }
+  else if (sh === 'paw') { g.fillRect(x - r * .75, y - u * .1, r * 1.5, r * .95); for (const [dx, dy] of [[-.85, -.6], [0, -.95], [.85, -.6]]) g.fillRect(x + dx * r - u * .4, y + dy * r - u * .4, u * .85, u * .85); }
   else if (sh === 'puff' || sh === 'wisp') { g.beginPath(); g.arc(x, y, r * 1.5, 0, TAU); g.fill(); }
   else g.fillRect(x - u, y - u, r, r);
 }
@@ -68,6 +70,7 @@ function fitKill(e) {
   else if (fitIs('First Edition')) { if (n === 1) { fitGems(e.x, e.y, 3); say(e.x, e.y - 40, 'Page one!', '#fff4d6', 1); } }
   else if (fitIs('Remix')) { if (n % 30 === 0) { const p = W.p; ring(p.x, p.y, 190, '#ff6ad0', .4); ring(p.x, p.y, 130, '#5ad8ff', .3); say(p.x, p.y - 62, 'Drop!', '#ffb0e8', 1); bitBurst(14, p.x, p.y, 260, 6); jolt(5); if (!G.manual) { tone(150, 46, .34, 'sine', .16); noise(200, 90, .2, .2, .8); } for (const o of foesIn(190)) { const a = Math.atan2(o.y - p.y, o.x - p.x); hurtFoe(o, 14 * ultD(), Math.cos(a) * 520, Math.sin(a) * 520, {}); } } }
   else if (fitIs('Mad Science')) { if (n % 20 === 0) { ring(e.x, e.y, 105, '#8fe84a', .35); puff(e.x, e.y, '#8fe84a', 12); if (!quiet('lab', .2)) noise(700, 260, .3, .16, 1.4); for (const o of foesIn(105, e.x, e.y)) { afflict(o, 'poison', 12 * ultD()); afflict(o, 'poison', 12 * ultD()); } } }
+  else if (fitIs('Best in Show')) { if (n % 25 === 0) { W.drops.push({ id: 'timmau', x: e.x, y: e.y, v: CFG.heartHp, vx: rnd(-40, 40), vy: -40, t: 0 }); bitBurst(8, e.x, e.y, 180, 5.5); } }
 }
 function fitHurt() { // vừa mất máu
   const p = W.p, q = W.fs; if (!W.fp || W.over || p.hp <= 0) return;

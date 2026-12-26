@@ -6,12 +6,12 @@ const BOOK = {
   hero: ['Heroes', 'giong', () => [Object.keys(CHARS).filter(heroWaves).length, Object.keys(CHARS).length]], gun: ['Weapons', 'katana', () => [gunsSeen().length, Object.keys(WEAPONS).length]], item: ['Items', 'pho', () => [Object.keys(META.st.it || {}).filter(k => ITEMS[k] && !ITEMS[k].ceo && !ITEMS[k].cry).length, Object.keys(ITEMS).filter(k => !ITEMS[k].ceo && !ITEMS[k].cry).length]],
   foe: ['Monsters', 'cuongthi', () => [PAGES.filter(slain).length, PAGES.length]], nem: ['Nemeses', 'n_mug', () => [nemBeat(), JOBT.length]], npc: ['Strangers', 'm_genie', () => [Object.keys(META.st.met || {}).filter(k => MEETS[k]).length, Object.keys(MEETS).length]],
   mix: ['Recipes', 'i_fuse', () => [cnt(META.st.fuse) + cnt(META.st.react) + cnt(META.st.dish), FUSED.length + Object.keys(RXALL).length + Object.keys(DISH).length]], rel: ['Relics', 'r_goose', () => [cnt(META.st.relics), Object.keys(RELICS).length]], suit: ['Armor', 'metal_hat', () => [cnt(META.st.gear), Object.keys(GEARS).length]], stk: ['Stickers', 'st_hot', () => [[0, 1, 2, 3].reduce((n, tr) => n + foundTier(tr), 0), Object.keys(STICKERS).length]],
-  cry: ['Cryptids', 'c_ness', () => [cnt(META.st.cryc), CRYS.length]], rec: ['Passport', 'stamp', () => [stampCount(), Object.keys(MAPS).length]], sec: ['Secrets', 'i_secret', () => [secretCount(), Object.keys(SECRETS).length]],
+  cry: ['Cryptids', 'c_ness', () => [cnt(META.st.cryc), CRYS.length]], pet: ['Pets', 'pet_cat', () => [Object.keys(PETS).filter(petOwned).length, Object.keys(PETS).length]], rec: ['Passport', 'stamp', () => [stampCount(), Object.keys(MAPS).length]], sec: ['Secrets', 'i_secret', () => [secretCount(), Object.keys(SECRETS).length]],
 };
 const pageRate = k => { const [n, all] = BOOK[k][2](); return Math.min(1, n / all); }, pageName = k => k === 'sec' ? secretTab() : BOOK[k][0];
 
 /* ---------- quà của từng trang: nửa trang được xu, trọn trang được một món không mua được ---------- */
-const GIFTS = { mix: 'skin', foe: 'zombie', nem: 'skin', rel: 'skin', suit: 'skin', stk: 'skin', rec: 'skin', sec: 'skin', hero: 'skin', gun: 'skin', item: 'bag', npc: 'skin', cry: 'floatie' }, PAGE_COIN = 60; // chữ skin là trang phục, còn lại là tên thú cưng
+const GIFTS = { mix: 'skin', foe: 'zombie', nem: 'skin', rel: 'skin', suit: 'skin', stk: 'skin', rec: 'skin', sec: 'skin', hero: 'skin', gun: 'skin', item: 'bag', npc: 'skin', cry: 'floatie', pet: 'skin' }, PAGE_COIN = 60; // chữ skin là trang phục, còn lại là tên thú cưng
 const giftRate = k => k === 'stk' ? foundTier(0) / Object.keys(STICKS).length : pageRate(k); // trang sticker đếm đủ 48 miếng, nhưng quà chỉ đòi đủ 12 loại vì Misprint rất hiếm
 const giftLv = k => { const r = giftRate(k); return r >= 1 ? 2 : r >= .5 ? 1 : 0; }, giftGot = k => META.got['p_' + k] || 0, giftDue = k => giftLv(k) > giftGot(k), giftsDue = () => Object.keys(BOOK).filter(giftDue).length;
 const pagePay = () => Object.keys(BOOK).filter(giftGot).length * PAGE_COIN;
@@ -84,7 +84,7 @@ function drawCover() {
 function openBook() { G.phase = 'menu'; tab = 'book'; recordRunWildRecipes(RUN.run); for (const w of META.past?.guns || []) { recordWildRecipe(w); recordWildRecipe(w.tp); } $('news').classList.remove('on'); drawAch(); show('ach'); $('ach').scrollTop = 0; turnPage(); }
 const turnPage = () => { const b = $('ach').querySelector('.tabs [aria-pressed=true]') || $('ach').querySelector('.bpages button') || $('ach').querySelector('.back'), n = b.parentElement; if (n.className === 'tabs') n.scrollLeft = b.offsetLeft - n.clientWidth / 2 + b.offsetWidth / 2; b.focus({ preventScroll: true }); }; // hàng trang vuốt ngang: trang đang mở nằm giữa
 function toCover() { const was = page; page = 'top'; drawAch(); $('ach').scrollTop = 0; $('ach').querySelector(`[data-page=${was}]`)?.focus({ preventScroll: true }); }
-const PAGE_DRAW = { top: () => drawCover(), hero: () => drawHeroes(), gun: () => drawGunPage(), item: () => drawItems(), npc: () => drawNpcs(), foe: () => drawFoes(), nem: () => drawNems(), cry: () => drawCryBook(), rel: () => drawRelicBook(), suit: () => drawWardrobe(), stk: () => drawAlbum(), rec: () => drawRecords(), sec: () => drawSecrets(), mix: () => drawMix() };
+const PAGE_DRAW = { top: () => drawCover(), hero: () => drawHeroes(), gun: () => drawGunPage(), item: () => drawItems(), npc: () => drawNpcs(), foe: () => drawFoes(), nem: () => drawNems(), cry: () => drawCryBook(), pet: () => drawPetBook(), rel: () => drawRelicBook(), suit: () => drawWardrobe(), stk: () => drawAlbum(), rec: () => drawRecords(), sec: () => drawSecrets(), mix: () => drawMix() };
 const drawBook = () => { (PAGE_DRAW[page] || PAGE_DRAW.top)(); const n = $('ach').querySelector('.tabs'), b = n?.querySelector('[aria-pressed=true]'); if (b) n.scrollLeft = b.offsetLeft - n.clientWidth / 2 + b.offsetWidth / 2; };
 
 /* ---------- các trang dạng ô nhỏ ---------- */
@@ -193,6 +193,19 @@ function drawItems() {
 const shyInfo = k => { const q = ITEMS[k], b = Object.keys(TROPHY).find(f => TROPHY[f] === k); return `<span class="tl dark big">${img(k, 130)}</span><h2>???</h2><p>${q.cry ? 'Unlock this souvenir at Market → Cryptids' : q.ceo ? 'Only a CEO has one of these' : q.curse ? 'Something in the shop looks cursed' : b && !slain(b) ? 'A boss is holding on to this one' : 'Buy it once to fill this in'}</p>`; };
 function drawNpcs() { const got = META.st.met || {}; $('ach').innerHTML = `${bookTop()}${tiles('', Object.keys(MEETS).map(k => tile('s:' + k, img('m_' + k, 100), got[k], got[k] ? MEETS[k].name : '???')))}`; }
 const npcInfo = k => { const on = META.st.met?.[k], q = MEETS[k]; return on ? `${img('m_' + k, 130)}<h2>${q.name}</h2><p class="quote">“${typeof q.say === 'string' ? q.say : 'Answer me this.'}”</p><p>${WHO[k]}</p>` : `<span class="tl dark big">${img('m_' + k, 130)}</span><h2>???</h2><p>Strangers stop by between waves</p>`; };
+function drawPetBook() {
+  const now = petNow(), one = k => { const q = PETS[k], on = petOwned(k); return tile('pt:' + k, img('pet_' + k, 100), on, on || !q.gift ? q.name : '???', k === now ? `<i>${ic('i_check', 'With you')}</i>` : ''); };
+  const K = Object.keys(PETS);
+  $('ach').innerHTML = `${bookTop()}${tiles('Companions', K.filter(k => !PETS[k].gift).map(one))}${tiles('Book Rewards', K.filter(k => PETS[k].gift).map(one))}`;
+}
+function petInfo(k) {
+  const q = PETS[k]; if (!q) return '';
+  const on = petOwned(k), now = petNow() === k, w = META.st.pw?.[k] || 0, poor = !on && !q.gift && coins() < q.price;
+  const act = on ? (now ? `<p class="note">${ic('i_check')}<span>Coming along on your next run</span></p><button data-act="pickpet" data-pid="${k}">Leave at camp</button>` : `<button class="gold" data-act="pickpet" data-pid="${k}">Take it along</button>`)
+    : q.gift ? `<p class="note">${ic('book')}<span>Finish the <b>${BOOK[q.gift][0]}</b> page in the Book</span></p>`
+    : `<button class="gold" data-act="pickpet" data-pid="${k}" ${poor ? 'disabled' : ''}>Adopt ${ic('coin', 'Coins')}${q.price}</button>`;
+  return `<div class="binfo"><span class="tl big ${on ? '' : 'dark'}">${img('pet_' + k, 130)}</span><h2>${on || !q.gift ? q.name : '???'}</h2>${on || !q.gift ? `<p>${q.from}</p><p>${q.s}</p>` : '<p>A secret companion from the Book</p>'}${w ? rows([['hia', 'Waves together', w]]) : ''}<div class="do">${act}</div></div>`;
+}
 function drawFoes() { // con nào chưa hạ thì chỉ thấy bóng; viền đồng, bạc, vàng theo cấp hiểu biết
   const card = k => { const n = slain(k); return tile('x:' + k, img(k, 100), n, n ? FOES[k].name : '???', n ? `<small>×${n > 9999 ? Math.floor(n / 1000) + 'k' : n}</small>` : '', foeLv(k) ? 'lv' + foeLv(k) : ''); }, part = (h, f) => tiles(h, PAGES.filter(f).map(card));
   $('ach').innerHTML = `${bookTop()}${Object.keys(CASTS).map(m => part(MAPS[m].name, k => homies(m).includes(k) && !FOES[k].boss)).join('')}${part('Everywhere', k => !FOES[k].boss && !FOES[k].champ && !FOES[k].tale && !homeOf(k))}${part('Champions', k => FOES[k].champ && !FOES[k].tale)}${part('Bosses', k => FOES[k].boss && !FOES[k].tale)}${part('From the Missing Pages', k => FOES[k].tale)}<section class="achs foes">${mutHTML()}${gangHTML()}</section>`;
@@ -226,6 +239,7 @@ function bookTap(d) {
   if (d.gift) { const n = claimGift(d.gift); if (n) { S.coin(); S.up(); const t = $('ach').scrollTop; drawAch(); $('ach').scrollTop = t; openInfo(`f:${d.gift}:${n}`); } return true; }
   if (d.act === 'usegift') { useGift(d.gk); S.up(); drawAch(); openInfo(`f:${d.gk}:2`); return true; }
   if (d.act === 'pickme') { closeInfo(); openMenu(); chosen = d.h; drawMenu(); setStage('pick', chosen); $('menu').querySelector('.go').focus({ preventScroll: true }); return true; }
+  if (d.act === 'pickpet') { const id = d.pid; if (petOwned(id)) { store.set({ pet: petNow() === id ? '' : id }); S.buy(); } else if (buyPet(id)) { store.set({ pet: id }); S.up(); checkAch(); } else return true; drawAch(); openInfo('pt:' + id); return true; }
   return false;
 }
 

@@ -1177,3 +1177,10 @@ Vũ khí có linh hồn sau hai lần Fuse hoặc đạt Forbidden IV. Tám tín
 - Cập nhật `AGENTS.md`, `STRUCTURE.md`, sửa số đếm cố định ở `weapons-2` và `weapons-3` theo tổng mới (48 vũ khí gốc, 32 vũ khí hợp thể/ghép ba).
 - Bài mới: `round-160` kiểm tra chéo toàn bộ hệ thống đợt 157–159 cùng băng keo, sticker, Blurry Mart, lưu/Continue và 5 cỡ màn hình.
 - Kiểm tra toàn diện: trọn bộ **152/152** bài qua (gồm `round-157`–`160`, `weapons-2`, `weapons-3`, `widths` 21 cỡ, `save-size`), `fuzz` **65 ván** sạch, `monkey` **1.201 lượt bấm** sạch, và đã soi ảnh ở 5 cỡ khung hình.
+
+## Bổ sung trang Pets trong Book (26/12/2026)
+
+- Thêm trang **Pets** (trang thứ 14) vào **Book**, chia hai mục *Companions* (8 thú cưng mua bằng xu) và *Book Rewards* (3 thú cưng quà Book).
+- Bấm vào từng ô thú cưng để xem xuất xứ, mô tả, số wave đã đồng hành (`META.st.pw`) và mua/dắt theo hoặc cất về trại ngay trong sổ.
+- Thêm quà nửa trang (**60 xu**) và quà trọn trang là bộ trang phục thứ 15 **Best in Show** (*Treats All Around*: thú cưng ra chiêu nhanh hơn 25%, mỗi 25 quái hạ rơi 1 tim hồi máu, kèm hạt dấu chân riêng).
+- Bài mới: `book-pets`; chạy qua cùng `book-tabs`, `book-arsenal`, `round-130`, `pets`, `outfits`, `outfit-perks`, `round-100`, `widths`.
