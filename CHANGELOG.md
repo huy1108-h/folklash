@@ -1241,3 +1241,7 @@ Vũ khí có linh hồn sau hai lần Fuse hoặc đạt Forbidden IV. Tám tín
 - Thêm **Book → Limited** để xem bộ sưu tập, trang bị và đổi tem. Các phần thưởng là ngoại hình.
 - Bài `lucky-draw` kiểm mốc thứ Bảy, điểm khi qua wave và hạ trùm, tải lại, hạn mức, mốc bảo đảm, đổi tem và gộp biên nhận. Đã xem banner ở năm cỡ khung.
 - Bot Samurai ở Bronze Drum, Danger 3, kiếm đủ hai vé sau hai ván thắng. Hai lượt đo trước và sau với cùng hạt giống đều thắng 10/10. Toàn bộ 157 bài qua sau khi cập nhật bài kiểm 15 trang Book. Fuzz qua 44 ván, monkey qua 749 lượt bấm.
+
+## Book tab labels (26/12/2026)
+
+- Hiện tên dưới biểu tượng của từng tab Book ở mọi cỡ khung. Nhóm đầu trang Items có tiêu đề Shop Items.

@@ -103,7 +103,7 @@ function giftRow(k) {
   const gift = rewardButton(2, 'pageGift', giftPic(k, 60), giftName(k));
   return `<div class="gift"><div class="pageProgress"><span class="bar" aria-label="Page reward progress" role="progressbar" aria-valuenow="${Math.round(rate * 100)}"><i style="width:${rate * 100}%"></i></span>${gift}</div>${coins}</div>`;
 }
-const bookTop = () => { const [n, all] = BOOK[page][2](); return `<header>${backBtn('cover', 'Back to the cover')}<h1>${pageName(page)} <small>${n}/${all}</small></h1>${purse()}</header><nav class="tabs" aria-label="Book">${Object.keys(BOOK).map(k => `<button data-page="${k}" class="${giftDue(k) ? 'due' : ''}" aria-pressed="${page === k}" aria-label="${pageName(k)}" title="${pageName(k)}">${img(BOOK[k][1], 60)}</button>`).join('')}</nav>${GIFTS[page] ? giftRow(page) : ''}`; };
+const bookTop = () => { const [n, all] = BOOK[page][2](); return `<header>${backBtn('cover', 'Back to the cover')}<h1>${pageName(page)} <small>${n}/${all}</small></h1>${purse()}</header><nav class="tabs" aria-label="Book">${Object.keys(BOOK).map(k => `<button data-page="${k}" class="${giftDue(k) ? 'due' : ''}" aria-pressed="${page === k}" aria-label="${pageName(k)}" title="${pageName(k)}">${img(BOOK[k][1], 60)}<span>${pageName(k)}</span></button>`).join('')}</nav>${GIFTS[page] ? giftRow(page) : ''}`; };
 const nearest3 = () => ACH.map(a => { const n = achTier(a), t = a.T[n]; return t && t.need > 1 ? { a, n, t, v: tierVal(a, n) } : 0; }).filter(q => q && q.v > 0).sort((a, b) => b.v / b.t.need - a.v / a.t.need).slice(0, 3);
 function drawCover() {
   const K = Object.keys(BOOK), pct = Math.floor(K.reduce((s, k) => s + pageRate(k), 0) / K.length * 100), L = nearest3();
@@ -217,7 +217,7 @@ function drawGunPage() {
 }
 function drawItems() {
   const got = META.st.it || {}, K = Object.keys(ITEMS), part = (h, f) => tiles(h, K.filter(f).map(k => tile((got[k] ? 'i:' : 'u:') + k, img(k, 100), got[k], got[k] ? ITEMS[k].name : '???', got[k] > 1 ? `<small>×${got[k]}</small>` : '')));
-  $('ach').innerHTML = `${bookTop()}${part('', k => !ITEMS[k].curse && !ITEMS[k].boss && !ITEMS[k].ceo && !ITEMS[k].cry)}${part('Trophies', k => ITEMS[k].boss)}${part('Cryptids', k => ITEMS[k].cry)}${part('Cursed', k => ITEMS[k].curse)}`;
+  $('ach').innerHTML = `${bookTop()}${part('Shop Items', k => !ITEMS[k].curse && !ITEMS[k].boss && !ITEMS[k].ceo && !ITEMS[k].cry)}${part('Trophies', k => ITEMS[k].boss)}${part('Cryptids', k => ITEMS[k].cry)}${part('Cursed', k => ITEMS[k].curse)}`;
 }
 const shyInfo = k => { const q = ITEMS[k], b = Object.keys(TROPHY).find(f => TROPHY[f] === k); return `<span class="tl dark big">${img(k, 130)}</span><h2>???</h2><p>${q.cry ? 'Unlock this souvenir at Market → Cryptids' : q.ceo ? 'Only a CEO has one of these' : q.curse ? 'Something in the shop looks cursed' : b && !slain(b) ? 'A boss is holding on to this one' : 'Buy it once to fill this in'}</p>`; };
 function drawNpcs() { const got = META.st.met || {}; $('ach').innerHTML = `${bookTop()}${tiles('', Object.keys(MEETS).map(k => tile('s:' + k, img('m_' + k, 100), got[k], got[k] ? MEETS[k].name : '???')))}`; }
