@@ -203,8 +203,8 @@ FORBIDDEN.forEach((q,i)=>{
     ['#fff5cc', ['M10 -9L29 -28','M-30 18L-15 7','M-48 15L48 -15','M-23 -14H-16V-7H-23ZM17 8H24V15H17Z','M-18 30L0 10L18 30Z','M-20 -11L-6 -26','M-34 -13L-17 -8M17 -8L34 -13','M12 12L20 5L26 14L18 22Z'][i],4,'#fff5cc']];
 });
 const blackOwn=i=>!!META.st.bazaar?.[i], blackRank=i=>META.st['awaken'+i]||0;
-const pearls=()=>Math.max(0,(META.st.pearls||0)-FORBIDDEN.reduce((s,q,i)=>s+(blackOwn(i)?q[1]:0),0));
-const PEARL_SOURCES = 'Danger 3 / 4 / 5 wins +1 / 2 / 3 · Boss Rush +4 · Daily first win +1 · Every fifth Endless wave +1';
+const pearls=()=>Math.max(0,(META.st.pearls||0)+datedQuestTotal(META.st,'pearl')-FORBIDDEN.reduce((s,q,i)=>s+(blackOwn(i)?q[1]:0),0));
+const PEARL_SOURCES = 'Danger 3 / 4 / 5 wins +1 / 2 / 3 · Boss Rush +4 · Daily first win +1 · Every fifth Endless wave +1 · Weekly quest +1';
 function pearlPay(r,win=false,daily=0) {
   if (r.gym||isTale(r)||isTour(r)||r.vil) return;
   const key='p'+r.wave;

@@ -34,7 +34,7 @@ const NEM_GOODS = {
 const nemBought = k => META.st.bountyBought?.[k] || 0;
 const isNemTool = k => Object.hasOwn(NEM_GOODS, k) && !!NEM_GOODS[k].tool;
 const nemStock = k => Math.max(0, nemBought(k) - (META.st.bountyUsed?.[k] || 0));
-const nemTokens = () => Math.max(0, (META.st.bountyTokens || 0) - Object.entries(NEM_GOODS).reduce((n, [k, q]) => n + nemBought(k) * q.price, 0));
+const nemTokens = () => Math.max(0, (META.st.bountyTokens || 0) + bountyQuestCount() - Object.entries(NEM_GOODS).reduce((n, [k, q]) => n + nemBought(k) * q.price, 0));
 function nemOfficeHTML() {
   const balance = nemTokens();
   const goods = tool => Object.entries(NEM_GOODS).filter(([, q]) => !!q.tool === tool).map(([k, q]) => {
@@ -44,7 +44,7 @@ function nemOfficeHTML() {
     </article>`;
   }).join('');
   return `<div class="bountyOffice"><div class="bountyHead"><h2>Bounty Office</h2><b>${ic('n_token')} ${balance} Bounty Tokens</b></div>
-    <p class="bountyLead">Earn tokens by defeating your nemeses.</p>
+    <p class="bountyLead">Earn tokens from nemeses and the ongoing wanted-monster quest.</p>
     <section><h3>Collectibles</h3>${goods(false)}</section>
     <section><h3>Rematch tools</h3>${goods(true)}<p class="bountyLead">One tool per rematch. Used when you accept.</p></section>
   </div>`;

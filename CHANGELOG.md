@@ -1210,3 +1210,10 @@ Vũ khí có linh hồn sau hai lần Fuse hoặc đạt Forbidden IV. Tám tín
 - Có hình riêng và thẻ trong Book. Bài `tune-up` kiểm đòn, dấu trong bản lưu, nâng món chính và phụ, cùng các đường ghép bị khóa.
 - Bot Samurai ở Bronze Drum, Danger 3, thắng 8/10 ván khi khởi đầu với ba súng mới và dùng Tune Up, so với 9/10 khi khởi đầu với Revolver, Magic Crossbow và Snow Globe. Hai nhóm dùng cùng hạt giống ban đầu.
 - 155/155 bài qua sau khi cập nhật bài kiểm công thức để chừa ba súng Tune Up. Fuzz qua 60 ván, monkey qua 448 lượt bấm và đã soi bảng Tune Up ở năm cỡ khung.
+
+## Thưởng tiền Market trong Quests (26/12/2026)
+
+- **Daily:** chụp một cryptid để nhận thêm 1 Cryptid Coin. **Weekly:** thắng hai ván thường từ Danger 3 để nhận 1 Black Pearl. **Ongoing:** mỗi ba quái truy nã bị hạ tặng 1 Bounty Token.
+- Thưởng tự cộng vào từng ví Market. Cập nhật chỗ hướng dẫn kiếm tiền trong Book và Market. Bài `quest-board` kiểm đủ thẻ, ví, đổi kỳ, gộp bản lưu và tiến độ nhiệm vụ truy nã.
+- Bot Samurai qua 10 ván Bronze Drum, Danger 3, nhận thêm 1 Cryptid Coin, 1 Black Pearl và 4 Bounty Tokens từ nhiệm vụ. Hai lượt dùng cùng hạt giống và đều thắng 10/10. Fuzz qua 28 ván, monkey qua 552 lượt bấm.
+- Toàn bộ 155 bài qua, có chạy lại Blurry Mart. Bài này đã được cố định ngày và tách kiểm tra Foil Cap khỏi hiệu ứng né ngẫu nhiên của Blurry Photo. Ba lượt chạy riêng sau đó đều qua.

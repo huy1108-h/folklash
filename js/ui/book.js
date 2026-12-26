@@ -52,17 +52,20 @@ function openQuestBoard() {
 }
 function drawQuestBoard() {
   const { periods, until } = questCalendar();
-  const card = q => `<article class="ach ${q.done ? 'questDone' : ''}">${img(q.ic, 100)}<div><b>${q.s}</b>${questBar(q)}</div>
-    <em>${q.done ? ic('i_check', 'Paid') : ic('coin', 'Coins')}${q.coin}</em></article>`;
+  const card = q => {
+    const [icon] = QUEST_CURRENCY[q.unit || 'coin'], prize = questPrize(q);
+    return `<article class="ach ${q.done ? 'questDone' : ''}">${img(q.ic, 100)}<div><b>${q.s}</b>${q.unit ? `<small class="questCurrency">${prize}</small>` : ''}${questBar(q)}</div>
+    <em aria-label="${q.coin} ${prize}${q.done ? ', paid' : ''}">${ic(q.done ? 'i_check' : icon)}${q.coin}</em></article>`;
+  };
   const shelf = (title, hint, icon, L) => `<section class="questGroup"><h2>${ic(icon)}${title}${hint ? `<small>${hint}</small>` : ''}</h2><div class="questGrid">${L.map(card).join('')}</div></section>`;
   const dated = ({ id, goals }) => goals.map((q, i) => {
-    const entry = META.st.qtime?.[id], done = !!entry?.['c' + i];
+    const entry = META.st.qtime?.[id], done = !!entry?.[questReceipt(q, i)];
     return { ...q, v: done ? q.need : Math.min(q.need, entry?.[i] || 0), done };
   });
   $('ach').innerHTML = `<header>${backBtn('home', 'Back to start menu')}<h1>Quests</h1>${purse()}</header><div class="questBoard">
     ${shelf('Daily', 'Resets at midnight', 'cal', dated(periods[0]))}
     ${shelf('Weekly', 'Resets Monday', 'quest_week', dated(periods[1]))}
-    ${shelf('Ongoing', '', 'quest_scroll', [0, 1, 2].map(questOf).filter(Boolean))}
+    ${shelf('Ongoing', '', 'quest_scroll', [...[0, 1, 2].map(questOf).filter(Boolean), bountyQuestOf()])}
   </div>`;
   clearTimeout(questResetTimer);
   questResetTimer = setTimeout(() => { if (tab === 'quest' && !$('ach').hidden) drawQuestBoard(); }, Math.max(100, until - Date.now() + 100));

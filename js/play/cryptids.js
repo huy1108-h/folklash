@@ -121,7 +121,7 @@ function crySnap(q) { // tách một cái: có hình, có xu (kiểu B: +1 xu ng
   const dbl = r.cryGear === 'print' && !r.cry.dp, n = dbl ? 2 : 1; if (dbl) r.cry.dp = 1;
   ring(q.x, q.y, 150, '#ffffff', .4); puff(q.x, q.y, '#ffe9a0', 12); W.fx.push({ k: 'flash', x: q.x, y: q.y, r: 90, t: .16, T: .16 });
   if (!G.manual) { noise(4200, 1600, .07, .3, 1); tone(1568, 2093, .16, 'triangle', .08, .1); }
-  tally('cryTokens', n); saveMeta();
+  tally('cryTokens', n); datedQuestTick('questPhoto', 1); saveMeta();
   let got = 0, gems = 0;
   for (let i = 0; i < n; i++) {
     if (r.cry.c.length < cryCap(r)) { r.cry.c.push(k); got++; }
@@ -174,7 +174,7 @@ const CRY_ITEMS = Object.keys(CRY_GOODS).filter(k => CRY_GOODS[k].item);
 const cryBought = k => META.st.cryBought?.[k] || 0;
 const isCryTool = k => Object.hasOwn(CRY_GOODS, k) && !!CRY_GOODS[k].tool;
 const cryStock = k => Math.max(0, cryBought(k) - (META.st.cryUsed?.[k] || 0));
-const cryBank = () => Math.max(0, (META.st.cryTokens || 0) - Object.entries(CRY_GOODS).reduce((n, [k, q]) => n + cryBought(k) * q.price, 0));
+const cryBank = () => Math.max(0, (META.st.cryTokens || 0) + datedQuestTotal(META.st, 'cryptid') - Object.entries(CRY_GOODS).reduce((n, [k, q]) => n + cryBought(k) * q.price, 0));
 const cryGearNow = () => { const k = store.get().cryGear; return isCryTool(k) && cryStock(k) ? k : ''; };
 function cryShopHTML() {
   const balance = cryBank(), eq = cryGearNow();
@@ -187,7 +187,7 @@ function cryShopHTML() {
     </article>`;
   }).join('');
   return `<div class="bountyOffice cryShop"><div class="bountyHead"><h2>Blurry Mart</h2><b>${ic('cryp')} ${balance} Cryptid ${balance === 1 ? 'Coin' : 'Coins'}</b></div>
-    <p class="bountyLead">Catch cryptids (+1 coin). Unspent coins at run end bank +1 more.</p>
+    <p class="bountyLead">Catch cryptids and bank unspent coins. Your first photo of the day earns a quest bonus.</p>
     <section><h3>Souvenirs &amp; keepsakes</h3>${goods(false)}</section>
     <section><h3>Field gear</h3>${goods(true)}<p class="bountyLead">Equip one gear for your next standard run. Used when the run starts.</p></section>
   </div>`;
@@ -299,7 +299,7 @@ function drawCryBook() {
 }
 function cryPage(k) {
   const n = crySeen(k), c = CRY[k], homes = `<div class="chome">${c.home.map(m => `<span title="${MAPS[m].name}"><img data-art="${m}" alt="">${MAPS[m].name}</span>`).join('')}</div>`;
-  return `<div class="binfo cryi v${n}"><span class="cpic">${img(c.ic, 130)}</span><h2>${n ? c.name : '???'}</h2><p>${c.from}</p>${n > 1 ? `<p class="quote">${c.s}</p>` : ''}${n ? `<p class="note">${ic('c_cam')}<span>${c.how}</span></p>` : ''}<h3>Often seen at</h3>${homes}</div>`;
+  return `<div class="binfo cryi v${n}"><span class="cpic">${img(c.ic, 130)}</span><h2>${n ? c.name : '???'}</h2><p>${c.from}</p>${n > 1 ? `<p class="quote">${c.s}</p>` : ''}${n ? `<p class="note">${ic('c_cam')}<span>${c.how}</span></p>` : ''}<h3>Often seen at</h3>${homes}${note('cryp', 'Daily quest', 'Your first cryptid photo of the day earns a Market coin.')}</div>`;
 }
 ACH.push({ id: 'cryk', name: 'Blurry Evidence', s: 'Catch a cryptid', ic: 'c_cam', need: 1, val: s => cnt(s.cryc), coin: 40 }, { id: 'cryb', name: 'Coin of the Realm', s: 'Pay with 5 cryptid coins', ic: 'cryp', need: 5, val: s => s.cryp, coin: 60 });
 

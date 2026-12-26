@@ -25,6 +25,27 @@ function checkQuests() {
 const questBar = q => `<span class="bar"><i style="width:${q.v / q.need * 100}%"></i><q>${q.v}/${q.need}</q></span>`;
 const questRow = () => `<div class="qrow" role="img" aria-label="Quests">${[0, 1, 2].map(questOf).filter(Boolean).map(q => `<span title="${q.s}">${ic(q.ic, q.s)}${q.v}/${q.need}</span>`).join('')}</div>`;
 
+const QUEST_CURRENCY = {
+  coin: ['coin', 'Coin'],
+  cryptid: ['cryp', 'Cryptid Coin'],
+  pearl: ['blackpearl', 'Black Pearl'],
+  bounty: ['n_token', 'Bounty Token'],
+};
+const questPrize = q => QUEST_CURRENCY[q.unit || 'coin'][1] + (q.coin === 1 ? '' : 's');
+const BOUNTY_QUEST = { need: 3, coin: 1, ic: 'wanted', s: 'Defeat 3 wanted monsters', unit: 'bounty' };
+const bountyQuestCount = (st = META.st) => Math.floor((st.questWanted || 0) / BOUNTY_QUEST.need);
+const bountyQuestOf = () => ({ ...BOUNTY_QUEST, v: (META.st.questWanted || 0) % BOUNTY_QUEST.need });
+function questRewardNews(q) {
+  news.push({ ic: QUEST_CURRENCY[q.unit || 'coin'][0], name: `Quest done: +${q.coin} ${questPrize(q)}`, s: q.s });
+}
+function wantQuestTick() {
+  if (gymHeld || G.run.gym) return;
+  const before = bountyQuestCount();
+  tally('questWanted');
+  G.questDirty = true;
+  if (bountyQuestCount() > before) questRewardNews(BOUNTY_QUEST);
+}
+
 /* Nhiệm vụ theo lịch địa phương. Mỗi cột chọn một việc riêng để tránh trùng mục tiêu. */
 const DATED_QUESTS = [
   [['kills', 120, 750, 'i_dmg', 'Defeat % monsters'], ['waves', 4, 24, 'hia', 'Clear % waves']],
@@ -32,7 +53,13 @@ const DATED_QUESTS = [
   [['jars', 4, 22, 'jar', 'Break % clay jars'], ['fused', 1, 5, 'i_fuse', 'Make % weapon fusion']],
 ];
 const QUEST_COIN = [[10, 12, 15], [30, 40, 50]];
-const DATED_EVENTS = new Set(DATED_QUESTS.flat().map(([k]) => k));
+const TIMED_CURRENCY_QUESTS = [
+  { k: 'questPhoto', need: 1, coin: 1, ic: 'c_ness', s: 'Photograph a cryptid', unit: 'cryptid' },
+  { k: 'questDangerWin', need: 2, coin: 1, ic: 'cup', s: 'Win 2 standard runs on Danger 3+', unit: 'pearl' },
+];
+const DATED_EVENTS = new Set([...DATED_QUESTS.flat().map(([k]) => k), ...TIMED_CURRENCY_QUESTS.map(q => q.k)]);
+const QUEST_RECEIPTS = { coin: ['c0', 'c1', 'c2'], cryptid: ['cryptid'], pearl: ['pearl'] };
+const questReceipt = (q, slot) => q.unit || 'c' + slot;
 let questDate;
 function questCalendar(now = Date.now()) {
   if (questDate && now >= questDate.start && now < questDate.until) return questDate;
@@ -40,10 +67,10 @@ function questCalendar(now = Date.now()) {
   const ordinal = Math.floor(Date.UTC(y, m, day) / 86400000), week = Math.floor((ordinal + 3) / 7);
   const periods = [ordinal, week].map((n, group) => ({
     id: (group ? 'w' : 'd') + n,
-    goals: DATED_QUESTS.map((L, slot) => {
+    goals: [...DATED_QUESTS.map((L, slot) => {
       const [k, daily, weekly, ic, s] = L[(n + slot) % L.length], need = group ? weekly : daily;
       return { k, need, ic, s: s.replace('%', need) + (k === 'fused' && need > 1 ? 's' : ''), coin: QUEST_COIN[group][slot] };
-    }),
+    }), TIMED_CURRENCY_QUESTS[group]],
   }));
   return questDate = { start: +new Date(y, m, day), until: +new Date(y, m, day + 1), periods };
 }
@@ -52,25 +79,26 @@ function datedQuestTick(k, n, now) {
   for (const { id, goals } of questCalendar(now).periods) {
     const slot = goals.findIndex(q => q.k === k);
     if (slot < 0) continue;
-    const q = goals[slot], receipt = 'c' + slot, log = (META.st.qtime ||= {});
+    const q = goals[slot], receipt = questReceipt(q, slot), log = (META.st.qtime ||= {});
     const entry = log[id] ||= {};
     if (entry[receipt]) continue;
     entry[slot] = Math.min(q.need, (entry[slot] || 0) + n);
     G.questDirty = true;
     if (entry[slot] === q.need) {
       entry[receipt] = q.coin;
-      news.push({ ic: q.ic, name: `Quest done: +${q.coin} coins`, s: q.s });
+      questRewardNews(q);
     }
   }
 }
-function datedQuestTotal(st, coins) {
+function datedQuestTotal(st, unit) {
+  const keys = unit ? QUEST_RECEIPTS[unit] : Object.values(QUEST_RECEIPTS).flat();
   let total = 0;
   for (const entry of Object.values(st.qtime || {})) {
-    for (const slot of ['c0', 'c1', 'c2']) if (Number.isFinite(entry?.[slot]) && entry[slot] > 0) total += coins ? entry[slot] : 1;
+    for (const k of keys) if (Number.isFinite(entry?.[k]) && entry[k] > 0) total += unit ? entry[k] : 1;
   }
   return total;
 }
-ACH.push({ id: 'quest', name: 'Errand Runner', s: 'Finish 15 quests', ic: 'i_check', need: 15, val: s => (s.quests || 0) + datedQuestTotal(s, false), coin: 150, gem: 5 });
+ACH.push({ id: 'quest', name: 'Errand Runner', s: 'Finish 15 quests', ic: 'i_check', need: 15, val: s => (s.quests || 0) + datedQuestTotal(s) + bountyQuestCount(s), coin: 150, gem: 5 });
 
 // Wanted: giữa wave có một con quái thường bị truy nã. Nó trâu hơn và bỏ chạy; hạ kịp giờ thì rơi nhiều ngọc và thêm xu.
 // Mọi thứ nằm trên chính con quái (want, want0), nên lưu giữa trận không cần gì thêm.
@@ -92,7 +120,7 @@ function wantFlee(e, d, ux, uy) {
   e.face = Math.sign(-ux) || 1; return [-ux * (1 - rim) + (e.y / l * turn) * rim - e.x / l * rim * .5, -uy * (1 - rim) + (-e.x / l * turn) * rim - e.y / l * rim * .5, d > 420 ? 45 : 135];
 }
 function wantFall(e) {
-  if (!e.want) return; tally('wanted'); earn(3); S.up(); jolt(6); ring(e.x, e.y, 100, '#ffd23f', .4); say(e.x, e.y - 44, 'Bounty!', '#ffd23f', 1); const n = 6, v = (9 + 3 * G.run.wave) / n;
+  if (!e.want) return; tally('wanted'); wantQuestTick(); earn(3); S.up(); jolt(6); ring(e.x, e.y, 100, '#ffd23f', .4); say(e.x, e.y - 44, 'Bounty!', '#ffd23f', 1); const n = 6, v = (9 + 3 * G.run.wave) / n;
   for (let i = 0; i < n; i++) W.drops.push({ id: 'ngoc', x: e.x, y: e.y, v, vx: Math.cos(i / n * TAU) * 190, vy: Math.sin(i / n * TAU) * 190, t: 0 });
 }
 function drawWanted() { const e = W.foes.find(e => e.want && !e.dead); if (e) drawLead(e, clamp(e.want / WANT_T, 0, 1), e.want < 4, 'wanted'); }

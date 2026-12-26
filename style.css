@@ -772,7 +772,10 @@ body.pad button:focus{outline:4px solid #fff;outline-offset:3px}#ultBtn.full .pk
 .questGroup h2{display:flex;align-items:center;flex-wrap:wrap;gap:7px 10px;margin:0 0 10px;color:#fff;font:800 29px/1 var(--disp)}
 .questGroup h2 .ic{width:30px;height:30px}
 .questGroup h2 small{margin-left:auto;color:#ffe8ad;font-size:18px}
-.questGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:10px}
+.questGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.questCurrency{display:block;margin-top:3px;color:#75424f;font-size:16px;line-height:1}
+@media(min-width:1000px){.questGrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:600px){.questGrid{grid-template-columns:1fr}}
 .questGrid .ach{grid-template-columns:42px minmax(0,1fr) auto;gap:5px 9px;min-height:70px;padding:8px;background:#fff1d2}
 .questGrid .ach>img{width:42px;height:42px}
 .questGrid .ach b{display:block;font-size:21px;line-height:1}

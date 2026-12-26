@@ -6,6 +6,7 @@ const { chromium } = require('playwright');
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await page.clock.setFixedTime(new Date('2026-12-26T12:00:00Z'));
     const errors = [];
     page.on('pageerror', e => errors.push(e.stack || e.message));
     await page.goto(process.env.GAME_URL);
@@ -44,7 +45,7 @@ const { chromium } = require('playwright');
     await page.reload();
     assert.deepEqual(await page.evaluate(() => [cryBought('film'), cryBought('cr_photo'), cryStock('bait'), cryGearNow()]), [1, 1, 1, 'bait']);
 
-    // Kiểu B: bắt được +1 xu ngay; xu chưa tiêu đem về cuối ván không bị tính 2 lần khi Continue Endless
+    // Bắt được +1 xu và +1 từ nhiệm vụ ngày; qua Endless không tính lại xu đem về.
     const econ = await page.evaluate(() => {
       G.manual = true; G.mute = true;
       const b0 = cryBank();
@@ -62,9 +63,9 @@ const { chromium } = require('playwright');
     });
     assert.deepEqual(econ, {
       gearUsed: ['bait', 0, ''],
-      afterCatch: [1, 1],
-      afterWin: [2, 0, true],
-      afterCont: [0, 2],
+      afterCatch: [2, 1],
+      afterWin: [3, 0, true],
+      afterCont: [0, 3],
     });
 
     // Thử 3 đồ nghề: bait (ưu tiên con chưa bắt, mở ở wave 2), flash (choáng + kéo ngọc), print (x2 xu lần đầu)
@@ -110,6 +111,7 @@ const { chromium } = require('playwright');
       spawnFoe('cuongthi', 70, 0); const e = W.foes[0]; e.hp = e.hp0 = 9999; e.spd = 0;
       const hp0 = W.p.hp; hurtMe(15, 'cuongthi');
       const foil1 = [W.p.hp === hp0, e.hp < 9999, W.cryFx.foil === 12];
+      delete G.run.items.cr_photo; // thử hồi chiêu của mũ riêng, không để ảnh né đòn ngẫu nhiên
       W.p.inv = 0; hurtMe(15, 'cuongthi');
       const foil2 = W.p.hp < hp0;
       // Porch Light thả đèn dụ quái rồi chớp choáng
@@ -120,6 +122,7 @@ const { chromium } = require('playwright');
       const savedOk = !!saved?.fight?.cryFx?.L && saved.fight.cryFx.foil > 10;
       startFight(); thawFight(saved.fight);
       const e2 = W.foes[0], hBefore = e2.hp;
+      e2.x = W.cryFx.L.x; e2.y = W.cryFx.L.y; e2.kx = e2.ky = 0; e2.ice = 4;
       for (let i = 0; i < 190; i++) step(1 / 60);
       const lampBoom = !W.cryFx.L && e2.hp < hBefore;
       // Bản lưu hỏng bị dọn sạch

@@ -145,7 +145,7 @@ Cột "Tìm chữ" là chữ để tìm (Ctrl+F) trong file đó.
 | Giá mua tướng bằng xu | `js/ui/meta.js` | `HERO_PRICE` |
 | Súng chỉ nâng cấp bằng Tune Up | `js/play/data.js`, `js/play/weapons.js` | `tuneOnly`, `tuneGun` |
 | Thành tựu gốc và xu thưởng | `js/ui/meta.js` | `const ACH` |
-| Nhiệm vụ Ongoing, Daily và Weekly | `js/play/events.js`, `js/ui/book.js` | `QUESTS`, `DATED_QUESTS`, `drawQuestBoard` |
+| Nhiệm vụ Ongoing, Daily và Weekly, gồm thưởng tiền Market | `js/play/events.js`, `js/ui/book.js` | `QUESTS`, `DATED_QUESTS`, `TIMED_CURRENCY_QUESTS`, `drawQuestBoard` |
 | Thành tựu mới, bậc bạc và vàng | `js/play/badges.js` | `ACH.push`, `const RANKS` |
 | Huy hiệu nằm ở kệ nào, ghim lên cho sức mạnh gì | `js/play/badges.js` | `const SHELVES`, `POWERS = {` |
 | Hạ bao nhiêu con thì sổ quái lên cấp | `js/play/badges.js` | `foeSteps` |

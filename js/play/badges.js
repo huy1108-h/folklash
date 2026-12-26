@@ -20,6 +20,7 @@ function badgeWave(r) { // vừa qua một wave và còn đi tiếp
 }
 function badgeWin(r) { // thắng một ván thường
   logAdd(r.char, 'w'); logUp(r.char, 'd', (r.danger || 0) + 1); if (!plainRun(r)) return; const L = r.weapons, n = Object.values(r.items).reduce((a, b) => a + b, 0), sets = new Set(arms(r).flatMap(w => setsOf(w.id)));
+  if (r.danger >= 3 && !r.endless && !r.vil) datedQuestTick('questDangerWin', 1);
   if (!r.hearts) peak('noheart', 1); if (!r.ulted) peak('mutewin', 1); peak('light', n ? n <= 2 ? 2 : n <= 5 ? 1 : 0 : 3); if (L.length >= 3 && L.every(w => w.id === L[0].id)) peak('pony', 1); if (sets.size >= 4) peak('mixset', 1); if (r.pins?.length === PIN_MAX) peak('pinwin', 1);
 }
 function badgeRest() { if (W.road > 99) { tally('metres', Math.floor(W.road / 100)); W.road %= 100; } if (W.smack) peak('smack', Math.floor(W.smack)); } // hết trận: cộng đường đã đi, cú đánh mạnh nhất

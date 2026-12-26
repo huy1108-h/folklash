@@ -90,7 +90,7 @@ const ACH = [
 const tierVal = (a, i) => { const t = a.T?.[i] || a; return Math.min(t.need, Math.floor(t.val(META.st) || 0)); }, achVal = a => tierVal(a, 0), achDone = a => achVal(a) >= a.need;
 const achTier = a => (a.T || [a]).reduce((n, t, i) => n + (tierVal(a, i) >= t.need ? 1 : 0), 0), gotTier = a => Math.min(a.T?.length || 1, META.got[a.id] || 0), tierPay = (a, from, to) => (a.T || [a]).slice(from, to).reduce((n, t) => n + t.coin, 0);
 const startGems = () => ACH.reduce((n, a) => n + (META.got[a.id] ? a.gem || 0 : 0), 0);
-const coins = () => Math.max(0, (META.st.earned || 0) + datedQuestTotal(META.st, true) + ACH.reduce((n, a) => n + tierPay(a, 0, gotTier(a)), 0) + pagePay() - Object.keys(META.own).reduce((n, k) => n + (HERO_PRICE[k] || PETS[k.slice(4)]?.price || 0), 0) - Object.keys(META.maps).reduce((n, k) => n + (MAPS[k]?.price || 0), 0) - campSpent() - partyBill() - tipBill());
+const coins = () => Math.max(0, (META.st.earned || 0) + datedQuestTotal(META.st, 'coin') + ACH.reduce((n, a) => n + tierPay(a, 0, gotTier(a)), 0) + pagePay() - Object.keys(META.own).reduce((n, k) => n + (HERO_PRICE[k] || PETS[k.slice(4)]?.price || 0), 0) - Object.keys(META.maps).reduce((n, k) => n + (MAPS[k]?.price || 0), 0) - campSpent() - partyBill() - tipBill());
 const ownsHero = id => !HERO_PRICE[id] || !!META.own[id];
 const mapOpen = id => { const m = MAPS[id]; return !m.price || !!META.maps[id] || !!META.st.boss?.[MAPS[m.after].boss]; };
 const mapsBy = b => { const L = Object.keys(MAPS).filter(k => !mapOpen(k) && MAPS[MAPS[k].after].boss === b); if (L.length && !W.gym) (G.run.opened ||= []).push(...L); }; // hạ trùm lần đầu thì map kế mở luôn, nhớ lại để cuối ván báo
