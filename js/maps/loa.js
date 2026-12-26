@@ -20,7 +20,11 @@ const wrapA = a => Math.atan2(Math.sin(a), Math.cos(a)), laneOf = (x, y) => { co
 const newWalls = () => ({ A: [rnd(TAU), rnd(TAU), rnd(TAU)], F: [0, 0, 0], G: [0, 0, 0], st: 0, t: 6, T: 0, n: 0, H: [], B: [], load: 0, ammo: 0, cool: 0, cd: 0, aim: -Math.PI / 2, id: 0, jam: 0, push: 0, hold: 0, fort: 0 }), wallsUp = () => W.walls ? WALLS.length : 0;
 const gatesOf = i => { const q = W.walls, L = []; for (let k = 0; k < WALLS[i].n; k++) L.push([q.A[i] + k * TAU / WALLS[i].n, WALLS[i].w]); for (const h of q.H) if (h.i === i) L.push([q.A[i] + h.a, HOLE]); return L; }; // [góc, nửa bề rộng]
 function wallGap(i, a, m) { // lọt cổng thì trả số âm; còn trong tường thì trả khoảng cách tới mép cổng gần nhất, có dấu theo chiều đi
-  let b = 1e9, s = 1; for (const [g, w] of gatesOf(i)) { const d = wrapA(g - a), l = Math.abs(d) * WALLS[i].r - (w - m); if (l < b) { b = l; s = Math.sign(d) || 1; } } return [b, s];
+  const q = W.walls, W0 = WALLS[i], A = q.A[i], r = W0.r, st = TAU / W0.n, wm = W0.w - m;
+  let b = 1e9, s = 1;
+  for (let k = 0; k < W0.n; k++) { const d = wrapA(A + k * st - a), l = Math.abs(d) * r - wm; if (l < b) { b = l; s = Math.sign(d) || 1; } }
+  for (const h of q.H) if (h.i === i) { const d = wrapA(A + h.a - a), l = Math.abs(d) * r - (HOLE - m); if (l < b) { b = l; s = Math.sign(d) || 1; } }
+  return [b, s];
 }
 function blockAt(o, m) { // đẩy ra khỏi tường theo lối ngắn nhất. Trả về 1 nếu bị đẩy ngang (mép cổng quét tới), 2 nếu bị chặn
   const l = hyp(o.x, o.y) || 1; for (let i = 0; i < 3; i++) {
@@ -34,8 +38,11 @@ const afoot = e => !(e.f.boss || e.air > 0 || e.down > 0 || e.tp || AIRBORNE.has
 function gateway(x, y, tx, ty, m = 14) { // hướng phải đi để tới (tx, ty) mà không đâm vào tường; null là cứ đi thẳng
   const l = hyp(x, y) || 1, tl = hyp(tx, ty), z = laneOf(x, y), t = laneOf(tx, ty), a = Math.atan2(y, x), ta = Math.atan2(ty, tx), to = (r, b) => { const u = Math.cos(b) * r - x, v = Math.sin(b) * r - y, n = hyp(u, v) || 1; return [u / n, v / n]; }, along = (r, d) => { const k = Math.min(Math.abs(d), .42); return to(r / Math.cos(k), a + Math.sign(d) * k); }; // men theo vòng, không để dây cung kéo dần vào tường
   if (z === t) { if (!z) return null; const dx = tx - x, dy = ty - y, L = dx * dx + dy * dy || 1, k = clamp(-(x * dx + y * dy) / L, 0, 1), r = WALLS[z - 1].r + WT + m; if (hyp(x + dx * k, y + dy * k) > r) return null; return along(clamp(l, r + 16, z < 3 ? WALLS[z].r - WT - m - 16 : R), wrapA(ta - a)); }
-  const i = z < t ? z : z - 1, out = z < t ? 1 : -1, r = WALLS[i].r; let b = null, bs = 1e9; for (const [g, w] of gatesOf(i)) { const d = wrapA(g - a), s = Math.abs(d) * r + Math.abs(wrapA(ta - g)) * Math.min(tl, r) * .55; if (s < bs) { bs = s; b = [d, w]; } }
-  const [d, w] = b; if (Math.abs(d) * r < w - m - 6 || Math.abs(d) * r < w && Math.abs(l - r) > 70) return to(r + out * (WT + m + 24), a + d * (Math.abs(l - r) < WT + m ? .4 : 1)); return along(r - out * (WT + m + 20), d);
+  const i = z < t ? z : z - 1, out = z < t ? 1 : -1, W0 = WALLS[i], r = W0.r, q = W.walls, A = q.A[i], st = TAU / W0.n, tmr = Math.min(tl, r) * .55;
+  let bd = 0, bw = W0.w, bs = 1e9;
+  for (let k = 0; k < W0.n; k++) { const g = A + k * st, d = wrapA(g - a), s = Math.abs(d) * r + Math.abs(wrapA(ta - g)) * tmr; if (s < bs) { bs = s; bd = d; bw = W0.w; } }
+  for (const h of q.H) if (h.i === i) { const g = A + h.a, d = wrapA(g - a), s = Math.abs(d) * r + Math.abs(wrapA(ta - g)) * tmr; if (s < bs) { bs = s; bd = d; bw = HOLE; } }
+  if (Math.abs(bd) * r < bw - m - 6 || Math.abs(bd) * r < bw && Math.abs(l - r) > 70) return to(r + out * (WT + m + 24), a + bd * (Math.abs(l - r) < WT + m ? .4 : 1)); return along(r - out * (WT + m + 20), bd);
 }
 function viaGate(e, at, mx, my, ux, uy) { // gọi lúc quái sắp bước: đang tiến về phía mục tiêu thì đi vòng qua cổng
   const l = hyp(mx, my); if (l < .01 || e.st === 2 || e.f.guide || !afoot(e) || (mx * ux + my * uy) / l < .35) return [mx, my]; const g = gateway(e.x, e.y, at.x, at.y, e.r * .8); return g ? [g[0] * l, g[1] * l] : [mx, my];
@@ -46,7 +53,7 @@ function turnWalls(big = 0) { // vòng trong, vòng ngoài một chiều, vòng 
 const punchHole = (i, a) => { const q = W.walls; q.H.push({ i, a: wrapA(a - q.A[i]), t: 9 }); if (q.H.length > 5) q.H.shift(); const x = Math.cos(a) * WALLS[i].r, y = Math.sin(a) * WALLS[i].r; for (const c of ['#c8743a', '#8a4a2a', '#f0c890']) puff(x, y, c, 9); jolt(6); if (!quiet('smash', .1)) { S.boom(); noise(500, 150, .3, .16, 1); } };
 function stepWalls(dt) {
   if (!MAPS[G.run.map].walls || G.run.vil) return; const q = W.walls ||= newWalls(), p = W.p; if (W.over) { q.B.length = 0; return; } q.push = Math.max(0, q.push - dt); for (const h of q.H) h.t -= dt; q.H = q.H.filter(h => h.t > 0);
-  const old = [...q.A]; if (finIs('kimquy')) { q.st = 0; for (let i = 0; i < 3; i++) q.A[i] = wrapA(q.A[i] + WALLS[i].d * (74 + 14 * i) / WALLS[i].r * dt); }
+  if (finIs('kimquy')) { q.st = 0; for (let i = 0; i < 3; i++) q.A[i] = wrapA(q.A[i] + WALLS[i].d * (74 + 14 * i) / WALLS[i].r * dt); }
   else if (q.st === 2) { q.t -= dt; const u = clamp(1 - q.t / q.T, 0, 1), k = u * u * (3 - 2 * u); for (let i = 0; i < 3; i++) q.A[i] = q.F[i] + (q.G[i] - q.F[i]) * k; if (q.t <= 0) { q.A = q.G.map(wrapA); q.st = 0; q.t = W.boss ? 10 : 9 - Math.min(3, G.run.wave * .4); jolt(3); if (!quiet('stop', .3)) noise(240, 120, .16, .16, 1); } }
   else if (q.st === 1) { if ((q.t -= dt) <= 0) { q.st = 2; q.n++; q.F = [...q.A]; q.G = q.A.map((a, i) => a + WALLS[i].d * TAU / WALLS[i].n * (q.big ? rnd(1.35, 1.6) : rnd(.42, .62))); q.t = q.T = TURN_T * (q.big ? 1.5 : 1); } else if (!calm) W.shake = Math.max(W.shake, 2); }
   else if (!q.hold && (q.t -= dt) <= 0) turnWalls();
@@ -56,7 +63,7 @@ function stepWalls(dt) {
     if (k === 2 && e.st === 2 && hyp(e.x - x, e.y - y) > 1.5) { e.st = e.f.dash ? 3 : 0; e.t = 1.4; if (!e.f.champ) { e.ice = Math.max(e.ice, .9); e.star = 1; } puff(e.x, e.y, '#e8c8a0', 6); say(e.x, e.y - e.r - 12, 'Bonk!', '#ffe9a8', 1); if (!quiet('bonk', .1)) tone(260, 120, .1, 'square', .05); }
     if (k === 1 && q.st === 2 && e.wcr !== q.n && hyp(e.x - x, e.y - y) > 1) { e.wcr = q.n; tally('crunch'); hurtFoe(e, (e.f.elite ? 13 : 24) * wavePow(), 0, 0, { dot: 1, big: 1, c: '#ffd0a0' }); if (!quiet('crunch', .08)) noise(900, 300, .1, .16, 1.2); if (Math.random() < .4) say(e.x, e.y - 34, 'Crunch!', '#ffd0a0', 1); }
   }
-  for (const b of W.bad) if (b.id === 'p_mail') { const l = hyp(b.x, b.y), i = WALLS.findIndex(w => Math.abs(l - w.r) < WT); if (i >= 0 && wallGap(i, Math.atan2(b.y, b.x), 4)[0] > 0) { b.t = 0; puff(b.x, b.y, '#fff6e0', 5); } } // thư bay sát đất nên tường chặn được
+  for (const b of W.bad) if (b.id === 'p_mail') { const l = hyp(b.x, b.y); for (let i = 0; i < 3; i++) if (Math.abs(l - WALLS[i].r) < WT) { if (wallGap(i, Math.atan2(b.y, b.x), 4)[0] > 0) { b.t = 0; puff(b.x, b.y, '#fff6e0', 5); } break; } } // thư bay sát đất nên tường chặn được
   stepNock(q, dt, p);
 }
 
@@ -160,17 +167,41 @@ const HUES = [['#7a4a1e', '#e8b04a', '#f8d880'], ['#6a2f1e', '#c8643a', '#e89058
 function solidOf(i) { // các đoạn tường còn lại sau khi trừ cổng
   const r = WALLS[i].r, L = gatesOf(i).map(([g, w]) => { const a = ((g - w / r) % TAU + TAU) % TAU; return [a, a + 2 * w / r]; }).sort((a, b) => a[0] - b[0]), out = []; let end = L[0][1]; for (let k = 1; k <= L.length; k++) { const [a, b] = k < L.length ? L[k] : [L[0][0] + TAU, 0]; if (a > end) out.push([end, a]); end = Math.max(end, b); } return out;
 }
-function drawWalls() {
+function arcSeen(r, a, b, x0, x1, y0, y1) { // đoạn cung [a, b] bán kính r có nằm trong khung nhìn không
+  let lx = 1e9, rx = -1e9, ty = 1e9, by = -1e9;
+  const pt = g => { const x = Math.cos(g) * r, y = Math.sin(g) * r; if (x < lx) lx = x; if (x > rx) rx = x; if (y < ty) ty = y; if (y > by) by = y; };
+  pt(a); pt(b); const q = Math.PI / 2; for (let k = Math.ceil(a / q), e = Math.floor(b / q); k <= e; k++) pt(k * q);
+  return rx >= x0 && lx <= x1 && by >= y0 && ty <= y1;
+}
+function drawWalls(ox = -R, oy = -R, vw = 2 * R, vh = 2 * R) {
   const q = W.walls; if (!q) return drawShellLow(); const mad = W.boss && W.foes.some(e => e.id === 'kimquy' && e.mad); if (mad) { cx.globalAlpha = .34; cx.fillStyle = '#140c3a'; disc(0, 0, R + 4); cx.globalAlpha = .8; cx.strokeStyle = '#ffc24a'; cx.lineWidth = 7; cx.beginPath(); cx.arc(0, 0, R + 2, 0, TAU); cx.stroke(); cx.globalAlpha = 1; }
-  cx.save(); cx.lineCap = 'butt'; const arc = (r, a, b, dy, w, c) => { cx.strokeStyle = c; cx.lineWidth = w; cx.beginPath(); cx.arc(0, dy, r, a, b); cx.stroke(); };
+  const x0 = ox - 46, x1 = ox + vw + 46, y0 = oy - 46, y1 = oy + vh + 46;
+  cx.save(); cx.lineCap = 'butt';
+  const band = (r, S1, dy, w, c, pad = 0) => { cx.strokeStyle = c; cx.lineWidth = w; cx.beginPath(); for (const [a, b] of S1) { const A = a - pad, B = b + pad; cx.moveTo(Math.cos(A) * r, dy + Math.sin(A) * r); cx.arc(0, dy, r, A, B); } cx.stroke(); };
   for (let i = 0; i < 3; i++) {
-    const r = WALLS[i].r, [D, M, H] = HUES[i], S1 = solidOf(i); if (q.st === 1 && Math.sin(W.time * 16) > -.4) { cx.globalAlpha = .8; for (let k = 0; k < WALLS[i].n; k++) { const g = q.G[i] + k * TAU / WALLS[i].n, w = WALLS[i].w / r; arc(r - 30, g - w, g + w, 0, 7, '#8af08a'); arc(r + 30, g - w, g + w, 0, 7, '#8af08a'); } cx.globalAlpha = 1; } // cổng sắp dời tới đây
-    cx.globalAlpha = .28; for (const [a, b] of S1) arc(r, a, b, 14, 42, '#000000'); cx.globalAlpha = 1; for (const [a, b] of S1) arc(r, a - 3 / r, b + 3 / r, 4, 42, INK); for (const [a, b] of S1) arc(r, a, b, 5, 34, D); for (const [a, b] of S1) arc(r, a, b, -6, 36, INK); for (const [a, b] of S1) arc(r, a, b, -6, 29, M);
-    cx.setLineDash([17, 4]); for (const [a, b] of S1) arc(r, a, b, -6, 9, H); cx.setLineDash([10, 11]); for (const [a, b] of S1) { arc(r + 11, a, b, -8, 6, H); arc(r - 11, a, b, -8, 6, H); } cx.setLineDash([]);
-    if (q.st === 1 || q.st === 2) { cx.setLineDash([12, 30]); cx.lineDashOffset = calm ? 0 : -WALLS[i].d * W.time * 170; cx.globalAlpha = .9; for (const [a, b] of S1) arc(r, a, b, -6, 12, '#ffe15a'); cx.globalAlpha = 1; cx.setLineDash([]); }
+    const r = WALLS[i].r, [D, M, H] = HUES[i], S1 = solidOf(i).filter(([a, b]) => arcSeen(r, a, b, x0, x1, y0, y1));
+    if (q.st === 1 && Math.sin(W.time * 16) > -.4) { // cổng sắp dời tới đây
+      cx.globalAlpha = .8; cx.strokeStyle = '#8af08a'; cx.lineWidth = 7; cx.beginPath();
+      for (let k = 0; k < WALLS[i].n; k++) { const g = q.G[i] + k * TAU / WALLS[i].n, w = WALLS[i].w / r, A = g - w, B = g + w; if (!arcSeen(r, A, B, x0, x1, y0, y1)) continue; for (const rr of [r - 30, r + 30]) { cx.moveTo(Math.cos(A) * rr, Math.sin(A) * rr); cx.arc(0, 0, rr, A, B); } }
+      cx.stroke(); cx.globalAlpha = 1;
+    }
+    if (!S1.length) continue;
+    cx.globalAlpha = .28; band(r, S1, 14, 42, '#000000'); cx.globalAlpha = 1;
+    band(r, S1, 4, 42, INK, 3 / r); band(r, S1, 5, 34, D); band(r, S1, -6, 36, INK); band(r, S1, -6, 29, M); band(r, S1, -6, 15, H);
+    // mạch gạch thẳng trong khung nhìn thay cho setLineDash trên cung tròn (đỡ giật trên điện thoại)
+    if (LITE.k >= .45) {
+      const st = 34 / r, off = ((q.A[i] % st) + st) % st;
+      cx.strokeStyle = M; cx.lineWidth = 3; cx.beginPath();
+      for (const [a, b] of S1) for (let g = Math.ceil((a - off) / st) * st + off; g < b; g += st) {
+        const c = Math.cos(g), s = Math.sin(g), px = c * r, py = -6 + s * r; if (px < x0 || px > x1 || py < y0 || py > y1) continue;
+        cx.moveTo(c * (r - 14), -6 + s * (r - 14)); cx.lineTo(c * (r + 14), -6 + s * (r + 14));
+      }
+      cx.stroke();
+    }
+    if (q.st === 1 || q.st === 2) { cx.globalAlpha = calm ? .55 : .45 + .3 * Math.sin(W.time * 14 + i * 2); band(r, S1, -6, 12, '#ffe15a'); cx.globalAlpha = 1; }
   }
-  cx.restore(); for (let i = 0; i < 3; i++) { const r = WALLS[i].r; for (let k = 0; k < WALLS[i].n; k++) for (const s of [-1, 1]) { const a = q.A[i] + k * TAU / WALLS[i].n + s * (WALLS[i].w + 4) / r; put('gatep', 46, Math.cos(a) * r, Math.sin(a) * r - 14); } for (const h of q.H) if (h.i === i) for (const s of [-1, 1]) { const a = q.A[i] + h.a + s * (HOLE - 4) / r; put('rubble', 44, Math.cos(a) * r, Math.sin(a) * r, { a: Math.min(1, h.t), flip: s }); } }
-  drawNock(q); drawShellLow();
+  cx.restore(); for (let i = 0; i < 3; i++) { const r = WALLS[i].r; for (let k = 0; k < WALLS[i].n; k++) for (const s of [-1, 1]) { const a = q.A[i] + k * TAU / WALLS[i].n + s * (WALLS[i].w + 4) / r, px = Math.cos(a) * r, py = Math.sin(a) * r - 14; if (px >= x0 && px <= x1 && py >= y0 && py <= y1) put('gatep', 46, px, py); } for (const h of q.H) if (h.i === i) for (const s of [-1, 1]) { const a = q.A[i] + h.a + s * (HOLE - 4) / r, px = Math.cos(a) * r, py = Math.sin(a) * r; if (px >= x0 && px <= x1 && py >= y0 && py <= y1) put('rubble', 44, px, py, { a: Math.min(1, h.t), flip: s }); } }
+  if (0 >= x0 - 40 && 0 <= x1 + 40 && 0 >= y0 - 40 && 0 <= y1 + 40) drawNock(q); drawShellLow();
 }
 function drawNock(q) {
   const ready = !q.jam && !q.cool, u = q.jam ? 0 : q.cool ? 1 - q.cool / 16 : q.ammo ? q.ammo / LOAD : q.load, pulse = calm ? .7 : .55 + Math.sin(W.time * 5) * .25; cx.fillStyle = INK; disc(0, 3, NOCK + 5); cx.fillStyle = '#6a5a4a'; disc(0, 0, NOCK + 1); cx.fillStyle = '#8f7c64'; disc(0, 0, NOCK - 8); cx.lineWidth = 7; cx.strokeStyle = '#4a3a30'; cx.beginPath(); cx.arc(0, 0, NOCK - 3, 0, TAU); cx.stroke();

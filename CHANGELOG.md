@@ -1184,3 +1184,12 @@ Vũ khí có linh hồn sau hai lần Fuse hoặc đạt Forbidden IV. Tám tín
 - Bấm vào từng ô thú cưng để xem xuất xứ, mô tả, số wave đã đồng hành (`META.st.pw`) và mua/dắt theo hoặc cất về trại ngay trong sổ.
 - Thêm quà nửa trang (**60 xu**) và quà trọn trang là bộ trang phục thứ 15 **Best in Show** (*Treats All Around*: thú cưng ra chiêu nhanh hơn 25%, mỗi 25 quái hạ rơi 1 tim hồi máu, kèm hạt dấu chân riêng).
 - Bài mới: `book-pets`; chạy qua cùng `book-tabs`, `book-arsenal`, `round-130`, `pets`, `outfits`, `outfit-perks`, `round-100`, `widths`.
+
+## Tối ưu hiệu năng map Shell Shocked (Cổ Loa) và kiểm tra thời tiết trên điện thoại (26/12/2026)
+
+- **Giảm giật lag map 13 (Shell Shocked / Cổ Loa):**
+  - Bỏ 3 lượt `setLineDash` dày trên cung tròn lớn và lượt `setLineDash` động khi xoay tường trong `drawWalls()` (`js/maps/loa.js`), gom mỗi lớp tường thành một path duy nhất, thay mạch gạch bằng các nét thẳng xoay theo tường và vệt xoay bằng viền vàng nhấp nháy nhẹ.
+  - Bỏ qua các đoạn tường, mạch gạch, trụ cổng và nỏ thần nằm ngoài khung nhìn camera (`drawWalls(ox, oy, vw, vh)`), giảm tải vẽ trên màn hình điện thoại (chi phí vẽ tường giảm khoảng 6 lần, từ ~10ms xuống ~1,6ms mỗi khung ở DPR=2; thời gian vẽ lúc tường xoay với đàn quái giảm từ 44,2ms xuống 32,3ms).
+  - Loại bỏ việc cấp phát mảng tạm trong `wallGap()` và `gateway()` ở mỗi bước mô phỏng 120 Hz.
+- **Kiểm tra thời tiết trên điện thoại:** đã đo và soi ảnh trên 4 cỡ màn hình điện thoại dọc & ngang (`390×844`, `360×640`, `844×390`, `640×360`); nút dự báo trong shop (`.skyb`), ô báo thời tiết trong trận (`#ills .sky`) và hiệu ứng mưa/tuyết/gió/nắng/sét/cầu vồng đều hiện đầy đủ, không tràn viền.
+- Kiểm tra 9/9 bài (`map-loa`, `map-sky`, `sky`, `smooth`, `slow-frames`, `round-100`, `round-156`, `widths`, `book-pets`) qua sạch, `NO DUPS`.

@@ -75,7 +75,7 @@ Chủ dự án từng hỏi về database. Câu trả lời lúc đó: chưa c�
 ## 3. Ý muốn của chủ dự án
 
 - Trả lời chủ dự án bằng tiếng Việt, ngắn, thân mật (xưng "tui", gọi "bạn"). Nói kết quả, đừng kể chi tiết code trừ khi được hỏi.
-- **Không push lên GitHub khi chưa được duyệt.** Commit trong máy thì được. Làm trên `main`, không cần pull request.
+- **Làm xong và kiểm tra sạch thì tự commit rồi push thẳng lên `origin/main`** (chủ dự án yêu cầu từ 26/12/2026). Làm trên `main`, không cần pull request.
 - **Ý tưởng phải chỉnh chu mới đưa vào game.** Không làm sơ sài rồi cập nhật đại. Mỗi thứ mới phải có hình riêng, lối chơi khác những thứ đang có, lưu được giữa trận, đã đo bằng bot, và có bài kiểm tra.
 - **Mọi chữ trong game là tiếng Anh**: tên game, tướng, vũ khí, mô tả. Tên thích chơi chữ (Pinocchi-Oh-No, Reel Deal). Chú thích trong code là tiếng Việt.
 - **Ít chữ trên màn hình.** Hình và con số trước, một câu thật ngắn, bấm vào mới hiện mô tả đầy đủ.
@@ -99,7 +99,7 @@ Chủ dự án từng hỏi về database. Câu trả lời lúc đó: chưa c�
 4. Đo bằng bot, so trước với sau. Viết một bài trong `tests/cases/`.
 5. Chạy hết bộ kiểm tra, thêm `fuzz` và `monkey`.
 6. Viết thêm vào cuối `CHANGELOG.md`; đổi file hay hệ thống thì sửa `STRUCTURE.md` và file này.
-7. Commit. Cập nhật trang chơi của chủ dự án nếu bạn có quyền. Đợi duyệt rồi mới push.
+7. Commit rồi push lên `origin/main` sau khi mọi bài kiểm tra đều qua. Cập nhật trang chơi của chủ dự án nếu bạn có quyền.
 
 Cứ khoảng năm đợt thêm nội dung thì nên có một đợt chỉ đọc lại code và sửa lỗi. Phần lớn lỗi nằm ở chỗ hai hệ thống gặp nhau: vừa cưỡi quái vừa chui cổng dịch chuyển, vừa tung tuyệt chiêu vừa hết wave.
 
