@@ -1245,3 +1245,10 @@ Vũ khí có linh hồn sau hai lần Fuse hoặc đạt Forbidden IV. Tám tín
 ## Book tab labels (26/12/2026)
 
 - Hiện tên dưới biểu tượng của từng tab Book ở mọi cỡ khung. Nhóm đầu trang Items có tiêu đề Shop Items.
+
+## Sửa lỗi NaN trong trận (27/12/2026)
+
+- Sau 99 giây đứng yên, tướng không có nội tại Iaido từng kích nhầm đòn tích lực của Samurai. Đòn đánh dùng hệ số không có, làm máu quái và số sát thương hiện NaN. Chỉ tướng có nội tại này mới được tích lực và dùng hệ số của nó.
+- Chặn sát thương NaN hoặc vô hạn trước khi trừ máu, kể cả khi giá trị sai phát sinh sau khi tính hệ số. Đòn lỗi không còn làm quái kẹt máu hoặc khiến người chơi thua ngay.
+- Bài `combat-nan` tái hiện ca đứng yên lâu trên Chromium giả lập điện thoại, kiểm đòn tích lực của Samurai vẫn hoạt động và đòn hợp lệ vẫn trừ máu.
+- Toàn bộ 158 bài kiểm tra qua. Fuzz qua 51 ván với hạt `527361`. Monkey qua 543 lượt bấm.
