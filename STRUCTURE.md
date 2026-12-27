@@ -245,7 +245,7 @@ Cột "Tìm chữ" là chữ để tìm (Ctrl+F) trong file đó.
 | Thanh máu trùm, tinh anh | `js/ui/ui.js` | `hudBoss` |
 | Icon hiệu ứng xấu đang dính | `js/ui/ui.js` | `ILLS` |
 | Bảng tạm dừng, màn cuối ván | `js/ui/ui.js` | `drawPause`, `showEnd`, `soonHTML` (sắp mở được gì) |
-| Bảng Settings | `js/ui/panels.js` | `drawSets` |
+| Bảng Settings và Character Stats | `js/ui/panels.js` | `drawSets`, `openRunStats` |
 | Mã lưu (chép, dán tiến trình) | `js/ui/panels.js`, `js/ui/meta.js` | `openCode`, `saveCode` |
 
 ## 3. Tiến trình chơi được lưu ở đâu

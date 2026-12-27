@@ -45,12 +45,41 @@ const OPTS = [
 ];
 const setHand = () => document.body.classList.toggle('lefty', !!G.lefty);
 let setsBack = null;
+const canSeeRunStats = () => !!G.run && setsBack?.id === 'pause' && (G.phase === 'fight' || !!under());
+function openRunStats() {
+  if (!canSeeRunStats()) return;
+  const r = G.run, live = G.phase === 'fight', s = live ? W.s : stats(r);
+  const dec = n => String(Math.round(n * 100) / 100), pct = n => dec(n * 100) + '%';
+  const values = [
+    ['hp', `${Math.max(0, Math.ceil((live ? W.p.hp : r.hp) ?? s.hp))} / ${s.hp}`, 'Health'],
+    ['spd', Math.round(live ? playerSpeed(playerGround()) : MOVE_SPEED * s.spd) + ' u/s'],
+    ['crit', pct(clamp(s.crit, 0, 1))],
+    ['armor', dec(live ? playerArmor() : s.armor)],
+    ['dmg', pct(live ? playerDamage() : s.dmg)],
+    ['as', pct(live ? playerAttackSpeed() : s.as)],
+    ['range', pct(s.range)],
+    ['regen', dec(s.regen) + ' HP/s', 'Health regen'],
+    ['pick', pct(s.pick)],
+    ['leech', pct(clamp(s.leech, 0, 1))],
+  ];
+  $('sets').innerHTML = `<div class="card stat-card"><button class="x" data-set="stats-back" aria-label="Back to Settings">‹</button>
+    <h2>Character Stats</h2><p class="stat-hero">${ic(meKey(r))}${titleOf(r)}</p>
+    <dl class="run-stats">${values.map(([key, value, name]) => `<div data-stat="${key}"><dt>${ic(STAT[key][0])}${name || STAT[key][1]}</dt><dd>${value}</dd></div>`).join('')}</dl>
+    <p class="stat-note">Weapon and target bonuses vary by attack.</p></div>`;
+  $('sets').querySelector('[data-set=stats-back]').focus({ preventScroll: true });
+}
+function backToStatsSettings() {
+  drawSets();
+  $('sets').querySelector('[data-set=stats]')?.focus({ preventScroll: true });
+}
 function drawSets() {
-  const L = document.getElementById('sets'); L.innerHTML = `<div class="card"><button class="x" data-act="unsets" aria-label="Close">${XX}</button><h2>Settings</h2><div class="opts">${OPTS.map(q => { const v = q.lv ? level(...q.lv) : q.on() ? 2 : 0; return `<button data-set="${q.id}" aria-pressed="${v > 0}"><span><b>${q.name}</b>${q.s}</span>${q.lv ? `<i class="bars b${v}"><u></u><u></u></i>` : `<i class="tog ${v ? 'on' : ''}"></i>`}</button>`; }).join('')}${canFull() ? `<button data-set="full"><span><b>Full screen</b>Hide the browser</span>${FULL}</button>` : ''}${setsBack?.id === 'start' ? `<button data-set="code"><span><b>Save code</b>Take your progress to another device</span>${ic('stamp')}</button>` : ''}</div></div>`;
+  const L = document.getElementById('sets'); L.innerHTML = `<div class="card"><button class="x" data-act="unsets" aria-label="Close">${XX}</button><h2>Settings</h2><div class="opts">${canSeeRunStats() ? `<button data-set="stats"><span><b>Character Stats</b>Current gear and bonuses</span>${ic('i_dmg')}</button>` : ''}${OPTS.map(q => { const v = q.lv ? level(...q.lv) : q.on() ? 2 : 0; return `<button data-set="${q.id}" aria-pressed="${v > 0}"><span><b>${q.name}</b>${q.s}</span>${q.lv ? `<i class="bars b${v}"><u></u><u></u></i>` : `<i class="tog ${v ? 'on' : ''}"></i>`}</button>`; }).join('')}${canFull() ? `<button data-set="full"><span><b>Full screen</b>Hide the browser</span>${FULL}</button>` : ''}${setsBack?.id === 'start' ? `<button data-set="code"><span><b>Save code</b>Take your progress to another device</span>${ic('stamp')}</button>` : ''}</div></div>`;
 }
 function openSets() { const u = document.getElementById(document.getElementById('pause').hidden ? 'start' : 'pause'); setsBack = u; drawSets(); u.inert = true; const L = document.getElementById('sets'); L.hidden = false; L.querySelector('[data-set]').focus({ preventScroll: true }); }
 function closeSets() { const L = document.getElementById('sets'); if (L.hidden) return; L.hidden = true; if (setsBack) { setsBack.inert = false; if (setsBack.id === 'pause') drawPause(); else drawStart(); setsBack.querySelector('[data-act=sets]')?.focus({ preventScroll: true }); } setsBack = null; }
 function takeSet(id) {
+  if (id === 'stats') { S.buy(); return openRunStats(); }
+  if (id === 'stats-back') return backToStatsSettings();
   const flip = k => { G[k] = !G[k]; store.set({ [k]: G[k] }); }; if(id==='banter')flip('noBanter'); if (id === 'mute') cycle('mute', 'soft'); if (id === 'music') cycle('quietMusic', 'softMusic'); if (id === 'still') flip('still'); if (id === 'nums') flip('noNum'); if (id === 'auto') flip('autoUlt'); if (id === 'lefty') { flip('lefty'); setHand(); } if (id === 'full') return goFull(); if (id === 'code') { S.buy(); return openCode(); }
   S.buy(); drawSets(); document.getElementById('sets').querySelector(`[data-set=${id}]`).focus({ preventScroll: true });
 }

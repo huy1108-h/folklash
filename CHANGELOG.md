@@ -1252,3 +1252,9 @@ Vũ khí có linh hồn sau hai lần Fuse hoặc đạt Forbidden IV. Tám tín
 - Chặn sát thương NaN hoặc vô hạn trước khi trừ máu, kể cả khi giá trị sai phát sinh sau khi tính hệ số. Đòn lỗi không còn làm quái kẹt máu hoặc khiến người chơi thua ngay.
 - Bài `combat-nan` tái hiện ca đứng yên lâu trên Chromium giả lập điện thoại, kiểm đòn tích lực của Samurai vẫn hoạt động và đòn hợp lệ vẫn trừ máu.
 - Toàn bộ 158 bài kiểm tra qua. Fuzz qua 51 ván với hạt `527361`. Monkey qua 543 lượt bấm.
+
+## Character Stats trong Settings (27/12/2026)
+
+- Thêm **Pause → Settings → Character Stats** để xem máu hiện tại và tối đa, tốc độ chạy, chí mạng, giáp, sát thương, tốc độ đánh, tầm đánh, hồi máu, tầm nhặt và cơ hội hồi máu khi hạ quái.
+- Trong trận đọc chỉ số và hiệu ứng đang có trên tướng. Giữa các wave tính lại từ trang bị, tài năng và các hiệu ứng theo ván. Phần thưởng riêng theo vũ khí hoặc mục tiêu áp dụng khi ra đòn.
+- Bài `character-stats` kiểm số liệu từ đồ và buff, cập nhật khi đổi trang bị tại Shop, cùng năm cỡ màn hình. Bot Samurai ở Checkmate Court, Danger 3, cho kết quả giống nhau trước và sau trong kịch bản cố định, thắng 8/10 ván mỗi lượt. Toàn bộ 159 bài qua, fuzz qua 53 ván và monkey qua 691 lượt bấm.

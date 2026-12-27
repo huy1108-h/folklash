@@ -58,7 +58,7 @@ const redraw = act => { if (!$('start').hidden) { drawStart(); $('start').queryS
 function menuKeys(e) {
   if (info || e.repeat) return false; const enter = e.code === 'Enter' || e.code === 'Space', on = document.activeElement?.tagName === 'BUTTON' && document.activeElement.offsetParent !== null;
   if (!$('pets').hidden) { if (e.code === 'Escape') { closePets(); return true; } return false; }
-  if (!$('sets').hidden) { if (e.code === 'Escape' || e.code === 'KeyP') { if (!e.repeat) closeSets(); return true; } return false; }
+  if (!$('sets').hidden) { if (e.code === 'Escape' || e.code === 'KeyP') { if (!e.repeat) { if (e.code === 'Escape' && $('sets').querySelector('[data-set=stats-back]')) backToStatsSettings(); else closeSets(); } return true; } return false; }
   if (!$('daily').hidden) { if (e.code === 'Escape') { closeDaily(); return true; } return false; }
   if (!$('start').hidden) { if (enter && !on) { $('start').querySelector('.go').click(); return true; } return false; }
   if (e.code === 'Escape' && !$('ach').hidden) { if (tab === 'book' && page !== 'top') toCover(); else openStart(); return true; } if (!$('maps').hidden) { if (e.code === 'Escape') { openMenu(); return true; } if (enter && document.activeElement?.dataset.map === spot) { embark(); return true; } }

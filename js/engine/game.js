@@ -169,9 +169,13 @@ function heal(n) { const p = W.p; if (p.hp <= 0 || W.s.dry) return; if (hasRelic
 
 /* ---------- sát thương ---------- */
 const wounded = () => 1 - clamp(W.p.hp / W.s.hp, 0, 1);
+function playerDamage(w) {
+  const k = W.k; let m = W.s.dmg; if (W.p.hp < W.s.hp / 2) m += W.s.low; if (inLight()) m += .3; if (W.s.bead && W.streak) m += Math.min(10, Math.floor(W.streak / 5)) * W.s.bead; if (W.s.trot) m += Math.min(5, Math.floor(W.p.trot || 0)) * W.s.trot; if (k.rageDmg) m += k.rageDmg * wounded(); if (w?.melee && k.melee) m += k.melee; if (k.story) m += k.taleUp * (W.chap || 0); if (k.full && W.p.hp >= W.s.hp * .8) m += k.full; if (k.hill) m += k.hillPow * hillLv(); m += buddyDmg() + fourDmg(k) + officeUp() + classDmg() + dishDmg();
+  return Math.max(.2, m);
+}
 function dmgOf(g, mul = 1) {
-  const w = WEAPONS[g.id], k = W.k; let m = W.s.dmg; if (W.p.hp < W.s.hp / 2) m += W.s.low; if (inLight()) m += .3; if (W.s.bead && W.streak) m += Math.min(10, Math.floor(W.streak / 5)) * W.s.bead; if (W.s.trot) m += Math.min(5, Math.floor(W.p.trot || 0)) * W.s.trot; if (k.rageDmg) m += k.rageDmg * wounded(); if (w.melee && k.melee) m += k.melee; if (k.story) m += k.taleUp * (W.chap || 0); if (k.full && W.p.hp >= W.s.hp * .8) m += k.full; if (k.hill) m += k.hillPow * hillLv(); m += buddyDmg() + fourDmg(k) + officeUp() + classDmg() + dishDmg();
-  return w.dmg * CFG.lvDmg[g.lv - 1] * Math.max(.2, m) * mul * stickMul(g) * (g.ra ? quirkMul(g) : 1) * hydMul(g) * (g.forge || 1);
+  const w = WEAPONS[g.id];
+  return w.dmg * CFG.lvDmg[g.lv - 1] * playerDamage(w) * mul * stickMul(g) * (g.ra ? quirkMul(g) : 1) * hydMul(g) * (g.forge || 1);
 }
 function hurtFoe(e, d, kx = 0, ky = 0, o = {}) {
   const d0 = d, qk = o.q && (!o.dot || o.zone); // độ hiếm của vũ khí, xem rarity.js
@@ -241,6 +245,14 @@ function killFoe(e, o = {}) {
 }
 // Mình và trùm gục cùng lúc: tính thắng, còn 1 máu
 function photo() { W.p.hp = 1; if (plainish(G.run)) peak('photo', 1); G.run.by = 0; toast('Photo finish!'); ring(W.p.x, W.p.y, 200, '#ffd23f', .6); act(W.p, 'rise', .8); }
+function playerArmor() {
+  const { p, k, s, sk } = W;
+  let ar = s.armor + plateArmor();
+  if (k.wall && p.hp < s.hp / 2) ar += k.wall;
+  if (k.ramArm && p.ramT >= k.ram) ar += k.ramArm;
+  if (sk.crowd) ar += sk.crowd * Math.min(6, W.cls?.near || 0);
+  return ar;
+}
 // by: ai gây ra (id quái), hoặc [hình, tên] nếu là địa hình
 function hurtMe(d, by) {
   const p = W.p, k = W.k, run = G.run; if (!Number.isFinite(d) || p.inv > 0 || W.over || W.odin > 0 || rideBlock()) return;
@@ -249,7 +261,7 @@ function hurtMe(d, by) {
   if (W.eye > 0) { tally('dodged'); W.eye--; p.inv = .7; ring(p.x, p.y, 80, '#5fa8ff', .35); say(p.x, p.y - 44, 'Not today', '#8fc4ff', 1); S.crit(); return; }
   if (W.sk.dodge && Math.random() < W.sk.dodge) { tally('dodged'); p.inv = .4; puff(p.x, p.y + 20, '#d8fff0', 6); say(p.x, p.y - 44, 'Dodge', '#d8fff0', 1); return; }
   if (cryDodge()) return tally('dodged');
-  if (k.calm && p.still > .2) d *= .5; if (dareOn('bare')) d *= 1.6; d = dishTake(classTake(d)) * hydTake(); if (!W.hits) d *= W.pin.soft; let ar = W.s.armor + plateArmor(); if (k.wall && p.hp < W.s.hp / 2) ar += k.wall; if (k.ramArm && p.ramT >= k.ram) ar += k.ramArm; if (W.sk.crowd) ar += W.sk.crowd * Math.min(6, W.cls?.near || 0);
+  if (k.calm && p.still > .2) d *= .5; if (dareOn('bare')) d *= 1.6; d = dishTake(classTake(d)) * hydTake(); if (!W.hits) d *= W.pin.soft; const ar = playerArmor();
   d = Math.max(1, Math.round(ar >= 0 ? d / (1 + ar * .09) : d * (1 - ar * .09)) * (W.ult?.arm || 1)); if (!Number.isFinite(d)) return; if (hasRelic('r_aegis')) d = Math.min(d, Math.max(1, Math.round(W.s.hp * .12))); d = eggSoak(d); if (W.gym) d = Math.min(d, p.hp - 1); if (takeHit(d) || run.vil && vilTake() || chuteOpen(d)) return; p.hp -= d; if(run.black?.i===3&&run.black.lv===2) run.black.n=0; nemBit(d, by); if (p.hp <= 0) run.by = by || 0; p.inv = .5; W.hits++; crackUp(); W.shake = 9; W.hurtT = .4; p.pop = .2; S.hurt(); freeze(.06, .2); say(p.x, p.y - 40, '−' + d, '#ff5a4d', 1); gorgonLook(); plotHole(); wakeUp(1); noseSnap(); coldHug(); fourOuch(); frankZap(); dishHurt(d); gearHurt(d); fitHurt();
   if (W.s.puff) { ring(p.x, p.y, 150, '#ffb84d', .3); puff(p.x, p.y, '#ffe9b0', 10); S.boom(); for (const e of W.foes) { const q = hyp(e.x - p.x, e.y - p.y) || 1; if (!e.dead && q < 150 + e.r) hurtFoe(e, 30 * W.s.puff * W.s.dmg * (1 + .3 * run.wave), (e.x - p.x) / q * 420, (e.y - p.y) / q * 420); } }
   if (W.sk.thorn) { ring(p.x, p.y, 140, '#8fd05f', .3); for (const e of W.foes) { const q = hyp(e.x - p.x, e.y - p.y) || 1; if (!e.dead && q < 140 + e.r) hurtFoe(e, W.sk.thorn * W.s.dmg * (1 + .12 * run.wave), (e.x - p.x) / q * 300, (e.y - p.y) / q * 300); } }
@@ -326,10 +338,11 @@ const area = () => Math.min(1.8, W.s.range);
 // Ném vòng: bay một vòng tròn rồi về tay. m: vòng qua trái hay phải
 const loopShot = (g, o, id, a, m, rg, T, more, go) => { const v = rg * Math.PI / T; return go(id, v, T, { size: 44, r: 20, spin: 20 * m, pierce: 99, kb: .12, curl: m * TAU / T, ...more }, a - m * 1.25); };
 const bolt = (x, y, e, d, op) => { W.fx.push({ k: 'zap', pts: [[x, y], [(x + e.x) / 2 + rnd(-14, 14), (y + e.y) / 2], [e.x, e.y]], x, y, t: .16, T: .16 }); hurtFoe(e, d, 0, 0, op); };
+const playerAttackSpeed = g => Math.max(.3, W.s.as * (W.late ? 2 : 1) + (W.ult?.as || 0) + (W.hot > 0 ? .7 : 0) + bearAs() + lootAs() + rxAs() + dishAs() + (g ? hydAs(g) : 0) + (W.combo || 0) * (W.k.comboAs || 0) + (W.time < 10 ? W.s.happy : 0) + (W.k.rage || 0) * wounded() + W.fren * (W.sk.frenzy || 0) + (W.cls?.room ? W.sk.room || 0 : 0));
 function stepGun(g, dt, o, mul = 1) {
   const w = WEAPONS[g.id], [x, y] = gunPos(g, o), T = stickSt(g), rg = w.range * W.s.range * (1 + (T.range || 0)) * reachOf(g) * (g.ra ? quirkRg(g) : 1), up = g.lv >= 3, sp = splitOf(g); g.swing = Math.max(0, g.swing - dt); g.away = Math.max(0, g.away - dt); g.kick = Math.max(0, (g.kick || 0) - dt * 7); g.t -= dt;
   const e = nearest(o.x, o.y, rg); if (!e) return; const a = Math.atan2(e.y - y, e.x - x); if (!g.swing) g.a = a;
-  if (g.t > 0 || gunsRest()) return; g.t = w.cd * CFG.lvCd[g.lv - 1] / (1 + (T.as || 0) + (g.ra ? quirkAs(g) : 0)) / Math.max(.3, W.s.as * (W.late ? 2 : 1) + (W.ult?.as || 0) + (W.hot > 0 ? .7 : 0) + bearAs() + lootAs() + rxAs() + dishAs() + hydAs(g) + (W.combo || 0) * (W.k.comboAs || 0) + (W.time < 10 ? W.s.happy : 0) + (W.k.rage || 0) * wounded() + W.fren * (W.sk.frenzy || 0) + (W.cls?.room ? W.sk.room || 0 : 0)) * rnd(.94, 1.06); if (hasRelic('r_echo') && !g.echo && Math.random() < .22) { g.t = .09; g.echo = 1; } else g.echo = 0;
+  if (g.t > 0 || gunsRest()) return; g.t = w.cd * CFG.lvCd[g.lv - 1] / (1 + (T.as || 0) + (g.ra ? quirkAs(g) : 0)) / playerAttackSpeed(g) * rnd(.94, 1.06); if (hasRelic('r_echo') && !g.echo && Math.random() < .22) { g.t = .09; g.echo = 1; } else g.echo = 0;
   if (W.k.iai > 0 && W.p.still >= W.k.still && W.p.iai <= 0 && o !== W.buddy) { tally('iaido'); W.p.iai = .5; W.p.still = 0; ring(W.p.x, W.p.y, 70, '#fff', .25); act(W.p, 'iai', .3); W.fx.push({ k: 'slit', x: W.p.x + Math.cos(a) * 90, y: W.p.y + Math.sin(a) * 90, a, r: 190, c: '#fff', t: .24, T: .24 }); if (W.k.cut) evoCut(a); }
   const k = W.k; let d = dmgOf(g, mul); g.forge = 0; const ca = Math.cos(a), sa = Math.sin(a), op = { crit: (w.crit || 0) + (T.crit || 0), w: g.id }, mine = o === W.p; if (o === W.buddy) op.pal = 1; else if (o !== W.p && !o.clay) op.cl = 1; if (mine) fireSound(g.id); g.kick = 1; strike(o, g.id, a);
   if (mine && !w.melee && (w.set === 'ban' || g.id === 'riu')) kick(a + Math.PI, g.id === 'sung' ? 2.6 : 1.6);
@@ -486,6 +499,11 @@ function stepFoe(e, dt) {
 }
 
 /* ---------- một bước mô phỏng ---------- */
+const MOVE_SPEED = 230;
+const playerGround = () => finIs('jotun') ? 'ice' : W.terra.length && inTerra(W.p) ? MAPS[G.run.map].terra : '';
+function playerSpeed(soil, ix = 0, iy = 0) {
+  return MOVE_SPEED * W.s.spd * (W.ult?.spd || 1) * (W.hot > 0 ? 1.2 : 1) * moonPace() * classPace() * hydPace() * fitPace() * dishPace() * footing() * skyWalk(ix, iy) * crewPace() * (soil === 'mud' ? .55 : soil === 'ice' ? 1.12 : 1);
+}
 function step(dt) {
   const p = W.p, run = G.run; if (W.gym) stepGym(dt); W.time += dt; W.shake = Math.max(0, W.shake - dt * 32); const ease = Math.exp(-16 * dt); W.kx *= ease; W.ky *= ease; W.punch = Math.max(0, W.punch - dt * 3.5); W.hurtT = Math.max(0, W.hurtT - dt); p.pop = Math.max(0, (p.pop || 0) - dt); tickPose(p, dt);
   for (const f of W.fx) { f.t -= dt; if (f.vx) { f.x += f.vx * dt; f.y += f.vy * dt; } } for (const t of W.txt) { t.t -= dt; t.y -= 55 * dt; }
@@ -495,7 +513,7 @@ function step(dt) {
   let ix = input.x, iy = input.y;
   if (!G.manual) { const h = (...c) => c.some(q => input.keys.has(q)) ? 1 : 0; ix = h('KeyD', 'ArrowRight') - h('KeyA', 'ArrowLeft'); iy = h('KeyS', 'ArrowDown') - h('KeyW', 'ArrowUp'); if (input.stick) { ix = input.stick.dx; iy = input.stick.dy; } if (input.pad) { ix = input.pad.x; iy = input.pad.y; } }
   if (hasTwist('mirror')) { ix = -ix; iy = -iy; } const m = hyp(ix, iy); if (m > 1) { ix /= m; iy /= m; }
-  const soil = finIs('jotun') ? 'ice' : W.terra.length && inTerra(p) ? MAPS[run.map].terra : '', sp = 230 * W.s.spd * (W.ult?.spd || 1) * (W.hot > 0 ? 1.2 : 1) * moonPace() * classPace() * hydPace() * fitPace() * dishPace() * footing() * skyWalk(ix, iy) * crewPace() * (soil === 'mud' ? .55 : soil === 'ice' ? 1.12 : 1), gl = soil === 'ice' ? 1 - Math.exp(-2.6 * dt) : skyGrip(dt);
+  const soil = playerGround(), sp = playerSpeed(soil, ix, iy), gl = soil === 'ice' ? 1 - Math.exp(-2.6 * dt) : skyGrip(dt);
   p.vx = (p.vx || 0) + (ix * sp - (p.vx || 0)) * gl; p.vy = (p.vy || 0) + (iy * sp - (p.vy || 0)) * gl; p.x += p.vx * dt; p.y += p.vy * dt; keep(p, 24); p.moving = m > .1; p.still = p.moving ? 0 : p.still + dt; p.trot = p.moving ? (p.trot || 0) + dt : 0; if (p.moving) p.walk += dt * 13; if (Math.abs(ix) > .1) p.face = Math.sign(ix); p.inv = Math.max(0, p.inv - dt); if (W.room) return stepRoom(dt);
   if (p.moving) W.road = (W.road || 0) + hyp(p.vx, p.vy) * dt; else if (p.still > 1 && W.time > 3) W.idle = 1;
 
