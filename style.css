@@ -850,3 +850,26 @@ body.pad button:focus{outline:4px solid #fff;outline-offset:3px}#ultBtn.full .pk
  #start .c1,#start .c2,#start .marketDoor,#start .questDoor{grid-column:span 2;flex-direction:column;gap:1px;font-size:18px;min-height:48px}
  #start .cups .ic{width:20px;height:20px}
 }
+.myth-mastery{display:grid;gap:8px;width:100%;padding:10px 12px;border:3px solid #79519c;background:#f4e9fb;text-align:left}
+.myth-mastery h3{display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;color:#512e71}
+.myth-mastery p{margin:0}
+.myth-mastery p small{display:block;color:#644b77}
+.myth-mastery .row{width:100%;flex-wrap:wrap}
+.myth-mastery .row button{flex:1 1 auto;min-width:44px;min-height:44px}
+.myth-mastery button[aria-pressed="true"]{background:#694388;color:#fff}
+.myth-tick{position:absolute;right:3px;bottom:3px;line-height:0}
+.myth-tick .ic{width:21px;height:21px}
+#info .card:has(.myth-mastery)>.ia>.do{position:static;box-shadow:none;padding-top:0}
+#info .card:has(.myth-mastery) .ia>img{width:70px;height:70px}
+@media(min-width:700px){
+  #info .card:has(.ia .do):has(.myth-mastery){width:min(720px,96vw);max-width:none;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:8px 18px;align-items:start}
+  #info .card:has(.ia .do):has(.myth-mastery) .ia,
+  #info .card:has(.ia .do):has(.myth-mastery) .ib{display:grid;gap:8px;justify-items:center;width:100%}
+  #info .card:has(.ia .do):has(.myth-mastery) .ib{padding-top:27px}
+  #info .card:has(.ia .do):has(.myth-mastery) .x{grid-column:1/-1}
+}
+@media(max-width:699px) and (max-height:740px){
+  #info .card:has(.myth-mastery){gap:7px;padding:12px 17px}
+  #info .card:has(.myth-mastery) .ia>img{width:58px;height:58px}
+  #info .card:has(.myth-mastery) .ia h2{font-size:34px}
+}

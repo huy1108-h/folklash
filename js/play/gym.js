@@ -21,7 +21,7 @@ function gymGo() {
   if (q.foe === 'gang') { W.spawnT = 1e9; W.gym.wait = 0; W.gym.k = 0; }
   toast(q.foe === 'boss' ? FOES[bossOf(G.run)].name : 'Practice');
 }
-const gymGun = (q, id) => ({ id, lv: Math.min(q.lv, gunMaxLv(id)), ...(!q.ra ? {} : q.ra > 2 && MYTHS[id] ? { ra: 3, q: id } : { ra: Math.min(q.ra, 2), q: q.qk || 'hop' }), ...(q.stk && { st: stkAt(q.stk, q.ra) }) }); // một nút độ hiếm chỉnh cả vũ khí, sticker và giáp
+const gymGun = (q, id) => ({ id, lv: q.ra > 2 && MYTHS[id] ? MYTH_LV : Math.min(q.lv, gunMaxLv(id)), ...(!q.ra ? {} : q.ra > 2 && MYTHS[id] ? { ra: 3, q: id } : { ra: Math.min(q.ra, 2), q: q.qk || 'hop' }), ...(q.stk && { st: stkAt(q.stk, q.ra) }) }); // một nút độ hiếm chỉnh cả vũ khí, sticker và giáp
 const gymMap = () => { const m = store.get().map; return MAPS[m] && gymSet.foe === 'boss' ? m : 'drum'; };
 const gymDummy = ([x, y], i) => { spawnFoe('dummy', x, y); const e = W.foes[W.foes.length - 1]; e.spot = i; e.hp = e.hp0 *= 6; };
 function stepGym(dt) { // chạy đầu mỗi bước

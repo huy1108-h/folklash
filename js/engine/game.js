@@ -123,6 +123,8 @@ function startFight() {
 const FROZEN = ['handcraft', 'turnWork', 'hem', 'stalls', 'trade', 'bamboo', 'cry', 'cryAt', 'cryFx', 'straw', 'sky', 'hearts', 'hyd', 'walls', 'dish', 't', 'time', 'hits', 'gold', 'thirstT', 'spawnT', 'got', 'shotN', 'perkT', 'trailT', 'guardT', 'boltT', 'fren', 'frenT', 'lavaT', 'bossHp', 'rage', 'juice', 'winded', 'starT', 'eye', 'surfT', 'surf', 'wantN', 'wantAt', 'combo', 'boatGot', 'gateCd', 'lanes', 'laneT', 'gold1', 'goldT', 'promo', 'wax', 'late', 'troy', 'troyed', 'pastN', 'soldN', 'itchT', 'hungT', 'rainT', 'chap', 'chapN', 'nap', 'napCd', 'gilt', 'rock', 'nose', 'noseA', 'noseFull', 'kill0', 'dareTop', 'dareBad', 'dareEnd', 'shrine', 'shrineN', 'shrineAt', 'job', 'gearT', 'gearN', 'gearOn', 'show', 'showT', 'showN', 'wyrm', 'drape', 'crack', 'stinky', 'zaps', 'wells', 'hill', 'hillT', 'rideCd', 'tro', 'buddy', 'iron', 'ironN', 'odin', 'odinN', 'bugN', 'gangs', 'gangAt', 'gangN', 'fin', 'ed', 'hol', 'crowd', 'sec', 'moon', 'rit', 'door', 'room', 'vil', 'near', 'idle', 'road', 'smack', 'mom', 'momT', 'chillN', 'shy', 'refund', 'colds', 'swells', 'cutT', 'stuntT', 'massT', 'meatT', 'meatK', 'teaT', 'mess', 'sap', 'bit', 'nemN', 'stapT', 'cls', 'frank', 'fs', 'burpT'], FROZEN_LISTS = ['marks', 'bad', 'drops', 'zones', 'haz', 'terra'];
 function freezeFight() {
   const o = { p: W.p, foes: [...W.foes.filter(e => !e.dead), ...(W.ride ? [{ ...W.ride.e, x: W.p.x + 90, y: W.p.y }] : [])].map(({ f, ...e }) => e) }; for (const k of [...FROZEN, ...FROZEN_LISTS]) if (W[k] !== undefined) o[k] = W[k]; if (o.buddy) o.buddy = { ...o.buddy, guns: undefined };
+  const modes = activeMyths();
+  if (modes.length) o.mythBeats = modes.map(g => !!g.mythBeat);
   if (!W.over && W.ult && (W.k.bamboo || W.k.hem)) o.heroUlt = W.ult.t;
   return JSON.parse(JSON.stringify(o, (k, v) => typeof v === 'number' ? Math.round(v * 1000) / 1000 : v));
 }
@@ -138,6 +140,7 @@ function thawFight(o) {
     if (Number.isFinite(t) && t > 0 && t <= u.T) W.ult = { t, spd: 1, as: 0, arm: 1 };
   }
   if (W.buddy) W.buddy.guns = buddyGun(G.run);
+  if (Array.isArray(o.mythBeats)) activeMyths().forEach((g, i) => { g.mythBeat = o.mythBeats[i] === true; });
   for (const q of W.stalls?.list || []) resumeShotSpirit(q);
   for (const q of W.turnWork?.L || []) resumeShotSpirit(q);
   Object.assign(W.p, o.p); W.p.hp = Math.min(W.p.hp, W.s.hp); W.foes = o.foes.map(e => ({ ...e, f: mutF(e) })); if (W.sky && !goodSkyFight(W.sky)) W.sky = newSky(G.run); if (W.hearts && !goodHearts(W.hearts)) W.hearts = hbNew(); if (W.hyd && !goodHyd(W.hyd)) W.hyd = hydNew(); if (W.straw && !['x', 'y', 't'].every(k => isFinite(W.straw[k]))) W.straw = null; W.slowT = 1; // chậm lại một nhịp cho kịp nhìn
@@ -196,6 +199,7 @@ function hurtFoe(e, d, kx = 0, ky = 0, o = {}) {
   }
   if(o.spare)d=Math.min(d,Math.max(0,e.hp-1));
   if (!o.dot && !o.pal && d > (W.smack || 0)) W.smack = d; if (o.pal) buddyDealt(Math.min(d, Math.max(0, e.hp))); else if (o.w) { const q = G.run.dealt ||= {}; q[o.w] = (q[o.w] || 0) + Math.min(d, Math.max(0, e.hp)); } if (W.gym) W.gym.sum += Math.min(d, Math.max(0, e.hp)); if(G.run.black?.i===4&&!o.black){const q=G.run.black,v=Math.min(d,Math.max(0,e.hp));q.bank+=v;blackProgress(q,'bank',v);}
+  if (o.mastery && d > 0) mythTrial(e, o);
   e.hp -= d; weigh(e); if (W.ties?.length && !o.tie) tieHurt(e, d); if (e.hb && !o.hb) hbHurt(e, d); if (e.f.boss && finCatch(e)) return;
   if (boss) { charge(d / W.bossHp * ULT_NEED * 2); W.sum = (W.sum || 0) + d; if (crit) W.sumC = 1; if (W.time - (W.sumT || 0) > .3) { say(e.x, e.y - 90, Math.round(W.sum), W.sumC ? '#ffd23f' : '#fff', 1); W.sum = W.sumC = 0; W.sumT = W.time; } }
   else sayHit(e, d, o.c || (crit ? '#ffd23f' : '#fff'), crit || o.big);
@@ -228,7 +232,7 @@ function afflict(e, q, d = 0) {
 function killFoe(e, o = {}) {
   const run = G.run; if (e.dead || inkIn(e)) return;
   if (e.f.again > (e.rose || 0)) { e.rose = (e.rose || 0) + 1; e.down = 1.2; e.hp = e.hp0 * .45; e.spin = 0; e.burn = e.psn = e.bld = e.shk = 0; e.ice = e.solid = e.sn = e.rude = 0; puff(e.x, e.y, '#e6d9b4', 8); S.kill(); if (e.f.dip) encore(e); return; } // xác ướp ngã xuống rồi dậy lại
-  e.dead = true; charge(e.f.champ ? 8 : e.f.elite ? 3 : 1); run.kills++; if(o.spirit?.i===0){o.spirit.heat=2;bondUp(o.spirit);} if(run.black) blackKill(run.black,e,o); if (W.s.lixi && run.kills % 30 === 0) { say(e.x, e.y - 40, 'Red Envelope!', '#ff8a6e', 1); for (let i = 0; i < W.s.lixi; i++) W.drops.push({ id: 'ngoc', x: e.x, y: e.y, v: 1, vx: rnd(-170, 170), vy: rnd(-170, 170), t: 0 }); } feedTrees(e); buddyKill(e); evoKill(e, o); tourKill(e); streak(e); classKill(e); fitKill(e); limb(e); if (e.hb) hbKill(e); tally('kills'); if (!run.vil) countFoe(e.id); badgeKill(e, o); S.kill(); if (e.f.champ && !run.vil) tally('minos'); if (e.id === 'toad') { tally('toads'); S.up(); say(e.x, e.y - 40, 'Caught!', '#ffe15a', 1); }
+  e.dead = true; if (o.mastery) mythTrial(e, o, true); charge(e.f.champ ? 8 : e.f.elite ? 3 : 1); run.kills++; if(o.spirit?.i===0){o.spirit.heat=2;bondUp(o.spirit);} if(run.black) blackKill(run.black,e,o); if (W.s.lixi && run.kills % 30 === 0) { say(e.x, e.y - 40, 'Red Envelope!', '#ff8a6e', 1); for (let i = 0; i < W.s.lixi; i++) W.drops.push({ id: 'ngoc', x: e.x, y: e.y, v: 1, vx: rnd(-170, 170), vy: rnd(-170, 170), t: 0 }); } feedTrees(e); buddyKill(e); evoKill(e, o); tourKill(e); streak(e); classKill(e); fitKill(e); limb(e); if (e.hb) hbKill(e); tally('kills'); if (!run.vil) countFoe(e.id); badgeKill(e, o); S.kill(); if (e.f.champ && !run.vil) tally('minos'); if (e.id === 'toad') { tally('toads'); S.up(); say(e.x, e.y - 40, 'Caught!', '#ffe15a', 1); }
   if (e.id === 'imp' && !e.pal) danger(e.x, e.y, 62, .6, e.dmg * 1.3, { foe: 1, by: 'imp' });
   if (e.stone && e.ice > 0 && W.k.shard) { puff(e.x, e.y, '#c8c4d0', 14); ring(e.x, e.y, 96, '#e8e4f0', .3); for (const q of W.foes) if (q !== e && !q.dead && hyp(q.x - e.x, q.y - e.y) < 96 + q.r) hurtFoe(q, W.k.shard * W.s.dmg * (1 + .3 * run.wave), 0, 0, { dot: 1, c: '#e8e4f0' }); }
   if (!W.over) rxDeath(e); goldFall(e); dishKill(e); ghostUp(e); moonKill(e, o); gearKill(e, o); lootKill(e); if (o.st) stickKill(e, o); if (o.q) quirkKill(e, o); if (hasRelic('r_pop') && !W.over && Math.random() < .22) boom(e.x, e.y, 84, 26 * ultD(), { dot: 1, c: '#ffd0a0' });
@@ -346,12 +350,18 @@ function stepGun(g, dt, o, mul = 1) {
   if (W.k.iai > 0 && W.p.still >= W.k.still && W.p.iai <= 0 && o !== W.buddy) { tally('iaido'); W.p.iai = .5; W.p.still = 0; ring(W.p.x, W.p.y, 70, '#fff', .25); act(W.p, 'iai', .3); W.fx.push({ k: 'slit', x: W.p.x + Math.cos(a) * 90, y: W.p.y + Math.sin(a) * 90, a, r: 190, c: '#fff', t: .24, T: .24 }); if (W.k.cut) evoCut(a); }
   const k = W.k; let d = dmgOf(g, mul); g.forge = 0; const ca = Math.cos(a), sa = Math.sin(a), op = { crit: (w.crit || 0) + (T.crit || 0), w: g.id }, mine = o === W.p; if (o === W.buddy) op.pal = 1; else if (o !== W.p && !o.clay) op.cl = 1; if (mine) fireSound(g.id); g.kick = 1; strike(o, g.id, a);
   if (mine && !w.melee && (w.set === 'ban' || g.id === 'riu')) kick(a + Math.PI, g.id === 'sung' ? 2.6 : 1.6);
-  if (k.six && !w.melee && ++W.shotN % k.six === 0) { d *= k.sixMul; g.hot = op.hot = 1; if (k.fan6) evoSix(o, d, op, e); say(x, y - 16, 'Bang!', '#ffd23f', 1); act(o, 'spin', .32); } else g.hot = 0; if (T) stickFire(g, o, d, op); if (g.ra) quirkFire(g, op, d); const my = g.ra > 2 && MYTHS[g.q], pic = my && g.q === g.id ? 'my_' + g.id : 0, big = (g.hot ? 1.6 : 1) * (g.ra ? quirkRg(g) : 1);
-  const go = (id, v, t, more = {}, b = a) => { const s = shot({ id, x, y, vx: Math.cos(b) * v, vy: Math.sin(b) * v, t, dmg: d, rot: b, o: op, hi: up, ...more, size: (more.size || 30) * big }); if (g.q === 'wide' && s.r > 0) s.r *= quirkRg(g); if (pic && id === g.id) s.pic = pic; my?.shot?.(s, { g }); return s; };
+  if (k.six && !w.melee && ++W.shotN % k.six === 0) { d *= k.sixMul; g.hot = op.hot = 1; if (k.fan6) evoSix(o, d, op, e); say(x, y - 16, 'Bang!', '#ffd23f', 1); act(o, 'spin', .32); } else g.hot = 0; if (T) stickFire(g, o, d, op); if (g.ra) quirkFire(g, op, d); const my = g.ra > 2 && MYTHS[g.q], alt = my && mythAlt(g), pic = my && g.q === g.id ? 'my_' + g.id : 0, big = (g.hot ? 1.6 : 1) * (g.ra ? quirkRg(g) : 1);
+  if (my && mine) op.mastery = g.q;
+  if (alt) op.mv = 1;
+  const go = (id, v, t, more = {}, b = a) => { const s = shot({ id, x, y, vx: Math.cos(b) * v, vy: Math.sin(b) * v, t, dmg: d, rot: b, o: op, hi: up, ...more, size: (more.size || 30) * big }); if (g.q === 'wide' && s.r > 0) s.r *= quirkRg(g); if (pic && id === g.id) s.pic = pic; if (!alt) my?.shot?.(s, { g, o }); return s; };
   const cone = (half, from = o) => { for (const q of W.foes) { const dx = q.x - from.x, dy = q.y - from.y, l = hyp(dx, dy) || 1; if (l > rg + q.r) continue; let z = Math.abs(Math.atan2(dy, dx) - a); if (z > Math.PI) z = TAU - z; if (z < half || l < q.r + 24) hurtFoe(q, d, dx / l * 280, dy / l * 280, op); } }; // sát người thì góc nào cũng trúng
   if((mine||o===W.buddy)&&g.soul){op.spirit=g.soul;op.spare=g.soul.pair==='0,7'?g.soul.shot%2===0:g.soul.i===7;d*=spiritPulse(g.soul,e,d,g.id);if(!d)return;}
   if ((mine || o===W.buddy) && (g.chain || g.mut)) d=wildFire(g,e,x,y,a,d,op);
-  my?.fire?.({ g, o, e, a, rg, d, op, up, mine, x, y, go, cone }); if (sp) return void sp.go({ g, o, e, a, rg, d, op, up, mine, x, y, go, cone });
+  if (alt || my?.fire) {
+    const attack = { g, o, e, a, rg, d, op, up, mine, x, y, go, cone };
+    if (alt) fireMythStyle(attack); else my.fire(attack);
+  }
+  if (sp) return void sp.go({ g, o, e, a, rg, d, op, up, mine, x, y, go, cone });
   switch (g.id) {
     case 'katana': g.swing = g.T = .16; if (mine) kick(a, 2); W.fx.push({ k: 'arc', x: o.x, y: o.y, r: rg, a, h: 1.1, t: .16, T: .16, hi: up }); cone(1.1); if (up) go('song', 520, .6, { pierce: 9, size: 56, r: 26, dmg: d * .6 }); break;
     case 'banhmi': g.swing = g.T = .2; if (mine) kick(a, 2); op.feed = up ? .25 : .1; W.fx.push({ k: 'arc', x: o.x, y: o.y, r: rg, a, h: .85, t: .18, T: .18, hi: up }); cone(.85); break;

@@ -201,6 +201,8 @@ Mỗi khung hình: `frame()` gọi `turn()` (trong đó có `step(dt)`, mô ph�
 
 **Súng Tune Up.** Ba khẩu `runmill`, `backpay`, `rubberstamp` có cờ `tune`. Món có cờ này nâng cấp bằng ngọc qua `tuneGun` đến cấp V (giá gốc 165 ngọc cho IV → V), áp dụng cả khi dán làm món phụ. `tuneOnly` chặn Merge, Fuse, Blind Date và Forbidden Fusion. Dấu Rubber Stamp nằm trên quái ở `e.rubberUntil`, đi theo quái khi lưu.
 
+**Myth Mastery.** Vũ khí Myth có dạng cố định, hiển thị không có cấp và không vào các công thức ghép. `MYTH_LV` chỉ dùng cho bảng sát thương và nhịp đánh, kể cả ván lưu cũ. `MYTH_MASTERY` trong `rarity.js` giữ thử thách và kiểu đánh thay thế của 20 món. Tiến độ từng món nằm ở `META.st.mythMastery`, lựa chọn của món đang cầm nằm ở `w.ms`. Bài `myth-mastery` kiểm đòn thật, Shop, Book và Continue.
+
 **Blind Date và Living Weapons.** `tape.js` giữ `chain` (tối đa bốn id), `mut`, `joins`, `spinCount` và `soul` trên vũ khí. Đòn phụ dùng `echoChain`, mỗi mắt xích chỉ gọi mắt tiếp theo một lần. Kiểm tra dữ liệu bằng `checkWild` và `checkSpirit`. Chơi thường và Endless mới có Blind Date, đột biến và linh hồn.
 
 **Black Bazaar.** Trong `rarity.js`, thứ tự `FORBIDDEN` là khóa lưu, chỉ nối cuối. Ngọc kiếm ở `META.st.pearls`, món đã mua ở `META.st.bazaar`, cấp thông thạo tính theo số lần lên IV. Trang bị chọn riêng trên máy. `run.black` là ô độc lập, qua màn mới giữ nguyên, ván mới về cấp I. Đổi nhiệm vụ thì sửa `blackTask` và sự kiện tương ứng. Bài `wild-fusion` kiểm cả bốn đợt. Bot với `PATCH="window.WILD=window.BAZ=1"` thử ghép tự do và lần lượt trang bị tám món, LOG in id/cấp/đã hấp thụ/số món có linh hồn trong túi.

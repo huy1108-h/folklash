@@ -1,6 +1,6 @@
 // Độ hiếm: Rumor (0), Tale (1), Legend (2), Myth (3). Càng nhiều người kể thì càng quý.
 // Vũ khí ghi hai trường: ra (1 tới 3) và q. Bậc 1 và 2 thì q là một tật trong QUIRKS; bậc 3 thì q là tên món trong MYTHS.
-// Cấp (lv) vẫn lo sát thương, độ hiếm chỉ thêm tật. Ghép, hợp thể, đưa cho bạn đều giữ bên hiếm hơn (takeRare, gọi từ passSticker).
+// Tale và Legend có cấp vũ khí như thường. Myth có dạng cố định và một kiểu đánh mở qua Mastery.
 // Tật đi theo mọi viên đạn trong op: op.q (tật), op.qv (độ mạnh), op.sd (sát thương của đòn), giống sticker.
 const RAR = [{ name: 'Rumor', c: '#8d8797' }, { name: 'Tale', c: '#3f8fe6' }, { name: 'Legend', c: '#f5b321' }, { name: 'Myth', c: '#e8352b' }];
 const RAR_PRICE = [1, 1.2, 1.55, 2.1], pct = v => Math.round(v * 100) + '%';
@@ -85,11 +85,119 @@ function gunSon(e, o) { // Son of a Gun: đạn đẻ ra đạn, tối đa 6 đ�
   W.fx.push({ k: 'muz', x: x + Math.cos(a) * 18, y: y + Math.sin(a) * 18, a, r: 24, t: .08, T: .08 }); if (!quiet('son', .07)) tone(700, 240, .08, 'square', .05); shot({ id: 'dan1', x, y, vx: Math.cos(a) * 760, vy: Math.sin(a) * 760, rot: a, t: .6, dmg: o.sd * .9, size: 24, r: 12, o: { ...o, kin: (o.kin || 0) + 1 }, hi: 1 });
 }
 
+
+/* ---------- Myth Mastery ---------- */
+// Cấp III chỉ dùng để đọc bảng sát thương và nhịp đánh. Người chơi thấy dạng Myth cố định.
+const MYTH_LV = 3;
+const isMythWeapon = w => w?.ra === 3 && Object.hasOwn(MYTHS, w.q);
+const canCombineGun = w => !!w && !tuneOnly(w.id) && !isMythWeapon(w);
+const weaponRank = w => isMythWeapon(w) ? 'Myth' : 'level ' + w.lv;
+const weaponStars = w => isMythWeapon(w) ? '' : stars(w.lv);
+// Mỗi món có một mục tiêu và một kiểu đánh thay cho hiệu ứng Myth gốc.
+const MYTH_MASTERY = {
+  nonla: ['moving', 35, 'Brim Shot', 'fan', .34],
+  katana: ['sweep', 8, 'Long Shadow', 'beam', .65],
+  bumer: ['sweep', 8, 'Roundabout', 'pulse', .45],
+  banhmi: ['kill', 24, 'Bread Spread', 'fan', .38],
+  gay: ['sweep', 8, 'Ground Floor', 'pulse', .56],
+  lao: ['elite', 20, 'Straight to the Point', 'beam', .8],
+  sung: ['kill', 26, 'Crossfire', 'fan', .38],
+  no: ['moving', 35, 'Drawn Out', 'beam', .68],
+  dep: ['sweep', 8, 'Cold Shoulder', 'snare', .32],
+  dan: ['sweep', 8, 'Solo Act', 'beam', .78],
+  bua: ['elite', 18, 'Thunder Circle', 'pulse', .62],
+  guong: ['sweep', 8, 'Frosted Glass', 'snare', .42],
+  phitieu: ['moving', 35, 'Starfall', 'fan', .32],
+  pizza: ['kill', 25, 'Deep Dish', 'pulse', .65],
+  riu: ['moving', 35, 'Chopping Block', 'beam', .67],
+  anvil: ['elite', 18, 'Heavy Foot', 'snare', .55],
+  phao: ['kill', 24, 'Fire Lane', 'beam', .72],
+  cards: ['elite', 18, 'Full House', 'fan', .42],
+  den: ['moving', 35, 'Night Watch', 'snare', .36],
+  voodoo: ['kill', 24, 'Close Knit', 'pulse', .52],
+};
+const MASTERY_GOAL = {
+  moving: n => `Land ${n} hits while moving.`,
+  sweep: n => `Hit 3 different foes in one attack ${n} times.`,
+  elite: n => `Land ${n} hits on champions, elites or bosses.`,
+  kill: n => `Defeat ${n} foes with this weapon.`,
+};
+const MASTERY_STYLE = {
+  fan: 'Every second attack fans out 3 piercing shots.',
+  beam: 'Every second attack fires a narrow piercing beam.',
+  pulse: 'Every second attack releases a shockwave around you.',
+  snare: 'Every second attack makes a burst that slows nearby foes.',
+};
+const mythProgress = id => Math.min(MYTH_MASTERY[id][1], META.st.mythMastery?.[id] || 0);
+const mythMastered = id => mythProgress(id) >= MYTH_MASTERY[id][1];
+const mythAlt = w => isMythWeapon(w) && w.ms === 1 && mythMastered(w.q);
+const activeMyths = () => [...withSubs(W.guns), ...(W.buddy?.guns || [])].filter(mythAlt);
+const mythTrials = new WeakMap(); // theo gói đòn, khỏi lưu tham chiếu tới quái
+function mythTrial(e, op, kill = false) {
+  const id = op.mastery, r = G.run;
+  if (!id || !MYTH_MASTERY[id] || op.dot || e.f.prize || e.f.egg || !plainRun(r) || r.vil || gymHeld || mythMastered(id)) return;
+  const [goal, need] = MYTH_MASTERY[id];
+  if (kill !== (goal === 'kill')) return;
+  if (goal === 'moving' && !W.p.moving || goal === 'elite' && !(e.f.champ || e.f.elite || e.f.boss)) return;
+  if (goal === 'sweep') {
+    let hit = mythTrials.get(op);
+    if (!hit) { hit = new Set(); mythTrials.set(op, hit); }
+    if (hit.size >= 3) return;
+    hit.add(e);
+    if (hit.size < 3) return;
+  }
+  const count = mythProgress(id) + 1;
+  (META.st.mythMastery ||= {})[id] = count;
+  G.questDirty = true;
+  if (count === need) {
+    news.push({ ic: 'my_' + id, name: MYTHS[id].name, s: 'Mastery unlocked. Choose its attack in the shop.' });
+    saveMeta();
+  }
+}
+function fireMythStyle(c) {
+  const { g, e, o, x, y, a, d, rg, op } = c, [, , , kind, mul] = MYTH_MASTERY[g.q];
+  g.mythBeat = !g.mythBeat;
+  if (g.mythBeat) return;
+  const hit = sub(op, '#debaff'), damage = d * mul;
+  if (kind === 'fan') {
+    for (const b of [a - .28, a, a + .28]) shot({ id: 'my_' + g.q, x, y, vx: Math.cos(b) * 590, vy: Math.sin(b) * 590, t: .52, r: 12, size: 28, pierce: 3, dmg: damage, o: hit, rot: b });
+  } else if (kind === 'beam') {
+    ray(x, y, a, Math.max(180, rg) * 1.35, 9, damage, hit, undefined, '#d999ff');
+  } else if (kind === 'pulse') {
+    const r = 122 * area();
+    ring(o.x, o.y, r, '#d999ff', .3);
+    whirl(o, r, damage, 180, hit);
+  } else {
+    const r = 85 * area();
+    ring(e.x, e.y, r, '#9ad8ff', .3);
+    for (const q of foesIn(r, e.x, e.y)) {
+      hurtFoe(q, damage, 0, 0, hit);
+      if (!q.dead) afflict(q, 'slow');
+    }
+  }
+}
+function mythMasteryHTML(id, w) {
+  const [goal, need, name, style] = MYTH_MASTERY[id], n = mythProgress(id), on = n >= need;
+  return `<section class="myth-mastery"><h3>${w && hostOf(w) ? `${MYTHS[id].name} Mastery` : 'Mastery'} <small>${on ? 'Unlocked' : `${n}/${need}`}</small></h3>
+    ${on ? '' : `<p>${MASTERY_GOAL[goal](need)} <small>Standard runs and Endless</small></p>`}
+    <p><b>${name}</b> ${MASTERY_STYLE[style]}</p>
+    ${w && on && G.phase === 'shop' && $('pause').hidden && arms(G.run).includes(w) ? `<div class="row"><button data-myth-mode="${armKey(w)}:0" aria-pressed="${!mythAlt(w)}">Original</button><button data-myth-mode="${armKey(w)}:1" aria-pressed="${mythAlt(w)}">${name}</button></div>` : ''}</section>`;
+}
+function pickMythStyle(key) {
+  if (G.phase !== 'shop' || !$('pause').hidden) return;
+  const [at, style] = key.split(':'), w = armAt(at);
+  if (!isMythWeapon(w) || !mythMastered(w.q) || (style !== '0' && style !== '1')) return;
+  w.ms = +style;
+  drawShop();
+  openInfo('g:' + parseInt(at, 10));
+  $('info').querySelector(`[data-myth-mode="${key}"]`)?.focus({ preventScroll: true });
+}
+
 /* ---------- đọc độ hiếm của một món ---------- */
 const mythic = w => w.ra === 3 && w.q === w.id, gunName = w => wildPic(w) ? WILD_SECRET[wildSecret(w)][2] : mythic(w) ? MYTHS[w.q].name : WEAPONS[w.id].name, gunPic = w => w.lv === 5 && tuneOnly(w.id) ? w.id + '_v' : wildPic(w) || (mythic(w) ? 'my_' + w.id : w.id);
 const quirkV = w => QUIRKS[w.q]?.v[Math.min(w.ra, 2) - 1], quirkOf = w => !w.ra ? null : w.ra > 2 ? { name: MYTHS[w.q].name, ic: 'my_' + w.q, s: MYTHS[w.q].pow } : { name: QUIRKS[w.q].name, ic: QUIRKS[w.q].ic, s: QUIRKS[w.q].s(quirkV(w)) };
-const goodRa = w => { const ok = w && [1, 2, 3].includes(w.ra) && Object.hasOwn(w.ra > 2 ? MYTHS : QUIRKS, w.q || ''); if (w && !ok) { delete w.ra; delete w.q; } return w; };
-const gunCopy = w => ({ ...(w.joins && {joins:w.joins}), ...(w.soul && {soul:{...w.soul}}), ...(w.chain && {chain:w.chain.slice()}), ...(w.mut && {mut:w.mut.slice()}), id: w.id, lv: w.lv, ...(w.ra && { ra: w.ra, q: w.q }), ...(w.tp && { tp: gunCopy(w.tp) }) });
+const goodRa = w => { const ok = w && [1, 2, 3].includes(w.ra) && Object.hasOwn(w.ra > 2 ? MYTHS : QUIRKS, w.q || ''); if (w && !ok) { delete w.ra; delete w.q; } if (isMythWeapon(w)) { w.lv = MYTH_LV; if (w.ms !== 1) delete w.ms; } else if (w) delete w.ms; return w; };
+const gunCopy = w => ({ ...(w.joins && {joins:w.joins}), ...(w.soul && {soul:{...w.soul}}), ...(w.chain && {chain:w.chain.slice()}), ...(w.mut && {mut:w.mut.slice()}), id: w.id, lv: isMythWeapon(w) ? MYTH_LV : w.lv, ...(isMythWeapon(w) && w.ms === 1 ? { ms: 1 } : {}), ...(w.ra && { ra: w.ra, q: w.q }), ...(w.tp && { tp: gunCopy(w.tp) }) });
 function takeRare(to, from) { if (from?.ra > (to.ra || 0)) { to.ra = from.ra; to.q = from.q; } } // giữ bên hiếm hơn; bằng nhau thì giữ tật của món đang nâng
 function goodRares(r) { // ván lưu: độ hiếm lạ thì bỏ
   for (const w of [...r.weapons, ...r.offers, ...(r.sold || []), r.heir, ...(r.buddy?.g || []), ...(r.haunt?.guns || [])]) if (w && !w.gear) { goodRa(w); goodTape(w); checkWild(w); if(w.tp) checkWild(w.tp); } if (r.tape !== undefined && !(Number.isInteger(r.tape) && r.tape > 0 && r.tape < 10)) delete r.tape;
@@ -98,8 +206,8 @@ function goodRares(r) { // ván lưu: độ hiếm lạ thì bỏ
 /* ---------- bốc độ hiếm cho một món trong shop ---------- */
 const RARE_AT = w => { const n = Math.min(w, 12); return [w < 4 ? 0 : .004 + .0025 * (n - 3), w < 2 ? 0 : .015 + .011 * (n - 1), .1 + .025 * n]; }; // [Myth, Legend, Tale] ở wave thứ w
 function rollRare(run) { const [m, l, t] = RARE_AT(run.wave), k = 1 + stats(run).luck * .3, z = Math.random() / k; return z < m ? 3 : z < m + l ? 2 : z < m + l + t ? 1 : 0; }
-function rareGun(run, o, pool) { // Myth thì đổi hẳn sang một trong mười hai món, ưu tiên món đang cầm
-  const ra = rollRare(run); if (!ra) return o; if (ra === 3) { const L = Object.keys(MYTHS).filter(k => !run.weapons.some(w => w.q === k)), mine = L.filter(k => run.weapons.some(w => w.id === k)); if (!L.length) return o; o.q = o.id = pick(mine.length && Math.random() < .5 ? mine : L); } else o.q = pick(Object.keys(QUIRKS)); o.ra = ra; return o;
+function rareGun(run, o, pool) { // Myth đổi sang một mẫu có sẵn, đôi lúc ưu tiên vũ khí đang cầm
+  const ra = rollRare(run); if (!ra) return o; if (ra === 3) { const L = Object.keys(MYTHS).filter(k => !run.weapons.some(w => w.q === k)), mine = L.filter(k => run.weapons.some(w => w.id === k)); if (!L.length) return o; o.q = o.id = pick(mine.length && Math.random() < .5 ? mine : L); o.lv = MYTH_LV; } else o.q = pick(Object.keys(QUIRKS)); o.ra = ra; return o;
 }
 
 /* ---------- trong trận ---------- */
@@ -115,23 +223,23 @@ function quirkHit(e, o, d) { // đòn vừa trúng; d là sát thương trước
   const q = o.q; if (q === 'hop') { const L = foesIn(200, e.x, e.y).filter(z => z !== e).slice(0, o.qv); for (const z of L) { if (W.fx.length < 220) W.fx.push({ k: 'line', x: e.x, y: e.y - 6, vx: (z.x - e.x) * 6, vy: (z.y - e.y) * 6, t: .15, T: .15, c: '#ffffff' }); hurtFoe(z, d * .3, 0, 0, sub(o, '#cfe8ff')); } }
   else if (q === 'last') { if (e.hp > 0 && e.hp < e.hp0 * o.qv && !e.f.boss && !e.f.champ && !e.f.elite && !(e.guard > 0)) { say(e.x, e.y - 34, 'The end', '#e8e4f0'); hurtFoe(e, e.hp + 1, 0, 0, sub(o, '#e8e4f0')); } }
   else if (q === 'chill') { if ((W.chillN = (W.chillN || 0) + 1) % o.qv) return; if (e.f.boss) return afflict(e, 'shock'); e.ice = Math.max(e.ice, e.f.champ ? .4 : 1); e.star = 0; puff(e.x, e.y, '#c8f0ff', 5); }
-  else MYTHS[q]?.hit?.(e, o, d);
+  else if (!o.mv) MYTHS[q]?.hit?.(e, o, d);
 }
 function quirkKill(e, o) {
   if (W.over) return; if (o.q === 'pop') { const r = 76 * area(); ring(e.x, e.y, r, '#ffd23f', .26); puff(e.x, e.y, '#ffe9b0', 5); W.fx.push({ k: 'flash', x: e.x, y: e.y, r: r * .5, t: .09, T: .09 }); if (!quiet('qpop', .07)) noise(620, 160, .16, .22, .9); for (const z of foesIn(r, e.x, e.y)) if (z !== e) hurtFoe(z, o.sd * o.qv, 0, 0, sub(o, '#ffe15a')); }
-  else MYTHS[o.q]?.kill?.(e, o);
+  else if (!o.mv) MYTHS[o.q]?.kill?.(e, o);
 }
 
 /* ---------- giao diện: khung màu và vài chấm nhỏ; chữ chỉ hiện khi chạm vào ---------- */
 const rarCls = w => w.ra ? ' rar' + w.ra : '', rarPips = w => w.ra ? `<span class="rp" role="img" aria-label="${RAR[w.ra].name}" title="${RAR[w.ra].name}">${'<i></i>'.repeat(w.ra)}</span>` : '';
 const rarTag = ra => ra ? `<span class="rtag rar${ra}">${RAR[ra].name}</span>` : '';
-const gunFace = g => img(luckyGunPic(g), 100) + stkBadge(g) + rarPips(g) + stars(g.lv) + sideFace(g);
+const gunFace = g => img(luckyGunPic(g), 100) + stkBadge(g) + rarPips(g) + weaponStars(g) + sideFace(g);
 const quirkLine = o => mythic(o) ? `<p>${MYTHS[o.q].s}</p>` : `<p class="qk">${ic(quirkOf(o).ic)}<span>${quirkOf(o).name}</span></p>`;
-const quirkNote = w => { const q = quirkOf(w); return q ? `<p class="ultp rar${w.ra}">${img(q.ic, 100)}<span><b>${mythic(w) ? WEAPONS[w.id].name : q.name}<em>${RAR[w.ra].name}</em></b>${q.s}</span></p>` : ''; };
+const quirkNote = w => { const q = quirkOf(w); return q ? `<p class="ultp rar${w.ra}">${img(q.ic, 100)}<span><b>${isMythWeapon(w) ? 'Original' : q.name}<em>${RAR[w.ra].name}</em></b>${q.s}</span></p>` : ''; };
 const keepsQuirk = (a, b) => { const w = (b.ra || 0) > (a.ra || 0) ? b : a; return a.ra && b.ra ? `<span class="kq" title="Keeps ${quirkOf(w).name}">${ic(quirkOf(w).ic, 'Keeps ' + quirkOf(w).name)}</span>` : ''; }; // hai món đều hiếm: báo trước tật nào ở lại
 
-const mythsSeen = () => Object.keys(MYTHS).filter(k => META.st.wr?.[k] > 2);
-const mythInfo = k => { const q = MYTHS[k]; return mythsSeen().includes(k) ? `${img('my_' + k, 130)}<h2>${q.name}</h2><div class="chips">${rarTag(3)}${chip(k, WEAPONS[k].name)}</div><p>${q.pow}</p>` : `<span class="tl dark big">${img('my_' + k, 130)}</span><h2>???</h2><p>A ${rarTag(3)} version of ${WEAPONS[k].name}. Very rare, and never before wave 5.</p>`; };
+const mythsSeen = () => Object.keys(MYTHS).filter(k => META.st.wr?.[k] > 2 || META.st.myth?.[k]);
+const mythInfo = k => { const q = MYTHS[k]; return mythsSeen().includes(k) ? `${img('my_' + k, 130)}<h2>${q.name}</h2><div class="chips">${rarTag(3)}${chip(k, WEAPONS[k].name)}</div><p>${q.pow}</p>${mythMasteryHTML(k)}` : `<span class="tl dark big">${img('my_' + k, 130)}</span><h2>???</h2><p>A fixed ${rarTag(3)} form of ${WEAPONS[k].name} with its own Mastery. Appears from wave 5.</p>`; };
 
 /* ---------- hình ---------- */
 const redye = (id, m) => ART[id].map(([c, d, w, s]) => s ? [c, d, w, m[s] || s] : w === undefined ? [m[c] || c, d] : [m[c] || c, d, w]); // cùng dáng, đổi màu
@@ -340,7 +448,7 @@ function blackStep(q,dt) {
 // Đợt 148. Chỉ lấy vũ khí chính. Trả sticker và món dán về túi.
 function blackAbsorb(j){
   const r=G.run,q=r.black,w=r.weapons[j];
-  if(G.phase!=='shop'||!q||q.lv!==4||q.fed||!w||tuneOnly(w.id))return;
+  if(G.phase!=='shop'||!q||q.lv!==4||q.fed||!canCombineGun(w))return;
   q.fed=w.id; q.echo=0;
   if(q.soul&&w.soul){
     const pair=[q.soul.i,w.soul.i].sort().join(',');
@@ -364,9 +472,9 @@ function blackFusion(q){
   if(q.fed)return note(q.fed,'Forbidden Fusion',blackPromise(q,q.fed));
   if(q.lv!==4)return '<p>Reach IV to absorb a weapon.</p>';
   if(G.phase!=='shop')return '<p>Visit the shop to fuse.</p>';
-  if(!G.run.weapons.some(w=>!tuneOnly(w.id)))return '<p>Find a weapon that can be absorbed.</p>';
+  if(!G.run.weapons.some(canCombineGun))return '<p>Find a weapon that can be absorbed.</p>';
   return '<p>Pick a weapon to absorb</p><div class="blackFeed">'+G.run.weapons.map((w,i)=>
-    tuneOnly(w.id)?'':'<button data-info="feed:'+i+'" aria-label="'+gunName(w)+'" title="'+gunName(w)+'">'+img(gunPic(w),80)+stars(w.lv)+'</button>').join('')+'</div>';
+    !canCombineGun(w)?'':'<button data-info="feed:'+i+'" aria-label="'+gunName(w)+'" title="'+gunName(w)+'">'+img(gunPic(w),80)+stars(w.lv)+'</button>').join('')+'</div>';
 }
 function blackEcho(q,e,d,o){
   if(!q.fed||++q.echo%3)return;

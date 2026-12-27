@@ -11,7 +11,7 @@ const armAt = k => { const w = G.run.weapons[parseInt(k)]; return String(k).ends
 const mates = w => G.run.weapons.filter(o => o !== w && o.tp !== w && grows(w, o));
 const eaters = w => arms(G.run).filter(o => o !== w && o !== w.tp && (o.id !== w.id || !G.run.weapons.includes(o)) && grows(o, w)); // món đang chờ ăn w: món hợp thể, hay món phụ cùng loại
 function partners(w) { // mỗi món ra lò một dòng: ghép với món cấp cao nhất
-  const L = {}; if (w.lv < 2 || !G.run.weapons.includes(w)) return []; for (const o of G.run.weapons) { const id = o !== w && o.lv >= 2 && fusionOf(w.id, o.id); if (id && !(L[id]?.o.lv >= o.lv)) L[id] = { id, o }; } return Object.values(L).sort((a, b) => b.o.lv - a.o.lv || (WEAPONS[b.id].tri || 0) - (WEAPONS[a.id].tri || 0));
+  const L = {}; if (!canCombineGun(w) || w.lv < 2 || !G.run.weapons.includes(w)) return []; for (const o of G.run.weapons) { const id = o !== w && canCombineGun(o) && o.lv >= 2 && fusionOf(w.id, o.id); if (id && !(L[id]?.o.lv >= o.lv)) L[id] = { id, o }; } return Object.values(L).sort((a, b) => b.o.lv - a.o.lv || (WEAPONS[b.id].tri || 0) - (WEAPONS[a.id].tri || 0));
 }
 
 /* ---------- băng keo ---------- */
@@ -31,7 +31,7 @@ function goodTape(w) { // bản lưu: món phụ lạ thì bỏ
 }
 
 /* ---------- trong trận ---------- */
-const newGun = (w, i, more) => ({ ...w, i, t: rnd(.2, .8), a: 0, swing: 0, away: 0, ...more });
+const newGun = (w, i, more) => ({ ...w, lv: isMythWeapon(w) ? MYTH_LV : w.lv, i, t: rnd(.2, .8), a: 0, swing: 0, away: 0, ...more });
 const makeGuns = run => run.weapons.map((w, i) => { const g = newGun(w, i); if (w.tp) g.sub = newGun(w.tp, i, { hy: w.hy, host: g }); return g; });
 function fireGun(g, dt, o, mul = 1) { stepGun(g, dt, o, mul); if (g.sub) stepGun(g.sub, dt, o, mul * SIDE); }
 const withSubs = L => L.some(g => g.sub) ? L.flatMap(g => g.sub ? [g.sub, g] : [g]) : L; // món phụ vẽ trước, nằm sau lưng món chính
@@ -67,16 +67,16 @@ function mixBtns(w) { // nút hợp thể (mỗi công thức một nút) và n�
 }
 function sideRow(w) { // món phụ: một dòng dưới món chính
   const t = w.tp; if (!t) return ''; const r = G.run, shop = $('pause').hidden && G.phase === 'shop', m = shop && mates(t).find(o => o !== w), room = r.weapons.length < maxGuns(r);
-  return `<div class="sidebox"><span class="slot lv${t.lv}${rarCls(t)}">${gunFace(t)}</span><span class="sdn"><b>ft. ${gunName(t)}</b><small>Sidekick, ${Math.round(SIDE * 100)}% power</small></span>${shop ? `<span class="sdb">${m ? eatBtn(t, m, { gold: 1 }) : tuneBtn(r, t)}<button data-untape="${r.weapons.indexOf(w)}" ${room ? '' : 'disabled'} title="${room ? 'The tape is used up' : 'Needs a free slot'}">Untape</button></span>` : ''}</div>`;
+  return `<div class="sidebox"><span class="slot lv${t.lv}${rarCls(t)}">${gunFace(t)}</span><span class="sdn"><b>ft. ${gunName(t)}</b><small>Sidekick, ${Math.round(SIDE * 100)}% power</small></span>${shop ? `<span class="sdb">${m ? eatBtn(t, m, { gold: 1 }) : tuneBtn(r, t)}<button data-untape="${r.weapons.indexOf(w)}" ${room ? '' : 'disabled'} title="${room ? 'The tape is used up' : 'Needs a free slot'}">Untape</button></span>` : ''}</div>${isMythWeapon(t) ? mythMasteryHTML(t.q, t) : ''}`;
 }
 function tapeInfo(r, a, b) { // chọn món chính, chọn món phụ, rồi dán
   const [i, j] = [a, b].map(k => k === '' || k === undefined || !canTape(r, r.weapons[+k]) ? -1 : +k), A = r.weapons[i], B = i === j ? null : r.weapons[j], key = (x, y) => `T:${x < 0 ? '' : x}:${y < 0 ? '' : y}`;
   const cell = (w, k, s) => `<span class="${w ? 'on' : ''}"><em>${s}</em>${w ? `<button class="slot lv${w.lv}${rarCls(w)}" data-info="${k}" aria-label="Put ${gunName(w)} back">${gunFace(w)}</button>` : '<i class="slot empty"></i>'}<small>${w ? gunName(w) : ''}</small></span>`;
   return `<div class="tpic">${img('i_tape', 130)}</div><h2>Duct Tape</h2><p>Two weapons, one slot. The sidekick fights at ${Math.round(SIDE * 100)}% power.</p><div class="recipe tapem">${cell(A, key(-1, j), 'Main')}<i>+</i>${cell(B, key(i, -1), 'Sidekick')}</div>
-  <div class="slots">${r.weapons.map((w, n) => n === i || n === j ? '' : `<button class="slot lv${w.lv}${rarCls(w)}" ${canTape(r, w) ? `data-info="${A ? key(i, n) : key(n, j)}"` : 'disabled'} aria-label="${gunName(w)} level ${w.lv}">${gunFace(w)}</button>`).join('')}</div>
+  <div class="slots">${r.weapons.map((w, n) => n === i || n === j ? '' : `<button class="slot lv${w.lv}${rarCls(w)}" ${canTape(r, w) ? `data-info="${A ? key(i, n) : key(n, j)}"` : 'disabled'} aria-label="${gunName(w)} ${weaponRank(w)}">${gunFace(w)}</button>`).join('')}</div>
   <div class="row"><button class="gold" data-tape="${i},${j}" ${A && B ? '' : 'disabled'}>${ic('i_tape')}Tape it</button></div>`;
 }
-const recipeRow = f => { const [a, b] = WEAPONS[f].fuse, has = k => G.run?.weapons.some(w => w.id === k && w.lv >= 2) ? 'on' : '', cell = (k, c = '') => `<span class="${c}">${img(k, 100)}<small>${WEAPONS[k].name}</small></span>`; return `<div class="recipe">${cell(a, has(a))}<i>+</i>${cell(b, has(b))}<i>=</i>${cell(f, 'out')}</div>`; };
+const recipeRow = f => { const [a, b] = WEAPONS[f].fuse, has = k => G.run?.weapons.some(w => w.id === k && canCombineGun(w) && w.lv >= 2) ? 'on' : '', cell = (k, c = '') => `<span class="${c}">${img(k, 100)}<small>${WEAPONS[k].name}</small></span>`; return `<div class="recipe">${cell(a, has(a))}<i>+</i>${cell(b, has(b))}<i>=</i>${cell(f, 'out')}</div>`; };
 const recipe = id => { // công thức làm ra món này, và những món làm được từ nó
   const w = WEAPONS[id], L = [...(w.fuse ? [id] : []), ...FUSED.filter(k => WEAPONS[k].fuse.includes(id))]; if (!L.length) return ''; const eat = w.tri ? partsOf(id) : [];
   return L.map(recipeRow).join('') + (eat.length ? `<p class="hintp eats">Levels up by eating${eat.map(k => `<span title="${WEAPONS[k].name}">${img(k, 60)}</span>`).join('')}</p>` : L.some(k => k !== id) ? `<p class="hintp">Fuse both at ${stars(2)} or higher</p>` : '');
@@ -139,7 +139,7 @@ function wildRoll(g,a,b,roll) {
   } else if (a.mut || b.mut || roll < .26) g.mut = a.mut || b.mut || [Math.floor(rnd(5))];
 }
 function wildFits(a,b) {
-  return plainRun(G.run) && a && b && a!==b && a.id!==b.id && !tuneOnly(a.id) && !tuneOnly(b.id) && (a.chain?.length||0)+(b.chain?.length||0)<4;
+  return plainRun(G.run) && a && b && a!==b && a.id!==b.id && canCombineGun(a) && canCombineGun(b) && (a.chain?.length||0)+(b.chain?.length||0)<4;
 }
 function blindFuse(i,j) {
   const r=G.run, a=r.weapons[i], b=r.weapons[j];

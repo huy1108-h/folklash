@@ -1258,3 +1258,10 @@ Vũ khí có linh hồn sau hai lần Fuse hoặc đạt Forbidden IV. Tám tín
 - Thêm **Pause → Settings → Character Stats** để xem máu hiện tại và tối đa, tốc độ chạy, chí mạng, giáp, sát thương, tốc độ đánh, tầm đánh, hồi máu, tầm nhặt và cơ hội hồi máu khi hạ quái.
 - Trong trận đọc chỉ số và hiệu ứng đang có trên tướng. Giữa các wave tính lại từ trang bị, tài năng và các hiệu ứng theo ván. Phần thưởng riêng theo vũ khí hoặc mục tiêu áp dụng khi ra đòn.
 - Bài `character-stats` kiểm số liệu từ đồ và buff, cập nhật khi đổi trang bị tại Shop, cùng năm cỡ màn hình. Bot Samurai ở Checkmate Court, Danger 3, cho kết quả giống nhau trước và sau trong kịch bản cố định, thắng 8/10 ván mỗi lượt. Toàn bộ 159 bài qua, fuzz qua 53 ván và monkey qua 691 lượt bấm.
+## Myth Mastery (27/12/2026)
+
+- Cả 20 vũ khí Myth dùng dạng cố định với sức mạnh cơ bản tương đương cấp III cũ. Myth không Merge, Fuse, Blind Date hay bị Forbidden hấp thụ. Ván lưu cũ tự đổi về dạng cố định và giữ các thuộc tính đi kèm như sticker và băng keo.
+- Mỗi món có một thử thách riêng trong ván thường và Endless. Hoàn thành sẽ mở vĩnh viễn một cách đánh thay cho hiệu ứng Myth ban đầu. Chọn **Original** hoặc kiểu mới trong bảng chi tiết của món đang cầm ở Shop. Lựa chọn và nhịp đòn thay thế đi theo ván đang chơi.
+- **Book → Weapons → Myths** hiện mục tiêu, tiến độ, mô tả kiểu đánh và dấu đã mở Mastery. Tỉ lệ gặp Myth giữ nguyên. Giá mua bán của Myth dùng cùng một mốc cố định.
+- Bài `myth-mastery` kiểm cả 20 thử thách bằng đòn đánh trong trận, chặn ghép, mở và đổi kiểu đánh, Continue, Book và năm cỡ màn hình. Bot Samurai ở Bronze Drum, Danger 3, với Edge Lord có sẵn thắng 9/10 trên bản trước, 10/10 với Original và 9/10 với Long Shadow.
+- Toàn bộ 160 bài qua, gồm `start-menu` và `save-size` khi chạy lại riêng. Fuzz qua 46 ván với hạt `527361`, monkey qua 618 lượt bấm và `widths` qua 21 cỡ màn hình.

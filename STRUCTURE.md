@@ -58,7 +58,7 @@ folklash/
 │   │   ├── trophy.js       Chiến lợi phẩm của trùm
 │   │   ├── evolve.js       Plot Twist: 8 tướng đầu tiến hoá giữa ván, kèm hình 8 dạng mới
 │   │   ├── split.js        Split Decision: 32 vũ khí cấp 4 chọn 1 trong 2 kiểu đánh, kèm cảnh diễn trên thẻ và W.turnWork
-│   │   ├── rarity.js       Black Bazaar, Forbidden, nhiệm vụ thức tỉnh và độ hiếm: 12 tật, 20 vũ khí Myth, tỉ lệ ra hàng, khung màu và hình
+│   │   ├── rarity.js       Black Bazaar, Forbidden, nhiệm vụ thức tỉnh và độ hiếm: 12 tật, 20 vũ khí Myth cố định có Mastery, tỉ lệ ra hàng, khung màu và hình
 │   │   ├── tape.js         Blind Date, đột biến, linh hồn vũ khí, băng keo và món phụ, ghép ba, các nút Fuse và Merge trong bảng vũ khí
 │   │   ├── weather.js      Under the Weather: sáu kiểu trời, khí hậu từng map, dự báo trong shop, con cóc đổi trời
 │   │   ├── cryptids.js     Cryptid Currency & Blurry Mart: tám sinh vật bí ẩn, đồng xu trong shop và quỹ ngoài ván, 4 kỷ vật, Gold Film, 3 đồ nghề săn, trang Book
@@ -194,7 +194,7 @@ Cột "Tìm chữ" là chữ để tìm (Ctrl+F) trong file đó.
 | Độ hiếm: tên, màu, giá, tỉ lệ ra ở từng wave | `js/play/rarity.js` | `const RAR`, `RAR_PRICE`, `RARE_AT` |
 | Băng keo, món phụ, nút Fuse và Merge | `js/play/tape.js` | `const SIDE`, `tapeUp`, `partners` |
 | Phản ứng giữa hai hiệu ứng: tên, độ mạnh, bao nhiêu lần thì lên cấp | `js/play/react.js` | `const REACT`, `const MASS`, `RX_AT` |
-| Tật của vũ khí, vũ khí Myth | `js/play/rarity.js` | `const QUIRKS`, `const MYTHS` |
+| Tật của vũ khí, vũ khí Myth và Mastery | `js/play/rarity.js` | `QUIRKS`, `MYTHS`, `MYTH_MASTERY` |
 | Giáp hiếm thêm bao nhiêu chỉ số, chiêu của bộ Legend | `js/play/gear.js` | `GEAR_UP`, `LEGEND_SUIT` |
 | Món ăn: vị, công thức, chỉ số, độ mạnh ba cấp | `js/play/cook.js` | `const TASTE`, `const DISH` |
 | Ngã ba và phần thưởng | `js/play/roads.js` | `JOBS` |
