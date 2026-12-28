@@ -20,6 +20,44 @@ bad('cap quai',f.o.join()==='0,1,1,2,2,3,1',f.o);bad('chuyen mo dung cap',f.h);
 /* quà: nửa trang được xu một lần, trọn trang mở trang phục và thú cưng */
 const q=await p.evaluate(()=>{const o={};META.got={};META.st.met={};const K=Object.keys(MEETS);for(const k of K.slice(0,10))META.st.met[k]=1;const c=coins();o.nua=[giftLv('npc'),claimGift('npc'),coins()-c,claimGift('npc'),skinOpen('giong',giftSkin('npc'))];for(const k of K)META.st.met[k]=1;o.tron=[claimGift('npc'),coins()-c,skinOpen('giong',giftSkin('npc')),skinOpen('robin',giftSkin('npc'))];chosen='giong';useGift('npc');o.mac=skinNow('giong')===giftSkin('npc');o.pet0=[petOwned('zombie'),buyPet('zombie')];META.got.p_foe=2;o.pet=petOwned('zombie');useGift('foe');o.dat=petNow();return o});
 bad('nua trang',JSON.stringify(q.nua)==='[1,1,60,0,false]',q.nua);bad('tron trang',JSON.stringify(q.tron)==='[2,60,true,true]',q.tron);bad('mac qua',q.mac);bad('pet qua',!q.pet0[0]&&!q.pet0[1]&&q.pet&&q.dat==='zombie',q);
+// Tiến độ Strangers phải khớp với các ô và quà, kể cả khi bản lưu có khóa thừa.
+const strangers = await p.evaluate(() => {
+  const ids = Object.keys(MEETS), unseen = ids.at(-2);
+  META.got.p_npc = 1;
+  META.st.met = { ...Object.fromEntries(ids.filter(id => id !== unseen).map(id => [id, 1])), toString: 1, valueOf: 1, retired_stranger: 1 };
+  page = 'npc';
+  openBook();
+  const progress = () => [
+    $('ach').querySelector('h1 small').textContent,
+    $('ach').querySelectorAll('[data-info^="s:"]:not(.dark)').length,
+    $('ach').querySelector('[role="progressbar"]').getAttribute('aria-valuenow'),
+    giftLv('npc'),
+  ];
+  const missing = progress();
+  const blocked = claimGift('npc') === 0;
+  META.st.met[unseen] = 0;
+  drawBook();
+  const zero = progress();
+  flag('met', unseen);
+  drawBook();
+  const full = progress();
+  const claimed = claimGift('npc') === 2;
+  META.st.met[unseen] = 0;
+  drawBook();
+  return { missing, blocked, zero, full, claimed, kept: giftGot('npc'), total: ids.length };
+});
+const {missing, blocked, zero, full, claimed, kept, total} = strangers;
+const partial = [`${total - 1}/${total}`, total - 1, String(Math.round((total - 1) * 100 / total)), 1];
+bad('dem Strangers',JSON.stringify(missing)===JSON.stringify(partial)&&JSON.stringify(zero)===JSON.stringify(partial),strangers);
+bad('qua Strangers',blocked&&claimed&&kept===2&&JSON.stringify(full)===JSON.stringify([`${total}/${total}`,total,'100',2]),strangers);
+if (process.env.PICS) {
+  for (const [width,height] of [[1280,720],[390,844],[360,640],[844,390],[850,700]]) {
+    await p.setViewportSize({width,height});
+    await p.evaluate(() => turnPage());
+    await p.waitForFunction(() => [...$('ach').querySelectorAll('.tiles img')].every(img => !img.getAttribute('src').startsWith(LATER)));
+    await p.screenshot({path:`book-strangers-${width}x${height}.png`});
+  }
+}
 /* bộ đếm trong trận: đứng cách xa quái, đi bộ, vũ khí hạ quái; lưu giữa trận vẫn còn */
 const w=await p.evaluate(()=>{const o={};META.st.gk={};META.st.metres=0;store.set({pet:'',pins:[]});newRun('samurai','drum');G.run.omens={};G.run.wave=3;startFight();W.spawnT=99;W.marks=[];W.foes=[];W.p.inv=99;const e=spawnFoe('cuongthi',300,0)||W.foes[0];for(let i=0;i<30;i++)step(1/60);o.xa=!W.near;W.foes[0].x=W.p.x+20;W.foes[0].y=W.p.y;step(1/60);o.gan=!!W.near;input.x=1;for(let i=0;i<60;i++)step(1/60);input.x=0;o.di=W.road>0;o.luu=['near','idle','road','smack'].every(k=>FROZEN.includes(k));for(let i=0;i<9;i++)spawnFoe('matroi',60,i*4);for(let i=0;i<400;i++){W.p.inv=9;step(1/60)}o.gk=Object.values(META.st.gk).reduce((a,b)=>a+b,0);return o});
 bad('xa quai',w.xa&&w.gan,w);bad('di bo',w.di&&w.luu,w);bad('vu khi ha quai',w.gk>0,w);

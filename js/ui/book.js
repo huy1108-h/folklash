@@ -2,9 +2,10 @@
 // Luật huy hiệu và bộ đếm nằm ở js/play/badges.js. Vài trang cũ vẫn vẽ ở file của nó: Armor (gear.js), Stickers (stickers.js), Passport (events.js), Secrets (secrets.js).
 // Nguyên tắc: trên màn chỉ có hình nhỏ, bấm vào mới hiện chữ.
 let tab = 'ach', page = 'top';
+const strangerMet = k => !!META.st.met && Object.hasOwn(META.st.met, k) && !!META.st.met[k];
 const BOOK = {
   hero: ['Heroes', 'giong', () => [Object.keys(CHARS).filter(heroWaves).length, Object.keys(CHARS).length]], gun: ['Weapons', 'katana', () => [gunsSeen().length, Object.keys(WEAPONS).length]], item: ['Items', 'pho', () => [Object.keys(META.st.it || {}).filter(k => ITEMS[k] && !ITEMS[k].ceo && !ITEMS[k].cry).length, Object.keys(ITEMS).filter(k => !ITEMS[k].ceo && !ITEMS[k].cry).length]],
-  foe: ['Monsters', 'cuongthi', () => [PAGES.filter(slain).length, PAGES.length]], nem: ['Nemeses', 'n_mug', () => [nemBeat(), JOBT.length]], npc: ['Strangers', 'm_genie', () => [Object.keys(META.st.met || {}).filter(k => MEETS[k]).length, Object.keys(MEETS).length]],
+  foe: ['Monsters', 'cuongthi', () => [PAGES.filter(slain).length, PAGES.length]], nem: ['Nemeses', 'n_mug', () => [nemBeat(), JOBT.length]], npc: ['Strangers', 'm_genie', () => { const ids = Object.keys(MEETS); return [ids.filter(strangerMet).length, ids.length]; }],
   mix: ['Recipes', 'i_fuse', () => [cnt(META.st.fuse) + cnt(META.st.react) + cnt(META.st.dish), FUSED.length + Object.keys(RXALL).length + Object.keys(DISH).length]], rel: ['Relics', 'r_goose', () => [cnt(META.st.relics), Object.keys(RELICS).length]], suit: ['Armor', 'metal_hat', () => [cnt(META.st.gear), Object.keys(GEARS).length]], stk: ['Stickers', 'st_hot', () => [[0, 1, 2, 3].reduce((n, tr) => n + foundTier(tr), 0), Object.keys(STICKERS).length]],
   cry: ['Cryptids', 'c_ness', () => [cnt(META.st.cryc), CRYS.length]], pet: ['Pets', 'pet_cat', () => [Object.keys(PETS).filter(petOwned).length, Object.keys(PETS).length]], rec: ['Passport', 'stamp', () => [stampCount(), Object.keys(MAPS).length]], sec: ['Secrets', 'i_secret', () => [secretCount(), Object.keys(SECRETS).length]],
   limited: ['Limited', 'lucky_ticket', () => [LUCKY_ITEMS.filter((q, i) => luckyOwn(i)).length, LUCKY_ITEMS.length]],
@@ -220,8 +221,14 @@ function drawItems() {
   $('ach').innerHTML = `${bookTop()}${part('Shop Items', k => !ITEMS[k].curse && !ITEMS[k].boss && !ITEMS[k].ceo && !ITEMS[k].cry)}${part('Trophies', k => ITEMS[k].boss)}${part('Cryptids', k => ITEMS[k].cry)}${part('Cursed', k => ITEMS[k].curse)}`;
 }
 const shyInfo = k => { const q = ITEMS[k], b = Object.keys(TROPHY).find(f => TROPHY[f] === k); return `<span class="tl dark big">${img(k, 130)}</span><h2>???</h2><p>${q.cry ? 'Unlock this souvenir at Market → Cryptids' : q.ceo ? 'Only a CEO has one of these' : q.curse ? 'Something in the shop looks cursed' : b && !slain(b) ? 'A boss is holding on to this one' : 'Buy it once to fill this in'}</p>`; };
-function drawNpcs() { const got = META.st.met || {}; $('ach').innerHTML = `${bookTop()}${tiles('', Object.keys(MEETS).map(k => tile('s:' + k, img('m_' + k, 100), got[k], got[k] ? MEETS[k].name : '???')))}`; }
-const npcInfo = k => { const on = META.st.met?.[k], q = MEETS[k]; return on ? `${img('m_' + k, 130)}<h2>${q.name}</h2><p class="quote">“${typeof q.say === 'string' ? q.say : 'Answer me this.'}”</p><p>${WHO[k]}</p>` : `<span class="tl dark big">${img('m_' + k, 130)}</span><h2>???</h2><p>Strangers stop by between waves</p>`; };
+function drawNpcs() {
+  const cards = Object.keys(MEETS).map(k => {
+    const met = strangerMet(k);
+    return tile('s:' + k, img('m_' + k, 100), met, met ? MEETS[k].name : '???');
+  });
+  $('ach').innerHTML = `${bookTop()}${tiles('', cards)}`;
+}
+const npcInfo = k => { const q = MEETS[k]; return strangerMet(k) ? `${img('m_' + k, 130)}<h2>${q.name}</h2><p class="quote">“${typeof q.say === 'string' ? q.say : 'Answer me this.'}”</p><p>${WHO[k]}</p>` : `<span class="tl dark big">${img('m_' + k, 130)}</span><h2>???</h2><p>Strangers stop by between waves</p>`; };
 function drawPetBook() {
   const now = petNow(), one = k => { const q = PETS[k], on = petOwned(k); return tile('pt:' + k, img('pet_' + k, 100), on, on || !q.gift ? q.name : '???', k === now ? `<i>${ic('i_check', 'With you')}</i>` : ''); };
   const K = Object.keys(PETS);

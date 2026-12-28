@@ -1273,3 +1273,10 @@ Vũ khí có linh hồn sau hai lần Fuse hoặc đạt Forbidden IV. Tám tín
 - Bài `lucky-draw` kiểm lối vào từ màn chính lẫn Market, mở và bỏ qua hiệu ứng, bấm liên tiếp, đóng giữa chừng, Limited và tải lại.
 - Đã xem banner và lối vào ở năm cỡ màn hình. Bot Samurai ở Bronze Drum, Danger 3, với cùng chuỗi ngẫu nhiên thắng 10/10 trước và sau. Fuzz qua 74 ván với hạt `527361`, monkey qua 757 lượt bấm.
 - Đủ 160 bài kiểm tra qua sau khi chạy lại. Bài `widths` kiểm 21 cỡ màn hình, gồm nút Continue ở 340px. Sửa bài `round-160` để tính cả quái đã bị hạ và xoá khỏi sân.
+## Sửa tiến độ Strangers trong Book (28/12/2026)
+
+- Số ở tiêu đề, thanh tiến độ và điều kiện nhận quà nay cùng đếm các ô Strangers đã mở. Bỏ qua khóa cũ không tương ứng với ô nào và ô chưa ghi nhận đã gặp.
+- Sửa trường hợp 18 ô đã mở nhưng tiêu đề hiện **20/19**. Dữ liệu lần gặp và quà đã nhận được giữ nguyên.
+- Bài `round-130` tái hiện số đếm dư, rồi kiểm bộ đếm, thanh tiến độ và quà ở cả 18/19 và 19/19.
+- Đã xem trang ở năm cỡ màn hình. Bot Samurai ở Bronze Drum, Danger 3, cho cùng kết quả 10/10 trước và sau. Fuzz qua 59 ván với hạt `527361`. Monkey qua 995 lượt bấm.
+- Đủ 160 bài kiểm tra qua sau khi chạy lại bài `doors`.
