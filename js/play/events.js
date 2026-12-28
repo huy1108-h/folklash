@@ -253,7 +253,7 @@ const luckyWeek = (now = Date.now()) => Math.max(0, Math.floor((now - LUCKY_FIRS
 const luckyHead = week => week % LUCKY_HEADS;
 const luckyOwn = i => !!META.own['limited_' + i];
 const luckySlot = i => LUCKY_ITEMS[i].gun || LUCKY_ITEMS[i].slot;
-let luckyLooks = {}, luckyResult = null, luckyClock = 0;
+let luckyLooks = {}, luckyResult = null, luckyClock = 0, luckyReveal = null, luckyBusy = false;
 function loadLuckyLooks() {
   const saved = store.get().luckyLooks || {};
   luckyLooks = Object.fromEntries(LUCKY_ITEMS.flatMap((q, i) => luckyOwn(i) && saved[luckySlot(i)] === i ? [[luckySlot(i), i]] : []));
@@ -302,7 +302,7 @@ function luckyCredit(r, boss = false, now = Date.now()) {
   if (before.weekly === LUCKY_CAP && before.points === LUCKY_RATE - 1) return;
   const journal = s.luckyRuns ||= {}, clears = journal[r.luckyId] ||= {};
   clears[r.wave] = week + 1;
-  if (luckyWallet(week).tickets > before.tickets) news.push({ ic: 'lucky_ticket', name: 'Lucky Ticket', s: 'Ready to use in the Market' });
+  if (luckyWallet(week).tickets > before.tickets) news.push({ ic: 'lucky_ticket', name: 'Lucky Ticket', s: 'Ready to use in Lucky Draw' });
   saveMeta();
 }
 function luckyRoll(week, unit = Math.random()) {
@@ -339,20 +339,32 @@ function luckyCountdown() {
   if (info !== 'lucky' || !el) return;
   const week = +el.dataset.luckyWeek;
   if (luckyWeek() !== week) { luckyResult = null; openInfo('lucky'); return; }
-  el.textContent = luckyTime(week);
+  el.textContent = `Resets in ${luckyTime(week)}`;
   luckyClock = setTimeout(luckyCountdown, 1000);
 }
 function luckyHTML() {
   const week = luckyWeek(), i = luckyHead(week), q = LUCKY_ITEMS[i], w = luckyWallet(week), guaranteed = w.streak === LUCKY_PITY - 1;
-  const won = luckyResult?.week === week && luckyResult;
+  const won = luckyResult?.viewWeek === week && luckyResult;
+  if (luckyReveal) return `<section class="lucky-opening" aria-label="Opening Lucky Draw ticket">
+    <div class="lucky-stage lucky-tear" aria-hidden="true">
+      <span class="lucky-half">${img('lucky_ticket', 130)}</span><span class="lucky-half">${img('lucky_ticket', 130)}</span>
+    </div><p role="status">Opening ticket…</p><button data-act="luckyskip">Skip</button>
+  </section>`;
+  const prize = won && LUCKY_ITEMS[won.i], featured = won && won.i === luckyHead(won.week);
+  const stage = won ? `<div class="lucky-stage lucky-reveal ${won.duplicate ? 'dupe' : featured ? 'featured' : 'standard'}" style="--lucky-glow:${prize.tint || '#f8a3cb'}">
+    <div class="lucky-result" tabindex="-1" role="status">
+      <h3>${prize.name}</h3><small>${won.duplicate ? `Duplicate · +1 ${ic('lucky_mark', 'stamp')}` : featured ? 'Featured Unlocked' : 'Unlocked'}</small>
+    </div><button data-info="limited:${won.i}" aria-label="View ${prize.name}">${img(prize.art, 130)}</button>
+  </div>` : `<div class="lucky-stage lucky-hero" style="--lucky-glow:${q.tint}">
+    <div><small>${q.title}</small><h3>${q.name}</h3></div><button data-info="limited:${i}" aria-label="Preview ${q.name}">${img(q.art, 130)}</button>
+  </div>`;
   return `<section class="lucky">
-    <div class="lucky-hero"><div><h2>Lucky Draw</h2><p>${q.title} <small data-lucky-week="${week}">${luckyTime(week)}</small></p><h3>${q.name}</h3></div><button data-info="limited:${i}" aria-label="Preview ${q.name}">${img(q.art, 130)}</button></div>
-    <div class="lucky-wallet"><b>${ic('lucky_ticket', 'Tickets')}${w.tickets}</b><b>${ic('lucky_mark', 'Stamps')}${w.marks}</b><span>${w.weekly}/${LUCKY_CAP} tickets this week · ${w.points}/${LUCKY_RATE} points</span></div>
-    <p class="lucky-pity">${guaranteed ? 'Featured reward guaranteed' : `${w.streak}/${LUCKY_PITY} toward the featured guarantee`}</p>
+    ${stage}
+    <div class="lucky-wallet"><b>${ic('lucky_ticket', 'Tickets')}${w.tickets}</b><b>${ic('lucky_mark', 'Stamps')}${w.marks}</b><small data-lucky-week="${week}">Resets in ${luckyTime(week)}</small></div>
+    <p class="lucky-pity">${guaranteed ? 'Featured reward guaranteed' : `Featured guarantee · ${w.streak}/${LUCKY_PITY}`}</p>
     <div class="lucky-prizes">${[i, 3, 4].map((j, k) => `<button data-info="limited:${j}">${img(LUCKY_ITEMS[j].art, 60)}<span>${LUCKY_ITEMS[j].name}<small>${guaranteed ? k ? '0%' : '100%' : k ? '40%' : '20%'}${luckyOwn(j) ? ' · Owned' : ''}</small></span></button>`).join('')}</div>
-    <div class="row"><button class="gold" data-lucky-roll="${week}" ${w.tickets ? '' : 'disabled'}>Draw ${ic('lucky_ticket', 'Tickets')}1</button><button data-act="limitedbook">Limited Book</button></div>
-    ${won ? `<p class="lucky-result" tabindex="-1" role="status">${ic(LUCKY_ITEMS[won.i].art)}${LUCKY_ITEMS[won.i].name}${won.duplicate ? ' · +1 stamp' : ' · Unlocked'}</p>` : ''}
-    <details><summary>How to earn tickets</summary><p>Standard runs give 1 point per wave and 3 for the final boss. Every 10 points earns a ticket, up to 2 per week. Up to 9 leftover points, unused tickets and guarantee progress carry over. New banners start Saturday at 00:00 (UTC+7). Duplicates give 1 stamp.</p></details>
+    <div class="row"><button class="gold" data-lucky-roll="${week}" ${w.tickets ? '' : 'disabled'}>${won ? 'Draw again' : 'Draw'} ${ic('lucky_ticket', 'Tickets')}1</button><button data-act="limitedbook">Limited Book</button></div>
+    <details><summary><span>Ticket progress</span><small>${w.points}/${LUCKY_RATE} points · ${w.weekly}/${LUCKY_CAP} weekly</small></summary><p>Standard runs award 1 point per wave and 3 for the final boss. Every ${LUCKY_RATE} points earns a ticket, up to ${LUCKY_CAP} per week. Up to 9 leftover points, unused tickets and guarantee progress carry over. Banners reset Saturday at 00:00 (UTC+7). Duplicates give 1 stamp.</p></details>
   </section>`;
 }
 function drawLimitedBook() {
@@ -364,23 +376,50 @@ function limitedInfo(i) {
   return `${img(q.art, 130)}<h2>${q.name}</h2><p>${q.desc}</p><div class="row"><button data-act="backlimited">Back</button>${on ? `<button class="gold" data-lucky-equip="${i}">${luckyActive(i) ? 'Unequip' : 'Equip'}</button>` : archive ? `<button class="gold" data-lucky-trade="${i}" ${w.marks < LUCKY_TRADE ? 'disabled' : ''}>Redeem ${ic('lucky_mark', 'Stamps')}${LUCKY_TRADE}</button>` : ''}</div>`;
 }
 async function luckySpend(d, key) {
+  const roll = d.luckyRoll !== undefined, card = $('info').firstElementChild;
+  if (roll && (luckyBusy || luckyReveal)) return;
+  if (roll) luckyBusy = true;
   const transact = () => {
-    if (info !== key || G.phase !== 'menu') return;
+    if (info !== key || G.phase !== 'menu' || $('info').firstElementChild !== card) return;
     mergeMeta(store.get().meta);
-    if (d.luckyRoll !== undefined) {
-      luckyResult = luckyRoll(+d.luckyRoll);
-      if (luckyResult) S.up();
-      openInfo('lucky');
-      $('info').querySelector('.lucky-result')?.focus({ preventScroll: true });
+    if (roll) {
+      const result = luckyRoll(+d.luckyRoll);
+      if (result) luckyOpenTicket(result);
+      else openInfo('lucky');
     } else {
       if (luckyExchange(+d.luckyTrade)) S.up();
       openInfo(key);
     }
   };
-  if (navigator.locks) await navigator.locks.request('folklash.lucky', transact);
-  else transact();
+  try {
+    if (navigator.locks) await navigator.locks.request('folklash.lucky', transact);
+    else transact();
+  } finally { if (roll) luckyBusy = false; }
+}
+function luckyOpenTicket(result) {
+  // Biên nhận đã lưu. Xé vé và nhạc hiệu chỉ trình bày kết quả đã có.
+  luckyResult = result;
+  if (lively()) {
+    luckyReveal = setTimeout(() => luckyFinish(true), 1080);
+    S.buy();
+    openInfo('lucky');
+    $('info').querySelector('[data-act=luckyskip]')?.focus({ preventScroll: true });
+  } else luckyFinish(true);
+}
+function luckyFinish(show) {
+  clearTimeout(luckyReveal);
+  luckyReveal = null;
+  if (luckyResult) luckyResult.viewWeek = luckyWeek();
+  if (show && info === 'lucky') {
+    if (luckyResult?.duplicate) S.buy();
+    else S.up();
+    openInfo('lucky');
+    if (lively()) $('info').querySelector('.lucky-reveal')?.classList.add('lucky-flourish');
+    $('info').querySelector('.lucky-result')?.focus({ preventScroll: true });
+  }
 }
 function luckyTap(d) {
+  if (d.act === 'luckyskip') { if (luckyReveal) luckyFinish(true); return true; }
   if (d.act === 'limitedbook') { page = 'limited'; openBook(); return true; }
   if (d.act === 'luckymarket') { openStart(); openInfo('lucky'); return true; }
   if (d.act === 'backlimited') { if ($('ach').hidden) openInfo('lucky'); else closeInfo(); return true; }

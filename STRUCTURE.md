@@ -146,7 +146,7 @@ Cột "Tìm chữ" là chữ để tìm (Ctrl+F) trong file đó.
 | Súng chỉ nâng cấp bằng Tune Up (tới cấp V) | `js/play/data.js`, `js/play/weapons.js` | `tuneOnly`, `tuneGun`, `TUNE_V` |
 | Thoát hoặc chơi lại ván từ Pause | `js/ui/ui.js` | `runActions`, `leaveFight`, `replayRun` |
 | Thành tựu gốc và xu thưởng | `js/ui/meta.js` | `const ACH` |
-| Lucky Draw, vé, luân phiên và trang Limited | `js/play/events.js`, `js/play/weapons.js`, `js/ui/book.js` | `luckyCredit`, `luckyWallet`, `LUCKY_ITEMS`, `drawLimitedBook` |
+| Lucky Draw, vé, hiệu ứng mở thưởng và trang Limited | `js/play/events.js`, `js/ui/ui.js`, `style.css` | `luckyCredit`, `luckyWallet`, `luckyOpenTicket`, `drawLimitedBook` |
 | Nhiệm vụ Ongoing, Daily và Weekly, gồm thưởng tiền Market | `js/play/events.js`, `js/ui/book.js` | `QUESTS`, `DATED_QUESTS`, `TIMED_CURRENCY_QUESTS`, `drawQuestBoard` |
 | Thành tựu mới, bậc bạc và vàng | `js/play/badges.js` | `ACH.push`, `const RANKS` |
 | Huy hiệu nằm ở kệ nào, ghim lên cho sức mạnh gì | `js/play/badges.js` | `const SHELVES`, `POWERS = {` |

@@ -51,18 +51,58 @@ const { chromium } = require('playwright');
       const week = luckyWeek();
       for (let j = 0; j < 7; j++) luckyRoll(week, .35);
     });
+    await p.locator('#start [data-info="lucky"]').click();
+    assert.equal(await p.getByRole('tab', { name: 'Lucky Draw', exact: true }).getAttribute('aria-selected'), 'true');
+    await p.keyboard.press('Escape');
+    assert.equal(await p.locator('#start [data-info="lucky"]').evaluate(el => document.activeElement === el), true);
     await p.locator('[data-info="market"]').click();
     await p.getByRole('tab', { name: 'Lucky Draw', exact: true }).click();
     assert.match(await p.locator('.lucky-pity').innerText(), /guaranteed/);
     for (const [width, height] of [[1280,720],[390,844],[360,640],[844,390],[850,700]]) {
       await p.setViewportSize({ width, height });
+      await p.keyboard.press('Escape');
+      const shortcut = p.locator('#start [data-info="lucky"]');
+      assert.equal(await shortcut.evaluate(el => {
+        const r = el.getBoundingClientRect(), hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+        return r.width >= 44 && r.height >= 44 && r.bottom <= innerHeight && el.contains(hit);
+      }), true, `Lucky Draw shortcut at ${width}x${height}`);
+      if (process.env.PICS) await p.screenshot({ path: `lucky-home-${width}.png` });
+      await shortcut.click();
       assert.equal(await p.locator('#info .card').evaluate(card => card.scrollWidth <= card.clientWidth + 1), true);
       if (process.env.PICS) await p.screenshot({ path: `lucky-draw-${width}.png` });
     }
-    await p.locator('[data-lucky-roll]').click();
+    await p.evaluate(() => {
+      const draw = document.querySelector('[data-lucky-roll]');
+      draw.click();
+      draw.click();
+    });
+    await p.locator('.lucky-opening').waitFor();
+    assert.deepEqual(await p.evaluate(() => [Object.keys(META.st.luckyPulls).length, luckyOwn(2)]), [8, true]);
+    if (process.env.PICS) await p.screenshot({ path: 'lucky-draw-opening.png', animations: 'allow' });
+    await p.getByRole('button', { name: 'Skip', exact: true }).click();
     await p.locator('.lucky-result').waitFor();
-    assert.match(await p.locator('.lucky-result').innerText(), /Cherry Seal.*Unlocked/);
+    assert.match(await p.locator('.lucky-result').innerText(), /Cherry Seal.*Unlocked/s);
+    if (process.env.PICS) await p.screenshot({ path: 'lucky-draw-featured.png' });
     assert.deepEqual(await p.evaluate(() => [luckyWallet().streak, luckyWallet().marks, luckyOwn(2)]), [0, 6, true]);
+    await p.evaluate(() => {
+      window.luckyRandom = Math.random;
+      Math.random = () => .01;
+      document.querySelector('[data-lucky-roll]').click();
+    });
+    await p.locator('.lucky-opening').waitFor();
+    await p.evaluate(() => { Math.random = window.luckyRandom; });
+    await p.keyboard.press('Escape');
+    await p.locator('#start [data-info="lucky"]').click();
+    assert.match(await p.locator('.lucky-result').innerText(), /Cherry Seal.*Duplicate/s);
+    assert.deepEqual(await p.evaluate(() => [Object.keys(META.st.luckyPulls).length, luckyWallet().marks]), [9, 7]);
+    await p.evaluate(() => {
+      Math.random = () => .01;
+      document.querySelector('[data-lucky-roll]').click();
+    });
+    await p.locator('.lucky-opening').waitFor();
+    await p.evaluate(() => { Math.random = window.luckyRandom; });
+    await p.locator('.lucky-result').waitFor();
+    assert.equal(await p.locator('.lucky-reveal.dupe.lucky-flourish').count(), 1);
     await p.evaluate(() => {
       window.luckyTestTime = LUCKY_FIRST + 9 * LUCKY_WEEK;
       Date.now = () => window.luckyTestTime;
@@ -79,7 +119,7 @@ const { chromium } = require('playwright');
     await p.locator('#ach [data-info="limited:0"]').click();
     await p.locator('[data-lucky-trade="0"]').click();
     await p.locator('[data-lucky-equip="0"]').waitFor();
-    assert.equal(await p.evaluate(() => luckyWallet().marks), 3);
+    assert.equal(await p.evaluate(() => luckyWallet().marks), 5);
     await p.reload();
     assert.deepEqual(await p.evaluate(() => [luckyOwn(0), luckyOwn(2), luckyOwn(3), luckyActive(2)]), [true, true, true, true]);
     const log = await p.evaluate(() => {
@@ -91,7 +131,17 @@ const { chromium } = require('playwright');
       mergeMeta(remote);
       return [pulls.length, same, Object.keys(META.st.luckyPulls).length, luckyWallet().marks];
     });
-    assert.deepEqual(log, [8, 8, 9, 4]);
+    assert.deepEqual(log, [10, 10, 11, 6]);
+    await p.emulateMedia({ reducedMotion: 'reduce' });
+    await p.reload();
+    await p.evaluate(() => {
+      Date.now = () => LUCKY_FIRST + 8 * LUCKY_WEEK;
+      openInfo('lucky');
+      document.querySelector('[data-lucky-roll]').click();
+    });
+    await p.locator('.lucky-result').waitFor();
+    assert.equal(await p.locator('.lucky-opening').count(), 0);
+    assert.equal(await p.evaluate(() => Object.keys(META.st.luckyPulls).length), 11);
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

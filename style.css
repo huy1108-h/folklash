@@ -671,30 +671,52 @@ body.pad button:focus{outline:4px solid #fff;outline-offset:3px}#ultBtn.full .pk
 #start .marketDoor{background:#ffdab8}
 
 /* Lucky Draw */
-.lucky{display:grid;gap:9px;text-align:left;color:var(--ink)}
-.lucky-hero{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;background:#31214e;color:#fff5d9;border:3px solid var(--ink)}
-.lucky-hero h2{color:#ffda84;font-size:clamp(27px,5vw,39px)}
-.lucky-hero h3{font:800 clamp(21px,4vw,29px)/1 var(--disp);margin-top:3px}
-.lucky-hero p{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:18px;color:#ffe6ec}
-.lucky-hero p small{background:#54366b;color:#fff3ba;padding:3px 6px;font-size:16px}
-.lucky-hero button{flex:none;width:86px;height:76px;padding:3px;background:#634080}
-.lucky-hero button img{width:100%;height:100%}
+.lucky{display:grid;gap:10px;text-align:left;color:var(--ink)}
+.lucky-stage{position:relative;isolation:isolate;overflow:hidden;min-height:142px;border:3px solid var(--ink);color:#fff5d9;background:radial-gradient(ellipse at 76% 58%,#753c73,transparent 68%),#231933}
+.lucky-stage::before{content:"";position:absolute;inset:7px;z-index:-1;border:1px solid #ffeacc42;background:repeating-linear-gradient(0deg,transparent 0 4px,#150b251f 4px 5px)}
+.lucky-hero,.lucky-reveal{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:14px 19px}
+.lucky-stage h3{font:800 clamp(25px,4.5vw,43px)/.98 var(--disp);margin-block:3px 5px}
+.lucky-stage small{display:inline-flex;gap:3px;align-items:center;color:var(--lucky-glow,#ffbedd);font-size:17px;font-weight:800}
+.lucky-stage small .ic{width:20px;height:20px}
+.lucky-stage button{width:102px;height:96px;padding:4px;background:#482c60;box-shadow:var(--px),inset 0 0 0 2px #ffffff32}
+.lucky-stage button img{width:100%;height:100%}
+.lucky-reveal{--lucky-glow:#facde3;background:radial-gradient(ellipse at 79% 55%,#72405b,transparent 67%),#291c3a}
+.lucky-reveal.featured{background:radial-gradient(ellipse at 79% 55%,#8e5327,transparent 69%),#3e2038}
+.lucky-reveal.featured small{color:#ffe08f}
+.lucky-reveal.dupe{background:radial-gradient(ellipse at 79% 55%,#52416c,transparent 69%),#231b32}
+.lucky-result:focus{outline:0}
+.lucky-opening{width:min(480px,100%);margin-inline:auto;display:grid;gap:8px;text-align:center;justify-items:center}
+.lucky-tear{width:100%;display:grid;place-items:center;min-height:clamp(142px,38dvh,255px)}
+.lucky-tear::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse,#fcd4ff90,transparent 62%);opacity:0;animation:lucky-light 1.08s ease-out both}
+.lucky-half{grid-area:1/1;width:130px;height:130px}
+.lucky-half img{width:100%;height:100%}
+.lucky-half:first-child{clip-path:polygon(0 0,51% 0,47% 25%,53% 44%,47% 58%,51% 100%,0 100%);--tear-x:-92px;--tear-angle:-22deg}
+.lucky-half:last-child{clip-path:polygon(51% 0,100% 0,100% 100%,51% 100%,47% 58%,53% 44%,47% 25%);--tear-x:92px;--tear-angle:22deg}
+.lucky-half{animation:lucky-split 1.08s cubic-bezier(.2,.65,.35,1) both}
+.lucky-flourish button img{animation:lucky-art-in .35s ease-out both}
+.lucky-flourish.featured::after{content:"";position:absolute;inset:-35%;z-index:-1;background:repeating-conic-gradient(from 10deg at 72% 50%,#edb67730 0 11deg,transparent 11deg 34deg);animation:lucky-rays .54s ease-out both}
+@keyframes lucky-split{0%{transform:translateY(8px) scale(.84);opacity:.5}38%{transform:translateY(-8px) scale(1.1);opacity:1}61%{transform:translateY(0) scale(1.06);opacity:1}100%{transform:translate(var(--tear-x),22px) rotate(var(--tear-angle));opacity:0}}
+@keyframes lucky-light{0%,40%{opacity:0}67%{opacity:1}100%{opacity:.38}}
+@keyframes lucky-art-in{from{transform:translateY(9px) scale(.8);opacity:.3}to{transform:none;opacity:1}}
+@keyframes lucky-rays{from{transform:scale(.8) rotate(-14deg);opacity:0}to{transform:none;opacity:1}}
 .lucky-wallet,.lucky-book-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;background:#f1ddf5;padding:5px 8px;border:2px solid var(--ink);font-size:18px}
-.lucky-wallet b,.lucky-book-head b,.lucky-result{display:flex;align-items:center;gap:4px}
-.lucky-wallet b .ic,.lucky-book-head .ic,.lucky-result .ic{width:24px;height:24px}
-.lucky-wallet span{margin-left:auto}
+.lucky-wallet b,.lucky-book-head b{display:flex;align-items:center;gap:4px}
+.lucky-wallet b .ic,.lucky-book-head .ic{width:24px;height:24px}
+.lucky-wallet>small{margin-left:auto;font-weight:800;font-variant-numeric:tabular-nums;color:#5b3c76}
 .lucky-pity{font-size:18px;font-weight:700;color:#512e70}
 .lucky-prizes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .lucky-prizes button{min-width:0;margin:0;padding:5px;display:flex;justify-content:flex-start;gap:4px;text-align:left;font-size:18px;background:#f9e9fa}
 .lucky-prizes button img{width:37px;height:37px;flex:none}
 .lucky-prizes small{display:block;margin-top:2px;font-size:15px;color:#613984}
 .lucky .row{width:100%}.lucky .row button{margin:0}
-.lucky-result{background:#ffe09a;padding:5px 8px;font-size:19px;font-weight:700;border-left:3px solid #be7935}
-.lucky details{font-size:17px;color:#4b315c}.lucky summary{cursor:pointer;font-weight:800;min-height:28px}.lucky details p{font-size:17px}
+.lucky details{font-size:17px;color:#4b315c;border-top:1px solid #4b315c48}
+.lucky summary{cursor:pointer;font-weight:800;padding:6px 0;min-height:32px}
+.lucky summary small{padding-left:6px;font-size:16px;font-weight:600}
+.lucky details p{font-size:17px}
 .lucky-book-head{width:min(1080px,94vw);margin:12px auto;color:var(--ink)}.lucky-book-head button{margin-left:auto}
 .ach.favh.lucky-profile{outline:3px solid #ffce7c;outline-offset:-4px;box-shadow:inset 0 0 0 7px #894968}
-@media(max-width:520px){.lucky-prizes button{display:grid;justify-items:center;text-align:center;align-content:start;font-size:16px}.lucky-prizes button img{width:30px;height:30px}.lucky-hero button{width:70px;height:63px}.lucky-wallet span{margin-left:0}}
-@media(max-height:480px) and (min-width:600px){.lucky{grid-template-columns:.95fr 1.05fr;gap:6px 8px}.lucky-hero{grid-row:span 3}.lucky-wallet{font-size:17px}.lucky-result,.lucky details{grid-column:1/-1}.lucky-prizes button img{width:25px;height:25px}.lucky-prizes button{font-size:15px}.lucky .row button{font-size:19px}}
+@media(max-width:520px){.lucky-prizes button{display:grid;justify-items:center;text-align:center;align-content:start;font-size:16px}.lucky-prizes button img{width:30px;height:30px}.lucky-stage button{width:70px;height:63px}.lucky-stage{min-height:124px}.lucky-tear{min-height:170px}}
+@media(max-height:480px) and (min-width:600px){.lucky{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:6px 8px}.lucky-stage{grid-row:span 4;padding:10px 12px}.lucky-stage button{width:62px;height:62px}.lucky-wallet{font-size:17px}.lucky details{grid-column:1/-1}.lucky-prizes button img{width:26px;height:26px}.lucky-prizes button{font-size:16px}.lucky .row button{font-size:19px}}
 
 .marketHub{width:100%;display:grid;gap:10px}
 .marketTabs{display:flex;flex-wrap:wrap;gap:6px;padding-right:58px;align-items:center;border-bottom:3px solid #1a0e1e24;padding-bottom:8px}
@@ -832,7 +854,10 @@ body.pad button:focus{outline:4px solid #fff;outline-offset:3px}#ultBtn.full .pk
 .questGrid .ach.questDone{background:#d4e9cd}
 .questGrid .questDone em{color:#245f4a}
 #start .questDoor{background:#ffdda9}
+#start .luckyDoor{background:#f8cfec}
+#start .luckyDoor span{white-space:normal}
 @media(min-width:641px){
+ #start .luckyDoor{position:absolute;right:max(3vw,14px);top:118px;min-height:44px;font-size:23px}
  #start .startProgress{grid-area:1/1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
  #start .startProgress button{grid-area:auto;margin-inline:1px;padding:4px 2px;gap:3px;font-size:21px}
  #start .startProgress .ic{width:23px;height:23px}
@@ -842,13 +867,18 @@ body.pad button:focus{outline:4px solid #fff;outline-offset:3px}#ultBtn.full .pk
  #start .startProgress .ic{width:20px;height:20px}
 }
 @media(max-width:640px){
- #start nav{grid-template-columns:repeat(8,minmax(0,1fr))}
- #start nav>*{grid-column:span 8}
+ #start nav{grid-template-columns:repeat(10,minmax(0,1fr))}
+ #start nav>*{grid-column:span 10}
  #start .startProgress{display:contents}
- #start.has .cont{grid-column:span 5}
- #start.has .newg{grid-column:span 3}
- #start .c1,#start .c2,#start .marketDoor,#start .questDoor{grid-column:span 2;flex-direction:column;gap:1px;font-size:18px;min-height:48px}
+ #start.has .cont{grid-column:span 6}
+ #start.has .newg{grid-column:span 4}
+ #start .c1,#start .c2,#start .marketDoor,#start .questDoor,#start .luckyDoor{grid-column:span 2;flex-direction:column;gap:1px;font-size:18px;min-height:48px;padding-inline:0;margin-inline:2px}
  #start .cups .ic{width:20px;height:20px}
+}
+@media(max-height:480px) and (min-width:641px){#start .luckyDoor{position:static;grid-area:3/-2/4/-1;justify-self:end;font-size:20px;padding:3px 10px}}
+@media(max-width:374px){
+ #start .cont{gap:6px;padding-inline:5px}
+ #start .cont>img{width:52px;height:52px}
 }
 .myth-mastery{display:grid;gap:8px;width:100%;padding:10px 12px;border:3px solid #79519c;background:#f4e9fb;text-align:left}
 .myth-mastery h3{display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;color:#512e71}

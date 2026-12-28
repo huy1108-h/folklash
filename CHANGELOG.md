@@ -1265,3 +1265,11 @@ Vũ khí có linh hồn sau hai lần Fuse hoặc đạt Forbidden IV. Tám tín
 - **Book → Weapons → Myths** hiện mục tiêu, tiến độ, mô tả kiểu đánh và dấu đã mở Mastery. Tỉ lệ gặp Myth giữ nguyên. Giá mua bán của Myth dùng cùng một mốc cố định.
 - Bài `myth-mastery` kiểm cả 20 thử thách bằng đòn đánh trong trận, chặn ghép, mở và đổi kiểu đánh, Continue, Book và năm cỡ màn hình. Bot Samurai ở Bronze Drum, Danger 3, với Edge Lord có sẵn thắng 9/10 trên bản trước, 10/10 với Original và 9/10 với Long Shadow.
 - Toàn bộ 160 bài qua, gồm `start-menu` và `save-size` khi chạy lại riêng. Fuzz qua 46 ván với hạt `527361`, monkey qua 618 lượt bấm và `widths` qua 21 cỡ màn hình.
+## Lucky Draw · Ticket Tear (28/12/2026)
+
+- Thêm lối vào **Lucky Draw** ngay trên màn chính, cạnh các nút Market và Book. Banner hiện rõ món nổi bật, thời gian đổi kỳ, vé, tem, tỉ lệ và tiến độ vé tuần.
+- Bấm **Draw** để xé vé rồi bật thẻ thưởng. Món nổi bật có ánh vàng riêng, món trùng hiện số tem nhận được. Bấm hình món vừa nhận để mở chi tiết trong Limited.
+- Lượt quay ghi biên nhận trước hiệu ứng. **Skip** cho xem thưởng ngay, đóng bảng giữa chừng vẫn giữ kết quả, và chế độ giảm chuyển động hiện thưởng tức thì.
+- Bài `lucky-draw` kiểm lối vào từ màn chính lẫn Market, mở và bỏ qua hiệu ứng, bấm liên tiếp, đóng giữa chừng, Limited và tải lại.
+- Đã xem banner và lối vào ở năm cỡ màn hình. Bot Samurai ở Bronze Drum, Danger 3, với cùng chuỗi ngẫu nhiên thắng 10/10 trước và sau. Fuzz qua 74 ván với hạt `527361`, monkey qua 757 lượt bấm.
+- Đủ 160 bài kiểm tra qua sau khi chạy lại. Bài `widths` kiểm 21 cỡ màn hình, gồm nút Continue ở 340px. Sửa bài `round-160` để tính cả quái đã bị hạ và xoá khỏi sân.

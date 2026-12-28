@@ -37,7 +37,8 @@ const { chromium } = require('playwright');
       if (i % 30 === 0) draw();
     }
     ok(W.mix === 'timepiece' && W.suitL === 1, 'cross mix active');
-    ok(W.foes.some(e => e.dead || e.hp < e.hp0), 'cross dmg');
+    // Quái đã hạ bị xoá khỏi danh sách ở cuối bước.
+    ok(r.kills > 0 || W.foes.some(e => e.hp < e.hp0), 'cross dmg');
     ok(W.foes.every(e => Number.isFinite(e.x + e.y + e.hp)), 'cross NaN');
 
     // Lưu giữa hỗn chiến rồi nạp lại
